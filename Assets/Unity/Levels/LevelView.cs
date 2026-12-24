@@ -1,0 +1,87 @@
+using System;
+using System.Collections;
+using System.Diagnostics;
+using Overdue.Chance;
+using Overdue.Files;
+using Overdue.Levels;
+using Overdue.Pictures;
+using Overdue.Showing;
+using UnityEngine;
+
+namespace Overdue.Unity.Levels
+{
+    /// <summary>
+    /// Draws the map of a level with Unity: its walls, doors, water, glass, sky and fog, as the level says that they
+    /// are now. To be disposed of at the end of the program.
+    /// </summary>
+    public sealed class LevelView : ILevelView, IDisposable
+    {
+        private readonly LevelShaders shaders;
+        private readonly Func<PictureShelf> makeShelf;
+        private readonly LevelCamera camera;
+        private readonly Gamma gamma;
+
+        // Null without a level.
+        private LevelScene scene;
+
+        // What is still to be made of it; null when all is there.
+        private IEnumerator steps;
+
+        /// <param name="camera">The view's own from now on, but for what it draws into.</param>
+        /// <param name="missing">Is shown for each picture that is not there.</param>
+        /// <param name="dice">For pictures that move by chance.</param>
+        public LevelView(Camera camera, IKept<Picture> pictures, Picture missing, LevelShaders shaders, Dice dice)
+        {
+            this.shaders = shaders;
+            makeShelf = () => new PictureShelf(pictures, missing, dice);
+            this.camera = new LevelCamera(camera);
+            gamma = new Gamma(this.camera, shaders.Gamma);
+        }
+
+        public bool Prepare(Level level, float milliseconds)
+        {
+            if (scene?.Level != level)
+            {
+                Drop();
+                scene = new LevelScene(level, shaders, makeShelf);
+                steps = scene.Make().GetEnumerator();
+            }
+
+            var time = Stopwatch.StartNew();
+            while (steps != null)
+            {
+                if (!steps.MoveNext())
+                {
+                    steps = null;
+                }
+                else if (time.Elapsed.TotalMilliseconds >= milliseconds)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        public void Show(Shown shown, float share)
+        {
+            camera.Look(shown.Eye);
+            gamma.Value = shown.Gamma;
+            scene?.Show(shown, share, camera);
+        }
+
+        public void Drop()
+        {
+            steps = null;
+            scene?.Dispose();
+            scene = null;
+        }
+
+        public void Dispose()
+        {
+            Drop();
+            gamma.Dispose();
+            camera.Dispose();
+        }
+    }
+}

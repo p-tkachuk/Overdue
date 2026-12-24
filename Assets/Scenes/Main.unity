@@ -359,6 +359,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Overdue.App::Overdue.App.Program
   textPlaces: {fileID: 4900000, guid: c9940496f707460e91f1bd29b7b5c81e, type: 3}
+  levelCamera: {fileID: 469959071}
+  levelShaders:
+    surface: {fileID: 4800000, guid: 53b096ba0c47beb44bd989b9921ca9e2, type: 3}
+    sky: {fileID: 4800000, guid: da0e6e2a3aa72804dba1443255c26ac1, type: 3}
+    fogBody: {fileID: 4800000, guid: b48af9b4698e4ab44b82512560c3285e, type: 3}
+    gamma: {fileID: 4800000, guid: 9b056f3cfbd67ca4d9e65f8081386203, type: 3}
 --- !u!4 &1533689411
 Transform:
   m_ObjectHideFlags: 0

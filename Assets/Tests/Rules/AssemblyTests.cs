@@ -76,8 +76,10 @@ namespace Overdue.Tests
         {
             foreach (AssemblyFile one in ProjectFiles.Assemblies())
             {
-                string name = one.Folder == "Tests/Unity" ? "Overdue.Unity.Tests"
-                    : "Overdue." + (IsRules(one) ? one.Folder.Substring("Rules/".Length) : one.Folder).Replace('/', '.');
+                bool isTestOfUnity = one.Folder.StartsWith("Tests/Unity", StringComparison.Ordinal);
+                string folder = isTestOfUnity ? one.Folder.Substring("Tests/".Length) + "/Tests"
+                    : IsRules(one) ? one.Folder.Substring("Rules/".Length) : one.Folder;
+                string name = "Overdue." + folder.Replace('/', '.');
                 Assert.That(one.Name, Is.EqualTo(name), one.Folder);
             }
         }

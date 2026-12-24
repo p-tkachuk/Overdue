@@ -17,6 +17,9 @@ namespace Overdue.Play
         // How long Unity's side may work on a level in one frame, so that the picture of the wait still moves.
         private const float PREPARE_MILLISECONDS = 8f;
 
+        // The player's setting for how bright the picture is.
+        private const string BRIGHTNESS = "u_gl_gamma";
+
         private readonly Parts parts;
         private readonly ILevelView view;
 
@@ -110,7 +113,17 @@ namespace Overdue.Play
                 parts.Weathers.Advance(Level.Weather, Clock.Seconds);
             }
 
+            Shown.Gamma = Brightness();
             view?.Show(Shown, Clock.Share);
+        }
+
+        // What the slider cannot be moved to is no brightness to play with, such as 0 for one that is no number.
+        private float Brightness()
+        {
+            float chosen = parts.Settings.Number(BRIGHTNESS);
+            bool isInRange = !parts.Settings.TryRange(BRIGHTNESS, out float lowest, out float highest)
+                || (chosen >= lowest && chosen <= highest);
+            return isInRange ? chosen : parts.Settings.Start(BRIGHTNESS);
         }
 
         // One tick: the scenes first, then all that moves in one loop over the entities, each by the one who drives it.

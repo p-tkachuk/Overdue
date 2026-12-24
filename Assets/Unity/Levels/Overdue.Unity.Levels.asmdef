@@ -1,0 +1,13 @@
+{
+    "name": "Overdue.Unity.Levels",
+    "rootNamespace": "Overdue.Unity.Levels",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts",
+        "Overdue.Unity.Space",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": false
+}

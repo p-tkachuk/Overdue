@@ -3,6 +3,7 @@ using System.IO;
 using Overdue.Files;
 using Overdue.Play;
 using Overdue.Settings;
+using Overdue.Unity.Levels;
 using UnityEngine;
 
 namespace Overdue.App
@@ -17,9 +18,12 @@ namespace Overdue.App
         private const string FOLDER_FILE = "game-folder.txt";
 
         [SerializeField] private TextAsset textPlaces;
+        [SerializeField] private Camera levelCamera;
+        [SerializeField] private LevelShaders levelShaders;
 
         private ChoicesFile choicesFile;
         private PictureQuality quality;
+        private LevelView levelView;
 
         /// <summary>The game; null before <see cref="Open"/>.</summary>
         public Game Game { get; private set; }
@@ -46,7 +50,9 @@ namespace Overdue.App
         {
             Close();
             Parts = new Parts(new GameFiles(Folder.Data), Folder.Texts, Application.persistentDataPath, Debug.Log);
-            Game = new Game(Parts, null);
+            levelView = new LevelView(
+                levelCamera, Parts.Pictures, Parts.PictureFiles.Missing, levelShaders, Parts.Dice);
+            Game = new Game(Parts, levelView);
         }
 
         private void Awake()
@@ -72,6 +78,8 @@ namespace Overdue.App
         {
             Game?.Leave();
             Game = null;
+            levelView?.Dispose();
+            levelView = null;
             Parts?.Dispose();
             Parts = null;
         }

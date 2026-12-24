@@ -59,6 +59,38 @@ namespace Overdue.Tests
             Assert.That(game.Level.Ticks, Is.EqualTo(ticks));
         }
 
+        [Test]
+        public void ThePictureIsAsBrightAsThePlayerHasSetIt()
+        {
+            const string BRIGHTNESS = "u_gl_gamma";
+            byte[] numbers = MadeUpProgram.Numbers();
+            var brightness = new[] { 0.5f, 3f, 1.25f };
+            Buffer.BlockCopy(
+                brightness, 0, numbers, Array.IndexOf(SettingNames.ALL, BRIGHTNESS) * numbers.Length
+                    / SettingNames.ALL.Length, brightness.Length * sizeof(float));
+            var tables = new MadeUpTables();
+            tables.All["SettingNumbers"] = numbers;
+            parts.Dispose();
+            parts = MadeUpParts.Of(new MadeUpFiles(), _ => { }, tables);
+            game = new Game(parts, view);
+            Enter("one");
+            Assert.That(Shown(null), Is.EqualTo(1.25f), "The one it has at first.");
+            Assert.That(Shown(2f), Is.EqualTo(2f));
+            Assert.That(Shown(0f), Is.EqualTo(1.25f), "The slider does not go there.");
+            Assert.That(Shown(9f), Is.EqualTo(1.25f), "Nor there.");
+
+            float Shown(float? setting)
+            {
+                if (setting is float value)
+                {
+                    parts.Settings.Set(BRIGHTNESS, value);
+                }
+
+                Run(0.1f);
+                return game.Shown.Gamma;
+            }
+        }
+
         // The second rule of the design: nothing of a level is left when it is entered again.
         [Test]
         public void OneLevelThenAnotherThenTheFirstAgain()

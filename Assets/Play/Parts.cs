@@ -1,5 +1,6 @@
 using System;
 using Overdue.Asking;
+using Overdue.Chance;
 using Overdue.Files;
 using Overdue.Maps;
 using Overdue.Models;
@@ -46,6 +47,9 @@ namespace Overdue.Play
         public IGameFiles Files { get; }
 
         public IGameTexts Texts { get; }
+
+        /// <summary>For all that goes by chance.</summary>
+        public Dice Dice { get; } = new Dice(Environment.TickCount);
 
         public IPictures PictureFiles { get; }
 

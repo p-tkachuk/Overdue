@@ -1,0 +1,25 @@
+using System;
+using Overdue.Chance;
+using Overdue.Files;
+using Overdue.Pictures;
+using Overdue.Showing;
+using Overdue.Unity.Levels;
+using UnityEditor;
+using UnityEngine;
+
+namespace Overdue.Tests
+{
+    /// <summary>The one place that says what is tested.</summary>
+    internal static class LevelViewUnderTest
+    {
+        private const string FOLDER = "Assets/Shaders/Levels/";
+
+        public static ILevelView Create(Camera camera, IKept<Picture> pictures, Picture missing) => new LevelView(
+            camera, pictures, missing, new LevelShaders(Load("Surface"), Load("Sky"), Load("FogBody"), Load("Gamma")),
+            new Dice(1));
+
+        public static void End(ILevelView view) => ((IDisposable)view).Dispose();
+
+        private static Shader Load(string name) => AssetDatabase.LoadAssetAtPath<Shader>($"{FOLDER}{name}.shader");
+    }
+}

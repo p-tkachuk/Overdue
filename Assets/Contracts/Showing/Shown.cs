@@ -3,8 +3,8 @@ using System.Numerics;
 namespace Overdue.Showing
 {
     /// <summary>
-    /// What a frame shows besides the level itself. The rules fill it anew in every frame. Held by Play; read by Unity's
-    /// side.
+    /// What a frame shows besides the level itself. The rules fill it anew in every frame. Held by Play; read by
+    /// Unity's side.
     /// </summary>
     public sealed class Shown
     {
@@ -13,13 +13,22 @@ namespace Overdue.Showing
 
         /// <summary>A colour over the view, with how strong it is.</summary>
         public Vector4 Veil { get; set; }
+
+        /// <summary>How much a quake raises the waves of water; 0 for not at all.</summary>
+        public float WaterSwell { get; set; }
+
+        /// <summary>
+        /// How much brighter the finished picture is shown than it is drawn: 1 leaves it as it is, and more is
+        /// brighter. The player sets it.
+        /// </summary>
+        public float Gamma { get; set; } = 1f;
     }
 
     /// <summary>A place to look from, in map space.</summary>
     public readonly struct Eye
     {
         /// <param name="angles">Pitch, yaw and roll in degrees; a positive pitch looks down.</param>
-        /// <param name="fieldOfView">In degrees across.</param>
+        /// <param name="fieldOfView">In degrees, from side to side of a picture of 4 by 3.</param>
         public Eye(Vector3 place, Vector3 angles, float fieldOfView)
         {
             Place = place;

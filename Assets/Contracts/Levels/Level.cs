@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Overdue.Maps;
 
 namespace Overdue.Levels
 {
@@ -13,12 +14,13 @@ namespace Overdue.Levels
         private readonly EntityList entities = new EntityList();
         private Entity leader;
 
-        public Level(string mapName)
+        public Level(IMap map)
         {
-            MapName = mapName;
+            Map = map;
         }
 
-        public string MapName { get; }
+        /// <summary>The map's file as read. It never changes.</summary>
+        public IMap Map { get; }
 
         /// <summary>How many ticks have run since the level was made.</summary>
         public long Ticks { get; set; }
@@ -28,6 +30,18 @@ namespace Overdue.Levels
         /// removed: a new one then comes last, and a removed one no more.
         /// </summary>
         public IReadOnlyList<Entity> Entities => entities;
+
+        /// <summary>How the map's lights stand.</summary>
+        public Lights Lights { get; } = new Lights();
+
+        /// <summary>The sky and the fog.</summary>
+        public Weather Weather { get; set; }
+
+        /// <summary>
+        /// The numbers of the map's passages that are open. Doors that shut tight open and shut them, and what lies
+        /// behind a shut one is not seen.
+        /// </summary>
+        public ISet<int> OpenPassages { get; } = new HashSet<int>();
 
         /// <summary>The one the player walks; null while there is none.</summary>
         /// <exception cref="ArgumentException">It is not in this level.</exception>

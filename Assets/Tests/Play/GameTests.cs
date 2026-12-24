@@ -46,6 +46,7 @@ namespace Overdue.Tests
             Run(1f);
             long ticks = game.Level.Ticks;
             Assert.That(ticks, Is.InRange(9, 10));
+            Assert.That(game.Level.Lights.Step, Is.EqualTo(ticks), "The lamps flicker with the ticks.");
 
             game.Holds.Take(Holder.Menu, Things.Time);
             Run(1f);
@@ -63,12 +64,12 @@ namespace Overdue.Tests
             Run(0.5f);
             game.Holds.Take(Holder.Scene, Things.View);
             Enter("two");
-            Assert.That(game.Level.MapName, Is.EqualTo("two"));
+            Assert.That(game.Level.Map.Name, Is.EqualTo("two"));
             Assert.That(game.Holds.Of(Things.View), Is.EqualTo(Holder.Walking));
 
             Enter("one");
 
-            Assert.That(game.Level.MapName, Is.EqualTo("one"));
+            Assert.That(game.Level.Map.Name, Is.EqualTo("one"));
             Assert.That(game.Level, Is.Not.SameAs(first));
             Assert.That(game.Level.Ticks, Is.EqualTo(0));
             Assert.That(game.Story, Is.SameAs(story));
@@ -116,7 +117,7 @@ namespace Overdue.Tests
         {
             game.Enter(() =>
             {
-                var level = new Level(mapName);
+                var level = new Level(new EmptyMap(mapName));
                 level.Leader = level.Add(NO_WORDS);
                 return level;
             });
@@ -154,7 +155,7 @@ namespace Overdue.Tests
 
             public bool Prepare(Level level, float milliseconds)
             {
-                Notes.Add("prepare " + level.MapName);
+                Notes.Add("prepare " + level.Map.Name);
                 asked++;
                 return asked >= FramesToPrepare;
             }

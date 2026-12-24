@@ -62,6 +62,8 @@ namespace Overdue.Levels
             }
         }
 
+        public Look Look { get; } = new Look();
+
         /// <summary>The sound it makes all the time; null for none.</summary>
         public string Hum { get; set; }
 

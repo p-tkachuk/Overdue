@@ -14,7 +14,7 @@ namespace Overdue.Tests
         private Level level;
 
         [SetUp]
-        public void MakeLevel() => level = new Level("made up");
+        public void MakeLevel() => level = new Level(new EmptyMap("made up"));
 
         [Test]
         public void NumbersGoUpAndNeverComeBack()
@@ -57,7 +57,7 @@ namespace Overdue.Tests
         {
             Entity leader = level.Add(NO_WORDS);
             level.Leader = leader;
-            Assert.Throws<ArgumentException>(() => level.Leader = new Level("other").Add(NO_WORDS));
+            Assert.Throws<ArgumentException>(() => level.Leader = new Level(new EmptyMap("other")).Add(NO_WORDS));
 
             level.Remove(leader);
 

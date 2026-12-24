@@ -102,6 +102,7 @@ namespace Overdue.Play
         private void Tick()
         {
             Level.Ticks++;
+            Level.Lights.Step = Level.Ticks;
         }
 
         private void Load()

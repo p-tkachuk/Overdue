@@ -11,11 +11,16 @@ namespace Overdue.Showing
         /// <returns>Whether all of it is there.</returns>
         bool Prepare(Level level, float milliseconds);
 
-        /// <summary>Shows a frame.</summary>
-        /// <param name="share">How far the time is from the last tick to the next.</param>
+        /// <summary>
+        /// Shows the level that was prepared, as it stands now. Asked once a frame, before the camera draws.
+        /// </summary>
+        /// <param name="share">How far the time is from the last tick to the next, from 0 to 1.</param>
         void Show(Shown shown, float share);
 
-        /// <summary>Lets go of the level.</summary>
+        /// <summary>
+        /// Lets go of the level, or of one that is still being prepared: nothing of it is drawn or kept any more.
+        /// Without one it does nothing.
+        /// </summary>
         void Drop();
     }
 }

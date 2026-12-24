@@ -1,0 +1,128 @@
+using System;
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Numerics;
+using System.Threading;
+using NUnit.Framework;
+using Overdue.Maps;
+using Overdue.Play;
+
+namespace Overdue.Tests
+{
+    /// <summary>Entering a map's file by its name, with the parts that read it.</summary>
+    public sealed class EnterMapTests
+    {
+        private const string WALL = "textures/wall";
+        private const string SKY = "graphics/sky/dusk";
+
+        private readonly ConcurrentQueue<string> log = new ConcurrentQueue<string>();
+        private MadeUpFiles files;
+        private Parts parts;
+        private Game game;
+
+        [SetUp]
+        public void MakeGame()
+        {
+            files = new MadeUpFiles();
+            byte[] picture = MadeUpPictures.Tga(2, 1, 1, 24, 10, 20, 30);
+            files.All[WALL + ".tga"] = picture;
+            foreach (string side in new[] { "rt", "bk", "lf", "dn", "up", "ft" })
+            {
+                files.All[SKY + side + ".tga"] = picture;
+            }
+
+            var map = new MadeUpMap
+            {
+                Things = "{ \"classname\" \"worldspawn\" \"sky\" \"dusk\" \"fog\" \"0.5 1 0 0\" }",
+                Light = new byte[75],
+            };
+            map.AddFace(map.AddFinish("wall"), MadeUpMap.Floor(0, 0, 64, 64), new byte[] { 0 }, 0);
+            files.All["maps/room.bsp"] = map.ToFile();
+            files.All["maps/broken.bsp"] = new byte[] { 1, 2, 3 };
+            log.Clear();
+            parts = MadeUpParts.Of(files, log.Enqueue);
+            game = new Game(parts, null);
+        }
+
+        [TearDown]
+        public void LetGo() => parts.Dispose();
+
+        [Test]
+        public void ItsPicturesAreReadBeforeItIsThere()
+        {
+            game.EnterMap("Room");
+            Assert.That(game.IsLoading);
+            FinishLoading();
+
+            Assert.That(game.Level.Map.Faces.Single().Surface.Pictures.Single(), Is.EqualTo(WALL).IgnoreCase);
+            Assert.That(parts.Pictures.Get(WALL), Is.Not.Null);
+            Assert.That(log, Is.Empty, "Nobody had to wait for a picture of the level.");
+        }
+
+        [Test]
+        public void LinesOfTheConsoleChangeItsSkyAndItsFog()
+        {
+            game.EnterMap("room");
+            FinishLoading();
+            Assert.That(game.Level.Weather.Sky.Pictures.First(), Does.StartWith(SKY).IgnoreCase);
+            Assert.That(game.Level.Weather.Fog.Density, Is.EqualTo(0.5f).Within(0.0001));
+
+            parts.Console.Add("sky night 5\ngl_fog 0.25 0 1 0 1000");
+            game.Frame(new FrameInput(0f));
+            Assert.That(game.Level.Weather.Sky.Pictures.First(), Does.Contain("night"));
+            Assert.That(game.Level.Weather.Sky.DegreesPerSecond, Is.EqualTo(5f));
+            Run(0.5f);
+            Assert.That(game.Level.Weather.Fog.Density, Is.EqualTo(0.375f).Within(0.01), "On its way.");
+            Run(1f);
+
+            Assert.That(game.Level.Weather.Fog.Density, Is.EqualTo(0.25f).Within(0.0001));
+            Assert.That(Vector3.Distance(game.Level.Weather.Fog.Color, Vector3.UnitY), Is.LessThan(0.0001f));
+        }
+
+        [Test]
+        public void ALineThatNobodyCarriesOutIsToldOnce()
+        {
+            parts.Console.Add("shake_it 1\nshake_it 2\nsky night");
+            game.Frame(new FrameInput(0.01f));
+
+            Assert.That(log.Count(line => line.Contains("shake_it")), Is.EqualTo(1));
+            Assert.That(log.Count(line => line.Contains("sky")), Is.EqualTo(0), "Without a level it does nothing.");
+        }
+
+        [TestCase("broken", typeof(InvalidDataException))]
+        [TestCase("nowhere", typeof(FileNotFoundException))]
+        public void AMapThatCannotBeReadIsToldAndLeavesNoLevel(string name, Type error)
+        {
+            game.EnterMap(name);
+
+            Assert.That(FinishLoading, Throws.TypeOf(error));
+
+            Assert.That((game.Level, game.IsLoading), Is.EqualTo((null as Levels.Level, false)));
+            game.EnterMap("room");
+            FinishLoading();
+            Assert.That(game.Level.Map.Name, Is.EqualTo("room"));
+        }
+
+        private void FinishLoading()
+        {
+            Stopwatch waited = Stopwatch.StartNew();
+            while (game.IsLoading)
+            {
+                Assert.That(waited.Elapsed, Is.LessThan(TimeSpan.FromSeconds(10)));
+                game.Frame(new FrameInput(0f));
+                Thread.Sleep(1);
+            }
+        }
+
+        private void Run(float seconds)
+        {
+            const float FRAME = 1f / 64f;
+            for (float passed = 0f; passed < seconds; passed += FRAME)
+            {
+                game.Frame(new FrameInput(FRAME));
+            }
+        }
+    }
+}

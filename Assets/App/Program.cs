@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Overdue.Files;
 using Overdue.Play;
 using Overdue.Settings;
 using UnityEngine;
@@ -15,10 +16,16 @@ namespace Overdue.App
         private const string CHOICES_FILE = "choices.txt";
         private const string FOLDER_FILE = "game-folder.txt";
 
+        [SerializeField] private TextAsset textPlaces;
+
         private ChoicesFile choicesFile;
         private PictureQuality quality;
 
+        /// <summary>The game; null before <see cref="Open"/>.</summary>
         public Game Game { get; private set; }
+
+        /// <summary>The parts that read the copy in the folder; null before <see cref="Open"/>.</summary>
+        public Parts Parts { get; private set; }
 
         public GameFolder Folder { get; private set; }
 
@@ -32,19 +39,41 @@ namespace Overdue.App
             choicesFile.Write(Choices);
         }
 
+        /// <summary>
+        /// Makes the game from the copy in the folder. What was played before is dropped. There has to be a copy.
+        /// </summary>
+        public void Open()
+        {
+            Close();
+            Parts = new Parts(new GameFiles(Folder.Data), Folder.Texts, Application.persistentDataPath, Debug.Log);
+            Game = new Game(Parts, null);
+        }
+
         private void Awake()
         {
             string ours = Application.persistentDataPath;
-            Folder = new GameFolder(Path.Combine(ours, FOLDER_FILE), Environment.GetCommandLineArgs());
+            Folder = new GameFolder(
+                Path.Combine(ours, FOLDER_FILE), textPlaces.text, Environment.GetCommandLineArgs());
             choicesFile = new ChoicesFile(Path.Combine(ours, CHOICES_FILE));
             Choices = choicesFile.Read();
             quality = new PictureQuality();
             quality.Apply(Choices);
-            Game = new Game(null);
         }
 
-        private void Update() => Game.Frame(new FrameInput(Time.unscaledDeltaTime));
+        private void Update() => Game?.Frame(new FrameInput(Time.unscaledDeltaTime));
 
-        private void OnDestroy() => quality.Restore();
+        private void OnDestroy()
+        {
+            Close();
+            quality.Restore();
+        }
+
+        private void Close()
+        {
+            Game?.Leave();
+            Game = null;
+            Parts?.Dispose();
+            Parts = null;
+        }
     }
 }

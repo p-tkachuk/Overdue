@@ -50,7 +50,7 @@ namespace Overdue.Tests
         {
             string install = MadeUpInstall.Create(folder);
             string file = Path.Combine(folder, "game-folder.txt");
-            var chosen = new GameFolder(file, new string[0]);
+            var chosen = new GameFolder(file, string.Empty, new string[0]);
             Assert.That(chosen.Use(folder + "/nothing"), Is.False);
             Assert.That(File.Exists(file), Is.False);
 
@@ -58,7 +58,7 @@ namespace Overdue.Tests
 
             string data = Path.Combine(install, "anoxdata");
             Assert.That(chosen.Data, Is.EqualTo(data));
-            Assert.That(new GameFolder(file, new string[0]).Data, Is.EqualTo(data));
+            Assert.That(new GameFolder(file, string.Empty, new string[0]).Data, Is.EqualTo(data));
         }
     }
 }

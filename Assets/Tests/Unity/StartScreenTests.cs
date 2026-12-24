@@ -25,8 +25,7 @@ namespace Overdue.Tests
             parent = new GameObject("StartScreenTests");
             folder = Path.Combine(Path.GetTempPath(), "overdue-start-" + Guid.NewGuid().ToString("N"));
             string install = MadeUpInstall.Create(folder);
-            gameFolder = new GameFolder(
-                Path.Combine(folder, "game-folder.txt"), new[] { GameInstall.COMMAND_LINE_SWITCH, install });
+            gameFolder = FolderWith(string.Empty, install);
         }
 
         [TearDown]
@@ -57,6 +56,18 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void AnotherVersionOfTheGameIsToldAndCanBeStarted()
+        {
+            GameFolder other = FolderWith(
+                "program one ../one.dll " + new string('0', 64), Path.Combine(folder, "install"));
+            StartScreen.Create(parent.transform, other, new Choices(), () => { }, () => { });
+
+            Assert.That(parent.GetComponentsInChildren<Text>().Select(text => text.text),
+                Has.Some.Contains("one.dll is of another version"));
+            Assert.That(Find("Start Game").interactable, Is.True);
+        }
+
+        [Test]
         public void ThereIsNoStartAsLongAsThereIsNothingToStart()
         {
             StartScreen.Create(parent.transform, gameFolder, new Choices(), () => { }, null);
@@ -76,6 +87,9 @@ namespace Overdue.Tests
 
             Assert.That((choices.HasSmoothPictures, choices.WaitsForScreen, kept), Is.EqualTo((true, false, 2)));
         }
+
+        private GameFolder FolderWith(string textPlaces, string install) => new GameFolder(
+            Path.Combine(folder, "game-folder.txt"), textPlaces, new[] { GameInstall.COMMAND_LINE_SWITCH, install });
 
         private Button Find(string name) => parent.GetComponentsInChildren<Button>().Single(one => one.name == name);
     }

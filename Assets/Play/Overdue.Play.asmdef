@@ -3,7 +3,11 @@
     "rootNamespace": "Overdue.Play",
     "references": [
         "Overdue.Basics",
-        "Overdue.Contracts"
+        "Overdue.Contracts",
+        "Overdue.Files",
+        "Overdue.Maps",
+        "Overdue.Pictures",
+        "Overdue.Settings"
     ],
     "autoReferenced": false,
     "noEngineReferences": true

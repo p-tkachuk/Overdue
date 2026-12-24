@@ -52,13 +52,34 @@ namespace Overdue.Files
             this.most = most;
             this.log = log;
             threads = new ReadingThreads<KeptThing<T>>($"Reading {typeof(T).Name}", ReadIfNotBegun);
+            ForReaders = new Untold(this);
         }
+
+        /// <summary>
+        /// The same things for one who reads a file on another thread and needs them for it. There waiting holds nobody
+        /// up, so no line tells of it.
+        /// </summary>
+        public IKept<T> ForReaders { get; }
 
         public bool IsReady => Volatile.Read(ref awaited) == 0;
 
         public T Get(string path)
         {
+            T thing = Find(path, out bool hadToWait);
+
+            // What failed has its line already.
+            if (hadToWait && thing != null)
+            {
+                log($"{path} had to be waited for: nobody asked for it ahead, or not early enough.");
+            }
+
+            return thing;
+        }
+
+        private T Find(string path, out bool hadToWait)
+        {
             KeptThing<T> thing = Ask(path);
+            hadToWait = false;
             if (thing.IsRead)
             {
                 return thing.Value;
@@ -84,12 +105,7 @@ namespace Overdue.Files
                 Read(thing);
             }
 
-            // What failed has its line already.
-            if (thing.Value != null)
-            {
-                log($"{path} had to be waited for: nobody asked for it ahead, or not early enough.");
-            }
-
+            hadToWait = true;
             return thing.Value;
         }
 
@@ -222,5 +238,21 @@ namespace Overdue.Files
 
         private static string InOneLine(string message) =>
             string.Join(" ", message.Split(LINE_BREAKS, StringSplitOptions.RemoveEmptyEntries));
+
+        private sealed class Untold : IKept<T>
+        {
+            private readonly Kept<T> kept;
+
+            public Untold(Kept<T> kept)
+            {
+                this.kept = kept;
+            }
+
+            public bool IsReady => kept.IsReady;
+
+            public T Get(string path) => kept.Find(path, out _);
+
+            public void Ahead(string path) => kept.Ahead(path);
+        }
     }
 }

@@ -23,6 +23,10 @@ namespace Overdue.Tools.StartMenu
 
         private const string FOUND = "Anachronox was found in this folder.";
         private const string TAKEN = "Anachronox is in this folder. The game is read from it.";
+        // With the names of the programs.
+        private const string DIFFERS =
+            "Anachronox is in this folder, but this copy's {0} is of another version than the one this program was made " +
+            "for. The game can be started; some of its texts and numbers may be wrong or missing.";
         private const string NOT_FOUND =
             "Anachronox was not found. Choose the folder where the game is installed with Browse, or write or paste " +
             "it (Ctrl+V) and press Check: the one holding anox.exe, or its anoxdata folder.";
@@ -70,7 +74,15 @@ namespace Overdue.Tools.StartMenu
 
             IsReady = folder.Data != null;
             field.SetTextWithoutNotify(folder.Data ?? string.Empty);
-            Say(IsReady ? FOUND : NOT_FOUND, TEXT_MUTED, IsReady ? CYAN : ERROR);
+            if (IsReady)
+            {
+                SayFound(FOUND);
+            }
+            else
+            {
+                Say(NOT_FOUND, TEXT_MUTED, ERROR);
+            }
+
             field.onValueChanged.AddListener(_ => TakeEdit());
         }
 
@@ -125,7 +137,15 @@ namespace Overdue.Tools.StartMenu
         private void TakeEdit()
         {
             IsReady = folder.Data != null && field.text == folder.Data;
-            Say(IsReady ? FOUND : UNCHECKED, TEXT_MUTED, IsReady ? CYAN : TEXT_FAINT);
+            if (IsReady)
+            {
+                SayFound(FOUND);
+            }
+            else
+            {
+                Say(UNCHECKED, TEXT_MUTED, TEXT_FAINT);
+            }
+
             checkedNow();
         }
 
@@ -141,9 +161,13 @@ namespace Overdue.Tools.StartMenu
             if (IsReady)
             {
                 field.SetTextWithoutNotify(folder.Data);
+                SayFound(TAKEN);
+            }
+            else
+            {
+                Say(reason, ERROR, ERROR);
             }
 
-            Say(reason ?? TAKEN, IsReady ? TEXT_MUTED : ERROR, IsReady ? CYAN : ERROR);
             checkedNow();
         }
 
@@ -155,6 +179,19 @@ namespace Overdue.Tools.StartMenu
             {
                 field.SetTextWithoutNotify(chosen);
                 Check();
+            }
+        }
+
+        private void SayFound(string text)
+        {
+            IReadOnlyList<string> differing = folder.Differing();
+            if (differing.Count == 0)
+            {
+                Say(text, TEXT_MUTED, CYAN);
+            }
+            else
+            {
+                Say(string.Format(DIFFERS, string.Join(", ", differing)), TEXT, ERROR);
             }
         }
 

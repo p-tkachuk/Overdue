@@ -38,6 +38,17 @@ namespace Overdue.Tests
         // ---- Getting
 
         [Test]
+        public void OneWhoReadsGetsTheSameThingsAndNoLineTellsOfIt()
+        {
+            string thing = kept.ForReaders.Get("pictures/a");
+
+            Assert.That(thing, Is.Not.Null);
+            Assert.That(log, Is.Empty);
+            Assert.That(kept.Get("pictures/a"), Is.SameAs(thing));
+            Assert.That(log, Is.Empty);
+        }
+
+        [Test]
         public void AThingIsReadOnce()
         {
             string first = kept.Get("a");

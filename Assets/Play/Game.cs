@@ -17,15 +17,18 @@ namespace Overdue.Play
         // How long Unity's side may work on a level in one frame, so that the picture of the wait still moves.
         private const float PREPARE_MILLISECONDS = 8f;
 
+        private readonly Parts parts;
         private readonly ILevelView view;
 
         // The level on its way; null when none is.
         private Task<Level> loading;
 
         /// <param name="view">Null as long as nothing draws a level.</param>
-        public Game(ILevelView view)
+        public Game(Parts parts, ILevelView view)
         {
+            this.parts = parts;
             this.view = view;
+            WeatherLines.Add(parts.ConsoleCommands, parts.Weathers, () => Level);
         }
 
         public Clock Clock { get; } = new Clock();
@@ -49,6 +52,11 @@ namespace Overdue.Play
             Story = story;
         }
 
+        /// <summary>
+        /// Leaves the level and goes to a map as nobody has been in it yet. It is there some frames later.
+        /// </summary>
+        public void EnterMap(string mapName) => Enter(() => LevelMaker.Make(parts, mapName));
+
         /// <summary>Leaves the level and goes to another, which is there some frames later.</summary>
         /// <param name="make">
         /// Makes the level's record, on another thread. Nothing else runs meanwhile, so it can read the story.
@@ -71,6 +79,7 @@ namespace Overdue.Play
             loading = null;
             Holds.Clear();
             view?.Drop();
+            parts.EndLevel();
         }
 
         /// <summary>One frame.</summary>
@@ -83,7 +92,8 @@ namespace Overdue.Play
                 return;
             }
 
-            // The keys go here to the one who has them, and the console runs its lines.
+            // The keys go here to the one who has them.
+            parts.Console.Run();
             if (Level == null)
             {
                 return;
@@ -95,6 +105,11 @@ namespace Overdue.Play
             }
 
             // What goes by frames follows here: dialog, leader, battle, the choice of the view, animations, effects.
+            if (Level.Weather != null)
+            {
+                parts.Weathers.Advance(Level.Weather, Clock.Seconds);
+            }
+
             view?.Show(Shown, Clock.Share);
         }
 
@@ -121,11 +136,13 @@ namespace Overdue.Play
             }
 
             Level made = loading.Result;
-            if (view == null || view.Prepare(made, PREPARE_MILLISECONDS))
+            if (parts.IsReady && (view == null || view.Prepare(made, PREPARE_MILLISECONDS)))
             {
                 loading = null;
                 Level = made;
-                // The parts enter the level here, in the order of the design's table.
+                // What the level before has left for the console is done before the parts enter this one, which they do
+                // here, in the order of the design's table.
+                parts.Console.Run();
             }
         }
     }

@@ -19,15 +19,20 @@ namespace Overdue.Tests
         private static readonly IReadOnlyDictionary<string, string> NO_WORDS = new Dictionary<string, string>();
 
         private ViewNotes view;
+        private Parts parts;
         private Game game;
 
         [SetUp]
         public void MakeGame()
         {
             view = new ViewNotes();
-            game = new Game(view);
+            parts = MadeUpParts.Of(new MadeUpFiles(), _ => { });
+            game = new Game(parts, view);
             game.Begin(new Story());
         }
+
+        [TearDown]
+        public void LetGo() => parts.Dispose();
 
         [Test]
         public void WithoutALevelTheFramesRunAndNothingIsShown()

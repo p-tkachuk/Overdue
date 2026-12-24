@@ -1,0 +1,68 @@
+using System;
+using Overdue.Asking;
+using Overdue.Files;
+using Overdue.Maps;
+using Overdue.Pictures;
+using Overdue.Settings;
+
+namespace Overdue.Play
+{
+    /// <summary>
+    /// The parts of the game, made to read one installed copy. They live as long as it is played from, and keep nothing
+    /// that belongs to a story or a level.
+    /// </summary>
+    public sealed class Parts : IDisposable
+    {
+        // A map's pictures take up to some 12 MB, so those of several levels stay.
+        private const long PICTURES_KEPT = 64L << 20;
+
+        private readonly Kept<Picture> pictures;
+
+        /// <param name="ownFolder">Where the program writes settings and saves. It need not be there yet.</param>
+        /// <param name="log">Takes a line for the log, on any thread.</param>
+        public Parts(IGameFiles files, IGameTexts texts, string ownFolder, Action<string> log)
+        {
+            Files = files;
+            Texts = texts;
+            PictureFiles = new PictureFiles(files, texts);
+            pictures = new Kept<Picture>(PictureFiles.Read, picture => picture.Size, PICTURES_KEPT, log);
+            Maps = new MapFiles(files, texts, pictures.ForReaders);
+            Weathers = new Weathers();
+            ConsoleCommands = new Commands(log);
+            var settings = new SettingsSystem(files, texts, ConsoleCommands, ownFolder, log);
+            Settings = settings.Settings;
+            Keys = settings.Keys;
+            Console = settings.Console;
+        }
+
+        public IGameFiles Files { get; }
+
+        public IGameTexts Texts { get; }
+
+        public IPictures PictureFiles { get; }
+
+        /// <summary>The pictures as they are drawn, kept from level to level.</summary>
+        public IKept<Picture> Pictures => pictures;
+
+        public IMaps Maps { get; }
+
+        public IWeathers Weathers { get; }
+
+        /// <summary>What lines of the console can call.</summary>
+        public ICommands ConsoleCommands { get; }
+
+        public ISettings Settings { get; }
+
+        public IKeys Keys { get; }
+
+        public IConsole Console { get; }
+
+        /// <summary>Whether all that was asked for ahead has been read.</summary>
+        internal bool IsReady => pictures.IsReady;
+
+        public void Dispose() => pictures.Dispose();
+
+        /// <summary>Lets go of what is too much, when a level has been left and before the next one is made.</summary>
+        internal void EndLevel() => pictures.EndLevel();
+    }
+}

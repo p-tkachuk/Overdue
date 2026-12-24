@@ -5,17 +5,17 @@ using Overdue.Maps;
 namespace Overdue.Play
 {
     /// <summary>
-    /// Makes the record of a level that nobody has been in, on another thread. So far it holds the map and its weather
-    /// and none of the things in it: those come with the part Levels.
+    /// Makes the record of a level as it stands when somebody enters it, on another thread, and has the pictures read
+    /// that it shows. Those of its models are asked for by whoever draws them.
     /// </summary>
-    internal static class LevelMaker
+    internal static class Entering
     {
         /// <exception cref="InvalidDataException">The map cannot be read.</exception>
         /// <exception cref="FileNotFoundException">There is no such map.</exception>
-        public static Level Make(Parts parts, string mapName)
+        public static Level Make(Parts parts, string mapName, Arrival arrival)
         {
             IMap map = parts.Maps.Read(mapName) ?? throw new FileNotFoundException($"There is no map \"{mapName}\".");
-            var level = new Level(map) { Weather = parts.Weathers.Of(map) };
+            Level level = parts.Levels.Enter(map, arrival);
             AskAhead(parts, level);
             return level;
         }

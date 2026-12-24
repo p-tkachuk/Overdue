@@ -8,6 +8,7 @@ using System.Threading;
 using NUnit.Framework;
 using Overdue.Maps;
 using Overdue.Play;
+using Overdue.Stories;
 
 namespace Overdue.Tests
 {
@@ -35,7 +36,8 @@ namespace Overdue.Tests
 
             var map = new MadeUpMap
             {
-                Things = "{ \"classname\" \"worldspawn\" \"sky\" \"dusk\" \"fog\" \"0.5 1 0 0\" }",
+                Things = "{ \"classname\" \"worldspawn\" \"sky\" \"dusk\" \"fog\" \"0.5 1 0 0\" }"
+                    + "{ \"classname\" \"path_corner\" \"origin\" \"8 16 24\" }",
                 Light = new byte[75],
             };
             map.AddFace(map.AddFinish("wall"), MadeUpMap.Floor(0, 0, 64, 64), new byte[] { 0 }, 0);
@@ -59,6 +61,29 @@ namespace Overdue.Tests
             Assert.That(game.Level.Map.Faces.Single().Surface.Pictures.Single(), Is.EqualTo(WALL).IgnoreCase);
             Assert.That(parts.Pictures.Get(WALL), Is.Not.Null);
             Assert.That(log, Is.Empty, "Nobody had to wait for a picture of the level.");
+        }
+
+        [Test]
+        public void WhatTheMapWritesIsInTheLevelAndCanBeBumpedInto()
+        {
+            game.EnterMap("room");
+            FinishLoading();
+
+            Assert.That(game.Level.Entities.Last().Place, Is.EqualTo(new Vector3(8, 16, 24)));
+            Assert.That(game.Level.Space, Is.Not.Null);
+            Assert.That(game.Level.Leader, Is.Null, "It is only looked at.");
+        }
+
+        [Test]
+        public void WhatIsGoneInTheStoryDoesNotComeBack()
+        {
+            var story = new Story();
+            story.Gone.All.Add(new GoneThings(Gone.NumberOf("room"), new Vector3(8, 16, 24)));
+            game.Begin(story);
+            game.EnterMap("room");
+            FinishLoading();
+
+            Assert.That(game.Level.Entities.Select(entity => entity.Number), Is.EqualTo(new[] { 0 }));
         }
 
         [Test]

@@ -19,17 +19,24 @@ namespace Overdue.Levels
         // One bit for each driver that has taken it.
         private int takenBy;
 
-        internal Entity(Level level, int number, IReadOnlyDictionary<string, string> words)
+        internal Entity(Level level, int number, IReadOnlyDictionary<string, string> words, EntityKind kind)
         {
             this.level = level;
             Number = number;
             Words = words;
+            Kind = kind;
         }
 
         /// <summary>Its number, by which saves and dialogs know it.</summary>
         public int Number { get; }
 
-        /// <summary>What the map writes about it.</summary>
+        /// <summary>
+        /// What the game's table says of its class; null for one that the table does not have, such as a door. It
+        /// becomes another one when another member of the party takes the lead.
+        /// </summary>
+        public EntityKind Kind { get; set; }
+
+        /// <summary>What the map writes about it, by keys in any case, and what its kind adds to that.</summary>
         public IReadOnlyDictionary<string, string> Words { get; }
 
         public Vector3 Place { get; private set; }

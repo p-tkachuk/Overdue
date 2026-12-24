@@ -1,7 +1,9 @@
 using System;
 using Overdue.Asking;
 using Overdue.Chance;
+using Overdue.Collision;
 using Overdue.Files;
+using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Models;
 using Overdue.Pictures;
@@ -37,6 +39,8 @@ namespace Overdue.Play
             ModelFiles = new ModelFiles(files, texts, pictures.ForReaders);
             models = new Kept<IModel>(ModelFiles.Read, model => model.Size, MODELS_KEPT, log);
             ModelLights = new ModelLights();
+            Kinds = new KindTable(files);
+            Levels = new LevelMaker(Kinds, ModelLights, Weathers, new Spaces());
             ConsoleCommands = new Commands(log);
             var settings = new SettingsSystem(files, texts, ConsoleCommands, ownFolder, log);
             Settings = settings.Settings;
@@ -66,6 +70,12 @@ namespace Overdue.Play
         public IKept<IModel> Models => models;
 
         public IModelLights ModelLights { get; }
+
+        /// <summary>The game's table of who and what can be in a level.</summary>
+        public IKinds Kinds { get; }
+
+        /// <summary>Makes what is in a level.</summary>
+        public ILevels Levels { get; }
 
         /// <summary>What lines of the console can call.</summary>
         public ICommands ConsoleCommands { get; }

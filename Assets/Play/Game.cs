@@ -56,9 +56,14 @@ namespace Overdue.Play
         }
 
         /// <summary>
-        /// Leaves the level and goes to a map as nobody has been in it yet. It is there some frames later.
+        /// Leaves the level and goes to a map as nobody has been in it yet, but for what is gone from it in the story.
+        /// It is there some frames later. Nobody leads the party in it yet: that comes with the part Leader.
         /// </summary>
-        public void EnterMap(string mapName) => Enter(() => LevelMaker.Make(parts, mapName));
+        public void EnterMap(string mapName)
+        {
+            var arrival = new Arrival { Gone = Story?.Gone };
+            Enter(() => Entering.Make(parts, mapName, arrival));
+        }
 
         /// <summary>Leaves the level and goes to another, which is there some frames later.</summary>
         /// <param name="make">

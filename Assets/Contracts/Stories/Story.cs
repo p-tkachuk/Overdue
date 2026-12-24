@@ -22,6 +22,9 @@ namespace Overdue.Stories
         /// <summary>The shops that dialogs have made and that nobody has left yet.</summary>
         public ShopStock Shops { get; } = new ShopStock();
 
+        /// <summary>What does not come back when its map is entered again.</summary>
+        public Gone Gone { get; } = new Gone();
+
         /// <summary>The battles that have been fought and do not start again, in their order.</summary>
         public IList<FoughtBattle> Fought { get; } = new List<FoughtBattle>();
 

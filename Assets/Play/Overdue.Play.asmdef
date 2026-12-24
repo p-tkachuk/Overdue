@@ -3,8 +3,10 @@
     "rootNamespace": "Overdue.Play",
     "references": [
         "Overdue.Basics",
+        "Overdue.Collision",
         "Overdue.Contracts",
         "Overdue.Files",
+        "Overdue.Levels",
         "Overdue.Maps",
         "Overdue.Models",
         "Overdue.Pictures",

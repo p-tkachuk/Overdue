@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Overdue.Collision;
 using Overdue.Maps;
+using Overdue.Models;
 
 namespace Overdue.Levels
 {
@@ -34,6 +36,12 @@ namespace Overdue.Levels
         /// <summary>How the map's lights stand.</summary>
         public Lights Lights { get; } = new Lights();
 
+        /// <summary>
+        /// The lamp of the world, which shines on those whose kind has it (<see cref="EntityKind.HasLamp"/>). Whoever
+        /// puts another one here puts it into their <see cref="Look.Lighting"/> too.
+        /// </summary>
+        public Lamp Lamp { get; set; }
+
         /// <summary>The sky and the fog.</summary>
         public Weather Weather { get; set; }
 
@@ -42,6 +50,9 @@ namespace Overdue.Levels
         /// behind a shut one is not seen.
         /// </summary>
         public ISet<int> OpenPassages { get; } = new HashSet<int>();
+
+        /// <summary>What there is to bump into in it; null until the level is entered.</summary>
+        public ISpace Space { get; set; }
 
         /// <summary>The one the player walks; null while there is none.</summary>
         /// <exception cref="ArgumentException">It is not in this level.</exception>
@@ -66,16 +77,18 @@ namespace Overdue.Levels
         public Entity Find(int number) => entities.Find(number);
 
         /// <summary>Takes in something made while the level runs, and gives it the next number.</summary>
-        public Entity Add(IReadOnlyDictionary<string, string> words) => Add(entities.NextNumber, words);
+        /// <param name="kind">Null for one that the game's table does not have.</param>
+        public Entity Add(IReadOnlyDictionary<string, string> words, EntityKind kind = null) =>
+            Add(entities.NextNumber, words, kind);
 
         /// <summary>
         /// Takes in something that has its number already, as whoever makes the level does. The numbers go up from one
         /// to the next, and some may be left out.
         /// </summary>
         /// <exception cref="ArgumentException">The number is not above all that were given before.</exception>
-        public Entity Add(int number, IReadOnlyDictionary<string, string> words)
+        public Entity Add(int number, IReadOnlyDictionary<string, string> words, EntityKind kind = null)
         {
-            var entity = new Entity(this, number, words);
+            var entity = new Entity(this, number, words, kind);
             entities.Add(entity);
             return entity;
         }

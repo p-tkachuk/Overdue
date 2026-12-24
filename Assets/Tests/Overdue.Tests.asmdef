@@ -10,7 +10,8 @@
         "Overdue.Parties",
         "Overdue.Pictures",
         "Overdue.Play",
-        "Overdue.Settings"
+        "Overdue.Settings",
+        "Overdue.Shops"
     ],
     "includePlatforms": [
         "Editor"

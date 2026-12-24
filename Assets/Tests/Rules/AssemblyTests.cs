@@ -26,7 +26,10 @@ namespace Overdue.Tests
 
         // The contracts of single parts, in the order of the design's table of parts. Each may name those before it.
         // Whoever puts in a part writes its contract's namespace here.
-        private static readonly string[] OF_PARTS = { "Overdue.Pictures", "Overdue.Cutscenes", "Overdue.Parties" };
+        private static readonly string[] OF_PARTS =
+        {
+            "Overdue.Pictures", "Overdue.Cutscenes", "Overdue.Parties", "Overdue.Shops",
+        };
 
         [Test]
         public void NobodyRefersToWhatItMayNotKnow()

@@ -62,6 +62,20 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void ALevelWaitsForTheModelsThatWereAskedForAhead()
+        {
+            files.All["models/crate.md2"] = MadeUpModel.Triangle(
+                new MadeUpFrame("stand_1", (0, 0, 0), (1, 0, 0), (0, 1, 0))).ToFile();
+            files.All["models/coat.bmp"] = MadeUpPictures.Bmp(1, 1, null, 10, 20, 30);
+            game.EnterMap("room");
+            parts.Models.Ahead("models/crate.md2");
+            FinishLoading();
+
+            Assert.That(parts.Models.Get("models/crate.md2"), Is.Not.Null);
+            Assert.That(log, Is.Empty);
+        }
+
+        [Test]
         public void LinesOfTheConsoleChangeItsSkyAndItsFog()
         {
             game.EnterMap("room");

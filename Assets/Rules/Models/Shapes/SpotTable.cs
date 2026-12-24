@@ -1,0 +1,64 @@
+using System;
+using System.Buffers.Binary;
+using System.Globalization;
+using Overdue.Basics;
+
+namespace Overdue.Models
+{
+    /// <summary>The names of the spots on a model. A spot's number is that of a triangle.</summary>
+    internal sealed class SpotTable
+    {
+        private const int NAME = 8;
+        private const char NUMBER_MARK = '#';
+
+        private readonly string[] names;
+        private readonly int[] numbers;
+        private readonly int triangleCount;
+
+        private SpotTable(string[] names, int[] numbers, int triangleCount)
+        {
+            this.names = names;
+            this.numbers = numbers;
+            this.triangleCount = triangleCount;
+        }
+
+        public static SpotTable Read(byte[] file, ModelHeader header)
+        {
+            var names = new string[header.SpotCount];
+            var numbers = new int[header.SpotCount];
+            for (int index = 0; index < names.Length; index++)
+            {
+                int at = header.Spots + index * ModelHeader.SPOT;
+                names[index] = GameText.ReadFixed(file, at, NAME);
+                numbers[index] = BinaryPrimitives.ReadInt32LittleEndian(file.AsSpan(at + NAME));
+                FormatGuard.Require(numbers[index] >= 0 && numbers[index] < header.TriangleCount,
+                    $"A spot is on the triangle {numbers[index]} of {header.TriangleCount}.");
+            }
+
+            return new SpotTable(names, numbers, header.TriangleCount);
+        }
+
+        /// <param name="name">A name in any case, or the mark and a triangle's number.</param>
+        public bool TryFind(string name, out int spot)
+        {
+            spot = 0;
+            if (string.IsNullOrEmpty(name))
+            {
+                return false;
+            }
+
+            if (name[0] == NUMBER_MARK && int.TryParse(
+                name.AsSpan(1), NumberStyles.None, CultureInfo.InvariantCulture, out int number))
+            {
+                spot = number < triangleCount ? number : 0;
+                return number < triangleCount;
+            }
+
+            // The file has no room for more letters, so those behind them do not count.
+            int index = Array.FindIndex(
+                names, one => string.Compare(one, 0, name, 0, NAME, StringComparison.OrdinalIgnoreCase) == 0);
+            spot = index < 0 ? 0 : numbers[index];
+            return index >= 0;
+        }
+    }
+}

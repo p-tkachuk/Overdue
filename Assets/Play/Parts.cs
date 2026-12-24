@@ -2,6 +2,7 @@ using System;
 using Overdue.Asking;
 using Overdue.Files;
 using Overdue.Maps;
+using Overdue.Models;
 using Overdue.Pictures;
 using Overdue.Settings;
 
@@ -16,7 +17,11 @@ namespace Overdue.Play
         // A map's pictures take up to some 12 MB, so those of several levels stay.
         private const long PICTURES_KEPT = 64L << 20;
 
+        // All model files together have 325 MB, and the largest has 3.4.
+        private const long MODELS_KEPT = 64L << 20;
+
         private readonly Kept<Picture> pictures;
+        private readonly Kept<IModel> models;
 
         /// <param name="ownFolder">Where the program writes settings and saves. It need not be there yet.</param>
         /// <param name="log">Takes a line for the log, on any thread.</param>
@@ -28,6 +33,9 @@ namespace Overdue.Play
             pictures = new Kept<Picture>(PictureFiles.Read, picture => picture.Size, PICTURES_KEPT, log);
             Maps = new MapFiles(files, texts, pictures.ForReaders);
             Weathers = new Weathers();
+            ModelFiles = new ModelFiles(files, texts, pictures.ForReaders);
+            models = new Kept<IModel>(ModelFiles.Read, model => model.Size, MODELS_KEPT, log);
+            ModelLights = new ModelLights();
             ConsoleCommands = new Commands(log);
             var settings = new SettingsSystem(files, texts, ConsoleCommands, ownFolder, log);
             Settings = settings.Settings;
@@ -48,6 +56,13 @@ namespace Overdue.Play
 
         public IWeathers Weathers { get; }
 
+        public IModels ModelFiles { get; }
+
+        /// <summary>The models by their files' paths, kept from level to level.</summary>
+        public IKept<IModel> Models => models;
+
+        public IModelLights ModelLights { get; }
+
         /// <summary>What lines of the console can call.</summary>
         public ICommands ConsoleCommands { get; }
 
@@ -58,11 +73,20 @@ namespace Overdue.Play
         public IConsole Console { get; }
 
         /// <summary>Whether all that was asked for ahead has been read.</summary>
-        internal bool IsReady => pictures.IsReady;
+        internal bool IsReady => pictures.IsReady && models.IsReady;
 
-        public void Dispose() => pictures.Dispose();
+        public void Dispose()
+        {
+            // The threads that read models ask for pictures.
+            models.Dispose();
+            pictures.Dispose();
+        }
 
         /// <summary>Lets go of what is too much, when a level has been left and before the next one is made.</summary>
-        internal void EndLevel() => pictures.EndLevel();
+        internal void EndLevel()
+        {
+            models.EndLevel();
+            pictures.EndLevel();
+        }
     }
 }

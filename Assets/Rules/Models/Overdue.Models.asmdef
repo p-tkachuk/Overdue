@@ -1,0 +1,10 @@
+{
+    "name": "Overdue.Models",
+    "rootNamespace": "Overdue.Models",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

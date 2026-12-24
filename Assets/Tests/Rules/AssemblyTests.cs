@@ -28,7 +28,7 @@ namespace Overdue.Tests
         // Whoever puts in a part writes its contract's namespace here.
         private static readonly string[] OF_PARTS =
         {
-            "Overdue.Pictures", "Overdue.Cutscenes", "Overdue.Parties", "Overdue.Shops",
+            "Overdue.Pictures", "Overdue.Cutscenes", "Overdue.Models", "Overdue.Parties", "Overdue.Shops",
         };
 
         [Test]

@@ -6,6 +6,7 @@
         "Overdue.Contracts",
         "Overdue.Files",
         "Overdue.Maps",
+        "Overdue.Models",
         "Overdue.Pictures",
         "Overdue.Settings"
     ],

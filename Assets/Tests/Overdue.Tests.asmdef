@@ -6,6 +6,7 @@
         "Overdue.Contracts",
         "Overdue.Cutscenes",
         "Overdue.Files",
+        "Overdue.Pictures",
         "Overdue.Play"
     ],
     "includePlatforms": [

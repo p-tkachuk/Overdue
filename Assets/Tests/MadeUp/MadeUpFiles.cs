@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Overdue.Files;
 
 namespace Overdue.Tests
@@ -17,21 +18,28 @@ namespace Overdue.Tests
 
         public bool TryFind(string path, out string place) => throw new NotSupportedException();
 
-        public IReadOnlyList<string> List(string folder, string ending) => throw new NotSupportedException();
+        public IReadOnlyList<string> List(string folder, string ending) => All.Keys
+            .Where(path => path.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase)
+                && path.EndsWith(ending, StringComparison.OrdinalIgnoreCase)
+                && path.IndexOf('/', folder.Length + 1) < 0)
+            .OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToList();
 
         public IReadOnlyList<string> Folders(string folder) => throw new NotSupportedException();
     }
 
-    /// <summary>Tables by their names; no texts.</summary>
+    /// <summary>Tables and texts by their names. A text here has no places for values.</summary>
     internal sealed class MadeUpTables : IGameTexts
     {
         public Dictionary<string, byte[]> All { get; } = new Dictionary<string, byte[]>();
 
+        public Dictionary<string, string> Texts { get; } = new Dictionary<string, string>();
+
         public IReadOnlyList<string> Differing => Array.Empty<string>();
 
-        public string Text(string name, params object[] values) => "#" + name;
+        public string Text(string name, params object[] values) =>
+            Texts.TryGetValue(name, out string text) ? text : "#" + name;
 
-        public bool HasText(string name) => false;
+        public bool HasText(string name) => Texts.ContainsKey(name);
 
         public byte[] Table(string name) => All.TryGetValue(name, out byte[] table) ? table : Array.Empty<byte>();
     }

@@ -21,7 +21,7 @@ namespace Overdue.Tests
         private static readonly string[] SHARED =
         {
             "Overdue.Files", "Overdue.Levels", "Overdue.Stories", "Overdue.Saves", "Overdue.Timing", "Overdue.Holding",
-            "Overdue.Showing", "Overdue.Asking", "Overdue.Settings", "Overdue.Chance",
+            "Overdue.Showing", "Overdue.Asking", "Overdue.Settings", "Overdue.Chance", "Overdue.Maps",
         };
 
         // The contracts of single parts, in the order of the design's table of parts. Each may name those before it.

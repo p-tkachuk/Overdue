@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Threading;
 using Overdue.Basics;
 
 namespace Overdue.Files
@@ -29,7 +27,7 @@ namespace Overdue.Files
         {
             using var stream = File.OpenRead(archivePath);
             FormatGuard.Require(stream.Length >= HEADER_SIZE, $"{archivePath} is too short to be an archive.");
-            byte[] header = ReadBlock(stream, 0, HEADER_SIZE);
+            byte[] header = ArchiveData.ReadBlock(stream, 0, HEADER_SIZE);
             FormatGuard.Require(GameText.ReadFixed(header, 0, MAGIC.Length) == MAGIC, $"{archivePath} is not an ADAT archive.");
             int directoryOffset = BitConverter.ToInt32(header, 4);
             int directoryLength = BitConverter.ToInt32(header, 8);
@@ -38,7 +36,7 @@ namespace Overdue.Files
             FormatGuard.Require(directoryLength % ENTRY_SIZE == 0, $"{archivePath} has a malformed directory.");
             FormatGuard.RequireRange(stream.Length, directoryOffset, directoryLength, "Archive directory");
 
-            byte[] directory = ReadBlock(stream, directoryOffset, directoryLength);
+            byte[] directory = ArchiveData.ReadBlock(stream, directoryOffset, directoryLength);
             return new AdatArchive(archivePath, ParseDirectory(directory, stream.Length));
         }
 
@@ -54,33 +52,9 @@ namespace Overdue.Files
             }
 
             using var stream = File.OpenRead(archivePath);
-            byte[] stored = ReadBlock(stream, entry.Offset, entry.StoredSize);
-            data = entry.IsCompressed ? ZlibInflater.Inflate(stored, entry.Size) : stored;
+            byte[] stored = ArchiveData.ReadBlock(stream, entry.Offset, entry.StoredSize);
+            data = entry.IsCompressed ? Inflater.InflateZlib(stored, entry.Size) : stored;
             return true;
-        }
-
-        /// <summary>
-        /// Reads the entries that <paramref name="wanted"/> picks, in the order they lie in the file, through one
-        /// open stream, and hands each over unpacked. Stops early when <paramref name="stop"/> is cancelled. O(size of
-        /// the entries read).
-        /// </summary>
-        public void ReadEach(Func<string, bool> wanted, Action<string, byte[]> take, CancellationToken stop)
-        {
-            using var stream = File.OpenRead(archivePath);
-            foreach (KeyValuePair<string, Entry> named in entries.OrderBy(pair => pair.Value.Offset))
-            {
-                if (stop.IsCancellationRequested)
-                {
-                    return;
-                }
-
-                if (wanted(named.Key))
-                {
-                    Entry entry = named.Value;
-                    byte[] stored = ReadBlock(stream, entry.Offset, entry.StoredSize);
-                    take(named.Key, entry.IsCompressed ? ZlibInflater.Inflate(stored, entry.Size) : stored);
-                }
-            }
         }
 
         private static Dictionary<string, Entry> ParseDirectory(byte[] directory, long archiveLength)
@@ -99,14 +73,6 @@ namespace Overdue.Files
             }
 
             return parsed;
-        }
-
-        private static byte[] ReadBlock(Stream stream, long offset, int length)
-        {
-            var block = new byte[length];
-            stream.Seek(offset, SeekOrigin.Begin);
-            FormatGuard.Require(ArchiveData.Fill(stream, block) == length, "Archive ended unexpectedly.");
-            return block;
         }
 
         private readonly struct Entry

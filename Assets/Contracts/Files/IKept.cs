@@ -2,7 +2,8 @@ namespace Overdue.Files
 {
     /// <summary>
     /// Things decoded from files, such as pictures, models and sounds, kept from level to level up to a number of
-    /// bytes. The part that reads a kind of file gives the reading; the keeping is the same for all. Kept by the part
+    /// bytes. The part that reads a kind of file gives the reading; the keeping is the same for all. It is for files
+    /// that stay as they are, and not for what the program writes, such as the pictures of saves. Kept by the part
     /// Files; asked by the parts that need the things, and ahead by Play as a level is entered.
     /// </summary>
     public interface IKept<T> where T : class

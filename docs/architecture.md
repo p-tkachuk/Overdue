@@ -55,8 +55,8 @@ Basics  <-  Contracts  <-  Rules/<Part>   <-  Play  <-  App  <-  Tools
 - **Names:** a part and its namespace are called by a plural or by what is done (`Overdue.Cutscenes`,
   `Overdue.Holding`), and no class bears the name of a part. Otherwise C# takes the class's name for the namespace,
   everywhere below `Overdue`.
-- **`Basics`** has what every reader of the game's files needs: reading bytes with checked bounds, numbers and words
-  as the game's texts write them, directions and boxes in map space. It knows nothing of the game.
+- **`Basics`** has what every reader of the game's files needs: reading bytes with checked bounds, unpacking, numbers
+  and words as the game's texts write them, directions and boxes in map space. It knows nothing of the game.
 
 What we leave out on purpose: no container that puts parts together (`Play` does it with `new`, in one place), no bus of
 events (who calls whom has to be readable), no scripting objects or prefabs that hold rules.
@@ -124,8 +124,14 @@ namespace Overdue.Files
         /// <returns>Whether there is such a file.</returns>
         bool TryRead(string path, out byte[] file);
 
+        /// <summary>Where a file lies on the disk; false for one that is in an archive or not there.</summary>
+        bool TryFind(string path, out string place);
+
         /// <summary>The paths of a folder's files that end like this, sorted.</summary>
         IReadOnlyList<string> List(string folder, string ending);
+
+        /// <summary>The paths of the folders right in a folder, sorted.</summary>
+        IReadOnlyList<string> Folders(string folder);
     }
 
     /// <summary>
@@ -135,8 +141,16 @@ namespace Overdue.Files
     /// </summary>
     public interface IGameTexts
     {
-        /// <summary>A text; a mark with the name in it when the copy does not have it.</summary>
-        string Text(string name);
+        /// <summary>The programs of the copy that are not of the version the list is for.</summary>
+        IReadOnlyList<string> Differing { get; }
+
+        /// <summary>
+        /// A text with these values in its places; a mark with the name in it when the copy does not have it.
+        /// </summary>
+        string Text(string name, params object[] values);
+
+        /// <summary>Whether the copy has a text, for those that one can do without.</summary>
+        bool HasText(string name);
 
         /// <summary>A table as bytes; empty when the copy does not have it.</summary>
         byte[] Table(string name);

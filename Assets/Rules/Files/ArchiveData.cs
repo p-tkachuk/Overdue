@@ -11,17 +11,14 @@ namespace Overdue.Files
         public static void RequirePlausibleSize(string entryName, long size) =>
             FormatGuard.Require(size >= 0 && size <= MAX_ENTRY_SIZE, $"Entry {entryName} has implausible size {size}.");
 
-        /// <summary>Reads until the buffer is full or the stream ends, and returns the number of bytes read.</summary>
-        public static int Fill(Stream stream, byte[] buffer)
+        /// <summary>Reads a stretch of an archive.</summary>
+        /// <exception cref="InvalidDataException">The archive ends before it.</exception>
+        public static byte[] ReadBlock(Stream stream, long offset, int length)
         {
-            int total = 0;
-            int read;
-            while (total < buffer.Length && (read = stream.Read(buffer, total, buffer.Length - total)) > 0)
-            {
-                total += read;
-            }
-
-            return total;
+            var block = new byte[length];
+            stream.Seek(offset, SeekOrigin.Begin);
+            FormatGuard.Require(Streams.Fill(stream, block) == length, "Archive ended unexpectedly.");
+            return block;
         }
     }
 }

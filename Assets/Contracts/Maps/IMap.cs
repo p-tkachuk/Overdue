@@ -37,6 +37,12 @@ namespace Overdue.Maps
         /// <summary>The lightmaps of the faces, for one who draws them. They are new each time.</summary>
         ILightmaps Light();
 
+        /// <summary>The bodies that are fog, which are drawn after everything else.</summary>
+        IReadOnlyList<FogBody> Fogs { get; }
+
+        /// <summary>What can be seen from where, for one who draws the map. It is new each time.</summary>
+        ISight Sight();
+
         /// <summary>The light on what stands somewhere, as red, green and blue from 0 to 1.</summary>
         Vector3 LightAt(Vector3 place, Lights lights);
     }

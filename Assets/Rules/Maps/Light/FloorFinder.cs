@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Numerics;
-using Overdue.Basics;
 
 namespace Overdue.Maps
 {
@@ -21,11 +19,10 @@ namespace Overdue.Maps
         private readonly int depth;
 
         /// <param name="lights">The samples of each face of the file.</param>
-        /// <exception cref="InvalidDataException">The map's tree is none.</exception>
-        public FloorFinder(MapFile map, IReadOnlyList<FaceLight> lights)
+        public FloorFinder(MapFile map, SpaceTree tree, IReadOnlyList<FaceLight> lights)
         {
             this.map = map;
-            depth = MeasureDepth(map.Nodes);
+            depth = tree.Depth;
             floors = new FaceLight[map.Faces.Length];
             FileBody world = map.Bodies[0];
             for (int number = world.FirstFace; number < world.FirstFace + world.FaceCount; number++)
@@ -113,28 +110,6 @@ namespace Overdue.Maps
             floor = null;
             sample = 0;
             return false;
-        }
-
-        private static int MeasureDepth(FileNode[] nodes)
-        {
-            int deepest = 0;
-            var isReached = new bool[nodes.Length];
-            var ahead = new Stack<(int Node, int Depth)>();
-            ahead.Push((nodes.Length > 0 ? 0 : -1, 1));
-            while (ahead.Count > 0)
-            {
-                (int node, int nodeDepth) = ahead.Pop();
-                if (node >= 0)
-                {
-                    FormatGuard.Require(!isReached[node], "The map's tree leads round in a circle.");
-                    isReached[node] = true;
-                    deepest = Math.Max(deepest, nodeDepth);
-                    ahead.Push((nodes[node].Front, nodeDepth + 1));
-                    ahead.Push((nodes[node].Back, nodeDepth + 1));
-                }
-            }
-
-            return deepest;
         }
 
         // A node whose plane the line crosses, and how far the line goes on behind it.

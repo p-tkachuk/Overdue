@@ -32,6 +32,9 @@ namespace Overdue.Tests
         /// <summary>Where the plane of a face looks to, for those whose plane does not fit their outline.</summary>
         public Dictionary<int, Vector3> Fronts { get; } = new Dictionary<int, Vector3>();
 
+        /// <summary>How the space is divided, for tests of what can be seen; null for one that is not.</summary>
+        public MadeUpSpace Space { get; set; }
+
         /// <summary>
         /// Adds a finish. If nothing else is said, a pixel is a unit, across goes to +X and down to -Y.
         /// </summary>
@@ -189,6 +192,7 @@ namespace Overdue.Tests
                 }
             });
             tables[17] = new byte[8];
+            Space?.WriteTo(tables, planes.Count);
             return Join(tables);
         }
 
@@ -210,7 +214,7 @@ namespace Overdue.Tests
             }
         });
 
-        private static void Write(BinaryWriter writer, Vector3 point)
+        internal static void Write(BinaryWriter writer, Vector3 point)
         {
             writer.Write(point.X);
             writer.Write(point.Y);
@@ -223,7 +227,7 @@ namespace Overdue.Tests
             writer.Write(axis.W);
         }
 
-        private static byte[] Pack(Action<BinaryWriter> write)
+        internal static byte[] Pack(Action<BinaryWriter> write)
         {
             using var stream = new MemoryStream();
             using var writer = new BinaryWriter(stream);

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using Overdue.Basics;
@@ -10,12 +9,7 @@ namespace Overdue.Maps
     /// <summary>To which body each face of a map belongs, and what the bodies are.</summary>
     internal sealed class FaceBodies
     {
-        private const string CLASS = "classname";
         private const string BUTTON = "func_button";
-
-        // A thing names its body by this and the body's number.
-        private const string MODEL = "model";
-        private const string BODY_MARK = "*";
 
         private readonly int[] bodies;
         private readonly HashSet<int> buttons = new HashSet<int>();
@@ -33,12 +27,7 @@ namespace Overdue.Maps
 
             foreach (IReadOnlyDictionary<string, string> thing in map.Things)
             {
-                if (thing.TryGetValue(CLASS, out string name) && name == BUTTON
-                    && thing.TryGetValue(MODEL, out string model)
-                    && model.StartsWith(BODY_MARK, StringComparison.Ordinal)
-                    && int.TryParse(
-                        model.Substring(BODY_MARK.Length), NumberStyles.None, CultureInfo.InvariantCulture,
-                        out int button))
+                if (ThingWords.HasBody(thing, BUTTON, out int button))
                 {
                     buttons.Add(button);
                 }

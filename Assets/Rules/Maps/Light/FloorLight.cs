@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Numerics;
 
 namespace Overdue.Maps
@@ -22,12 +21,11 @@ namespace Overdue.Maps
         private readonly FloorFinder floors;
 
         /// <param name="lights">The samples of each face of the file.</param>
-        /// <exception cref="InvalidDataException">The map's tree is none.</exception>
-        public FloorLight(MapFile map, IReadOnlyList<FaceLight> lights, LampPatterns lamps)
+        public FloorLight(MapFile map, SpaceTree tree, IReadOnlyList<FaceLight> lights, LampPatterns lamps)
         {
             this.map = map;
             this.lamps = lamps;
-            floors = new FloorFinder(map, lights);
+            floors = new FloorFinder(map, tree, lights);
         }
 
         /// <summary>The light at a place, as red, green and blue from 0 to 1.</summary>

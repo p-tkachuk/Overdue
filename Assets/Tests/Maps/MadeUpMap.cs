@@ -35,6 +35,9 @@ namespace Overdue.Tests
         /// <summary>How the space is divided, for tests of what can be seen; null for one that is not.</summary>
         public MadeUpSpace Space { get; set; }
 
+        /// <summary>What its bodies are made of; null for nothing.</summary>
+        public MadeUpSolids Solids { get; set; }
+
         /// <summary>
         /// Adds a finish. If nothing else is said, a pixel is a unit, across goes to +X and down to -Y.
         /// </summary>
@@ -100,7 +103,11 @@ namespace Overdue.Tests
             var edges = new List<(int From, int To)> { (0, 0) };
             var planes = new List<(Vector3 Normal, float Distance)>();
             var nodes = new List<(int Plane, int First, int Count)>();
-            int bodies = Math.Max(faces.Select(face => face.Body).DefaultIfEmpty().Max(), Boxes.Keys.DefaultIfEmpty().Max()) + 1;
+            int bodies = new[]
+            {
+                faces.Select(face => face.Body).DefaultIfEmpty().Max(), Boxes.Keys.DefaultIfEmpty().Max(),
+                Solids?.LastBody ?? 0,
+            }.Max() + 1;
 
             tables[6] = Pack(writer =>
             {
@@ -193,6 +200,7 @@ namespace Overdue.Tests
             });
             tables[17] = new byte[8];
             Space?.WriteTo(tables, planes.Count);
+            Solids?.WriteTo(tables);
             return Join(tables);
         }
 

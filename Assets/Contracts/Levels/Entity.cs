@@ -47,6 +47,9 @@ namespace Overdue.Levels
 
         public Vector3 Highest { get; set; }
 
+        /// <summary>What meets who runs into it.</summary>
+        public Stops Stops { get; set; }
+
         /// <summary>Who drives it now.</summary>
         public Driver Driver
         {

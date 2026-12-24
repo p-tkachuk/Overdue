@@ -4,12 +4,12 @@ using System.Numerics;
 namespace Overdue.Maps
 {
     /// <summary>
-    /// A body that is fog. Its faces are drawn after everything else, in one colour that is added to what is behind, from
-    /// both sides, wherever nothing nearer hides them. The fog that is everywhere changes its colour too.
+    /// A body that is fog. Its faces are drawn after everything else, in one colour that is added to what is behind,
+    /// from both sides, wherever nothing nearer hides them. The fog that is everywhere changes its colour too.
     /// </summary>
     /// <remarks>
-    /// How strongly the colour is added at a corner: its <see cref="FogCorner.Strength"/> less the pulse of the moment,
-    /// limited to 0 and 1, and then less <see cref="Fade"/>, but not below 0.
+    /// How strongly the colour is added at a corner: its <see cref="FogCorner.Strength"/> less the pulse of the moment
+    /// and less <see cref="Fade"/>, but not below 0.
     /// </remarks>
     public sealed class FogBody
     {

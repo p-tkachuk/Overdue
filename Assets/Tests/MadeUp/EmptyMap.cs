@@ -17,7 +17,8 @@ namespace Overdue.Tests
 
         public string ThingsText => string.Empty;
 
-        public IReadOnlyList<Body> Bodies { get; } = new[] { new Body(Vector3.Zero, Vector3.Zero) };
+        public IReadOnlyList<Body> Bodies { get; } =
+            new[] { new Body(Vector3.Zero, Vector3.Zero, Array.Empty<Solid>()) };
 
         public IReadOnlyList<Face> Faces => Array.Empty<Face>();
 

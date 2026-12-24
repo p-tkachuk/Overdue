@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 
@@ -50,15 +51,21 @@ namespace Overdue.Maps
     /// <summary>One of the bodies a map is built of.</summary>
     public sealed class Body
     {
-        public Body(Vector3 lowest, Vector3 highest)
+        /// <param name="solids">Empty for a body that stops nobody.</param>
+        /// <exception cref="ArgumentNullException">There are no solids given, not even an empty list.</exception>
+        public Body(Vector3 lowest, Vector3 highest, IReadOnlyList<Solid> solids)
         {
             Lowest = lowest;
             Highest = highest;
+            Solids = solids ?? throw new ArgumentNullException(nameof(solids));
         }
 
         /// <summary>The corners of its box, where the map has it.</summary>
         public Vector3 Lowest { get; }
 
         public Vector3 Highest { get; }
+
+        /// <summary>What it is made of for one who moves against it. They may overlap.</summary>
+        public IReadOnlyList<Solid> Solids { get; }
     }
 }

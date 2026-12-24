@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
 
 namespace Overdue.Maps
@@ -24,7 +23,7 @@ namespace Overdue.Maps
             Name = name;
             Things = file.Things;
             ThingsText = file.ThingsText;
-            Bodies = file.Bodies.Select(body => new Body(body.Lowest, body.Highest)).ToArray();
+            Bodies = BodyReader.Read(file);
             Faces = faces;
             litFaces = new LitFaces(file, faces, lights);
             var tree = new SpaceTree(file);

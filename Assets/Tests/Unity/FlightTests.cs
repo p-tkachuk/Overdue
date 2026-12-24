@@ -70,7 +70,7 @@ namespace Overdue.Tests
             public string ThingsText => string.Empty;
 
             public IReadOnlyList<Body> Bodies { get; } =
-                new[] { new Body(new Vector3(-10f, 0f, -10f), new Vector3(10f, 100f, 10f)) };
+                new[] { new Body(new Vector3(-10f, 0f, -10f), new Vector3(10f, 100f, 10f), new Solid[0]) };
 
             public IReadOnlyList<Face> Faces { get; } = new Face[0];
 

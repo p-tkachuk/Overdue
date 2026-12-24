@@ -14,6 +14,11 @@ namespace Overdue.Showing
         /// <summary>A colour over the view, with how strong it is.</summary>
         public Vector4 Veil { get; set; }
 
+        /// <summary>
+        /// Whether the veil's colour is added to the picture, which then only gets brighter, instead of covering it.
+        /// </summary>
+        public bool IsVeilAdded { get; set; }
+
         /// <summary>How much a quake raises the waves of water; 0 for not at all.</summary>
         public float WaterSwell { get; set; }
 

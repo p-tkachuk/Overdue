@@ -3,13 +3,27 @@ using System.Collections.Generic;
 namespace Overdue.Stories
 {
     /// <summary>
-    /// All that lasts from level to level, from a new game or a loaded save on. Held by Play; written by the parts whose
-    /// share it has, read by everybody.
+    /// All that lasts from level to level, from a new game or a loaded save on. Held by Play; written by the parts
+    /// whose share it has, read by everybody.
     /// </summary>
     public sealed class Story
     {
         /// <summary>How long it has been played, in milliseconds of the game's time.</summary>
         public long Played { get; set; }
+
+        /// <summary>Who is in the party and who has been, their figures and gear, money and things.</summary>
+        public Party Party { get; } = new Party();
+
+        public Quests Quests { get; } = new Quests();
+
+        /// <summary>What experience is worth in the part of the story that is played.</summary>
+        public LevelWorth Worth { get; } = new LevelWorth();
+
+        /// <summary>The shops that dialogs have made and that nobody has left yet.</summary>
+        public ShopStock Shops { get; } = new ShopStock();
+
+        /// <summary>The battles that have been fought and do not start again, in their order.</summary>
+        public IList<FoughtBattle> Fought { get; } = new List<FoughtBattle>();
 
         /// <summary>The blocks of a save that no part understands, written back as they were.</summary>
         public IList<byte[]> Unread { get; } = new List<byte[]>();

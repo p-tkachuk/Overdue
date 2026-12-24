@@ -18,7 +18,7 @@ namespace Overdue.Tests
         public void AtRestTheAxesAreExchanged()
         {
             var made = new MadeUpBones();
-            made.Places[1] = new MadeUpPlace(1, 2, 3);
+            made.Places[1] = new MadeUpBonePlace(1, 2, 3);
 
             Near(PlaceOf(made, 1), new Vector3(-3, 1, 2));
         }
@@ -42,7 +42,7 @@ namespace Overdue.Tests
                 new MadeUpPose(new Vector3(10, 0, 0)),
                 new MadeUpPose(new Vector3(0, 1, 0), new Vector3(0, 0, 90)),
             };
-            made.Places[1] = new MadeUpPlace(1, 0, 0, 0);
+            made.Places[1] = new MadeUpBonePlace(1, 0, 0, 0);
 
             // Moved to (11, 0, 0), turned to (0, 11, 0), moved to (0, 12, 0) and with the whole to (0, 12, 100).
             Near(PlaceOf(made, 1), new Vector3(-100, 0, 12));
@@ -67,8 +67,8 @@ namespace Overdue.Tests
             MadeUpBones made = Chain();
             made.Bones[0] = (-1, Matrix4x4.Identity);
             made.Frames[0][2] = new MadeUpPose(new Vector3(0, 0, -3));
-            made.Places[0] = new MadeUpPlace(0, 0, 0, 1, 0);
-            made.Places[1] = new MadeUpPlace(0, 0, 0, 0, 1);
+            made.Places[0] = new MadeUpBonePlace(0, 0, 0, 1, 0);
+            made.Places[1] = new MadeUpBonePlace(0, 0, 0, 0, 1);
 
             Near(PlaceOf(made, 0), new Vector3(3, 0, 0));
             Near(PlaceOf(made, 1), Vector3.Zero);
@@ -341,7 +341,7 @@ namespace Overdue.Tests
         private static Vector3 Posed(Vector3 move, Vector3 turns)
         {
             var made = new MadeUpBones();
-            made.Places[1] = new MadeUpPlace(1, 0, 0);
+            made.Places[1] = new MadeUpBonePlace(1, 0, 0);
             made.Frames[0][1] = new MadeUpPose(move, turns);
             return PlaceOf(made, 1);
         }

@@ -36,7 +36,7 @@ namespace Overdue.Tests
         public MadeUpSpace Space { get; set; }
 
         /// <summary>What its bodies are made of; null for nothing.</summary>
-        public MadeUpSolids Solids { get; set; }
+        public MadeUpFileSolids Solids { get; set; }
 
         /// <summary>
         /// Adds a finish. If nothing else is said, a pixel is a unit, across goes to +X and down to -Y.

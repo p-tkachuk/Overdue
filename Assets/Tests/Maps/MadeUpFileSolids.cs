@@ -10,7 +10,7 @@ namespace Overdue.Tests
     /// The solids of a made-up map, and the leaves that name them. Each body that has leaves here gets a tree of its own
     /// for them.
     /// </summary>
-    internal sealed class MadeUpSolids
+    internal sealed class MadeUpFileSolids
     {
         private const int PLANES = 1;
         private const int NODES = 4;

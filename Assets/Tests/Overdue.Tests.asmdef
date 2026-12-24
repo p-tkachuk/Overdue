@@ -3,6 +3,7 @@
     "rootNamespace": "Overdue.Tests",
     "references": [
         "Overdue.Basics",
+        "Overdue.Collision",
         "Overdue.Contracts",
         "Overdue.Cutscenes",
         "Overdue.Files",

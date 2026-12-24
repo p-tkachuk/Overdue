@@ -25,9 +25,9 @@ namespace Overdue.Tests
 
         public List<string> Pictures { get; } = new List<string> { "chain.bmp" };
 
-        public List<MadeUpPlace> Places { get; } = new List<MadeUpPlace>
+        public List<MadeUpBonePlace> Places { get; } = new List<MadeUpBonePlace>
         {
-            new MadeUpPlace(0, 0, 0), new MadeUpPlace(10, 0, 0), new MadeUpPlace(0, 10, 0),
+            new MadeUpBonePlace(0, 0, 0), new MadeUpBonePlace(10, 0, 0), new MadeUpBonePlace(0, 10, 0),
         };
 
         public List<(int Place, float Across, float Down)[]> Triangles { get; } =
@@ -188,9 +188,9 @@ namespace Overdue.Tests
     }
 
     /// <summary>A place as the file has it, whose normal is X, and the bones it names.</summary>
-    internal sealed class MadeUpPlace
+    internal sealed class MadeUpBonePlace
     {
-        public MadeUpPlace(float x, float y, float z, params int[] bones)
+        public MadeUpBonePlace(float x, float y, float z, params int[] bones)
         {
             At = new Vector3(x, y, z);
             Bones = bones.Length > 0 ? bones : new[] { 0 };

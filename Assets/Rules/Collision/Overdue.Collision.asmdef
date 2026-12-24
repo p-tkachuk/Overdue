@@ -1,0 +1,10 @@
+{
+    "name": "Overdue.Collision",
+    "rootNamespace": "Overdue.Collision",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

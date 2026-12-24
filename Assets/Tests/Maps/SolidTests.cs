@@ -14,7 +14,7 @@ namespace Overdue.Tests
         private MadeUpMap map;
 
         [SetUp]
-        public void MakeMap() => map = new MadeUpMap { Solids = new MadeUpSolids() };
+        public void MakeMap() => map = new MadeUpMap { Solids = new MadeUpFileSolids() };
 
         [Test]
         public void ASolidHasItsFlagsAndItsSidesInTheirOrder()

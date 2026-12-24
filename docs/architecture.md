@@ -48,9 +48,9 @@ Basics  <-  Contracts  <-  Rules/<Part>   <-  Play  <-  App  <-  Tools
 - **An assembly for each part,** although a folder would do for the eye: to the compiler a folder is only a name. An
   assembly that refers to `Basics` and `Contracts` alone cannot lean on another part, and it is what a writer builds.
 - **`Contracts` holds the shapes, not the game.** Its interfaces are for what one part does and others ask for. Its
-  classes are the records and three small mechanisms everybody shares: the clock, the table of who has what, the
-  source of random numbers. A part's contract may name the shared ones of this page and those of parts above it in
-  [the table of parts](#the-parts); a test holds it to that.
+  classes are the records and three small mechanisms everybody shares: the clock, the table of who has what, the source
+  of random numbers. A part's contract may name the shared ones of this page and those of parts above it in [the table
+  of parts](#the-parts); a test holds it to that.
 - **An interface has two sides or is not there.** Each contract's first comment says who keeps it and who asks.
 - **Names:** a part and its namespace are called by a plural or by what is done (`Overdue.Cutscenes`,
   `Overdue.Holding`), and no class bears the name of a part. Otherwise C# takes the class's name for the namespace,
@@ -455,16 +455,18 @@ namespace Overdue.Holding
 }
 ```
 
-A conversation takes the keys, the pointer and the leader; a menu takes the keys, the pointer and the time. Whether the
-game can be saved, whether a key walks the leader and whose view is shown are all read from this table. A part that has
-the view writes where it looks from into its own slot; `Play` shows the slot of the holder.
+A conversation takes the pointer and the leader; a menu takes the keys, the pointer and the time. Whoever has the keys
+gets them all, and the bound keys do nothing. That is only a menu or a tool: a talk, a scene and a battle leave them
+bound, as what they show binds keys of its own, and a line that would walk the leader or open something asks the table
+whether it may. Whether the game can be saved, whether a key walks the leader and whose view is shown are all read from
+this table. A part that has the view writes where it looks from into its own slot; `Play` shows the slot of the holder.
 
 ### What the rules ask of Unity
 
 There are two kinds, and they go two ways.
 
-- **What lasts is state.** Unity's side reads the level's record and `Shown` after every frame and draws them. The
-  rules do not tell it that something moved, changed colour or was removed.
+- **What lasts is state.** Unity's side reads the level's record and `Shown` after every frame and draws them. The rules
+  do not tell it that something moved, changed colour or was removed.
 - **What happens once is asked for,** through `IMachine`.
 
 ```csharp
@@ -557,6 +559,9 @@ namespace Overdue.Asking
     {
         void Add(string name, Action<ICall> command);
 
+        /// <summary>Whether somebody has added the name, for who has another use for it if not.</summary>
+        bool Has(string name);
+
         /// <returns>Whether somebody carries it out.</returns>
         bool Run(ICall call);
     }
@@ -637,7 +642,7 @@ public void Frame(FrameInput input)
         return;
     }
 
-    keys.Give(input);              // to the one who has them; a bound key becomes a line of the console
+    keys.Give(input);              // to a menu or a tool that has them; else a bound key becomes a line of the console
     console.Run();                 // the lines that are due
 
     if (clock.IsTick)
@@ -695,8 +700,8 @@ other part starts a thread or takes a lock.
 `Contract.cs` of the cutscene scripts is finished and does not change.
 
 - **It goes to** `Contracts/Cutscenes/Contract.cs` with its namespace `Overdue.Cutscenes`, the code to
-  `Rules/Cutscenes`, its tests to `Tests/Cutscenes`. The code's project then refers to `Contracts` instead of taking
-  in the file.
+  `Rules/Cutscenes`, its tests to `Tests/Cutscenes`. The code's project then refers to `Contracts` instead of taking in
+  the file.
 - **Who asks:** the part `Scenes`, alone. It finds a script's file, links actors to entities and carries the commands
   out.
 
@@ -782,8 +787,8 @@ Three places where the order is chosen on purpose:
 ## Our own tools
 
 They are copied, not written anew. A tool sits on top of everything: it may read every record and call every contract,
-and no part knows that it is there. What is copied is what a tool shows; where it got its facts from is tied to the
-new records. So a tool, or a page of one, goes in when the parts it shows are written, and not before.
+and no part knows that it is there. What is copied is what a tool shows; where it got its facts from is tied to the new
+records. So a tool, or a page of one, goes in when the parts it shows are written, and not before.
 
 | Tool | Comes in step | In the player's build |
 |---|---|---|
@@ -799,16 +804,16 @@ new records. So a tool, or a page of one, goes in when the parts it shows are wr
 ## How a part is tested and put in
 
 - **Without Unity:** `dotnet run --project check` builds every assembly without engine references, each with only the
-  references that its `.asmdef` names, and runs `Overdue.Tests`. It needs nothing but the .NET SDK. So a writer finds
-  a forbidden reference and a failing test without the Editor.
+  references that its `.asmdef` names, and runs `Overdue.Tests`. It needs nothing but the .NET SDK. So a writer finds a
+  forbidden reference and a failing test without the Editor.
 - **Its own tests** come with the spec: made-up files and levels, bytes or a record in, values or a record out.
-- **`Play` has a test of the whole game:** a made-up map of a few rooms with a door, a lift, a walker and a dialog.
-  The test enters it, walks, saves, loads and leaves, without Unity. Every part that is put in adds a case.
+- **`Play` has a test of the whole game:** a made-up map of a few rooms with a door, a lift, a walker and a dialog. The
+  test enters it, walks, saves, loads and leaves, without Unity. Every part that is put in adds a case.
 - **In Unity** few tests are needed, in `Overdue.Unity.Tests`: the made-up level is prepared, shown and dropped, and
   nothing is left behind.
-- **Putting in** is a step of its own: contract to `Contracts/<Part>`, code to `Rules/<Part>`, tests to
-  `Tests/<Part>`, and the lines in `Play` that make the part and give it its place in the frame. The writer of a part
-  does not touch `Play`.
+- **Putting in** is a step of its own: contract to `Contracts/<Part>`, code to `Rules/<Part>`, tests to `Tests/<Part>`,
+  and the lines in `Play` that make the part and give it its place in the frame. The writer of a part does not touch
+  `Play`.
 - **A contract that turns out too small** is changed by whoever wrote it, never by a part that needs more. All parts
   that build on it are then built and tested again.
 
@@ -824,6 +829,6 @@ All on 2026-12-24.
    nowhere else.
 4. **There is no battle until battles are written.** One that is asked for does not start and does not count as won: the
    request is logged, and the story waits there until step 11. What comes later in the story is tried from saves.
-5. **Our additions and mends** (skipping scenes, stuck doors and the like) **are made with the parts,** each off until the
-   player turns it on. The spec of a part says what is the game's and what is ours.
+5. **Our additions and mends** (skipping scenes, stuck doors and the like) **are made with the parts,** each off until
+   the player turns it on. The spec of a part says what is the game's and what is ours.
 6. **The NPC viewer and the map inspector stay out of the player's build.** The start menu and the debug menu are in it.

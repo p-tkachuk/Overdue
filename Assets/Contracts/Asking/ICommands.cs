@@ -3,12 +3,16 @@ using System;
 namespace Overdue.Asking
 {
     /// <summary>
-    /// The commands that the game's data calls by name. Kept by Play, which makes one table for the dialogs and one
-    /// for the console; each part adds those it carries out. A name that nobody added is counted and logged once.
+    /// The commands that the game's data calls by name, whatever their case. Kept by Play, which makes one table for
+    /// the dialogs and one for the console; each part adds those it carries out. A name that nobody added is counted
+    /// and logged once.
     /// </summary>
     public interface ICommands
     {
         void Add(string name, Action<ICall> command);
+
+        /// <summary>Whether somebody has added the name, for who has another use for it if not.</summary>
+        bool Has(string name);
 
         /// <returns>Whether somebody carries it out.</returns>
         bool Run(ICall call);

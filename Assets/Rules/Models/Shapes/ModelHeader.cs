@@ -1,5 +1,3 @@
-using System;
-using System.Buffers.Binary;
 using Overdue.Basics;
 
 namespace Overdue.Models
@@ -8,14 +6,12 @@ namespace Overdue.Models
     /// The numbers that a model's file begins with. One that has been read says where the tables are, and that they lie
     /// inside the file.
     /// </summary>
-    internal sealed class ModelHeader
+    internal sealed class ModelHeader : FileHeader
     {
         /// <summary>The bytes of a frame before its places.</summary>
         public const int FRAME_HEAD = 40;
 
-        public const int PICTURE_NAME = 64;
         public const int TRIANGLE = 12;
-        public const int SPOT = 12;
         public const int STRIP_COUNT = 2;
 
         private const int LENGTH = 96;
@@ -39,11 +35,9 @@ namespace Overdue.Models
         private const int AT_SPOT_COUNT = 88;
         private const int AT_SPOTS = 92;
 
-        private readonly byte[] file;
-
         private ModelHeader(byte[] file)
+            : base(file, LENGTH)
         {
-            this.file = file;
         }
 
         /// <summary>Whether the numbers of the normals mean something.</summary>
@@ -84,19 +78,20 @@ namespace Overdue.Models
 
         public static ModelHeader Read(byte[] file)
         {
-            FormatGuard.Require(file.Length >= LENGTH, "The model ends within its header.");
-            int version = BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(AT_VERSION));
-            FormatGuard.Require(
-                version == OLDER_VERSION || version == VERSION, $"A model of version {version} is not known.");
-
-            var header = new ModelHeader(file)
-            {
-                HasNormals = version == VERSION,
-                Packing = BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(AT_PACKING)),
-            };
+            var header = new ModelHeader(file);
+            header.ReadKind();
             header.ReadCounts();
             header.ReadPlaces();
             return header;
+        }
+
+        private void ReadKind()
+        {
+            int version = Short(AT_VERSION);
+            FormatGuard.Require(
+                version == OLDER_VERSION || version == VERSION, $"A model of version {version} is not known.");
+            HasNormals = version == VERSION;
+            Packing = Short(AT_PACKING);
         }
 
         private void ReadCounts()
@@ -116,33 +111,12 @@ namespace Overdue.Models
 
         private void ReadPlaces()
         {
-            Pictures = Table(AT_PICTURES, SurfaceCount, PICTURE_NAME, "The names of the pictures");
+            Pictures = Table(AT_PICTURES, SurfaceCount, PictureNames.NAME, "The names of the pictures");
             Triangles = Table(AT_TRIANGLES, TriangleCount, TRIANGLE, "The table of triangles");
             Frames = Table(AT_FRAMES, FrameCount, FrameSize, "The table of frames");
             StripCounts = Table(AT_STRIP_COUNTS, SurfaceCount, STRIP_COUNT, "The table of surfaces");
-            Spots = Table(AT_SPOTS, SpotCount, SPOT, "The table of spots");
+            Spots = Table(AT_SPOTS, SpotCount, SpotTable.SPOT, "The table of spots");
             Strips = Number(AT_STRIPS);
-        }
-
-        private int Number(int at) => BinaryPrimitives.ReadInt32LittleEndian(file.AsSpan(at));
-
-        private int Count(int at, int least, string what)
-        {
-            int count = Number(at);
-            FormatGuard.Require(count >= least, $"The model has {count} {what}.");
-            return count;
-        }
-
-        // An empty table is not read, so it may begin anywhere.
-        private int Table(int at, int count, int size, string what)
-        {
-            int start = Number(at);
-            if (count > 0)
-            {
-                FormatGuard.RequireRange(file.Length, start, (long)count * size, what);
-            }
-
-            return start;
         }
     }
 }

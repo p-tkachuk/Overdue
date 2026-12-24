@@ -18,10 +18,11 @@ namespace Overdue.Models
     /// <summary>How a surface of a model is drawn.</summary>
     public sealed class Skin
     {
-        public Skin(IReadOnlyList<Pass> passes, bool isSorted)
+        public Skin(IReadOnlyList<Pass> passes, bool isSorted, Skin again = null)
         {
             Passes = passes;
             IsSorted = isSorted;
+            Again = again;
         }
 
         /// <summary>The surface is drawn once for each, one right after the other. At least one.</summary>
@@ -32,6 +33,18 @@ namespace Overdue.Models
         /// the place of the one it belongs to.
         /// </summary>
         public bool IsSorted { get; }
+
+        /// <summary>
+        /// How the surface is drawn a second time, with what is sorted; null for most. A skin that has this is itself
+        /// drawn with what is solid, even when the whole thing is one that is seen through.
+        /// </summary>
+        /// <remarks>
+        /// A scene can have somebody glow, by an alpha. Such a surface is then drawn once more without its picture: the
+        /// colour and the light of its first drawing are added by that alpha, with what is sorted and without writing
+        /// depth. A thing with other skins is drawn once more as it is, by that alpha, and only when it is one that is
+        /// seen through.
+        /// </remarks>
+        public Skin Again { get; }
     }
 
     /// <summary>
@@ -43,7 +56,7 @@ namespace Overdue.Models
             string picture, Blend blend = Blend.Covers, AlphaTest alphaTest = AlphaTest.None,
             DepthTest depthTest = DepthTest.NotBehind, bool writesDepth = true, Sides sides = Sides.Front,
             PassLight light = PassLight.Whole, Layout layout = Layout.Corners, bool isRepeated = true,
-            Vector2 drift = default)
+            Vector2 drift = default, bool takesThingsAlpha = false)
         {
             Picture = picture;
             Blend = blend;
@@ -55,6 +68,7 @@ namespace Overdue.Models
             Layout = layout;
             IsRepeated = isRepeated;
             Drift = drift;
+            TakesThingsAlpha = takesThingsAlpha;
         }
 
         /// <summary>The name of a picture, such as "models/clerk/coat". Whether there is one is not said.</summary>
@@ -83,6 +97,12 @@ namespace Overdue.Models
         /// the right and down. It moves while something with this pass is drawn.
         /// </summary>
         public Vector2 Drift { get; }
+
+        /// <summary>
+        /// Whether the picture's alpha is multiplied by the alpha that the map gives the thing, also when it is not one
+        /// that is seen through. Without such an alpha nothing is seen of the pass.
+        /// </summary>
+        public bool TakesThingsAlpha { get; }
     }
 
     /// <summary>What becomes of what is there already.</summary>
@@ -147,6 +167,9 @@ namespace Overdue.Models
 
         /// <summary>None: the picture's own colour.</summary>
         None,
+
+        /// <summary>That which the thing brings with it, see <see cref="ModelLight.Own"/>.</summary>
+        Own,
     }
 
     /// <summary>How a picture lies on a surface.</summary>

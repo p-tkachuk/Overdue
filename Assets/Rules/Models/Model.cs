@@ -4,16 +4,20 @@ using System.Numerics;
 
 namespace Overdue.Models
 {
-    /// <summary>A model: a shape, and the looks that it can have.</summary>
+    /// <summary>A model: a shape, the looks that it can have, and perhaps a face.</summary>
     internal sealed class Model : IModel
     {
         private readonly Shape shape;
         private readonly Looks looks;
+        private readonly Face face;
 
-        public Model(Shape shape, Looks looks)
+        /// <param name="face">Null for a model without one.</param>
+        public Model(Shape shape, Looks looks, Face face = null)
         {
             this.shape = shape;
             this.looks = looks;
+            this.face = face;
+            Size = shape.Size + (face?.Size ?? 0);
         }
 
         public IReadOnlyList<ModelSurface> Surfaces => shape.Surfaces;
@@ -24,12 +28,17 @@ namespace Overdue.Models
 
         public IReadOnlyList<Sequence> Sequences => shape.Sequences;
 
-        public long Size => shape.Size;
+        public long Size { get; }
+
+        public bool HasFace => face != null;
 
         public ModelLook Look(string name, Func<string, bool> holds) => looks.Find(name, holds);
 
         public void Pose(Moment moment, Span<Vector3> places, Span<Vector3> normals) =>
             shape.Frames.Pose(moment, places, normals);
+
+        public void MoveFace(Moment moment, ReadOnlySpan<float> channels, Span<Vector3> places) =>
+            face?.Move(FramePair.Of(moment, FrameCount), channels, places);
 
         public Box BoxOf(int frame) => shape.Frames.BoxOf(frame);
 
@@ -37,18 +46,6 @@ namespace Overdue.Models
 
         public Spot SpotAt(int spot, Moment moment, in Standing standing) => shape.SpotAt(spot, moment, standing);
 
-        public Standing Stand(in Stance stance, Moment moment)
-        {
-            Quaternion turn = Turning.Of(stance.Angles);
-            Vector3 move = stance.Place + stance.Offset;
-            if (!stance.ScalesWhole)
-            {
-                // The corner stays where it would be without the scale.
-                Vector3 corner = shape.Frames.CornerAt(moment);
-                move += Vector3.Transform(corner - corner * stance.Scale, turn);
-            }
-
-            return new Standing(stance.Scale, turn, move);
-        }
+        public Standing Stand(in Stance stance, Moment moment) => shape.Frames.Stand(stance, moment);
     }
 }

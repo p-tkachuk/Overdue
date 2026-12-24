@@ -6,7 +6,8 @@ namespace Overdue.Models
     /// <summary>What angles in degrees mean: pitch, which is down, then yaw, which is to the left, and roll.</summary>
     internal static class Turning
     {
-        private const float DEGREE = MathF.PI / 180f;
+        /// <summary>What an angle in degrees is multiplied by.</summary>
+        public const float DEGREE = MathF.PI / 180f;
 
         /// <summary>
         /// Turns by the roll first, then by the pitch, then by the yaw, each about an axis of the map.

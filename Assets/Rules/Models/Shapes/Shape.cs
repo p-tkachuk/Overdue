@@ -1,51 +1,45 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Overdue.Basics;
 
 namespace Overdue.Models
 {
-    /// <summary>What a model's file has: everything about a model but how it looks.</summary>
+    /// <summary>What a model's file has: everything about a model but how it looks and what its face does.</summary>
     internal sealed class Shape
     {
         // About what the objects around the arrays take up.
         private const int OBJECTS = 1000;
 
-        private const int CORNER = 12;
+        // The bytes of a corner of a surface.
+        private const int CORNER = 32;
 
         private readonly TriangleTable triangles;
 
-        private Shape(byte[] file, ModelHeader header, NormalTable normals)
+        /// <param name="triangles">Those that the spots are on.</param>
+        /// <param name="framesSize">The bytes of the frames and of all that belongs to them.</param>
+        public Shape(
+            IFrames frames, long framesSize, IReadOnlyList<ModelSurface> surfaces, IReadOnlyList<Sequence> sequences,
+            TriangleTable triangles, SpotTable spots)
         {
-            triangles = TriangleTable.Read(file, header);
-            Spots = SpotTable.Read(file, header);
-            Surfaces = SurfaceReader.Read(file, header);
-            Sequences = SequenceReader.Read(file, header);
-            Frames = Frames.Of(file, header, normals, new TriangleNormals(triangles));
-            Pictures = Enumerable.Range(0, header.SurfaceCount).Select(index => GameText.ReadFixed(
-                file, header.Pictures + index * ModelHeader.PICTURE_NAME, ModelHeader.PICTURE_NAME)).ToArray();
-            Size = OBJECTS + file.LongLength + triangles.Size + Surfaces.Sum(
+            this.triangles = triangles;
+            Frames = frames;
+            Surfaces = surfaces;
+            Sequences = sequences;
+            Spots = spots;
+            Size = OBJECTS + framesSize + triangles.Size + surfaces.Sum(
                 one => (long)one.Corners.Count * CORNER + (long)one.Triangles.Count * sizeof(int));
         }
 
-        public IReadOnlyList<ModelSurface> Surfaces { get; }
+        public IFrames Frames { get; }
 
-        /// <summary>The name of a picture for each surface, without a folder.</summary>
-        public IReadOnlyList<string> Pictures { get; }
+        public IReadOnlyList<ModelSurface> Surfaces { get; }
 
         public IReadOnlyList<Sequence> Sequences { get; }
 
         public SpotTable Spots { get; }
 
-        public Frames Frames { get; }
-
         /// <summary>In bytes.</summary>
         public long Size { get; }
-
-        /// <summary>Keeps the file, as the frames stay in it.</summary>
-        /// <exception cref="System.IO.InvalidDataException">The file is damaged.</exception>
-        public static Shape Read(byte[] file, NormalTable normals) =>
-            new Shape(file, ModelHeader.Read(file), normals);
 
         public Spot SpotAt(int spot, Moment moment, in Standing standing) => new Spot(
             CornerAt(spot, 0, moment, standing), CornerAt(spot, 1, moment, standing),

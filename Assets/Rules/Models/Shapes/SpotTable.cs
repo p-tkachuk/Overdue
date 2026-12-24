@@ -8,6 +8,9 @@ namespace Overdue.Models
     /// <summary>The names of the spots on a model. A spot's number is that of a triangle.</summary>
     internal sealed class SpotTable
     {
+        /// <summary>The bytes of a spot.</summary>
+        public const int SPOT = NAME + sizeof(int);
+
         private const int NAME = 8;
         private const char NUMBER_MARK = '#';
 
@@ -22,20 +25,22 @@ namespace Overdue.Models
             this.triangleCount = triangleCount;
         }
 
-        public static SpotTable Read(byte[] file, ModelHeader header)
+        /// <param name="start">Where the table begins.</param>
+        /// <param name="triangleCount">How many triangles the model has.</param>
+        public static SpotTable Read(byte[] file, int start, int count, int triangleCount)
         {
-            var names = new string[header.SpotCount];
-            var numbers = new int[header.SpotCount];
+            var names = new string[count];
+            var numbers = new int[count];
             for (int index = 0; index < names.Length; index++)
             {
-                int at = header.Spots + index * ModelHeader.SPOT;
+                int at = start + index * SPOT;
                 names[index] = GameText.ReadFixed(file, at, NAME);
                 numbers[index] = BinaryPrimitives.ReadInt32LittleEndian(file.AsSpan(at + NAME));
-                FormatGuard.Require(numbers[index] >= 0 && numbers[index] < header.TriangleCount,
-                    $"A spot is on the triangle {numbers[index]} of {header.TriangleCount}.");
+                FormatGuard.Require(numbers[index] >= 0 && numbers[index] < triangleCount,
+                    $"A spot is on the triangle {numbers[index]} of {triangleCount}.");
             }
 
-            return new SpotTable(names, numbers, header.TriangleCount);
+            return new SpotTable(names, numbers, triangleCount);
         }
 
         /// <param name="name">A name in any case, or the mark and a triangle's number.</param>

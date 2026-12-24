@@ -45,9 +45,12 @@ namespace Overdue.Models
                 Lighting.BY_COLOR => lighting.Color,
                 _ => new Vector3(lighting.Number * THOUSANDTH),
             });
+            // Whoever is lit by the map brings no light of their own.
+            Vector3 own = lighting.Number == Lighting.BY_MAP ? Vector3.One : allAround;
+            var withoutLamp = new ModelLight(allAround, Vector3.Zero, Vector3.Zero, own);
             if (lighting.Lamp == null)
             {
-                return new ModelLight(allAround);
+                return withoutLamp;
             }
 
             // The lamp stands off from the stance's place, and the model does so too.
@@ -55,11 +58,12 @@ namespace Overdue.Models
             float length = way.Length();
             if (!(length > 0f))
             {
-                return new ModelLight(allAround);
+                return withoutLamp;
             }
 
             Quaternion back = Quaternion.Conjugate(Turning.Of(stance.Angles));
-            return new ModelLight(allAround, Limited(lighting.Lamp.Color), Vector3.Transform(way / length, back));
+            return new ModelLight(
+                allAround, Limited(lighting.Lamp.Color), Vector3.Transform(way / length, back), own);
         }
 
         public void Shade(in ModelLight light, PassLight part, ReadOnlySpan<Vector3> normals, Span<Vector3> colors)
@@ -68,6 +72,12 @@ namespace Overdue.Models
             if (part == PassLight.None)
             {
                 colors.Fill(Vector3.One);
+                return;
+            }
+
+            if (part == PassLight.Own)
+            {
+                colors.Fill(light.Own);
                 return;
             }
 

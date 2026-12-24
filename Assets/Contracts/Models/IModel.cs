@@ -48,6 +48,19 @@ namespace Overdue.Models
         /// </param>
         void Pose(Moment moment, Span<Vector3> places, Span<Vector3> normals);
 
+        /// <summary>Whether it has a face that <see cref="MoveFace"/> can move.</summary>
+        bool HasFace { get; }
+
+        /// <summary>
+        /// Moves the face of a shape as somebody speaks or blinks. It changes the places that <see cref="Pose"/> gave,
+        /// and leaves those of a model without a face as they are. The normals stay.
+        /// </summary>
+        /// <param name="moment">That of the shape.</param>
+        /// <param name="channels">
+        /// How far each of <see cref="FaceChannel"/> is open, from 0 to 1. What is missing at the end is closed.
+        /// </param>
+        void MoveFace(Moment moment, ReadOnlySpan<float> channels, Span<Vector3> places);
+
         /// <summary>The box around all its places in a frame.</summary>
         Box BoxOf(int frame);
 
@@ -87,6 +100,19 @@ namespace Overdue.Models
         public int Next { get; }
 
         public float Share { get; }
+    }
+
+    /// <summary>
+    /// What a face can do, by number. The level's record has for each how far it is open; what is spoken and scenes
+    /// open and close them.
+    /// </summary>
+    /// <remarks>
+    /// The mouth has the first ten: 0 to 8 are nine ways to open it, called A to I, and 9 keeps it shut. 10 shuts the
+    /// eyes, and 11 to 14 turn them. 15 to 17 show what blows did to a face. The others have no meaning of their own.
+    /// </remarks>
+    public static class FaceChannel
+    {
+        public const int COUNT = 25;
     }
 
     /// <summary>Frames that belong together, such as a step or a wave of the hand.</summary>

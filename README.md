@@ -37,7 +37,7 @@ Unity.exe -batchmode -projectPath . -runTests -testPlatform EditMode -testResult
 | A part's contract | `Assets/Contracts/<Part>` | `Overdue.Contracts` |
 | Its code | `Assets/Rules/<Part>` | `Overdue.<Part>` |
 | Its tests | `Assets/Tests/<Part>` | `Overdue.Tests` |
-| The lines that make it and give it its place in the frame | `Assets/Play/Game.cs` | `Overdue.Play` |
+| The lines that make it, and those that give it its place in the frame | `Assets/Play/Parts.cs`, `Assets/Play/Game.cs` | `Overdue.Play` |
 | What draws, plays sound or reads input | `Assets/Unity/<Part>` | `Overdue.Unity.<Part>` |
 | Tests that need Unity | `Assets/Tests/Unity` | `Overdue.Unity.Tests` |
 
@@ -48,7 +48,7 @@ To put in a part:
    `Overdue.Contracts` and to nothing else.
 3. Add the assembly to the references of `Overdue.Play` and `Overdue.Tests`.
 4. Add the contract's namespace to the list in `Assets/Tests/Rules/AssemblyTests.cs`.
-5. Make the part in `Game.cs` and give it its place in the frame.
+5. Make the part in `Parts.cs`, and give it its place in the frame in `Game.cs`.
 
 The tests in `Assets/Tests/Rules` hold the code to the design: who may refer to whom, no static that can change, no
 `partial`, and no file above 400 lines.

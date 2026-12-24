@@ -88,8 +88,10 @@ namespace Overdue.Models
         }
 
         /// <param name="toLamp">1 long, or nothing when no lamp shines.</param>
-        public ModelLight(Vector3 allAround, Vector3 lamp, Vector3 toLamp)
+        /// <param name="own">Null for white.</param>
+        public ModelLight(Vector3 allAround, Vector3 lamp, Vector3 toLamp, Vector3? own = null)
         {
+            Own = own ?? Vector3.One;
             AllAround = allAround;
             Lamp = lamp;
             ToLamp = toLamp;
@@ -97,6 +99,12 @@ namespace Overdue.Models
 
         /// <summary>What falls on it from all sides: red, green and blue from 0 to 1.</summary>
         public Vector3 AllAround { get; }
+
+        /// <summary>
+        /// The same without what the map has at the place: white for somebody who is lit by the map, and what falls on
+        /// them from all sides for the others.
+        /// </summary>
+        public Vector3 Own { get; }
 
         /// <summary>The colour of the lamp, from 0 to 1.</summary>
         public Vector3 Lamp { get; }

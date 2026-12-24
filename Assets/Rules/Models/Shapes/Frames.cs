@@ -7,7 +7,7 @@ namespace Overdue.Models
     /// <summary>
     /// The frames of a model, which stay packed as its file has them. What is asked for is unpacked each time.
     /// </summary>
-    internal abstract class Frames
+    internal abstract class Frames : IFrames
     {
         private readonly byte[] file;
         private readonly int start;
@@ -41,18 +41,30 @@ namespace Overdue.Models
                 _ => new Frames<PlaceOfShorts>(file, header, table, ofTriangles),
             };
 
-        /// <summary>Where the corner of the frame is, or of what is between two.</summary>
-        public Vector3 CornerAt(Moment moment) => Mix(moment).Corner;
-
         public Vector3 PlaceAt(int place, Moment moment) => Place(place, Mix(moment));
 
         public Box BoxOf(int frame)
         {
-            int known = Known(frame);
+            int known = FramePair.Known(frame, Count);
             return BoxOf(known, HeadOf(known));
         }
 
-        /// <param name="normals">Empty when nobody needs them.</param>
+        /// <remarks>
+        /// The corner of the frame stays where it would be without the scale, unless the whole model is scaled.
+        /// </remarks>
+        public Standing Stand(in Stance stance, Moment moment)
+        {
+            Quaternion turn = Turning.Of(stance.Angles);
+            Vector3 move = stance.Place + stance.Offset;
+            if (!stance.ScalesWhole)
+            {
+                Vector3 corner = Mix(moment).Corner;
+                move += Vector3.Transform(corner - corner * stance.Scale, turn);
+            }
+
+            return new Standing(stance.Scale, turn, move);
+        }
+
         public void Pose(Moment moment, Span<Vector3> places, Span<Vector3> normals)
         {
             FrameMix mix = Mix(moment);
@@ -123,15 +135,11 @@ namespace Overdue.Models
 
         private FrameMix Mix(Moment moment)
         {
-            int one = Known(moment.Frame);
-            int other = Known(moment.Next);
-            return one == other || moment.Share == 0f
-                ? new FrameMix(one, HeadOf(one))
-                : new FrameMix(one, HeadOf(one), other, HeadOf(other), moment.Share);
+            FramePair pair = FramePair.Of(moment, Count);
+            return pair.IsSingle
+                ? new FrameMix(pair.One, HeadOf(pair.One))
+                : new FrameMix(pair.One, HeadOf(pair.One), pair.Other, HeadOf(pair.Other), pair.ShareOfOther);
         }
-
-        // One that the model does not have is its first.
-        private int Known(int frame) => frame >= 0 && frame < Count ? frame : 0;
 
         private FrameHead HeadOf(int frame) => FrameHead.Read(file, start + frame * size);
     }

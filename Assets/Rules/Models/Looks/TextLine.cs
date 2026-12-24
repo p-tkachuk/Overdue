@@ -10,9 +10,9 @@ namespace Overdue.Models
         private const char QUOTE = '"';
         private const char COMMENT = '#';
 
-        // These begin the lines about faces that speak.
+        // These begin the lines that FaceBlock reads.
         private const char FACE = '$';
-        private const char FACE_TIMES = '&';
+        private const char FACE_BYTES = '&';
 
         private static readonly char[] LINE_ENDS = { '\r', '\n' };
         private static readonly char[] BLANKS = { ' ', '\t' };
@@ -36,7 +36,7 @@ namespace Overdue.Models
             foreach (string line in text.Split(LINE_ENDS))
             {
                 string content = line.Trim(BLANKS);
-                if (content.Length > 0 && content[0] != COMMENT && content[0] != FACE && content[0] != FACE_TIMES)
+                if (content.Length > 0 && content[0] != COMMENT && content[0] != FACE && content[0] != FACE_BYTES)
                 {
                     yield return new TextLine(content);
                 }

@@ -22,10 +22,13 @@ namespace Overdue.Models
     /// <summary>A corner of a triangle of a model.</summary>
     public readonly struct ModelCorner
     {
-        public ModelCorner(int place, Vector2 onPicture)
+        /// <param name="color">Null for one that takes the light.</param>
+        public ModelCorner(int place, Vector2 onPicture, float alpha = 1f, Vector3? color = null)
         {
             Place = place;
             OnPicture = onPicture;
+            Alpha = alpha;
+            Color = color;
         }
 
         /// <summary>The number of its place among those of <see cref="IModel.Pose"/>.</summary>
@@ -36,5 +39,13 @@ namespace Overdue.Models
         /// size.
         /// </summary>
         public Vector2 OnPicture { get; }
+
+        /// <summary>What the picture's alpha is multiplied by here, from 0 to 1; 1 for most models.</summary>
+        public float Alpha { get; }
+
+        /// <summary>
+        /// The colour that the picture is multiplied by here in place of the light that a pass takes; null for most.
+        /// </summary>
+        public Vector3? Color { get; }
     }
 }

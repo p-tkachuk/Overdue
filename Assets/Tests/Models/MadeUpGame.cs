@@ -13,6 +13,7 @@ namespace Overdue.Tests
     {
         public const string PATH = "models/town/clerk.md2";
         public const string TEXT_PATH = "models/faces/clerk.mda";
+        public const string BONES_PATH = "models/town/crane.ctc";
 
         private const int NORMALS = 2048;
 
@@ -77,6 +78,12 @@ namespace Overdue.Tests
             return Models.Read(PATH);
         }
 
+        public IModel Read(MadeUpBones model)
+        {
+            Files.All[BONES_PATH] = model.ToFile();
+            return Models.Read(BONES_PATH);
+        }
+
         /// <summary>Reads a text about a model that has the given number of surfaces, each a triangle.</summary>
         public IModel ReadText(string text, int surfaces = 1)
         {
@@ -95,6 +102,20 @@ namespace Overdue.Tests
         {
             var places = new Vector3[model.PlaceCount];
             model.Pose(moment, places, Span<Vector3>.Empty);
+            return places;
+        }
+
+        /// <summary>Its places with channels of its face open.</summary>
+        public static Vector3[] PlacesOf(IModel model, Moment moment, params (int Channel, float Open)[] open)
+        {
+            Vector3[] places = PlacesOf(model, moment);
+            var channels = new float[FaceChannel.COUNT];
+            foreach ((int channel, float far) in open)
+            {
+                channels[channel] = far;
+            }
+
+            model.MoveFace(moment, channels, places);
             return places;
         }
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Overdue.Basics;
 using Overdue.Files;
@@ -12,6 +13,7 @@ namespace Overdue.Models
     public sealed class ModelFiles : IModels
     {
         private const string SHAPE = "IDP2";
+        private const string BONES = "SMDL";
         private const string TEXT = "MDA1";
 
         private const string TABLE_OF_NORMALS = "ModelNormals";
@@ -55,29 +57,37 @@ namespace Overdue.Models
                 return ReadText(file);
             }
 
-            Shape shape = ReadShape(file, path);
-            return new Model(shape, PlainLook(shape, path));
+            if (Begins(file, BONES))
+            {
+                return BoneModelReader.Read(file, path);
+            }
+
+            ModelHeader header = ReadHeader(file, path);
+            return new Model(
+                FrameShape.Read(file, header, normals.Value),
+                PlainLook(PictureNames.Read(file, header.Pictures, header.SurfaceCount, path)));
         }
 
         private IModel ReadText(byte[] file)
         {
-            ModelText text = ModelTextReader.Read(
-                GameText.ENCODING.GetString(file, TEXT.Length, file.Length - TEXT.Length));
+            string written = GameText.ENCODING.GetString(file, TEXT.Length, file.Length - TEXT.Length);
+            ModelText text = ModelTextReader.Read(written);
             FormatGuard.Require(
                 files.TryRead(text.Shape, out byte[] named), $"There is no model {text.Shape}, which a text names.");
-            Shape shape = ReadShape(named, text.Shape);
-            return new Model(shape, Looks.Of(text.Profiles, shape.Surfaces.Count));
+            ModelHeader header = ReadHeader(named, text.Shape);
+            return new Model(
+                FrameShape.Read(named, header, normals.Value), Looks.Of(text.Profiles, header.SurfaceCount),
+                TextFace.Read(written, header.PlaceCount));
         }
 
-        private Shape ReadShape(byte[] file, string path)
+        private static ModelHeader ReadHeader(byte[] file, string path)
         {
             FormatGuard.Require(Begins(file, SHAPE), $"{path} is no model.");
-            return Shape.Read(file, normals.Value);
+            return ModelHeader.Read(file);
         }
 
         // Each surface has its picture, which is seen through where it has alpha.
-        private Looks PlainLook(Shape shape, string path) => Looks.Of(shape.Pictures
-            .Select(name => Paths.Beside(path, name))
+        private Looks PlainLook(IReadOnlyList<string> names) => Looks.Of(names
             .Select(picture => pictures.Get(picture)?.HasAlpha == true
                 ? new Pass(picture, Blend.Mixes, AlphaTest.AboveZero, writesDepth: false)
                 : new Pass(picture))

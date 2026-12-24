@@ -1,0 +1,131 @@
+using System;
+using System.Threading.Tasks;
+using Overdue.Holding;
+using Overdue.Levels;
+using Overdue.Showing;
+using Overdue.Stories;
+using Overdue.Timing;
+
+namespace Overdue.Play
+{
+    /// <summary>
+    /// The whole game, without Unity. It lives as long as the program, holds the story and the level, makes and drops
+    /// both, and says what happens in a frame and in which order. App asks it once a frame.
+    /// </summary>
+    public sealed class Game
+    {
+        // How long Unity's side may work on a level in one frame, so that the picture of the wait still moves.
+        private const float PREPARE_MILLISECONDS = 8f;
+
+        private readonly ILevelView view;
+
+        // The level on its way; null when none is.
+        private Task<Level> loading;
+
+        /// <param name="view">Null as long as nothing draws a level.</param>
+        public Game(ILevelView view)
+        {
+            this.view = view;
+        }
+
+        public Clock Clock { get; } = new Clock();
+
+        public Holds Holds { get; } = new Holds();
+
+        public Shown Shown { get; } = new Shown();
+
+        /// <summary>What lasts from level to level; null before one begins.</summary>
+        public Story Story { get; private set; }
+
+        /// <summary>The level being played; null when none is, or while one is being loaded.</summary>
+        public Level Level { get; private set; }
+
+        public bool IsLoading => loading != null;
+
+        /// <summary>Begins a story, from a new game or a save. What was played before is dropped.</summary>
+        public void Begin(Story story)
+        {
+            Leave();
+            Story = story;
+        }
+
+        /// <summary>Leaves the level and goes to another, which is there some frames later.</summary>
+        /// <param name="make">
+        /// Makes the level's record, on another thread. Nothing else runs meanwhile, so it can read the story.
+        /// </param>
+        public void Enter(Func<Level> make)
+        {
+            Leave();
+            loading = Task.Run(make);
+        }
+
+        /// <summary>Leaves the level, or the one on its way. All that was kept about it is dropped at once.</summary>
+        public void Leave()
+        {
+            if (Level == null && !IsLoading)
+            {
+                return;
+            }
+
+            Level = null;
+            loading = null;
+            Holds.Clear();
+            view?.Drop();
+        }
+
+        /// <summary>One frame.</summary>
+        public void Frame(FrameInput input)
+        {
+            Clock.Advance(input.Seconds, Holds.Of(Things.Time) != Holder.Walking, isBattleStill: false);
+            if (IsLoading)
+            {
+                Load();
+                return;
+            }
+
+            // The keys go here to the one who has them, and the console runs its lines.
+            if (Level == null)
+            {
+                return;
+            }
+
+            if (Clock.IsTick)
+            {
+                Tick();
+            }
+
+            // What goes by frames follows here: dialog, leader, battle, the choice of the view, animations, effects.
+            view?.Show(Shown, Clock.Share);
+        }
+
+        // One tick: the scenes first, then all that moves in one loop over the entities, each by the one who drives it.
+        private void Tick()
+        {
+            Level.Ticks++;
+        }
+
+        private void Load()
+        {
+            if (!loading.IsCompleted)
+            {
+                return;
+            }
+
+            if (!loading.IsCompletedSuccessfully)
+            {
+                Task<Level> failed = loading;
+                Leave();
+                // Throws what went wrong. There is no level then, and the program goes on.
+                failed.GetAwaiter().GetResult();
+            }
+
+            Level made = loading.Result;
+            if (view == null || view.Prepare(made, PREPARE_MILLISECONDS))
+            {
+                loading = null;
+                Level = made;
+                // The parts enter the level here, in the order of the design's table.
+            }
+        }
+    }
+}

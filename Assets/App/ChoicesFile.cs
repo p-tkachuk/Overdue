@@ -1,0 +1,97 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using Overdue.Settings;
+using UnityEngine;
+
+namespace Overdue.App
+{
+    /// <summary>
+    /// The player's <see cref="Choices"/> between runs: a text file of ours, outside the game's folder, with one line
+    /// for each, its name and 0 or 1.
+    /// </summary>
+    public sealed class ChoicesFile
+    {
+        private readonly string path;
+
+        public ChoicesFile(string path)
+        {
+            this.path = path;
+        }
+
+        /// <summary>The choices as kept; as they are at first when there are none or they cannot be read.</summary>
+        public Choices Read()
+        {
+            try
+            {
+                return Parse(File.Exists(path) ? File.ReadAllText(path) : string.Empty);
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"The choices could not be read: {error.Message}");
+                return new Choices();
+            }
+        }
+
+        public void Write(Choices choices)
+        {
+            try
+            {
+                File.WriteAllText(path, Format(choices));
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"The choices could not be kept: {error.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Reads the file's text. Unknown lines and values are left out, and what is missing stays as it is at first.
+        /// </summary>
+        public static Choices Parse(string text)
+        {
+            var choices = new Choices();
+            foreach (string line in text.Split('\n'))
+            {
+                string[] words = line.Trim().Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                if (words.Length != 2 || !int.TryParse(words[1], NumberStyles.Integer, CultureInfo.InvariantCulture,
+                    out int value))
+                {
+                    continue;
+                }
+
+                foreach ((string name, _, Action<Choices, bool> set) in Entries())
+                {
+                    if (string.Equals(words[0], name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        set(choices, value != 0);
+                    }
+                }
+            }
+
+            return choices;
+        }
+
+        /// <summary>The file's text.</summary>
+        public static string Format(Choices choices)
+        {
+            var text = new StringBuilder();
+            foreach ((string name, Func<Choices, bool> get, _) in Entries())
+            {
+                text.Append(name).Append(' ').Append(get(choices) ? '1' : '0').Append('\n');
+            }
+
+            return text.ToString();
+        }
+
+        private static IEnumerable<(string Name, Func<Choices, bool> Get, Action<Choices, bool> Set)> Entries()
+        {
+            yield return ("skip_scenes", each => each.CanSkipScenes, (each, isOn) => each.CanSkipScenes = isOn);
+            yield return ("smooth_pictures", each => each.HasSmoothPictures,
+                (each, isOn) => each.HasSmoothPictures = isOn);
+            yield return ("wait_for_screen", each => each.WaitsForScreen, (each, isOn) => each.WaitsForScreen = isOn);
+        }
+    }
+}

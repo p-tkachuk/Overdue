@@ -1,0 +1,10 @@
+{
+    "name": "Overdue.Play",
+    "rootNamespace": "Overdue.Play",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

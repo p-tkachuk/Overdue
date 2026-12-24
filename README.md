@@ -1,0 +1,58 @@
+# Overdue
+
+Overdue plays the game Anachronox from your own installed copy, in Unity. It brings none of the game's files with it.
+
+The parts are still being written. Today the program starts, finds the game's folder and shows the start menu.
+
+## Open it
+
+Unity 6000.6.10f1. Open the folder as a project, open `Assets/Scenes/Main.unity` and press Play.
+
+If the game is not found, choose its folder in the start menu, or start the program with `-anoxdata "D:\Games\Anachronox"`.
+
+## Check it
+
+**Without Unity**, in a few seconds. It needs the .NET SDK 10 and nothing else:
+
+```
+dotnet run --project check
+dotnet run --project check -- Clock
+```
+
+This builds every assembly that needs no Unity, each with only the references in its `.asmdef`, and runs the tests in
+`Assets/Tests`. The second line runs only the tests with "Clock" in their class or name.
+
+**In Unity**, all tests: Window > General > Test Runner > EditMode > Run All. Or with the Editor closed:
+
+```
+Unity.exe -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml -logFile unity.log
+```
+
+## Where things go
+
+[docs/architecture.md](docs/architecture.md) says how the program is built and why. Read it before you change anything.
+
+| What | Where | Assembly |
+|---|---|---|
+| A part's contract | `Assets/Contracts/<Part>` | `Overdue.Contracts` |
+| Its code | `Assets/Rules/<Part>` | `Overdue.<Part>` |
+| Its tests | `Assets/Tests/<Part>` | `Overdue.Tests` |
+| The lines that make it and give it its place in the frame | `Assets/Play/Game.cs` | `Overdue.Play` |
+| What draws, plays sound or reads input | `Assets/Unity/<Part>` | `Overdue.Unity.<Part>` |
+| Tests that need Unity | `Assets/Tests/Unity` | `Overdue.Unity.Tests` |
+
+To put in a part:
+
+1. Copy its contract, code and tests to these folders.
+2. Give the code an `.asmdef` like that of `Assets/Rules/Files`: it refers to `Overdue.Basics` and
+   `Overdue.Contracts` and to nothing else.
+3. Add the assembly to the references of `Overdue.Play` and `Overdue.Tests`.
+4. Add the contract's namespace to the list in `Assets/Tests/Rules/AssemblyTests.cs`.
+5. Make the part in `Game.cs` and give it its place in the frame.
+
+The tests in `Assets/Tests/Rules` hold the code to the design: who may refer to whom, no static that can change, no
+`partial`, and no file above 400 lines.
+
+## License
+
+[MIT](LICENSE). It covers this program and nothing of the game.

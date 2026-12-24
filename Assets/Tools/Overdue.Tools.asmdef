@@ -1,0 +1,17 @@
+{
+    "name": "Overdue.Tools",
+    "rootNamespace": "Overdue.Tools",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts",
+        "Overdue.Files",
+        "Overdue.Play",
+        "Overdue.Unity.Space",
+        "Overdue.App",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": false
+}

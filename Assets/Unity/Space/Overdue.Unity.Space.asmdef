@@ -1,0 +1,10 @@
+{
+    "name": "Overdue.Unity.Space",
+    "rootNamespace": "Overdue.Unity.Space",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": false
+}

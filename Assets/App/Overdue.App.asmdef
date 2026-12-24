@@ -1,0 +1,14 @@
+{
+    "name": "Overdue.App",
+    "rootNamespace": "Overdue.App",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts",
+        "Overdue.Files",
+        "Overdue.Play",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": false
+}

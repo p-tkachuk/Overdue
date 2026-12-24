@@ -1,0 +1,102 @@
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace Overdue.Levels
+{
+    /// <summary>
+    /// A character, a door, a trigger, a light, a thing: anything in the level. Only the level makes one. Who drives it
+    /// writes where it stands; everybody else reads it.
+    /// </summary>
+    public sealed class Entity
+    {
+        private readonly Level level;
+        private Vector3 placeBefore;
+        private Vector3 anglesBefore;
+
+        // The tick in which it was moved last. Before any other tick it stood where it stands now.
+        private long movedAt;
+
+        // One bit for each driver that has taken it.
+        private int takenBy;
+
+        internal Entity(Level level, int number, IReadOnlyDictionary<string, string> words)
+        {
+            this.level = level;
+            Number = number;
+            Words = words;
+        }
+
+        /// <summary>Its number, by which saves and dialogs know it.</summary>
+        public int Number { get; }
+
+        /// <summary>What the map writes about it.</summary>
+        public IReadOnlyDictionary<string, string> Words { get; }
+
+        public Vector3 Place { get; private set; }
+
+        /// <summary>Pitch, yaw and roll in degrees; a positive pitch looks down.</summary>
+        public Vector3 Angles { get; private set; }
+
+        /// <summary>Where it was at the tick before; between two ticks it is drawn on its way from there.</summary>
+        public Vector3 PlaceBefore => movedAt == level.Ticks ? placeBefore : Place;
+
+        public Vector3 AnglesBefore => movedAt == level.Ticks ? anglesBefore : Angles;
+
+        /// <summary>The corners of its box around its place.</summary>
+        public Vector3 Lowest { get; set; }
+
+        public Vector3 Highest { get; set; }
+
+        /// <summary>Who drives it now.</summary>
+        public Driver Driver
+        {
+            get
+            {
+                int driver = 0;
+                for (int left = takenBy >> 1; left != 0; left >>= 1)
+                {
+                    driver++;
+                }
+
+                return (Driver)driver;
+            }
+        }
+
+        /// <summary>The sound it makes all the time; null for none.</summary>
+        public string Hum { get; set; }
+
+        /// <summary>What a save had about it that no part understands, written back as it was. Null for none.</summary>
+        public byte[] Unread { get; set; }
+
+        /// <summary>Moves it. It is drawn going there until the next tick.</summary>
+        public void MoveTo(Vector3 place, Vector3 angles)
+        {
+            if (movedAt != level.Ticks)
+            {
+                placeBefore = Place;
+                anglesBefore = Angles;
+                movedAt = level.Ticks;
+            }
+
+            Place = place;
+            Angles = angles;
+        }
+
+        /// <summary>Puts it somewhere at once.</summary>
+        public void PutAt(Vector3 place, Vector3 angles)
+        {
+            Place = placeBefore = place;
+            Angles = anglesBefore = angles;
+            movedAt = level.Ticks;
+        }
+
+        /// <summary>Takes hold of it; who drove it before waits.</summary>
+        public void Take(Driver driver) => takenBy |= Bit(driver);
+
+        /// <summary>Lets go of it; who drove it before goes on.</summary>
+        public void LetGo(Driver driver) => takenBy &= ~Bit(driver);
+
+        // Nobody has the lowest bit, which says nothing.
+        private static int Bit(Driver driver) => 1 << (int)driver;
+    }
+}

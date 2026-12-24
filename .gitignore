@@ -1,0 +1,58 @@
+# Unity generated folders
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# IDE files. The project files that Unity writes are at the top; those further down are our own.
+.vs/
+.vscode/
+.idea/
+/*.csproj
+/*.sln
+/*.slnx
+*.suo
+*.user
+*.userprefs
+
+# Build outputs, crash reports, test results
+[Bb]in/
+[Oo]bj/
+*.apk
+*.aab
+*.unitypackage
+sysinfo.txt
+test-results*.xml
+
+# Safety net: the content of the game is copyrighted and must never be committed.
+*.dat
+*.bsp
+*.ape
+*.sav
+*.dec
+*.zip
+*.md2
+*.mda
+*.ctc
+*.atd
+*.apd
+*.gdb
+*.bed
+*.lip
+*.scn
+*.pak
+
+# Python
+__pycache__/
+
+# What the parts are written from: specs, questions, and the code as it was handed over. Not published.
+/scripts/
+/parts/
+
+# Claude Code
+/.claude/

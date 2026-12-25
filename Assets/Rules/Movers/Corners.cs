@@ -1,0 +1,33 @@
+using System;
+using System.Collections.Generic;
+using Overdue.Levels;
+
+namespace Overdue.Movers
+{
+    /// <summary>The corners of the ways of trains, by their names.</summary>
+    internal sealed class Corners
+    {
+        /// <summary>The class of a corner.</summary>
+        public const string CLASS = "path_corner";
+
+        private const string NEXT = "target";
+
+        private readonly Level level;
+        private readonly Dictionary<string, Entity> corners =
+            new Dictionary<string, Entity>(StringComparer.OrdinalIgnoreCase);
+
+        public Corners(Level level) => this.level = level;
+
+        public void Add(Entity corner) => corners.TryAdd(Wording.TextOf(corner, Names.NAME), corner);
+
+        /// <summary>The corner that a train or another corner names; null when there is none.</summary>
+        public Entity After(Entity entity)
+        {
+            string name = entity == null ? string.Empty : Wording.TextOf(entity, NEXT);
+            return name.Length > 0 && corners.TryGetValue(name, out Entity corner)
+                && level.Find(corner.Number) == corner
+                ? corner
+                : null;
+        }
+    }
+}

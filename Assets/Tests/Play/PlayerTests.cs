@@ -14,7 +14,9 @@ using Overdue.Showing;
 
 namespace Overdue.Tests
 {
-    /// <summary>The player's keys and mouse, from the frame they come in with to the leader and the view of him.</summary>
+    /// <summary>
+    /// The player's keys and mouse, from the frame they come in with to the leader, the view of him and what he uses.
+    /// </summary>
     public sealed class PlayerTests
     {
         private const string KEY = "w";
@@ -81,8 +83,6 @@ namespace Overdue.Tests
         [Test]
         public void AClickChoosesWhoIsUnderThePointer()
         {
-            const string CLICK = "MOUSE1";
-            parts.Keys.Bind(CLICK, "+lmb");
             Enter();
             Entity other = game.Level.Add(new Dictionary<string, string> { ["sequence"] = "12:34" });
             other.Lowest = new Vector3(-16f, -16f, 0f);
@@ -91,10 +91,45 @@ namespace Overdue.Tests
             other.Stops = Stops.Box;
             Run(0.2f);
             Assert.That(game.FloatingPointer.IsShown);
+            Click(other.Place + new Vector3(0f, 0f, 50f));
+            Assert.That(logged.FindAll(line => line.Contains("12:34")), Has.Count.EqualTo(1));
 
-            // Where he is on the picture, from the eye that it is made with.
+            Run(1f, new KeyChange("w", true));
+            Assert.That(game.FloatingPointer.IsShown, Is.False, "The mouse turns him.");
+        }
+
+        [Test]
+        public void ADoorOpensWithAClickAndShutsAgain()
+        {
+            Entity door = null;
+            Enter((level, map) =>
+            {
+                door = level.Add(new Dictionary<string, string>
+                {
+                    ["classname"] = "func_door", ["sequence"] = "9999:9999", ["angle"] = "-1", ["wait"] = "1",
+                });
+                door.Look.Body = map.Add(MadeUpSolids.Block(new Vector3(80f, 20f, 0f), new Vector3(90f, 100f, 72f)));
+                door.Lowest = map.Bodies[door.Look.Body].Lowest;
+                door.Highest = map.Bodies[door.Look.Body].Highest;
+                door.Stops = Stops.Body;
+            });
+            Run(0.5f);
+            Assert.That(door.Place, Is.EqualTo(Vector3.Zero));
+
+            Click(new Vector3(80f, 60f, 50f));
+            Run(1f);
+            Assert.That(door.Place.Z, Is.EqualTo(64f), "All its height but for the usual 8.");
+            Run(2f);
+            Assert.That(door.Place, Is.EqualTo(Vector3.Zero));
+        }
+
+        // Clicks on a place in the level, wherever the eye has it on the picture.
+        private void Click(Vector3 at)
+        {
+            const string CLICK = "MOUSE1";
+            parts.Keys.Bind(CLICK, "+lmb");
             Eye eye = game.Shown.Eye;
-            Vector3 way = other.Place + new Vector3(0f, 0f, 50f) - eye.Place;
+            Vector3 way = at - eye.Place;
             float yaw = eye.Angles.Y * MathF.PI / 180f;
             float pitch = eye.Angles.X * MathF.PI / 180f;
             var over = new Vector3(MathF.Cos(yaw), MathF.Sin(yaw), 0f);
@@ -104,10 +139,6 @@ namespace Overdue.Tests
             float unit = 320f / MathF.Tan(eye.FieldOfView * MathF.PI / 360f) / ahead;
             var place = new Vector2(320f + (right * unit), 240f - (up * unit));
             game.Frame(new FrameInput(FRAME, new[] { new KeyChange(CLICK, true) }, place));
-            Assert.That(logged.FindAll(line => line.Contains("12:34")), Has.Count.EqualTo(1));
-
-            Run(1f, new KeyChange("w", true));
-            Assert.That(game.FloatingPointer.IsShown, Is.False, "The mouse turns him.");
         }
 
         [TestCase(Holder.Menu)]
@@ -149,18 +180,23 @@ namespace Overdue.Tests
         }
 
         // He stands on a floor that goes on for a long way.
-        private void Enter(params KeyChange[] meanwhile)
+        private void Enter(params KeyChange[] meanwhile) => Enter(null, meanwhile);
+
+        /// <param name="add">Puts more into it, with bodies of the map; null for nothing.</param>
+        private void Enter(Action<Level, MapOfBodies> add, params KeyChange[] meanwhile)
         {
             var isTold = new TaskCompletionSource<bool>();
             game.Enter(() =>
             {
                 isTold.Task.Wait();
-                var level = new Level(new MapOfBodies(new Solid[] { MadeUpSolids.Floor(0f) }));
+                var map = new MapOfBodies(new Solid[] { MadeUpSolids.Floor(0f) });
+                var level = new Level(map);
                 level.Leader = level.Add(new Dictionary<string, string>());
                 level.Leader.Lowest = new Vector3(-12f, -12f, 0f);
                 level.Leader.Highest = new Vector3(12f, 12f, 64f);
                 level.Leader.PutAt(new Vector3(0f, 0f, 0.05f), Vector3.Zero);
                 level.Leader.Stops = Stops.Box;
+                add?.Invoke(level, map);
                 level.Space = new Spaces().Enter(level);
                 return level;
             });

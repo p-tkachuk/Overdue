@@ -10,6 +10,9 @@ namespace Overdue.Showing
     /// </summary>
     public interface IMachine
     {
+        /// <summary>Plays a sound once.</summary>
+        void Play(SoundCue cue);
+
         /// <summary>Ends what somebody or something is heard with.</summary>
         void Hush(Entity source);
 

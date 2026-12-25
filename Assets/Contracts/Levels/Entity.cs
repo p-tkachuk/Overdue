@@ -85,8 +85,8 @@ namespace Overdue.Levels
         }
 
         /// <summary>
-        /// Whether somebody has taken what was in it, such as out of a chest. It stays where it is, but there is no point
-        /// in opening it again. Written by who takes that out.
+        /// Whether somebody has taken what was in it, such as out of a chest. It stays where it is, but there is no
+        /// point in opening it again. Written by who takes that out.
         /// </summary>
         public bool IsEmpty { get; set; }
 
@@ -96,6 +96,11 @@ namespace Overdue.Levels
         /// What it plays and what waits to be played. The word "default_anim" names what it is to loop, if it has one.
         /// </summary>
         public Animation Animation { get; } = new Animation();
+
+        /// <summary>
+        /// For what the part Movers moves or sets off: what it is doing and what comes next. Null for anything else.
+        /// </summary>
+        public Motion Mover { get; set; }
 
         /// <summary>The sound it makes all the time; null for none.</summary>
         public string Hum { get; set; }

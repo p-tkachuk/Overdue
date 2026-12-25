@@ -86,8 +86,9 @@ namespace Overdue.Tests
             Array.ForEach(switches, one => one.isOn = !one.isOn);
 
             Assert.That(
-                (choices.HasSmoothPictures, choices.HasMovingBillboards, choices.WaitsForScreen, kept),
-                Is.EqualTo((true, true, false, 3)));
+                (choices.HasSmoothPictures, choices.HasMovingBillboards, choices.MendsStuckDoor, choices.WaitsForScreen,
+                    kept),
+                Is.EqualTo((true, true, true, false, 4)));
         }
 
         private GameFolder FolderWith(string textPlaces, string install) => new GameFolder(

@@ -36,7 +36,7 @@ namespace Overdue.Tools.StartMenu
         private const float COLUMNS_TOP = 330f;
         private const float FIRST_ROW_TOP = COLUMNS_TOP + 58f;
         private const float ROW_STEP = SwitchRow.HEIGHT + 12f;
-        private const int ROWS = 2;
+        private const int ROWS = 3;
         private const float FOOTER_TOP = FIRST_ROW_TOP + ROWS * ROW_STEP + 14f;
 
         private static readonly Color BACK_TOP = new Color32(12, 20, 24, 255);
@@ -150,6 +150,10 @@ namespace Overdue.Tools.StartMenu
                 "The screens that show advertisements play the pictures that their models have. In the game they " +
                 "stand still.",
                 choices.HasMovingBillboards, isOn => choices.HasMovingBillboards = isOn);
+            AddSwitch(PAD, 2, "Mended door",
+                "One door of the game is built so that it never opens, and nobody gets past it. With this it goes up " +
+                "when it is used.",
+                choices.MendsStuckDoor, isOn => choices.MendsStuckDoor = isOn);
             Column("DISPLAY", "How the picture gets onto the screen.", RIGHT);
             AddSwitch(RIGHT, 0, "V-sync",
                 "Each frame waits for the display's refresh, so the picture does not tear. Off, more frames are drawn " +

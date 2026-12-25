@@ -93,6 +93,7 @@ namespace Overdue.App
                 (each, isOn) => each.HasSmoothPictures = isOn);
             yield return ("moving_billboards", each => each.HasMovingBillboards,
                 (each, isOn) => each.HasMovingBillboards = isOn);
+            yield return ("mend_stuck_door", each => each.MendsStuckDoor, (each, isOn) => each.MendsStuckDoor = isOn);
             yield return ("wait_for_screen", each => each.WaitsForScreen, (each, isOn) => each.WaitsForScreen = isOn);
         }
     }

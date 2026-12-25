@@ -4,6 +4,7 @@ using Overdue.Animations;
 using Overdue.Holding;
 using Overdue.Leading;
 using Overdue.Levels;
+using Overdue.Movers;
 using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Stories;
@@ -28,6 +29,10 @@ namespace Overdue.Play
         private readonly KeyDesk keys;
         private readonly LeaderTurn leader;
         private readonly IAnimations animations;
+        private readonly IMovers movers;
+
+        // What moves by itself; null while there is no level.
+        private IMoversRun moving;
 
         // Which frame everybody shows; null while there is no level.
         private IAnimationsRun animating;
@@ -42,14 +47,17 @@ namespace Overdue.Play
             this.parts = parts;
             this.view = view;
             keys = new KeyDesk(parts.Keys);
+            choices ??= new Choices();
+            var requests = new Requests(parts.Console, parts.Log);
+            movers = new MoverSystem(requests, new QuietMachine(), choices);
             leader = new LeaderTurn(
                 new LeaderWalk(Clock, Holds, parts.Keys, parts.Settings, parts.ConsoleCommands, () => Level),
                 new LeaderView(Clock, Holds, Views, Pointer, parts.Settings, parts.ConsoleCommands),
                 new LeaderAhead(
                     Clock, Holds, Views, Pointer, FloatingPointer, parts.Keys, parts.Settings, parts.ConsoleCommands,
-                    new Requests(parts.Console, parts.Log)));
+                    requests));
             animations = new SequencePlayer(
-                parts.Models, parts.ModelFiles, parts.Texts, Clock, choices ?? new Choices());
+                parts.Models, parts.ModelFiles, parts.Texts, Clock, choices);
             WeatherLines.Add(parts.ConsoleCommands, parts.Weathers, () => Level);
         }
 
@@ -117,6 +125,7 @@ namespace Overdue.Play
             Level = null;
             loading = null;
             leader.Leave();
+            moving = null;
             animating = null;
             Holds.Clear();
             view?.Drop();
@@ -186,6 +195,13 @@ namespace Overdue.Play
         {
             Level.Ticks++;
             Level.Lights.Step = Level.Ticks;
+            foreach (Entity entity in Level.Entities)
+            {
+                if (entity.Driver == Driver.Mover)
+                {
+                    moving.Tick(entity);
+                }
+            }
         }
 
         private void Load()
@@ -211,7 +227,8 @@ namespace Overdue.Play
                 // What the level before has left for the console is done before the parts enter this one, which they do
                 // here, in the order of the design's table.
                 parts.Console.Run();
-                leader.Enter(made, new NoMovers());
+                moving = movers.Enter(made);
+                leader.Enter(made, moving);
                 animating = animations.Enter(made);
             }
         }

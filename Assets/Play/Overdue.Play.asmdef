@@ -11,6 +11,7 @@
         "Overdue.Levels",
         "Overdue.Maps",
         "Overdue.Models",
+        "Overdue.Movers",
         "Overdue.Pictures",
         "Overdue.Settings"
     ],

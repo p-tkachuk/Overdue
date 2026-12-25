@@ -70,9 +70,12 @@ namespace Overdue.Unity.Levels
 
         public void Show(Shown shown, float share)
         {
-            camera.Look(shown.Eye);
             gamma.Value = shown.Gamma;
-            scene?.Show(shown, share, camera);
+            if (scene != null && steps == null)
+            {
+                camera.Look(shown.Eye);
+                scene.Show(shown, share, camera);
+            }
         }
 
         public void Drop()

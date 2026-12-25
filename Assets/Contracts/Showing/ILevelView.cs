@@ -12,7 +12,9 @@ namespace Overdue.Showing
         bool Prepare(Level level, float milliseconds);
 
         /// <summary>
-        /// Shows the level that was prepared, as it stands now. Asked once a frame, before the camera draws.
+        /// Shows the level that was prepared, as it stands now. Asked once a frame, before the camera draws; also while
+        /// there is none, or not all of it is there. Then the picture is black, and only <see cref="Shown.Gamma"/>
+        /// counts.
         /// </summary>
         /// <param name="share">How far the time is from the last tick to the next, from 0 to 1.</param>
         void Show(Shown shown, float share);

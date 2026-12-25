@@ -14,7 +14,11 @@ namespace Overdue.Showing
         /// <summary>Where the picture is taken from, and its angle of view.</summary>
         public Eye Eye { get; set; }
 
-        /// <summary>A colour over the view, with how strong it is.</summary>
+        /// <summary>
+        /// A colour over the view, with how strong it is, under all <see cref="Cutouts"/>: a flash, or the black behind
+        /// a menu that fills the screen. When two such things are seen at once, the upper one is a cutout that covers
+        /// all (<see cref="Cutout.OverAll"/>).
+        /// </summary>
         public Vector4 Veil { get; set; }
 
         /// <summary>
@@ -46,6 +50,11 @@ namespace Overdue.Showing
 
         /// <summary>The pointer that floats in the level; null for none in this picture.</summary>
         public FloatingPointer Pointer { get; set; }
+
+        /// <summary>
+        /// What lies over the level, such as windows and menus: each over those before it. Never null.
+        /// </summary>
+        public IReadOnlyList<Cutout> Cutouts { get; set; } = Array.Empty<Cutout>();
     }
 
     /// <summary>A place to look from, in map space.</summary>

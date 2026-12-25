@@ -1,0 +1,12 @@
+{
+    "name": "Overdue.Unity.Interface",
+    "rootNamespace": "Overdue.Unity.Interface",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": false
+}

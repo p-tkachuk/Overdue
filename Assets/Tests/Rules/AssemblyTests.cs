@@ -22,15 +22,15 @@ namespace Overdue.Tests
         {
             "Overdue.Files", "Overdue.Levels", "Overdue.Stories", "Overdue.Saves", "Overdue.Timing", "Overdue.Holding",
             "Overdue.Showing", "Overdue.Asking", "Overdue.Settings", "Overdue.Chance", "Overdue.Maps",
-            "Overdue.Collision", "Overdue.Models", "Overdue.Animations", "Overdue.Sounds",
+            "Overdue.Collision", "Overdue.Models", "Overdue.Animations", "Overdue.Sounds", "Overdue.Pictures",
         };
 
         // The contracts of single parts, in the order of the design's table of parts. Each may name those before it.
         // Whoever puts in a part writes its contract's namespace here.
         private static readonly string[] OF_PARTS =
         {
-            "Overdue.Pictures", "Overdue.Cutscenes", "Overdue.Parties", "Overdue.Shops", "Overdue.Movers",
-            "Overdue.Walks", "Overdue.Leading",
+            "Overdue.Cutscenes", "Overdue.Parties", "Overdue.Shops", "Overdue.Movers", "Overdue.Walks",
+            "Overdue.Leading",
         };
 
         [Test]

@@ -28,7 +28,7 @@ namespace Overdue.Tests
         {
             view = new ViewNotes();
             parts = MadeUpParts.Of(new MadeUpFiles(), _ => { });
-            game = new Game(parts, view);
+            game = new Game(parts, view, over: view);
             game.Begin(new Story());
         }
 
@@ -36,13 +36,13 @@ namespace Overdue.Tests
         public void LetGo() => parts.Dispose();
 
         [Test]
-        public void WithoutALevelTheFramesRunAndNothingIsShown()
+        public void WithoutALevelTheFramesRunAndTheViewsAreAskedAllTheSame()
         {
             game.Frame(new FrameInput(0.05f));
 
             Assert.That(game.Clock.Now, Is.GreaterThan(0.0));
             Assert.That(game.Level, Is.Null);
-            Assert.That(view.Notes, Is.Empty);
+            Assert.That(view.Notes, Is.EqualTo(new[] { "show", "show over it" }));
         }
 
         [Test]
@@ -73,7 +73,7 @@ namespace Overdue.Tests
             tables.All["SettingNumbers"] = numbers;
             parts.Dispose();
             parts = MadeUpParts.Of(new MadeUpFiles(), _ => { }, tables);
-            game = new Game(parts, view);
+            game = new Game(parts, view, over: view);
             Enter("one");
             Assert.That(Shown(null), Is.EqualTo(1.25f), "The one it has at first.");
             Assert.That(Shown(2f), Is.EqualTo(2f));
@@ -111,7 +111,7 @@ namespace Overdue.Tests
             Assert.That(game.Level, Is.Not.SameAs(first));
             Assert.That(game.Level.Ticks, Is.EqualTo(0));
             Assert.That(game.Story, Is.SameAs(story));
-            Assert.That(view.Notes.Where(note => note != "show"), Is.EqualTo(
+            Assert.That(view.Notes.Where(note => !note.StartsWith("show")), Is.EqualTo(
                 new[] { "prepare one", "drop", "prepare two", "drop", "prepare one" }));
         }
 
@@ -121,10 +121,12 @@ namespace Overdue.Tests
             view.FramesToPrepare = 3;
             Enter("one");
 
-            Assert.That(view.Notes, Is.EqualTo(new[] { "prepare one", "prepare one", "prepare one" }));
+            Assert.That(view.Notes.Where(note => !note.StartsWith("show")), Is.EqualTo(
+                new[] { "prepare one", "prepare one", "prepare one" }));
+            Assert.That(view.Notes.Last(), Is.EqualTo("prepare one"), "Nobody has looked at it yet.");
             Assert.That(game.Level.Ticks, Is.EqualTo(0));
             game.Frame(new FrameInput(0.01f));
-            Assert.That(view.Notes.Last(), Is.EqualTo("show"));
+            Assert.That(view.Notes.Skip(view.Notes.Count - 2), Is.EqualTo(new[] { "show", "show over it" }));
         }
 
         [Test]
@@ -184,7 +186,7 @@ namespace Overdue.Tests
             }
         }
 
-        private sealed class ViewNotes : ILevelView
+        private sealed class ViewNotes : ILevelView, IInterfaceView
         {
             private int asked;
 
@@ -204,6 +206,8 @@ namespace Overdue.Tests
                 Assert.That(share, Is.InRange(0f, 1f));
                 Notes.Add("show");
             }
+
+            public void Show(Shown shown) => Notes.Add("show over it");
 
             public void Drop()
             {

@@ -1,0 +1,133 @@
+// Pieces of pictures, or of colours alone, over the picture of the level.
+Shader "Overdue/Interface/Cutout"
+{
+    SubShader
+    {
+        Tags { "RenderPipeline" = "UniversalPipeline" }
+
+        Pass
+        {
+            Cull Off
+            ZWrite Off
+            ZTest Always
+            Blend SrcAlpha OneMinusSrcAlpha
+            ColorMask RGB
+
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex Vertex
+            #pragma fragment Fragment
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            // The two triangles of a piece, by the numbers of its corners.
+            #define CORNERS_DRAWN 6
+            static const uint CORNERS[CORNERS_DRAWN] = { 0, 1, 2, 0, 2, 3 };
+
+            // The size of the game's screen.
+            #define SCREEN float2(640, 480)
+
+            // In pixels of the window: so little that nobody sees it, and more than the graphics card is off. All lies
+            // so much further to the left and up. Where a border goes right through the middle of a pixel of the
+            // window, that pixel then belongs to what lies to the right of it or below, whichever way up it is drawn.
+            #define ASIDE (1.0 / 256)
+
+            // As PictureEdges.cs has them.
+            #define SMOOTH 1
+            #define FINE 2
+
+            // Within how much of a pixel of the window one square goes over into the next: less than ASIDE.
+            #define SHARP (1.0 / 1024)
+
+            // Keeps from dividing by nothing where a part has no size.
+            #define LEAST_REACH 1e-6
+
+            // As Piece.cs has them.
+            struct Corner
+            {
+                float2 place;
+                float4 color;
+            };
+
+            struct Piece
+            {
+                Corner corners[4];
+                float2 partFrom;
+                float2 partTo;
+                float isFree;
+            };
+
+            StructuredBuffer<Piece> _Pieces;
+            Texture2D<float4> _Picture;
+            int _First;
+            int _Edges;
+
+            // The size of the window in pixels, and 1 where its upper rim is that of the clip space, else -1.
+            float3 _Window;
+
+            // The pixels of the window to the left of the game's screen and above it, and its scale.
+            float3 _Screen;
+
+            struct Seen
+            {
+                float4 place : SV_POSITION;
+                float4 color : COLOR;
+
+                // In the pixels of the picture, as the next one, which has the first and the last ones of the part.
+                float2 inPicture : TEXCOORD0;
+                nointerpolation float4 part : TEXCOORD1;
+
+                // Less than 0 beyond a side of the game's screen.
+                float4 inside : SV_ClipDistance;
+            };
+
+            // Of one with less than a pixel that pixel.
+            float4 PixelsOf(Piece piece)
+            {
+                float2 size;
+                _Picture.GetDimensions(size.x, size.y);
+                float2 first = clamp(floor(min(piece.partFrom, piece.partTo)), 0, size - 1);
+                float2 last = clamp(ceil(max(piece.partFrom, piece.partTo)) - 1, first, size - 1);
+                return float4(first, last);
+            }
+
+            Seen Vertex(uint number : SV_VertexID)
+            {
+                Piece piece = _Pieces[_First + number / CORNERS_DRAWN];
+                uint index = CORNERS[number % CORNERS_DRAWN];
+                Corner corner = piece.corners[index];
+                float2 inWindow = (_Screen.xy + corner.place * _Screen.z - ASIDE) / _Window.xy;
+
+                Seen seen;
+                seen.place = float4(inWindow.x * 2 - 1, (1 - inWindow.y * 2) * _Window.z, 0.5, 1);
+                seen.color = saturate(corner.color);
+                seen.inPicture.x = index == 0 || index == 3 ? piece.partFrom.x : piece.partTo.x;
+                seen.inPicture.y = index < 2 ? piece.partFrom.y : piece.partTo.y;
+                seen.part = PixelsOf(piece);
+                seen.inside = piece.isFree > 0 ? 1 : float4(corner.place, SCREEN - corner.place);
+                return seen;
+            }
+
+            float4 Fragment(Seen seen) : SV_Target
+            {
+                // How wide the band is, in pixels of the picture, in which one of them goes over into the next.
+                float2 reach = 1;
+                if (_Edges != SMOOTH)
+                {
+                    reach = fwidth(seen.inPicture) * (_Edges == FINE ? 1 : SHARP);
+                }
+
+                // The pixels on both sides of the nearest border, and how much there is of the second.
+                float2 border = floor(seen.inPicture + 0.5);
+                float2 share = saturate((seen.inPicture - border) / max(reach, LEAST_REACH) + 0.5);
+                int2 before = int2(clamp(border - 1, seen.part.xy, seen.part.zw));
+                int2 after = int2(clamp(border, seen.part.xy, seen.part.zw));
+                float4 upper = lerp(
+                    _Picture.Load(int3(before, 0)), _Picture.Load(int3(after.x, before.y, 0)), share.x);
+                float4 lower = lerp(
+                    _Picture.Load(int3(before.x, after.y, 0)), _Picture.Load(int3(after, 0)), share.x);
+                return lerp(upper, lower, share.y) * seen.color;
+            }
+            ENDHLSL
+        }
+    }
+}

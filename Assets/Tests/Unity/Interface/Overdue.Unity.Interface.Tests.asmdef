@@ -1,0 +1,28 @@
+{
+    "name": "Overdue.Unity.Interface.Tests",
+    "rootNamespace": "Overdue.Tests",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts",
+        "Overdue.Unity.Space",
+        "Overdue.Unity.Levels",
+        "Overdue.Unity.Levels.Tests",
+        "Overdue.Unity.Interface",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "noEngineReferences": false
+}

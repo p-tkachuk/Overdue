@@ -21,14 +21,8 @@ namespace Overdue.Play
     /// </summary>
     public sealed class Game
     {
-        // How long Unity's side may work on a level in one frame, so that the picture of the wait still moves.
-        private const float PREPARE_MILLISECONDS = 8f;
-
-        // The player's setting for how bright the picture is.
-        private const string BRIGHTNESS = "u_gl_gamma";
-
         private readonly Parts parts;
-        private readonly ILevelView view;
+        private readonly PictureTurn picture;
         private readonly KeyDesk keys;
         private readonly LeaderTurn leader;
         private readonly IAnimations animations;
@@ -56,10 +50,11 @@ namespace Overdue.Play
 
         /// <param name="view">Null as long as nothing draws a level.</param>
         /// <param name="choices">The player's; null for those at the start.</param>
-        public Game(Parts parts, ILevelView view, Choices choices = null)
+        /// <param name="over">Null as long as nothing draws what lies over the level.</param>
+        public Game(Parts parts, ILevelView view, Choices choices = null, IInterfaceView over = null)
         {
             this.parts = parts;
-            this.view = view;
+            picture = new PictureTurn(Shown, parts.Settings, view, over);
             keys = new KeyDesk(parts.Keys);
             choices ??= new Choices();
             var requests = new Requests(parts.Console, parts.Log, Go, speed => leader.Throw(speed));
@@ -169,7 +164,7 @@ namespace Overdue.Play
             walking = null;
             animating = null;
             Holds.Clear();
-            view?.Drop();
+            picture.Leave();
             parts.EndLevel();
         }
 
@@ -179,7 +174,8 @@ namespace Overdue.Play
             Clock.Advance(input.Seconds, Holds.Of(Things.Time) != Holder.Walking, isBattleStill: false);
             Pointer.Place = input.PointerPlace;
             Pointer.Step = input.MouseStep;
-            if (IsLoading)
+            bool wasLoading = IsLoading;
+            if (wasLoading)
             {
                 keys.Keep(input.Keys);
                 Load();
@@ -187,6 +183,17 @@ namespace Overdue.Play
             else
             {
                 GoOn(input);
+            }
+
+            // In the frame in which a level comes in nobody has looked at it yet, so what was seen before stays.
+            if (!wasLoading || IsLoading)
+            {
+                picture.Show(Clock.Share);
+            }
+
+            if (nextMap != null && !IsLoading)
+            {
+                EnterMap(nextMap, leaderClass, string.IsNullOrEmpty(nextStart) ? null : nextStart);
             }
 
             // Last, as it is heard from where the picture is seen from. Music goes on without a level too.
@@ -223,12 +230,6 @@ namespace Overdue.Play
             }
 
             Shown.Pointer = FloatingPointer;
-            Shown.Gamma = Brightness();
-            view?.Show(Shown, Clock.Share);
-            if (nextMap != null)
-            {
-                EnterMap(nextMap, leaderClass, string.IsNullOrEmpty(nextStart) ? null : nextStart);
-            }
         }
 
         // Whoever asks is in the middle of his work in the level, so it is left at the end of the frame. The first of a
@@ -250,15 +251,6 @@ namespace Overdue.Play
             Shown.Eye = Views[holder];
             Shown.Near = isLeaders ? leader.Near : Array.Empty<Entity>();
             Shown.Unseen = isLeaders ? leader.Unseen : null;
-        }
-
-        // What the slider cannot be moved to is no brightness to play with, such as 0 for one that is no number.
-        private float Brightness()
-        {
-            float chosen = parts.Settings.Number(BRIGHTNESS);
-            bool isInRange = !parts.Settings.TryRange(BRIGHTNESS, out float lowest, out float highest)
-                || (chosen >= lowest && chosen <= highest);
-            return isInRange ? chosen : parts.Settings.Start(BRIGHTNESS);
         }
 
         // One tick: the scenes first, then all that moves in one loop over the entities, each by the one who drives it.
@@ -296,7 +288,7 @@ namespace Overdue.Play
             }
 
             Level made = loading.Result;
-            if (parts.IsReady && (view == null || view.Prepare(made, PREPARE_MILLISECONDS)))
+            if (parts.IsReady && picture.Prepare(made))
             {
                 loading = null;
                 Level = made;

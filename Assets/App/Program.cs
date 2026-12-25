@@ -5,6 +5,7 @@ using Overdue.Files;
 using Overdue.Holding;
 using Overdue.Play;
 using Overdue.Settings;
+using Overdue.Unity.Interface;
 using Overdue.Unity.Levels;
 using UnityEngine;
 
@@ -28,10 +29,12 @@ namespace Overdue.App
         [SerializeField] private TextAsset textPlaces;
         [SerializeField] private Camera levelCamera;
         [SerializeField] private LevelShaders levelShaders;
+        [SerializeField] private InterfaceShaders interfaceShaders;
 
         private ChoicesFile choicesFile;
         private PictureQuality quality;
         private LevelView levelView;
+        private InterfaceView interfaceView;
         private Controls controls;
 
         /// <summary>The game; null before <see cref="Open"/>.</summary>
@@ -48,7 +51,7 @@ namespace Overdue.App
         /// <summary>Carries out the choices as they are now, and keeps them for later runs.</summary>
         public void KeepChoices()
         {
-            quality.Apply(Choices);
+            CarryOutChoices();
             choicesFile.Write(Choices);
         }
 
@@ -65,7 +68,9 @@ namespace Overdue.App
                 Parts.ModelFiles, Parts.Models, Parts.ModelLights, condition => false, POINTER);
             levelView = new LevelView(
                 levelCamera, Parts.Pictures, Parts.PictureFiles.Missing, levelShaders, Parts.Dice, models);
-            Game = new Game(Parts, levelView, Choices);
+            interfaceView = new InterfaceView(levelCamera, interfaceShaders);
+            CarryOutChoices();
+            Game = new Game(Parts, levelView, Choices, interfaceView);
             controls = new Controls();
 
             // Only now every part has added its commands, which the game's own lines call.
@@ -80,7 +85,7 @@ namespace Overdue.App
             choicesFile = new ChoicesFile(Path.Combine(ours, CHOICES_FILE));
             Choices = choicesFile.Read();
             quality = new PictureQuality();
-            quality.Apply(Choices);
+            CarryOutChoices();
         }
 
         private void Update()
@@ -108,10 +113,21 @@ namespace Overdue.App
             quality.Restore();
         }
 
+        private void CarryOutChoices()
+        {
+            quality.Apply(Choices);
+            if (interfaceView != null)
+            {
+                interfaceView.IsFine = Choices.HasSmoothPictures;
+            }
+        }
+
         private void Close()
         {
             Game?.Leave();
             Game = null;
+            interfaceView?.Dispose();
+            interfaceView = null;
             levelView?.Dispose();
             levelView = null;
             Parts?.Dispose();

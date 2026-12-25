@@ -6,20 +6,29 @@ namespace Overdue.Walks
     /// <summary>How somebody stands for a while and turns meanwhile.</summary>
     internal static class Waits
     {
+        /// <summary>So many seconds one stands whose path is over.</summary>
+        public const float AT_END = 5f;
+
         private const double TICKS_IN_SECOND = 10;
 
         // About three years: a number of ticks that can be reckoned with.
         private const double LONGEST = 1e9;
 
-        // In degrees a tick.
-        private const float TURN = 25f;
-
         /// <summary>Lets him stand, and turn to a yaw.</summary>
         /// <param name="now">This tick of the level.</param>
+        /// <param name="yaw">Null to stay as he is.</param>
         public static void Begin(WalkState walk, long now, double seconds, float? yaw)
         {
-            walk.StandsUntil = now + (long)Math.Clamp(Math.Round(seconds * TICKS_IN_SECOND), 1, LONGEST);
+            double ticks = double.IsNaN(seconds) ? 0 : Math.Round(seconds * TICKS_IN_SECOND);
+            walk.StandsUntil = now + (long)Math.Clamp(ticks, 1, LONGEST);
             walk.TurnsTo = yaw;
+        }
+
+        /// <summary>His wait is over, and does not count as done.</summary>
+        public static void BreakOff(WalkState walk)
+        {
+            walk.StandsUntil = 0;
+            walk.TurnsTo = null;
         }
 
         /// <summary>A tick of his wait. When it is over he is told, and shows again how he moves.</summary>
@@ -28,16 +37,13 @@ namespace Overdue.Walks
             WalkState walk = who.Walk;
             if (now >= walk.StandsUntil)
             {
-                walk.StandsUntil = 0;
-                walk.TurnsTo = null;
+                BreakOff(walk);
                 walk.Finished++;
                 who.Animation.Clear();
             }
-            else if (walk.TurnsTo != null && who.Angles.Y != walk.TurnsTo.Value)
+            else if (walk.TurnsTo != null)
             {
-                System.Numerics.Vector3 angles = who.Angles;
-                angles.Y = Yaws.Turn(angles.Y, walk.TurnsTo.Value, TURN);
-                who.MoveTo(who.Place, angles);
+                Turns.Toward(who, walk.TurnsTo.Value);
             }
         }
     }

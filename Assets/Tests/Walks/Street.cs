@@ -132,6 +132,37 @@ namespace Overdue.Tests
             return zone;
         }
 
+        /// <summary>A net over the ground, from its box around a place.</summary>
+        public Entity AddNet(Vector3 place, Vector3 lowest, Vector3 highest, params string[] words)
+        {
+            string Write(Vector3 one) => FormattableString.Invariant($"{one.X} {one.Y} {one.Z}");
+            Entity net = Add("path_grid_center", null, words.Concat(new[]
+            {
+                "origin", Write(place), "mins", Write(lowest), "maxs", Write(highest),
+            }).ToArray());
+            net.PutAt(place, Vector3.Zero);
+            return net;
+        }
+
+        /// <summary>The player walks the leader to a place, and a tick passes with each step.</summary>
+        public Street Lead(Vector3 to, float step = 24f)
+        {
+            Entity leader = Level.Leader;
+            to.Z += OVER;
+            while (Vector3.Distance(leader.Place, to) > 0.01f)
+            {
+                Vector3 way = to - leader.Place;
+                way = way.Length() > step ? Vector3.Normalize(way) * step : way;
+                float yaw = MathF.Atan2(way.Y, way.X) * 180f / MathF.PI;
+                leader.StepTo(leader.Place + way, new Vector3(0f, yaw, 0f));
+                leader.Velocity = way * 10f;
+                Pass();
+            }
+
+            leader.Velocity = Vector3.Zero;
+            return this;
+        }
+
         /// <summary>Lets some ticks pass, as Play does.</summary>
         public Street Pass(int ticks = 1)
         {

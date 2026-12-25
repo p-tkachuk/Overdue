@@ -96,18 +96,6 @@ namespace Overdue.Tests
         }
 
         [Test]
-        public void WhatIsNotThisPiecesStays()
-        {
-            Street street = Made(out Entity who);
-            street.Enter();
-            who.Walk.TurnsBackTo = 12f;
-            who.Walk.Distance = 80f;
-            street.Pass(60);
-            Assert.That(who.Walk.TurnsBackTo, Is.EqualTo(12f));
-            Assert.That(who.Walk.Distance, Is.EqualTo(80f));
-        }
-
-        [Test]
         public void TwoLevelsKnowNothingOfEachOther()
         {
             Street one = Made(out Entity first);

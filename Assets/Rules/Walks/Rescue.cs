@@ -4,12 +4,16 @@ using Overdue.Levels;
 
 namespace Overdue.Walks
 {
-    /// <summary>Puts somebody to his corner who does not get on.</summary>
+    /// <summary>Puts somebody who does not get on to his corner, or to the place of his errand.</summary>
     internal sealed class Rescue
     {
         // How far below the corner he is set down at most, and how far beside it when it is taken.
         private const float DEEPEST = 64f;
         private const float APART = 8f;
+
+        // A place that is a little in the ground has it no farther above.
+        private const float ABOVE = 18f;
+
         private const int CIRCLES = 4;
         private const int DIRECTIONS = 8;
         private const float FULL_TURN = 360f;
@@ -36,6 +40,21 @@ namespace Overdue.Walks
 
             who.PutAt(best, who.Angles);
             return true;
+        }
+
+        /// <summary>
+        /// Puts him just at a place and on the ground under it, whoever stands there and whatever else is there.
+        /// </summary>
+        public void PutJustAt(Entity who, Vector3 place)
+        {
+            Obstacles obstacles = Barriers.ForStraight(who);
+            if (!footing.TrySetDown(who, place, DEEPEST, obstacles, out Vector3 ground)
+                && !footing.TrySetDown(who, place + Vector3.UnitZ * ABOVE, ABOVE, obstacles, out ground))
+            {
+                ground = footing.LetDown(who, place, DEEPEST, obstacles);
+            }
+
+            who.PutAt(ground, who.Angles);
         }
 
         // The lowest place around it, and of several as low the nearest.

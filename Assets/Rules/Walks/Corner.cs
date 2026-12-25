@@ -15,7 +15,6 @@ namespace Overdue.Walks
 
         private const char RUN = '*';
         private const double WAIT_OF_END = -1;
-        private const double SECONDS_AT_END = 5;
 
         private const float NEAR = 33f;
         private const float NEAR_TO_STAND = 25f;
@@ -29,7 +28,7 @@ namespace Overdue.Walks
             Target = WalkWords.Text(entity, WalkWords.TARGET);
             double wait = WalkWords.Number(entity, "wait");
             IsEnd = Target.Length == 0 || wait == WAIT_OF_END;
-            Seconds = IsEnd ? SECONDS_AT_END : wait;
+            Seconds = IsEnd ? Waits.AT_END : wait;
             Reach = IsEnd || wait != 0 ? NEAR_TO_STAND : NEAR;
             Yaw = Yaws.Within((float)WalkWords.Number(entity, "angle"));
             Animation = WalkWords.Text(entity, "pathanim").Split(BETWEEN)[0];
@@ -69,6 +68,9 @@ namespace Overdue.Walks
         public string Entry { get; }
 
         public void Add(Corner other) => next.Add(other);
+
+        /// <summary>Forgets where the way goes on, but not whose turn it is.</summary>
+        public void ForgetNext() => next.Clear();
 
         /// <summary>
         /// Whose turn it is to leave goes there. The first gets the second of the next ones, and so on in a round.

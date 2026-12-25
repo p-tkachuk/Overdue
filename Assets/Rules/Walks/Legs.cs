@@ -9,6 +9,8 @@ namespace Overdue.Walks
     /// <summary>Takes somebody a step on, if he can stand there, and tells of the zones that he comes to.</summary>
     internal sealed class Legs
     {
+        private const float TICKS_IN_SECOND = 10f;
+
         // He touches what is so near to his box.
         private const float NEAR = 2f;
 
@@ -25,6 +27,16 @@ namespace Overdue.Walks
             this.movers = movers;
             this.footing = footing;
         }
+
+        /// <summary>How fast somebody goes, in units a second, who makes such a step in a tick.</summary>
+        /// <param name="step">Over the ground.</param>
+        public static Vector3 VelocityOf(Vector2 step) => new Vector3(step * TICKS_IN_SECOND, 0f);
+
+        /// <summary>The other way round.</summary>
+        public static Vector2 StepOf(Vector3 velocity) => Yaws.Ground(velocity) / TICKS_IN_SECOND;
+
+        /// <summary>How far somebody goes in a tick with a velocity, up and down too.</summary>
+        public static float LengthOf(Vector3 velocity) => velocity.Length() / TICKS_IN_SECOND;
 
         /// <summary>Makes a step, if there is a foothold at its end.</summary>
         /// <param name="step">Over the ground.</param>

@@ -19,12 +19,26 @@ namespace Overdue.Walks
         private const Matter ALL = Matter.Solid | Matter.Window | FENCES;
 
         private static readonly Predicate<Entity> CAN_MOVE = entity => !WalkWords.IsA(entity, WALL);
+        private static readonly Predicate<Entity> OPENS_FOR_ALL = IsDoorForAll;
+
+        /// <summary>What is in the way of a net: nobody, and no door that opens for whoever walks into it.</summary>
+        public static readonly Obstacles FOR_NETS = new Obstacles(ALL, ALL, null, OPENS_FOR_ALL);
 
         /// <summary>All that stops his step.</summary>
         public static Obstacles For(Entity who) => Without(who, Matter.None);
 
         /// <summary>The same when he is pushed: then no fence for characters holds him.</summary>
         public static Obstacles ForPushed(Entity who) => Without(who, Matter.CharacterFence);
+
+        /// <summary>What stops one who goes through everybody.</summary>
+        public static Obstacles ForStraight(Entity who)
+        {
+            Matter matter = MatterFor(who);
+            return new Obstacles(matter, matter, who);
+        }
+
+        /// <summary>The same on a way through a net, where both fences are in the way of everybody.</summary>
+        public static Obstacles ForWay(Entity who) => new Obstacles(ALL, ALL, who);
 
         /// <summary>What he feels as a wall: of all that stops him only what never moves.</summary>
         public static Obstacles WallsFor(Entity who)

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Numerics;
 using Overdue.Asking;
 using Overdue.Collision;
@@ -9,51 +8,46 @@ using Overdue.Movers;
 namespace Overdue.Walks
 {
     /// <summary>
-    /// The walkers of a level: what each does in a tick. All that he goes on with is in the level's record.
+    /// The walkers of a level: takes what others ask of them, and decides what each does in a tick. All that he goes on
+    /// with is in the level's record.
     /// </summary>
     internal sealed class WalkersRun : IWalksRun
     {
-        private const float TICKS_IN_SECOND = 10f;
-
-        // How long he stands before a door that he has used.
-        private const int TICKS_FOR_DOOR = 10;
-
-        // After so many refused steps in a row he is put to his corner.
-        private const int PATIENCE = 12;
-
         private const float PUSH = 4f;
 
+        // How near he has to come to the corner of a path to which he is sent.
+        private const float REACH_OF_CORNER = 33f;
+
         private readonly Level level;
-        private readonly IMoversRun movers;
-        private readonly IRequests requests;
         private readonly Holds holds;
+        private readonly Notebook notebook = new Notebook();
         private readonly Paths paths;
-        private readonly Course course;
         private readonly Legs legs;
-        private readonly Rescue rescue;
-
-        // The tick in which each was asked for last. Who was not in the last one was driven by somebody else.
-        private readonly Dictionary<Entity, long> lastTicks = new Dictionary<Entity, long>();
-
-        // The way of each to the corner to which he goes now. It is not in the record: who goes to and fro when a level
-        // is taken up again only does so for a little longer.
-        private readonly Dictionary<Entity, Trail> trails = new Dictionary<Entity, Trail>();
+        private readonly Doors doors;
+        private readonly PathWalking pathWalking;
+        private readonly Errands errands;
+        private readonly Following following;
 
         public WalkersRun(Level level, IMoversRun movers, IRequests requests, Holds holds, Paths paths, Footing footing)
         {
             this.level = level;
-            this.movers = movers;
-            this.requests = requests;
             this.holds = holds;
             this.paths = paths;
-            course = new Course(new Feelers(level.Space, footing));
             legs = new Legs(level, movers, footing);
-            rescue = new Rescue(footing);
+            doors = new Doors(level, movers);
+            var ways = new Ways(level, notebook);
+            var wayWalking = new WayWalking(footing, legs, doors);
+            var course = new Course(new Feelers(level.Space, footing));
+            var rescue = new Rescue(footing);
+            var walking = new Walking(notebook, course, footing, legs, doors, rescue);
+            pathWalking = new PathWalking(level, requests, notebook, paths, walking, ways, wayWalking);
+            errands = new Errands(level, notebook, walking, ways, wayWalking, rescue);
+            following = new Following(level, notebook, footing);
             foreach (Entity entity in level.Entities)
             {
-                if (entity.Driver == Driver.Walk)
+                if (IsMine(entity))
                 {
-                    lastTicks[entity] = level.Ticks;
+                    notebook.Of(entity).LastTick = level.Ticks;
                 }
             }
         }
@@ -61,35 +55,36 @@ namespace Overdue.Walks
         /// <inheritdoc/>
         public void Tick(Entity who)
         {
+            following.Note();
             if (!IsMine(who))
             {
                 return;
             }
 
+            Driver driver = who.Driver;
             Vector2 step = TakeLastStep(who);
-            if (who.Walk.StandsUntil > 0)
+            switch (FirstDutyOf(who))
             {
-                Waits.GoOn(who, level.Ticks);
-            }
-            else if (CanGo(who))
-            {
-                Corner corner = paths.Of(who.Walk.Corner);
-                float left = Vector2.Distance(Yaws.Ground(who.Place), Yaws.Ground(corner.Entity.Place));
-                if (left < corner.Reach)
-                {
-                    Visit(who, corner);
-                }
+                case Duty.Wait:
+                    Waits.GoOn(who, level.Ticks);
+                    break;
+                case Duty.Errand:
+                    errands.GoOn(who, step);
+                    break;
+                case Duty.Follow:
+                    following.GoOn(who);
+                    break;
+                case Duty.Path:
+                    pathWalking.Look(who);
+                    if (IsMine(who) && who.Driver == driver && FirstDutyOf(who) == Duty.Path)
+                    {
+                        pathWalking.Go(who, step);
+                    }
 
-                if (IsMine(who) && CanGo(who))
-                {
-                    Go(who, step);
-                }
+                    break;
             }
 
-            if (IsMine(who) && !Tasks.HasSome(who.Walk))
-            {
-                who.LetGo(Driver.Walk);
-            }
+            LetGoIfDone(who);
         }
 
         /// <inheritdoc/>
@@ -111,133 +106,120 @@ namespace Overdue.Walks
             }
             else
             {
-                TryUseDoor(met, hold.Door);
+                doors.TryUse(met, hold.Door);
             }
         }
 
-        // Whether he is in the level, and nobody else has him.
-        private bool IsMine(Entity who) =>
-            who.Walk != null && who.Driver == Driver.Walk && level.Find(who.Number) == who;
-
-        // Whether he goes to his corner now, and does not stand for any reason.
-        private bool CanGo(Entity who)
+        /// <inheritdoc/>
+        public void Send(Entity who, Errand errand, bool isAtOnce = true)
         {
-            WalkState walk = who.Walk;
-            return walk.Corner != null && walk.StandsUntil == 0 && !walk.IsKept && walk.DoorUntil <= level.Ticks
-                && holds.Of(Things.Leader) != Holder.Battle;
+            Take(who);
+            errands.Give(who, errand);
+            if (isAtOnce)
+            {
+                Waits.BreakOff(who.Walk);
+            }
         }
+
+        /// <inheritdoc/>
+        public bool SendAlong(Entity who, string corner)
+        {
+            Entity first = paths.Find(corner);
+            if (first == null)
+            {
+                return false;
+            }
+
+            Take(who);
+            pathWalking.Give(who, first);
+            who.Walk.IsKept = false;
+            who.Animation.Clear();
+            errands.Give(who, new Errand { Place = first.Place, Reach = REACH_OF_CORNER });
+            return true;
+        }
+
+        /// <inheritdoc/>
+        public void Stand(Entity who, float seconds, float? yaw = null)
+        {
+            Take(who);
+            bool isAtEnd = seconds < 0f;
+            if (isAtEnd)
+            {
+                pathWalking.Give(who, null);
+            }
+
+            Waits.Begin(who.Walk, level.Ticks, isAtEnd ? Waits.AT_END : seconds, yaw);
+        }
+
+        /// <inheritdoc/>
+        public void Follow(Entity who, Entity whom, float distance)
+        {
+            if (whom != null)
+            {
+                Take(who);
+                following.Begin(who, whom, distance);
+                LetGoIfDone(whom);
+            }
+            else if (who.Walk != null)
+            {
+                following.End(who);
+                LetGoIfDone(who);
+            }
+        }
+
+        /// <inheritdoc/>
+        public void Stop(Entity who)
+        {
+            if (who.Walk == null)
+            {
+                return;
+            }
+
+            following.End(who);
+            errands.Give(who, null);
+            pathWalking.Give(who, null);
+            Waits.BreakOff(who.Walk);
+            who.Walk.DoorUntil = 0;
+            who.Walk.Refused = 0;
+            who.Velocity = who.Driver == Driver.Walk ? Vector3.Zero : who.Velocity;
+            LetGoIfDone(who);
+        }
+
+        /// <inheritdoc/>
+        public bool Turn(Entity who, float yaw) => Turns.Toward(who, yaw);
+
+        // He has something to do from now on.
+        private static void Take(Entity who)
+        {
+            who.Walk ??= new WalkState();
+            who.Take(Driver.Walk);
+        }
+
+        private static void LetGoIfDone(Entity who)
+        {
+            if (who.Walk != null && !Tasks.HasSome(who.Walk))
+            {
+                who.LetGo(Driver.Walk);
+            }
+        }
+
+        // Whether his ticks are asked of this part, which a battle does too, and he is in the level.
+        private bool IsMine(Entity who) =>
+            who.Walk != null && (who.Driver == Driver.Walk || who.Driver == Driver.Battle)
+            && level.Find(who.Number) == who;
+
+        private Duty FirstDutyOf(Entity who) =>
+            Tasks.FirstOf(who.Walk, level.Ticks, holds.Of(Things.Leader) == Holder.Battle);
 
         // The step that he goes on from. Until he makes the next one he stands.
         private Vector2 TakeLastStep(Entity who)
         {
-            bool wasMine = lastTicks.TryGetValue(who, out long last) && last == level.Ticks - 1;
-            lastTicks[who] = level.Ticks;
-            Vector2 step = wasMine ? Yaws.Ground(who.Velocity) / TICKS_IN_SECOND : Vector2.Zero;
+            Notes notes = notebook.Of(who);
+            Vector2 step = notes.LastTick == level.Ticks - 1 ? Legs.StepOf(who.Velocity) : Vector2.Zero;
+            notes.LastTick = level.Ticks;
             who.Velocity = Vector3.Zero;
+            who.Walk.DoorUntil = who.Walk.DoorUntil > level.Ticks ? who.Walk.DoorUntil : 0;
             return step;
-        }
-
-        // Does what a corner asks for. All that he goes on with is written before the line and the entry, so that
-        // what they tell him counts.
-        private void Visit(Entity who, Corner corner)
-        {
-            WalkState walk = who.Walk;
-            TrailOf(who).Forget();
-            if (corner.Seconds > 0)
-            {
-                Waits.Begin(walk, level.Ticks, corner.Seconds, corner.Yaw);
-                if (corner.Animation.Length > 0)
-                {
-                    who.Animation.Ask(new Act(corner.Animation, ActKind.Once));
-                }
-            }
-
-            walk.Corner = corner.IsEnd ? null : corner.Leave().Entity;
-            walk.IsRunning = !corner.IsEnd && corner.MakesRun;
-
-            if (corner.Line.Length > 0)
-            {
-                requests.RunLine(corner.Line);
-            }
-
-            if (corner.Entry.Length > 0)
-            {
-                requests.RunEntry(corner.Entry);
-            }
-        }
-
-        private void Go(Entity who, Vector2 step)
-        {
-            WalkState walk = who.Walk;
-            walk.DoorUntil = 0;
-            Vector2 next = course.Next(who, step, walk.Corner.Place, out Hindrance met);
-            if (GoesToAndFro(who, met) && rescue.TryPutAt(who, walk.Corner.Place))
-            {
-                walk.Refused = 0;
-                return;
-            }
-
-            Foothold hold = legs.Step(who, next, Yaws.Of(next), Barriers.For(who));
-            if (hold.IsThere)
-            {
-                walk.Refused = 0;
-                who.Velocity = new Vector3(next * TICKS_IN_SECOND, 0f);
-                legs.Touch(who);
-            }
-            else if (Barriers.IsOpenDoor(hold.Door) || !TryUseDoor(who, hold.Door))
-            {
-                // An open door is like a wall: to use it once more would only keep it where it is.
-                walk.Refused++;
-                if (walk.Refused % PATIENCE == 0 && rescue.TryPutAt(who, walk.Corner.Place))
-                {
-                    walk.Refused = 0;
-                }
-            }
-        }
-
-        // Whether he does so between walls alone, and would do it for good.
-        private bool GoesToAndFro(Entity who, Hindrance met)
-        {
-            Trail trail = TrailOf(who);
-
-            // Where he goes round somebody does not count. What he has noticed before stays, as he may meet them again
-            // and again.
-            if (met == Hindrance.Somebody || (met == Hindrance.None && trail.IsEmpty) || !trail.Follow(who.Place))
-            {
-                return false;
-            }
-
-            trail.Forget();
-            return true;
-        }
-
-        private Trail TrailOf(Entity who)
-        {
-            if (!trails.TryGetValue(who, out Trail trail))
-            {
-                trail = new Trail();
-                trails.Add(who, trail);
-            }
-
-            return trail;
-        }
-
-        // Uses the door that kept him from a step, if it opens for everybody, and has him wait for it. One who has no
-        // record goes nowhere, and has nothing to wait for.
-        private bool TryUseDoor(Entity who, Entity door)
-        {
-            if (door == null || !Barriers.IsDoorForAll(door))
-            {
-                return false;
-            }
-
-            if (who.Walk != null)
-            {
-                who.Walk.DoorUntil = level.Ticks + TICKS_FOR_DOOR;
-            }
-
-            movers.Use(door, who);
-            return true;
         }
     }
 }

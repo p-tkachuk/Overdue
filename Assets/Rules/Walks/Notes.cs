@@ -1,0 +1,36 @@
+namespace Overdue.Walks
+{
+    /// <summary>
+    /// What a run keeps about somebody beside the record. None of it is in a save: it is worked out again, or he goes
+    /// on well without it.
+    /// </summary>
+    internal sealed class Notes
+    {
+        /// <summary>
+        /// The tick in which he was asked for last; null for never. If that is not the last one, somebody else has
+        /// driven him since.
+        /// </summary>
+        public long? LastTick { get; set; }
+
+        /// <summary>
+        /// His way to the goal that he has now, to notice when he goes to and fro. Without it he only does so for a
+        /// little longer.
+        /// </summary>
+        public Trail Trail { get; } = new Trail();
+
+        /// <summary>How long others have kept him from the place of his errand.</summary>
+        public Delay Delay { get; } = new Delay();
+
+        /// <summary>
+        /// The way through a net on which he is. It is null too when the record says that he is on one, and it has to
+        /// be found again.
+        /// </summary>
+        public Way Way { get; set; }
+
+        /// <summary>Whether his errand is new, and he has had no tick for it yet.</summary>
+        public bool IsSettingOut { get; set; }
+
+        /// <summary>Whether he has not yet been put behind the one whom he follows.</summary>
+        public bool IsToBePut { get; set; } = true;
+    }
+}

@@ -9,6 +9,9 @@ namespace Overdue.Walks
     /// </summary>
     internal readonly struct Pace
     {
+        // The speed of one who has no kind, or one without a speed.
+        private const float DEFAULT_SPEED = 8f;
+
         private const float RUNNING_SPEED = 24f;
         private const float RUNNING_CHANGE = 15.4f;
 
@@ -46,10 +49,10 @@ namespace Overdue.Walks
         /// </summary>
         public float Turning => Longest * Longest / Change + Longest;
 
-        public static Pace Of(Entity who)
+        public static Pace Of(Entity who, bool isRunning)
         {
-            float speed = who.Kind?.Speed ?? 0f;
-            return who.Walk != null && who.Walk.IsRunning
+            float speed = who.Kind != null && who.Kind.Speed > 0f ? who.Kind.Speed : DEFAULT_SPEED;
+            return isRunning
                 ? new Pace(RUNNING_SPEED, RUNNING_SPEED, RUNNING_CHANGE)
                 : new Pace(speed, speed / 2f, ChangeAt(speed));
         }

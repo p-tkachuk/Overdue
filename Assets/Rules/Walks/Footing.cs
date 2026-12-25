@@ -31,9 +31,13 @@ namespace Overdue.Walks
 
         /// <summary>Whether he can stand where a step takes him, and at what height.</summary>
         /// <param name="step">Over the ground.</param>
-        public Foothold Find(Entity who, Vector2 step, in Obstacles obstacles)
+        public Foothold Find(Entity who, Vector2 step, in Obstacles obstacles) =>
+            FindAt(who, who.Place + new Vector3(step, 0f), obstacles);
+
+        /// <summary>The same for a place that may be higher or lower than he stands.</summary>
+        public Foothold FindAt(Entity who, Vector3 place, in Obstacles obstacles)
         {
-            Meeting down = Lower(who, who.Place + new Vector3(step, 0f), obstacles);
+            Meeting down = Lower(who, place, obstacles);
             Entity holder = down.BeginsIn ?? down.Entity;
             if (holder != null && Barriers.IsDoor(holder))
             {
@@ -44,6 +48,18 @@ namespace Overdue.Walks
             return down.BeginsInside || isOnSomebody || !HasGround(who, down.Place, obstacles)
                 ? Foothold.NONE
                 : Foothold.At(down.Place);
+        }
+
+        /// <summary>
+        /// Where a step takes him that nothing refuses: down to what is under him, as far as he can step, and into a
+        /// wall as high as he is.
+        /// </summary>
+        /// <param name="step">Over the ground.</param>
+        public Vector3 Through(Entity who, Vector2 step, in Obstacles obstacles)
+        {
+            Vector3 place = who.Place + new Vector3(step, 0f);
+            Meeting down = Lower(who, place, obstacles);
+            return down.BeginsInside ? place : down.Place;
         }
 
         /// <summary>
@@ -61,6 +77,19 @@ namespace Overdue.Walks
             Meeting down = Drop(who, place, place - Vector3.UnitZ * deepest, obstacles);
             ground = down.Place;
             return !down.BeginsInside && down.IsStopped && (down.Matter & Matter.Somebody) == 0;
+        }
+
+        /// <summary>
+        /// Lets him down at a place from some way above it to as far below, also when there is nothing there to stand
+        /// on.
+        /// </summary>
+        /// <returns>Whether there is room for him above it.</returns>
+        public bool TryLower(Entity who, Vector3 place, float way, in Obstacles obstacles, out Vector3 ground)
+        {
+            Vector3 up = Vector3.UnitZ * way;
+            Meeting down = Drop(who, place + up, place - up, obstacles);
+            ground = down.Place;
+            return !down.BeginsInside;
         }
 
         /// <summary>

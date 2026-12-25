@@ -17,12 +17,16 @@ namespace Overdue.Walks
         IWalksRun Enter(Level level, IMoversRun movers);
     }
 
-    /// <summary>The walkers of one level. It is dropped with the level.</summary>
+    /// <summary>
+    /// The walkers of one level. It is dropped with the level. Whoever is given something to do has a
+    /// <see cref="WalkState"/> then, and is taken by <see cref="Driver.Walk"/> until nothing is left for him to do.
+    /// </summary>
     public interface IWalksRun
     {
         /// <summary>
         /// One tick of somebody whom <see cref="Driver.Walk"/> drives. Asked for each of them once in every tick, in
-        /// the order of their numbers, after <see cref="Level.Ticks"/> has gone up.
+        /// the order of their numbers, after <see cref="Level.Ticks"/> has gone up. A battle, which drives its fighters
+        /// itself, asks this for those that it has sent somewhere.
         /// </summary>
         void Tick(Entity who);
 
@@ -33,5 +37,50 @@ namespace Overdue.Walks
         /// <param name="met">Anything in the level.</param>
         /// <param name="by">Who has run into it.</param>
         void Push(Entity met, Entity by);
+
+        /// <summary>
+        /// Sends somebody to a place or after somebody, in place of the errand that he is on. What he did before, such
+        /// as his path, goes on when he has done it.
+        /// </summary>
+        /// <param name="who">Anybody, the leader too.</param>
+        /// <param name="errand">Made for this; it is his from now on.</param>
+        /// <param name="isAtOnce">Whether that ends his wait; otherwise he goes when it is over.</param>
+        void Send(Entity who, Errand errand, bool isAtOnce = true);
+
+        /// <summary>
+        /// Sends somebody to a corner of a path, in place of the path and of the errand that he is on. He goes on from
+        /// there as those do who walk by themselves, also if somebody had kept him; a wait comes first.
+        /// </summary>
+        /// <returns>Whether there is a corner of that name. If not, nothing has changed.</returns>
+        bool SendAlong(Entity who, string corner);
+
+        /// <summary>
+        /// Has somebody stand for a while, in place of the wait that he is in. What he was doing goes on after it.
+        /// </summary>
+        /// <param name="seconds">
+        /// Below 0 he stands as at the end of a path: for 5 seconds, and his path is over.
+        /// </param>
+        /// <param name="yaw">Where he turns to meanwhile, in degrees; null to stay as he is.</param>
+        void Stand(Entity who, float seconds, float? yaw = null);
+
+        /// <summary>
+        /// Has somebody walk behind somebody else, on the way that one goes, until he is told otherwise. When the two
+        /// follow each other the other way round, they change places.
+        /// </summary>
+        /// <param name="whom">Null: he follows nobody any more.</param>
+        /// <param name="distance">
+        /// How far behind along the way, in units: the second one twice as far as the first.
+        /// </param>
+        void Follow(Entity who, Entity whom, float distance);
+
+        /// <summary>Ends all that somebody is doing. He stands where he is, and nothing of it counts as done.</summary>
+        void Stop(Entity who);
+
+        /// <summary>
+        /// Turns somebody by as much as people turn in a tick, the shorter way round. For who drives him, such as a
+        /// talk; it needs no <see cref="WalkState"/>.
+        /// </summary>
+        /// <returns>Whether he faces that way now.</returns>
+        bool Turn(Entity who, float yaw);
     }
 }

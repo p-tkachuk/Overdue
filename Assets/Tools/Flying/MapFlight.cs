@@ -27,12 +27,17 @@ namespace Overdue.Tools.Flying
         private const float SPEED_STEP = 1.25f;
         private const float FASTER = 4f;
 
+        // How long after a map is there the view's focus is still watched: its first pictures take long too.
+        private const float WATCHED_SECONDS = 2f;
+
         [SerializeField] private Program program;
 
         private MapMenuView list;
         private string chosen;
         private Flight flight;
         private float speed = FIRST_SPEED;
+        private GameViewFocus focus;
+        private float watchedUntil;
 
         /// <summary>Shows the list of the maps of the copy that the program has opened.</summary>
         public void Open()
@@ -48,6 +53,7 @@ namespace Overdue.Tools.Flying
         {
             chosen = mapName;
             flight = null;
+            focus = new GameViewFocus();
             list.SetStatus($"{mapName} is being read...");
             program.Game.EnterMap(mapName);
         }
@@ -61,8 +67,14 @@ namespace Overdue.Tools.Flying
 
             if (chosen != null)
             {
+                focus.Hold();
                 Arrive();
                 return;
+            }
+
+            if (Time.realtimeSinceStartup < watchedUntil)
+            {
+                focus.Hold();
             }
 
             Keyboard keyboard = Keyboard.current;
@@ -78,6 +90,8 @@ namespace Overdue.Tools.Flying
 
             if (!list.IsOpen)
             {
+                // Without the focus nothing answers the keys and the mouse. A pointer shows that, and a click ends it.
+                ShowPointer(!Application.isFocused);
                 Fly(keyboard, Mouse.current);
             }
 
@@ -99,6 +113,7 @@ namespace Overdue.Tools.Flying
             }
 
             chosen = null;
+            watchedUntil = Time.realtimeSinceStartup + WATCHED_SECONDS;
             flight = FlightStart.Of(program.Game.Level.Map);
             program.Game.Shown.Eye = flight.ToEye(FIELD_OF_VIEW);
             program.Game.Holds.Take(Holder.Tool, Things.Keys | Things.Pointer | Things.Leader | Things.View);
@@ -130,8 +145,17 @@ namespace Overdue.Tools.Flying
         private void ShowList(bool isShown)
         {
             list.IsOpen = isShown;
-            Cursor.visible = isShown;
-            Cursor.lockState = isShown ? CursorLockMode.None : CursorLockMode.Locked;
+            ShowPointer(isShown);
+        }
+
+        private static void ShowPointer(bool isShown)
+        {
+            CursorLockMode wanted = isShown ? CursorLockMode.None : CursorLockMode.Locked;
+            if (Cursor.lockState != wanted || Cursor.visible != isShown)
+            {
+                Cursor.visible = isShown;
+                Cursor.lockState = wanted;
+            }
         }
 
         private static float Axis(bool isMore, bool isLess) => (isMore ? 1f : 0f) - (isLess ? 1f : 0f);

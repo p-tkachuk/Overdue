@@ -42,8 +42,7 @@ namespace Overdue.Saves
                 level.Unread.Add(block.Copy());
             }
 
-            AddEntities(level, save.Entities);
-            level.Leader = level.Find(SaveContents.LEADER);
+            AddEntities(level, save);
             SetGoing(level, save);
             Switches.Read(level, save.Lamps);
             level.Space = collision.Enter(level);
@@ -81,11 +80,11 @@ namespace Overdue.Saves
             }
         }
 
-        private void AddEntities(Level level, IReadOnlyList<SavedEntity> all)
+        private void AddEntities(Level level, SaveContents save)
         {
             IReadOnlyList<IReadOnlyDictionary<string, string>> things = level.Map.Things;
-            IReadOnlyDictionary<int, int> found = new ThingFinder(things).Find(all);
-            foreach (SavedEntity saved in all)
+            IReadOnlyDictionary<int, int> found = new ThingFinder(things).Find(save.Entities);
+            foreach (SavedEntity saved in save.Entities)
             {
                 IReadOnlyDictionary<string, string> words;
                 if (saved.Number == SaveContents.WORLD)
@@ -98,7 +97,13 @@ namespace Overdue.Saves
                         ? EntityWords.Of(saved, things[thing]) : EntityWords.Of(saved);
                 }
 
-                entities.Make(level, saved, words);
+                Entity entity = entities.Make(level, saved, words);
+                if (saved.Number == save.Leader)
+                {
+                    // He alone goes on as fast as he went. Who moves the others works it out again.
+                    level.Leader = entity;
+                    entity.Velocity = saved.Three(EntityPlaces.VELOCITY);
+                }
             }
         }
     }

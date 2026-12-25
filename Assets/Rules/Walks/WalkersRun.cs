@@ -35,6 +35,10 @@ namespace Overdue.Walks
         // The tick in which each was asked for last. Who was not in the last one was driven by somebody else.
         private readonly Dictionary<Entity, long> lastTicks = new Dictionary<Entity, long>();
 
+        // The way of each to the corner to which he goes now. It is not in the record: who goes to and fro when a level
+        // is taken up again only does so for a little longer.
+        private readonly Dictionary<Entity, Trail> trails = new Dictionary<Entity, Trail>();
+
         public WalkersRun(Level level, IMoversRun movers, IRequests requests, Holds holds, Paths paths, Footing footing)
         {
             this.level = level;
@@ -138,6 +142,7 @@ namespace Overdue.Walks
         private void Visit(Entity who, Corner corner)
         {
             WalkState walk = who.Walk;
+            TrailOf(who).Forget();
             if (corner.Seconds > 0)
             {
                 Waits.Begin(walk, level.Ticks, corner.Seconds, corner.Yaw);
@@ -165,7 +170,13 @@ namespace Overdue.Walks
         {
             WalkState walk = who.Walk;
             walk.DoorUntil = 0;
-            Vector2 next = course.Next(who, step, walk.Corner.Place);
+            Vector2 next = course.Next(who, step, walk.Corner.Place, out Hindrance met);
+            if (GoesToAndFro(who, met) && rescue.TryPutAt(who, walk.Corner.Place))
+            {
+                walk.Refused = 0;
+                return;
+            }
+
             Foothold hold = legs.Step(who, next, Yaws.Of(next), Barriers.For(who));
             if (hold.IsThere)
             {
@@ -181,6 +192,35 @@ namespace Overdue.Walks
                     walk.Refused = 0;
                 }
             }
+        }
+
+        // Whether he does so between walls alone, and would do it for good.
+        private bool GoesToAndFro(Entity who, Hindrance met)
+        {
+            Trail trail = TrailOf(who);
+            if (met == Hindrance.Somebody)
+            {
+                trail.Forget();
+            }
+
+            if (met == Hindrance.Somebody || (met == Hindrance.None && trail.IsEmpty) || !trail.Follow(who.Place))
+            {
+                return false;
+            }
+
+            trail.Forget();
+            return true;
+        }
+
+        private Trail TrailOf(Entity who)
+        {
+            if (!trails.TryGetValue(who, out Trail trail))
+            {
+                trail = new Trail();
+                trails.Add(who, trail);
+            }
+
+            return trail;
         }
 
         // Uses the door that kept him from a step, if it opens for everybody, and has him wait for it. One who has no

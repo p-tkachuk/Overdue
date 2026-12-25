@@ -14,8 +14,8 @@ namespace Overdue.Saves
         /// <summary>The number of the entity that is the world.</summary>
         public const int WORLD = 0;
 
-        /// <summary>That of the entity whom the player walks. A level can be without.</summary>
-        public const int LEADER = 1;
+        // That of the entity who leads when the save says it of nobody.
+        private const int FIRST_OF_PARTY = 1;
 
         private const int TIME_SIZE = 524;
 
@@ -51,6 +51,7 @@ namespace Overdue.Saves
             mapNumber = Need(BlockKinds.MAP_NUMBER, "number of the map", Piece.NUMBER_SIZE);
             Music = Blocks.Find(BlockKinds.MUSIC) is Piece music ? new PieceReader(music).Text() : null;
             Entities = InOrder(Blocks.Entities);
+            Leader = FindLeader(Entities);
         }
 
         public string Comment { get; }
@@ -66,6 +67,9 @@ namespace Overdue.Saves
 
         /// <summary>By their numbers. The first one is the world.</summary>
         public IReadOnlyList<SavedEntity> Entities { get; }
+
+        /// <summary>The number of the entity whom the player leads. A level can be without.</summary>
+        public int Leader { get; }
 
         /// <summary>The ticks since the level began.</summary>
         public int Ticks => time.Whole(0);
@@ -87,6 +91,20 @@ namespace Overdue.Saves
             }
 
             return sorted;
+        }
+
+        // The first one of whom the save says it. The world is nobody.
+        private static int FindLeader(IEnumerable<SavedEntity> entities)
+        {
+            foreach (SavedEntity entity in entities)
+            {
+                if (entity.Number != WORLD && entity.Numbers.Whole(EntityPlaces.LEADS) != 0)
+                {
+                    return entity.Number;
+                }
+            }
+
+            return FIRST_OF_PARTY;
         }
 
         private Piece Need((uint, uint) kind, string what) =>

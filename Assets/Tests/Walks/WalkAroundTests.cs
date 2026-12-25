@@ -173,6 +173,30 @@ namespace Overdue.Tests
             Assert.That(places.Zip(places.Skip(1), Street.Between).Max(), Is.LessThan(8.1f), "On his feet.");
         }
 
+        // Walls on three sides, and his corner behind two of them. The time is for going to and fro twice.
+        [TestCase(300f, -300f)]
+        [TestCase(300f, -100f)]
+        [TestCase(700f, -300f)]
+        [TestCase(700f, -100f)]
+        [TestCase(1500f, -300f)]
+        [TestCase(1500f, -100f)]
+        public void InAYardHeDoesNotGoToAndFroForGood(float width, float y)
+        {
+            Street street = Along(new Vector3(-200f, 300f, 20f));
+            street.Build(new Vector3(-60f, -600f, 0f), new Vector3(-40f, 100f, 100f));
+            street.Build(new Vector3(-60f, 80f, 0f), new Vector3(width + 20f, 100f, 100f));
+            street.Build(new Vector3(width, -600f, 0f), new Vector3(width + 20f, 100f, 100f));
+            Entity who = street.AddWalker("far", new Vector3(width - 100f, y, 0f));
+            int most = 250 + (int)(width / 2f);
+            for (int tick = 0; tick < most && Street.Between(who.Place, new Vector3(-200f, 300f, 0f)) > 40f; tick++)
+            {
+                street.Pass();
+            }
+
+            Assert.That(Street.Between(who.Place, new Vector3(-200f, 300f, 0f)), Is.LessThan(40f),
+                $"On foot or put there, after {most} ticks.");
+        }
+
         [Test]
         public void AWallBesideHisWayDoesNotTurnHim()
         {

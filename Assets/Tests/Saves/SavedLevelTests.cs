@@ -54,6 +54,22 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void TheLeaderIsTheOneWhomThePlayerLeads()
+        {
+            var map = new SavedMap();
+            var save = new WrittenSave(map).With(
+                new WrittenEntity(5, "member").Whole(1708, 1).Three(1860, new Vector3(0f, 30f, 0f)).Walks((3, 2)));
+            save.Leader.Three(1860, new Vector3(100f, -20f, 0f)).Walks((3, 2));
+            Level level = Read(save).Level(map);
+
+            Assert.That(level.Leader, Is.SameAs(level.Find(5)));
+            Assert.That(level.Leader.Velocity, Is.EqualTo(new Vector3(0f, 30f, 0f)));
+            Assert.That(level.Find(1).Velocity, Is.EqualTo(Vector3.Zero));
+            Assert.That(level.Find(1).Walk.Follows, Is.SameAs(level.Leader));
+            Assert.That(level.Leader.Walk.Follows, Is.Null);
+        }
+
+        [Test]
         public void ALevelCanBeWithoutALeader()
         {
             var map = new SavedMap();

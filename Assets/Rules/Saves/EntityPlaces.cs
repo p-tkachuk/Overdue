@@ -33,6 +33,9 @@ namespace Overdue.Saves
         public const int LEFT_FOR = 1644;
         public const int NOT_TOUCHED = 1680;
 
+        /// <summary>Not 0 for the one whom the player leads.</summary>
+        public const int LEADS = 1708;
+
         public const int WAIT = 1760;
         public const int NEXT = 1772;
         public const int LOWEST = 1776;

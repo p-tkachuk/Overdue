@@ -32,7 +32,8 @@ namespace Overdue.Walks
         }
 
         /// <param name="step">His last step; nothing when he begins from rest.</param>
-        public Vector2 Next(Entity who, Vector2 step, Vector3 goal)
+        /// <param name="met">What he goes by, if it is not his goal alone.</param>
+        public Vector2 Next(Entity who, Vector2 step, Vector3 goal, out Hindrance met)
         {
             Pace pace = Pace.Of(who);
             Vector2 facing = Yaws.DirectionOf(who.Angles.Y);
@@ -44,8 +45,8 @@ namespace Overdue.Walks
 
             // After a refused step he feels for no wall.
             int refused = who.Walk.Refused;
-            if (!who.Walk.PassesOthers && feelers.SeesSomebody(who, facing)
-                && (refused > 0 || !feelers.FeelsWall(who, facing)))
+            met = !who.Walk.PassesOthers && feelers.SeesSomebody(who, facing) ? Hindrance.Somebody : Hindrance.None;
+            if (met == Hindrance.Somebody && (refused > 0 || !feelers.FeelsWall(who, facing)))
             {
                 Vector2 right = Yaws.RightOf(facing);
                 return pace.Bound(step + right * VEER, right);
@@ -57,7 +58,13 @@ namespace Overdue.Walks
             }
 
             Wall? wall = feelers.FindBetween(who, direction, goal, pace.Turning);
-            return wall == null ? pace.Steer(step, direction) : Along(who, pace, step, facing, wall.Value);
+            if (wall == null)
+            {
+                return pace.Steer(step, direction);
+            }
+
+            met = met == Hindrance.None ? Hindrance.Wall : met;
+            return Along(who, pace, step, facing, wall.Value);
         }
 
         private Vector2 Along(Entity who, Pace pace, Vector2 step, Vector2 facing, in Wall wall)

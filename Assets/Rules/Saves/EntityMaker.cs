@@ -41,11 +41,6 @@ namespace Overdue.Saves
             entity.Stops = StopsOf(entity, saved);
             entity.IsEmpty = saved.Has(EntityPlaces.STATE_BITS, IS_EMPTY);
             entity.Hum = HumOf(entity, saved);
-            if (entity.Number == SaveContents.LEADER)
-            {
-                entity.Velocity = saved.Three(EntityPlaces.VELOCITY);
-            }
-
             SetLook(entity, saved, level);
             acts.Read(saved, entity.Animation);
             return entity;

@@ -1,0 +1,10 @@
+{
+    "name": "Overdue.Leading",
+    "rootNamespace": "Overdue.Leading",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

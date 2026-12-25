@@ -13,9 +13,9 @@ namespace Overdue.Tests
             Vector3 lowest, Vector3 highest, Matter matter = Matter.Solid, string picture = "textures/plain") =>
             new Solid(matter, Along(lowest, highest, picture));
 
-        /// <summary>A floor that lies from here on down, 1,000 units to every side.</summary>
+        /// <summary>A floor that lies from here on down, 4,000 units to every side.</summary>
         public static Solid Floor(float height, string picture = "textures/floor") =>
-            Block(new Vector3(-1000, -1000, height - 64), new Vector3(1000, 1000, height), Matter.Solid, picture);
+            Block(new Vector3(-4000, -4000, height - 64), new Vector3(4000, 4000, height), Matter.Solid, picture);
 
         /// <summary>
         /// A ramp in a block. It rises from the block's lowest X to its highest. The side before it and that above it
@@ -30,6 +30,21 @@ namespace Overdue.Tests
             sides[5] = new SolidSide(sides[5].Normal, sides[5].Distance, null);
             return new Solid(
                 Matter.Solid, sides.Append(new SolidSide(up, Vector3.Dot(up, lowest), "textures/slope")).ToArray());
+        }
+
+        /// <summary>
+        /// A wall that stands upright and as thick as wanted. It lies where a way that goes off in the direction
+        /// <paramref name="along"/> has it on its left, so far off.
+        /// </summary>
+        /// <param name="along">The direction of the wall in degrees, as a yaw.</param>
+        /// <param name="distance">From the middle of the map to the wall.</param>
+        public static Solid Wall(float along, float distance)
+        {
+            float angle = along * MathF.PI / 180f;
+            var normal = new Vector3(MathF.Sin(angle), -MathF.Cos(angle), 0f);
+            SolidSide[] sides = Along(new Vector3(-4000, -4000, -100), new Vector3(4000, 4000, 300), "textures/wall");
+            return new Solid(
+                Matter.Solid, sides.Append(new SolidSide(normal, -distance, "textures/wall")).ToArray());
         }
 
         public static Vector3 LowestOf(Solid solid) =>

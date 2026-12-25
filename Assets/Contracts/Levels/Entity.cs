@@ -57,6 +57,12 @@ namespace Overdue.Levels
         /// <summary>What meets who runs into it.</summary>
         public Stops Stops { get; set; }
 
+        /// <summary>
+        /// How fast it goes by itself, in units a second, without what carries it: for one who walks by frames, from
+        /// one frame to the next. Written by who drives it.
+        /// </summary>
+        public Vector3 Velocity { get; set; }
+
         /// <summary>Who drives it now.</summary>
         public Driver Driver
         {
@@ -100,6 +106,22 @@ namespace Overdue.Levels
             Place = placeBefore = place;
             Angles = anglesBefore = angles;
             movedAt = level.Ticks;
+        }
+
+        /// <summary>
+        /// Moves it on by itself, for who walks by frames and not by ticks. Its step is drawn at once. If something has
+        /// carried it in this tick, it is still drawn on the way that it was carried, as what carries it is.
+        /// </summary>
+        public void StepTo(Vector3 place, Vector3 angles)
+        {
+            if (movedAt == level.Ticks)
+            {
+                placeBefore += place - Place;
+                anglesBefore += angles - Angles;
+            }
+
+            Place = place;
+            Angles = angles;
         }
 
         /// <summary>Takes hold of it; who drove it before waits.</summary>

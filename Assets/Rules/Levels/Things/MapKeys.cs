@@ -65,5 +65,8 @@ namespace Overdue.Levels
 
         /// <summary>The pause before a sound comes again.</summary>
         public const string PAUSE = "wait";
+
+        /// <summary>For sparks that are not there until somebody shows them.</summary>
+        public const string SPARKS_ARE_OFF = "particle_disable";
     }
 }

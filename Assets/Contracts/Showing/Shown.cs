@@ -48,6 +48,13 @@ namespace Overdue.Showing
         /// </summary>
         public IReadOnlyList<Entity> Near { get; set; } = Array.Empty<Entity>();
 
+        /// <summary>
+        /// What floats in the level, such as smoke, sparks and beams. <see cref="Patch.At"/> says when each is drawn,
+        /// and where that is the same it is after those before it. Play empties it for each frame, and whoever shows
+        /// something adds to it.
+        /// </summary>
+        public List<Patch> Patches { get; } = new List<Patch>();
+
         /// <summary>The pointer that floats in the level; null for none in this picture.</summary>
         public FloatingPointer Pointer { get; set; }
 

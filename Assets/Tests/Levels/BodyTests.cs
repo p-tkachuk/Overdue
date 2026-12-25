@@ -127,6 +127,12 @@ namespace Overdue.Tests
             Assert.That(entity.Stops, Is.EqualTo(Stops.Nothing));
         }
 
+        [TestCase("1", true)]
+        [TestCase("0", false)]
+        public void SparksCanWaitUntilTheyAreShown(string isOff, bool isHidden) =>
+            Assert.That(
+                Enter("classname", "spew", "particle_disable", isOff).Look.IsHidden, Is.EqualTo(isHidden));
+
         [TestCase("path_grid_center", true)]
         [TestCase("path_corner", true)]
         [TestCase("spew", false)]

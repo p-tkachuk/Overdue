@@ -32,6 +32,7 @@ namespace Overdue.Levels
                     break;
                 case MapClasses.SPARKS:
                     SetBox(entity, REACH_OF_SPARKS);
+                    entity.Look.IsHidden = words.ReadNumber(MapKeys.SPARKS_ARE_OFF) != 0;
                     break;
                 case MapClasses.LIFT_ZONE:
                     entity.Stops = Stops.Zone;

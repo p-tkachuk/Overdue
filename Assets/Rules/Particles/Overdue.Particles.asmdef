@@ -1,0 +1,10 @@
+{
+    "name": "Overdue.Particles",
+    "rootNamespace": "Overdue.Particles",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

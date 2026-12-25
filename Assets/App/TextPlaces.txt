@@ -7,6 +7,7 @@ program game ../gamex86.dll 05d9af0229b39364fe8ccc5c1bce293d5e81a2dfb9cb37f30276
 program graphics ../anoxgfx.dll 9c73c2866cf483775df93d96a9c027db3148babdb977296576d028a192cb9776
 program nox PLUGINS/NoxGame.dll 638ee574f00c121faa8de867b612d51d8c9d3b3e7c885c89cda75a347bd92e47
 program camera PLUGINS/camera.dll 3ca96da2ba7f77cd21d1037798fdc1010f96cd4834b0512b2fc425d438ec5c0a
+program renderer ../ref_gl.dll 0cfe376929716dd5bf21661e5359f155b0c73a1606056c539b39d0412404db9e
 
 # Menus, setup and photographs
 text MoveForward nox B1768
@@ -768,3 +769,6 @@ text SequenceGroup62 engine 5F608
 text SequenceGroup63 engine 5F614
 text SequenceGroup64 engine 5F620
 text SequenceGroup65 engine 5F62C
+
+# The names of the pictures that sprays show, each ended by zeros
+table SpritePictures renderer 4DFD8 588

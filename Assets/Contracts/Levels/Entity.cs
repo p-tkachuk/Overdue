@@ -109,6 +109,12 @@ namespace Overdue.Levels
         public string Hum { get; set; }
 
         /// <summary>
+        /// What streams out of it, such as smoke. Null until the part Particles has read what the map writes about it,
+        /// which one from a save goes without. Written by Particles, and by Saves for one of a save.
+        /// </summary>
+        public IList<Plume> Plumes { get; set; }
+
+        /// <summary>
         /// The blocks that a save had about it, as they were: what no part understands of them is written back from here.
         /// Null for what was made since. Only the part Saves looks into it.
         /// </summary>

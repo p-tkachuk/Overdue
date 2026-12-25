@@ -5,6 +5,7 @@ using Overdue.Holding;
 using Overdue.Leading;
 using Overdue.Levels;
 using Overdue.Movers;
+using Overdue.Particles;
 using Overdue.Saves;
 using Overdue.Settings;
 using Overdue.Showing;
@@ -29,6 +30,7 @@ namespace Overdue.Play
         private readonly IMovers movers;
         private readonly SoundTurn sounds;
         private readonly IWalks walks;
+        private readonly IParticles particles;
 
         // What moves by itself; null while there is no level.
         private IMoversRun moving;
@@ -71,6 +73,8 @@ namespace Overdue.Play
                     requests));
             animations = new SequencePlayer(
                 parts.Models, parts.ModelFiles, parts.Texts, Clock, choices);
+            particles = new ParticleMaker(
+                parts.Files, parts.Texts, parts.Models, parts.ModelFiles, parts.Pictures, Clock, parts.Dice, parts.Log);
             Saves = new SaveFiles(
                 parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, animations, parts.Keys);
             WeatherLines.Add(parts.ConsoleCommands, parts.Weathers, () => Level);
@@ -146,6 +150,7 @@ namespace Overdue.Play
             {
                 Level level = make();
                 sounds.Sounds.Ahead(level);
+                particles.Ahead(level);
                 return level;
             });
         }
@@ -163,6 +168,8 @@ namespace Overdue.Play
             nextMap = null;
             leader.Leave();
             sounds.Leave();
+            particles.Leave();
+            Shown.Patches.Clear();
             moving = null;
             walking = null;
             animating = null;
@@ -227,6 +234,8 @@ namespace Overdue.Play
             ChooseView();
             animating.Frame();
             sounds.MoveFaces(HaltOfSounds());
+            Shown.Patches.Clear();
+            particles.Frame(Shown.Eye, Shown.Patches);
             if (Level.Weather != null)
             {
                 parts.Weathers.Advance(Level.Weather, Clock.Seconds);
@@ -305,6 +314,7 @@ namespace Overdue.Play
                 leader.Enter(made, moving, walking);
                 animating = animations.Enter(made);
                 sounds.Enter(made, animating);
+                particles.Enter(made);
             }
         }
     }

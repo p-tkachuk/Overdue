@@ -44,7 +44,8 @@ Basics  <-  Contracts  <-  Rules/<Part>   <-  Play  <-  App  <-  Tools
 ```
 
 - **Everything up to and with `Play` is plain .NET** (C# 9, .NET Standard 2.1, `noEngineReferences`), so that it is
-  built and tested without Unity.
+  built and tested without Unity. Its tests still run in Unity before a part is in, as Unity's Mono is not .NET: a method
+  that takes two `Vector4` by value and hands one of them on hands on four wrong numbers there. Use `in` for it.
 - **An assembly for each part,** although a folder would do for the eye: to the compiler a folder is only a name. An
   assembly that refers to `Basics` and `Contracts` alone cannot lean on another part, and it is what a writer builds.
 - **`Contracts` holds the shapes, not the game.** Its interfaces are for what one part does and others ask for. Its

@@ -63,6 +63,7 @@ namespace Overdue.Check
   <PropertyGroup>
     <TargetFramework>{(isTests ? "net10.0" : "netstandard2.1")}</TargetFramework>
     <LangVersion>9.0</LangVersion>
+    <Optimize>true</Optimize>
     <AssemblyName>{source.Name}</AssemblyName>
     <OutputPath>bin/</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>

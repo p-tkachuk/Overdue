@@ -96,7 +96,7 @@ namespace Overdue.Saves
             EntityChange change, bool isSetGoing, Entity leftFor, string next, Entity notTouched)
         {
             Draft numbers = change.Numbers;
-            numbers.Bits(EntityPlaces.FLAGS, EntityBits.IS_SET_GOING, isSetGoing);
+            numbers.Bits(EntityPlaces.FLAGS, FlagBits.TRAIN_IS_SET_GOING, isSetGoing);
             numbers.Whole(EntityPlaces.LEFT_FOR, leftFor?.Number ?? EntityBits.NOBODY);
             numbers.Whole(EntityPlaces.NOT_TOUCHED, notTouched?.Number ?? EntityBits.NOBODY);
             numbers.Field(EntityPlaces.TARGET, EntityPlaces.WORD_SIZE, next);

@@ -33,6 +33,10 @@ namespace Overdue.Saves
 
         public void Number(int at, float number) => Whole(at, BitConverter.SingleToInt32Bits(number));
 
+        /// <summary>The number that stands there by now.</summary>
+        public float NumberAt(int at) =>
+            BitConverter.Int32BitsToSingle(BinaryPrimitives.ReadInt32LittleEndian(this[at]));
+
         /// <summary>Three numbers one behind the other.</summary>
         public void Three(int at, Vector3 three)
         {

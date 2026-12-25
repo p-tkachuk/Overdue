@@ -29,19 +29,23 @@ namespace Overdue.Saves
             var trainCorners = new TrainCorners(level);
             var deeds = new Deeds(blocks.Has(BlockKinds.OLDER_DEEDS) && !blocks.Has(BlockKinds.DEEDS));
             var reader = new EntityReader(level, entities, corners, trainCorners);
-            var hums = new HumWriter(new SoundNames(blocks, texts));
+            var sounds = new SoundNames(blocks, texts);
+            var maker = new NewEntityMaker(level, deeds, sounds);
+            var hums = new HumWriter(sounds);
             var movers = new MoverWriter(level, deeds, trainCorners);
             var walkers = new WalkWriter(level, corners);
-            var leaders = new LeaderWriter(level, blocks);
+            var leaders = new LeaderWriter(IsInFile(level.Leader) ? level.Leader : null, blocks);
             var written = new SortedDictionary<int, byte[]>();
             foreach (Entity entity in level.Entities)
             {
-                byte[] own = BlocksOf(entity);
-                if (own == null)
+                if (!IsInFile(entity))
                 {
                     continue;
                 }
 
+                // What is new is made as it is at rest, and is written like all others then.
+                bool isNew = entity.Unread == null;
+                byte[] own = isNew ? maker.Make(entity) : entity.Unread;
                 SavedEntity saved = SavedEntity.Of(own);
                 var now = (byte[])own.Clone();
                 written.Add(entity.Number, now);
@@ -54,7 +58,11 @@ namespace Overdue.Saves
                 var change = new EntityChange(entity, reader.Read(entity, saved), saved, now);
                 bool isLeader = entity == level.Leader;
                 EntityWriter.Write(change, isLeader, deeds);
-                WordWriter.Write(change);
+                if (!isNew)
+                {
+                    WordWriter.Write(change);
+                }
+
                 acts.Write(change);
                 movers.Write(change);
                 walkers.Write(change, isLeader && leaders.IsAnother);
@@ -68,7 +76,7 @@ namespace Overdue.Saves
             return written;
         }
 
-        // Null for one that was made since the level was read: it is left out, as it has none to go by.
-        private static byte[] BlocksOf(Entity entity) => entity.Unread;
+        private static bool IsInFile(Entity entity) =>
+            entity != null && (entity.Unread != null || NewEntityMaker.CanMake(entity));
     }
 }

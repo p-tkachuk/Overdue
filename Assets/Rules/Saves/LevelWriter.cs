@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Settings;
@@ -31,6 +32,7 @@ namespace Overdue.Saves
         /// <param name="inFile">The numbers of the entities that are written.</param>
         public void Write(Level level, SavedTexts texts, LevelBlocks blocks, ISet<int> inFile)
         {
+            WriteEnd(inFile.Max(), blocks);
             WriteTime(level, texts, blocks);
             WriteLamps(level, texts, blocks);
             WriteMusic(level, blocks);
@@ -42,6 +44,16 @@ namespace Overdue.Saves
             if (blocks.Find(BlockKinds.STREAMS) is Piece streams && SavedStreams.Write(streams, inFile) is byte[] left)
             {
                 blocks.Put(BlockKinds.STREAMS, left);
+            }
+        }
+
+        // Whom the first program does not look at is not there for it.
+        private static void WriteEnd(int highest, LevelBlocks blocks)
+        {
+            if (blocks.Find(BlockKinds.END_OF_ENTITIES) is Piece end && end.Length >= Piece.NUMBER_SIZE
+                && highest >= end.Whole(0))
+            {
+                blocks.Change(BlockKinds.END_OF_ENTITIES).Whole(0, highest + 1);
             }
         }
 

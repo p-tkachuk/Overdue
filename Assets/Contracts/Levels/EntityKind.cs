@@ -13,7 +13,8 @@ namespace Overdue.Levels
         public EntityKind(
             string name, Nature nature, string model = null, Vector3? scale = null, Vector3 lowest = default,
             Vector3 highest = default, bool isSolid = false, bool hasLamp = false, float walkSpeed = 0f,
-            float runSpeed = 0f, float speed = 0f, string sequence = null, string description = "")
+            float runSpeed = 0f, float speed = 0f, string sequence = null, string description = "",
+            bool hasShadow = false)
         {
             Name = name;
             Nature = nature;
@@ -28,6 +29,7 @@ namespace Overdue.Levels
             Speed = speed;
             Sequence = sequence;
             Description = description;
+            HasShadow = hasShadow;
         }
 
         /// <summary>The name of the class, as the table writes it. Names count without case.</summary>
@@ -76,6 +78,12 @@ namespace Overdue.Levels
 
         /// <summary>A few words about it, for our own tools. Empty for some.</summary>
         public string Description { get; }
+
+        /// <summary>
+        /// Whether the table gives it a shadow on the floor. Nobody draws one, as the first program does not either unless
+        /// it is told to; but a save says it.
+        /// </summary>
+        public bool HasShadow { get; }
     }
 
     /// <summary>What somebody or something is by nature: whether it moves, and what can be done with it.</summary>

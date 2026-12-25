@@ -10,6 +10,11 @@ namespace Overdue.Saves
 
         private readonly MemoryStream stream = new MemoryStream();
 
+        /// <summary>A block of zeros, with its head.</summary>
+        /// <param name="size">Without the head.</param>
+        public static byte[] Empty((uint Module, uint Kind) kind, int size) =>
+            new BlockBuilder().Bytes(new byte[size]).ToBlock(kind);
+
         public BlockBuilder Byte(int number)
         {
             stream.WriteByte(unchecked((byte)number));

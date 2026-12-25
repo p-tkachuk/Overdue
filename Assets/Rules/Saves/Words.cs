@@ -31,9 +31,29 @@ namespace Overdue.Saves
             return copy;
         }
 
+        /// <summary>The number that a word begins with; 0 for none, and without the word.</summary>
+        public static double Number(this IReadOnlyDictionary<string, string> words, string key) =>
+            LeadingNumber.Of(words.Find(key));
+
+        /// <summary>The same, but another one instead of 0.</summary>
+        public static float Number(this IReadOnlyDictionary<string, string> words, string key, float usual)
+        {
+            double number = words.Number(key);
+            return number != 0 ? (float)number : usual;
+        }
+
+        /// <summary>The whole number that a word begins with; 0 for none, and without the word.</summary>
+        public static int Whole(this IReadOnlyDictionary<string, string> words, string key) => Whole(words.Find(key));
+
         /// <summary>The whole number that a word begins with; 0 for none.</summary>
-        public static int Whole(string text) =>
-            (int)Math.Clamp(LeadingNumber.Of(text), int.MinValue, int.MaxValue);
+        public static int Whole(string text) => CutOff(LeadingNumber.Of(text));
+
+        /// <summary>A number without what stands behind its point. One that is too large becomes the largest.</summary>
+        public static int CutOff(double number) => (int)Math.Clamp(number, int.MinValue, int.MaxValue);
+
+        /// <summary>The three numbers of a word with blanks between them; 0 for each that is missing.</summary>
+        public static Vector3 Three(this IReadOnlyDictionary<string, string> words, string key) =>
+            Three(words.Find(key));
 
         /// <summary>Three numbers with blanks between them; 0 for each that is missing.</summary>
         public static Vector3 Three(string text)
@@ -52,6 +72,9 @@ namespace Overdue.Saves
             IsBody(model) && int.TryParse(
                 model.Substring(1), NumberStyles.None, CultureInfo.InvariantCulture, out int body) && body < count
                 ? body : 0;
+
+        /// <summary>The word "model" that names a body.</summary>
+        public static string OfBody(int body) => BEFORE_BODY + body.ToString(CultureInfo.InvariantCulture);
 
         /// <summary>Writes a number so that reading it gives the same one again.</summary>
         public static string Write(float number) => ((double)number).ToString(PLAIN, CultureInfo.InvariantCulture);

@@ -8,7 +8,7 @@ namespace Overdue.Saves
 {
     /// <summary>
     /// Makes a save of the two records: the blocks of the one that they were read from, with what is another by now
-    /// laid over them.
+    /// laid over them, and new ones for all who were made since.
     /// </summary>
     internal sealed class SaveWriter
     {

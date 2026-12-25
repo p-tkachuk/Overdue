@@ -12,6 +12,7 @@ namespace Overdue.Levels
         private const int NATURE = 6;
         private const int LOWEST = 7;
         private const int HIGHEST = 10;
+        private const int HAS_SHADOW = 13;
         private const int IS_SOLID = 14;
         private const int WALK_SPEED = 15;
         private const int RUN_SPEED = 16;
@@ -21,6 +22,7 @@ namespace Overdue.Levels
         private const int DESCRIPTION = 24;
 
         private const string NO_MODEL = "nomodel";
+        private const string SHADOW = "shadow";
 
         /// <param name="line">Without its end.</param>
         /// <returns>Null for a line that has no class, such as a remark.</returns>
@@ -46,7 +48,7 @@ namespace Overdue.Levels
                 fields.Vector(HIGHEST), fields.Number(IS_SOLID) != 0, fields.Number(HAS_LAMP) != 0,
                 hasGait ? fields.Number(WALK_SPEED) : 0, hasGait ? fields.Number(RUN_SPEED) : 0, fields.Number(SPEED),
                 nature == Nature.Member && fields.Has(SEQUENCE) ? fields.Text(SEQUENCE) : null,
-                fields.Text(DESCRIPTION));
+                fields.Text(DESCRIPTION), fields.Text(HAS_SHADOW).Equals(SHADOW, StringComparison.OrdinalIgnoreCase));
         }
 
         private static bool IsRemark(string line) =>

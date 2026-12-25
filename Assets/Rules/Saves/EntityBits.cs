@@ -2,32 +2,38 @@ namespace Overdue.Saves
 {
     /// <summary>
     /// The bits in the block of an entity, by the <see cref="EntityPlaces"/> at which they stand, and the number that
-    /// stands there for no entity.
+    /// stands there for no entity. Those that a map writes are <see cref="FlagBits"/>.
     /// </summary>
     internal static class EntityBits
     {
         /// <summary>In <see cref="EntityPlaces.SOUND"/>.</summary>
         public const int IS_HEARD = 0x4000;
 
-        // In LOOK_BITS.
+        // In LOOK_BITS. The last three are for what is made of a message.
         public const int HAS_LAMP = 0x800;
         public const int IS_PUT_AWAY = 0x2000;
         public const int SCALES_WHOLE = 0x4000000;
+        public const int IS_FOG = 0x1000000;
+        public const int IS_PARTICLES = 0x10000000;
+        public const int IS_SPEW = 0x20000000;
 
-        /// <summary>In <see cref="EntityPlaces.SEEN_BITS"/>.</summary>
+        // In SEEN_BITS.
         public const int IS_NOT_SEEN = 0x1;
+        public const int IS_SOMEBODY = 0x4;
 
-        // In STATE_BITS. One that can be emptied has one of the two.
+        // In STATE_BITS. One that can be emptied has one of the first two.
         public const int IS_EMPTY = 0x20000;
         public const int IS_FULL = 0x4000;
+        public const int CAN_BE_TAKEN = 0x2000;
+        public const int IS_MEMBER = 0x10000;
+        public const int CAN_FLY = 0x1;
+        public const int IS_NOT_FIRST_OF_TEAM = 0x400;
 
-        // In FLAGS, where each class has its own: a lamp that is out, a speaker that is heard all the time and is on,
-        // or is off, a train that was set going. A wall with one of the last two can still be used when it has gone.
-        public const int LAMP_IS_OUT = 0x1;
-        public const int SPEAKER_IS_ON = 0x1;
-        public const int SPEAKER_IS_OFF = 0x2;
-        public const int IS_SET_GOING = 0x1;
-        public const int CAN_COME_BACK = 0x2 | 0x4;
+        // In KIND_BITS. The first one goes with every kind but the nests.
+        public const int HAS_KIND = unchecked((int)0x80000000);
+        public const int IS_FLYER = 0x20000000;
+        public const int HAS_SHADOW = 0x20;
+        public const int IS_BUTTON = 0x400;
 
         // In IS_ASKED. The second one changes each time that something else is asked for.
         public const int HAS_ANY = 0x1;

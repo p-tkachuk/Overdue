@@ -26,12 +26,18 @@ namespace Overdue.Tests
 
         public FewKeys Keys { get; } = new FewKeys();
 
-        /// <summary>One class of each nature, called like it in small letters, and "crate", which is a thing.</summary>
+        /// <summary>
+        /// One class of each nature, called like it in small letters, with a speed of 5; "crate", which is a thing; and
+        /// "runner", a character who has all that a kind can say.
+        /// </summary>
         private sealed class FewKinds : IKinds
         {
             public IReadOnlyList<EntityKind> All { get; } = Enum.GetValues(typeof(Nature)).Cast<Nature>()
-                .Select(nature => new EntityKind(nature.ToString().ToLowerInvariant(), nature, "models/of/kind.mda"))
-                .Append(new EntityKind("crate", Nature.Thing)).ToArray();
+                .Select(nature => new EntityKind(nature.ToString().ToLowerInvariant(), nature, "models/of/kind.mda", speed: 5f))
+                .Append(new EntityKind("crate", Nature.Thing))
+                .Append(new EntityKind(
+                    "Runner", Nature.Character, "models/of/runner.mda", walkSpeed: 40f, runSpeed: 90f, speed: 8f,
+                    hasShadow: true)).ToArray();
 
             public EntityKind Find(string name) =>
                 All.FirstOrDefault(kind => string.Equals(kind.Name, name, StringComparison.OrdinalIgnoreCase));

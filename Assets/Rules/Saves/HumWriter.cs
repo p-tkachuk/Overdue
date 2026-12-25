@@ -23,7 +23,7 @@ namespace Overdue.Saves
             {
                 Put(change, default);
             }
-            else if (sounds.NumberOf(hum) is int sound)
+            else if (sounds.NumberOf(hum) is int sound && sound != 0)
             {
                 int bits = change.Class == Classes.WHEEL ? SoundNumber.OF_WHEEL : SoundNumber.LASTING;
                 Put(change, new SoundNumber(change.Saved, sound, bits));

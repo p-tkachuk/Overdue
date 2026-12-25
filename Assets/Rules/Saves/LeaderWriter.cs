@@ -23,18 +23,20 @@ namespace Overdue.Saves
 
         private readonly LevelBlocks blocks;
 
-        // Null when there is none, or he is not in the file.
         private readonly Entity leader;
 
+        /// <param name="leader">Null when the level has none, or he is not in the file.</param>
         /// <param name="blocks">Get what is about him.</param>
-        public LeaderWriter(Level level, LevelBlocks blocks)
+        public LeaderWriter(Entity leader, LevelBlocks blocks)
         {
             this.blocks = blocks;
-            leader = level.Leader?.Unread == null ? null : level.Leader;
-            IsAnother = leader != null && !Led(SavedEntity.Of(leader.Unread));
+            this.leader = leader;
+            IsAnother = leader != null && (leader.Unread == null || !Led(SavedEntity.Of(leader.Unread)));
         }
 
-        /// <summary>Whether the blocks were written when somebody else had the lead.</summary>
+        /// <summary>
+        /// Whether the blocks were written when somebody else had the lead, as when he was made since.
+        /// </summary>
         public bool IsAnother { get; }
 
         /// <param name="change">Of anybody but the world.</param>

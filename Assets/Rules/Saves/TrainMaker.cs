@@ -19,7 +19,7 @@ namespace Overdue.Saves
         public Motion Make(in SavedEntity saved)
         {
             Entity leftFor = EntityAt(saved, EntityPlaces.LEFT_FOR);
-            if (!saved.Has(EntityPlaces.FLAGS, EntityBits.IS_SET_GOING))
+            if (!saved.Has(EntityPlaces.FLAGS, FlagBits.TRAIN_IS_SET_GOING))
             {
                 return leftFor != null ? GoingTo(leftFor, saved, false) : new Motion { Corner = Following(saved) };
             }

@@ -62,7 +62,9 @@ namespace Overdue.Saves
             return walk;
         }
 
-        private static bool Walks(EntityKind kind) =>
+        /// <summary>Whether one of a kind walks by ticks, on paths and on errands.</summary>
+        /// <param name="kind">Null for none.</param>
+        public static bool Walks(EntityKind kind) =>
             kind != null && (kind.Nature == Nature.Character || kind.Nature == Nature.Member
                 || kind.Nature == Nature.Flyer);
 

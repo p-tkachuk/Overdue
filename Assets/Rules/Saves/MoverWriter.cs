@@ -65,16 +65,16 @@ namespace Overdue.Saves
             switch (change.Class)
             {
                 case Classes.WHEEL:
-                    float speed = change.Saved.Numbers.Number(EntityPlaces.TURNS_BY);
+                    float speed = change.Saved.Numbers.Number(EntityPlaces.OWN_SPEED);
                     numbers.Three(
-                        EntityPlaces.TURNING, isOn ? speed * change.Saved.Three(EntityPlaces.AXIS) : Vector3.Zero);
+                        EntityPlaces.TURNING, isOn ? speed * change.Saved.Three(EntityPlaces.HEADING) : Vector3.Zero);
                     break;
                 case Classes.LAMP:
-                    numbers.Bits(EntityPlaces.FLAGS, EntityBits.LAMP_IS_OUT, !isOn);
+                    numbers.Bits(EntityPlaces.FLAGS, FlagBits.LAMP_IS_OUT, !isOn);
                     break;
                 case Classes.SPEAKER:
-                    numbers.Bits(EntityPlaces.FLAGS, EntityBits.SPEAKER_IS_ON, isOn);
-                    numbers.Bits(EntityPlaces.FLAGS, EntityBits.SPEAKER_IS_OFF, !isOn);
+                    numbers.Bits(EntityPlaces.FLAGS, FlagBits.SPEAKER_IS_ON, isOn);
+                    numbers.Bits(EntityPlaces.FLAGS, FlagBits.SPEAKER_IS_OFF, !isOn);
                     if (LeadingNumber.Of(change.Now.Words.Find(WordKeys.WAIT)) != 0)
                     {
                         change.Plan(isOn ? level.Ticks + 1 : 0, deeds.SoundIsHeard);

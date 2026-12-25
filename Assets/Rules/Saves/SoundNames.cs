@@ -41,10 +41,17 @@ namespace Overdue.Saves
             }
         }
 
-        /// <summary>The number of a sound, which gets one if it has none; null when all are given away.</summary>
+        /// <summary>
+        /// The number of a sound, which gets one if it has none; 0 when all are given away, and for one without a name.
+        /// </summary>
         /// <param name="sound">As a map writes it.</param>
-        public int? NumberOf(string sound)
+        public int NumberOf(string sound)
         {
+            if (sound.Length == 0)
+            {
+                return 0;
+            }
+
             string name = sound.Replace(SEPARATOR_OF_MAPS, SEPARATOR);
             if (numbers.TryGetValue(name, out int number))
             {
@@ -53,7 +60,7 @@ namespace Overdue.Saves
 
             if (free.Count == 0)
             {
-                return null;
+                return 0;
             }
 
             number = free.Dequeue();

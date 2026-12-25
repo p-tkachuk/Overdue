@@ -63,8 +63,11 @@ namespace Overdue.Saves
         /// <summary>1 for the one whom the player leads, and 0 for all others.</summary>
         public const int LEADS = 1708;
 
-        /// <summary>For a body that turns: how many degrees in a second.</summary>
-        public const int TURNS_BY = 1724;
+        /// <summary>
+        /// How fast it goes or turns in a second by its word, or by its class without one. For somebody: how far he
+        /// goes in a tick.
+        /// </summary>
+        public const int OWN_SPEED = 1724;
 
         public const int LOUDNESS = 1740;
         public const int GETS_LOST = 1744;
@@ -81,8 +84,10 @@ namespace Overdue.Saves
         public const int VELOCITY = 1860;
         public const int TURNING = 1872;
 
-        /// <summary>For a body that turns: about which axis.</summary>
-        public const int AXIS = 1884;
+        /// <summary>
+        /// The direction in which a door goes, or a zone pushes, with a length of 1. For what turns: about which axis.
+        /// </summary>
+        public const int HEADING = 1884;
 
         /// <summary>The two ends of the way of a door and its like. A lift is away at the first.</summary>
         public const int FIRST_END = 1896;
@@ -92,7 +97,7 @@ namespace Overdue.Saves
         public const int HOME_ANGLES = 1908;
         public const int AWAY_ANGLES = 1932;
 
-        /// <summary>The number of the sound that it makes on its way.</summary>
+        /// <summary>The number of the sound that it makes on its way, the second one of its word.</summary>
         public const int SOUND_OF_WAY = 1948;
 
         /// <summary>How fast it goes or turns in a second, and by how much a lift gets slower.</summary>

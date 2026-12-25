@@ -25,6 +25,7 @@ namespace Overdue.Tests
             Assert.That(kind.RunSpeed, Is.EqualTo(200.5f));
             Assert.That(kind.Speed, Is.EqualTo(8f));
             Assert.That(kind.HasLamp, Is.True);
+            Assert.That(kind.HasShadow, Is.True);
             Assert.That(kind.Description, Is.EqualTo("a guard"));
         }
 
@@ -76,6 +77,7 @@ namespace Overdue.Tests
             EntityKind kind = MadeUpTable.Read(
                 "moth|models/moth.md2|1|1|1|charfly|0|0|0|1|1|1|noshadow||40|90|7|0|0|none").Find("moth");
 
+            Assert.That(kind.HasShadow, Is.False);
             Assert.That(kind.IsSolid, Is.True);
             Assert.That(kind.WalkSpeed, Is.EqualTo(90f));
             Assert.That(kind.RunSpeed, Is.EqualTo(7f));

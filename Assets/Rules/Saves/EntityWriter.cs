@@ -68,29 +68,15 @@ namespace Overdue.Saves
             }
         }
 
-        // The box in the map that it takes, with some room around it.
+        // One that has taken no space gets none.
         private static void WriteSpace(EntityChange change)
         {
             bool hasSpace = change.Saved.Three(EntityPlaces.SPACE_LOWEST) != Vector3.Zero
                 || change.Saved.Three(EntityPlaces.SPACE_HIGHEST) != Vector3.Zero;
-            if (!hasSpace)
+            if (hasSpace)
             {
-                return;
+                EntitySpace.Write(change.Now, change.Numbers);
             }
-
-            Entity now = change.Now;
-            Vector3 lowest = now.Lowest;
-            Vector3 highest = now.Highest;
-            if (now.Stops == Stops.Body && now.Angles != Vector3.Zero)
-            {
-                // However it is turned, no corner gets out of this.
-                Vector3 most = Vector3.Max(Vector3.Abs(lowest), Vector3.Abs(highest));
-                highest = new Vector3(Math.Max(most.X, Math.Max(most.Y, most.Z)));
-                lowest = -highest;
-            }
-
-            change.Numbers.Three(EntityPlaces.SPACE_LOWEST, now.Place + lowest - Vector3.One);
-            change.Numbers.Three(EntityPlaces.SPACE_HIGHEST, now.Place + highest + Vector3.One);
         }
 
         private static void WriteStops(EntityChange change, Deeds deeds)
@@ -111,7 +97,7 @@ namespace Overdue.Saves
                 }
             }
             else if (change.Class == Classes.WALL && now == Stops.Nothing
-                && !change.Saved.Has(EntityPlaces.FLAGS, EntityBits.CAN_COME_BACK))
+                && !change.Saved.Has(EntityPlaces.FLAGS, FlagBits.WALL_CAN_COME_BACK))
             {
                 change.Numbers.Whole(EntityPlaces.DEED_WHEN_USED, deeds.None);
             }

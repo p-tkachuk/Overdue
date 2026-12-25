@@ -145,12 +145,7 @@ namespace Overdue.Tests
         }
 
         [Test]
-        public void WhatWasMadeSinceIsLeftOutForTheThirdPiece() =>
-            Assert.That(Written(level => level.Add(new System.Collections.Generic.Dictionary<string, string> { ["classname"] = "crate" }))
-                .Entities, Is.EqualTo(new[] { 0, 1 }));
-
-        [Test]
-        public void ALevelOfNoSaveWaitsForTheThirdPiece() =>
+        public void ALevelOfNoSaveWaitsForTheFourthPiece() =>
             Assert.Throws<NotSupportedException>(() =>
                 SavesUnderTest.Create(Parts).Write(new Story(), new Level(new SavedMap()), "New"));
 

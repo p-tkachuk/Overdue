@@ -41,10 +41,10 @@ namespace Overdue.Saves
                     return new Motion { Due = saved.Next, IsOn = true };
                 case Classes.LAMP:
                     return Words.Whole(entity.Words.Find(WordKeys.STYLE)) >= Lights.FIRST_SWITCHED
-                        ? new Motion { IsOn = !saved.Has(EntityPlaces.FLAGS, EntityBits.LAMP_IS_OUT) } : null;
+                        ? new Motion { IsOn = !saved.Has(EntityPlaces.FLAGS, FlagBits.LAMP_IS_OUT) } : null;
                 case Classes.SPEAKER:
-                    return saved.Has(EntityPlaces.FLAGS, EntityBits.SPEAKER_IS_ON | EntityBits.SPEAKER_IS_OFF)
-                        ? new Motion { IsOn = saved.Has(EntityPlaces.FLAGS, EntityBits.SPEAKER_IS_ON) } : null;
+                    return saved.Has(EntityPlaces.FLAGS, FlagBits.SPEAKER_IS_ON | FlagBits.SPEAKER_IS_OFF)
+                        ? new Motion { IsOn = saved.Has(EntityPlaces.FLAGS, FlagBits.SPEAKER_IS_ON) } : null;
                 case Classes.TRAIN:
                     return trains.Make(saved);
                 default:

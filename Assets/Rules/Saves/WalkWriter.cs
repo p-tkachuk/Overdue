@@ -145,7 +145,11 @@ namespace Overdue.Saves
         // A wait that is over is none.
         private bool Waits(WalkState walk) => walk.StandsUntil > level.Ticks;
 
-        private bool FollowsLeader(WalkState walk) => walk.Follows != null && walk.Follows == level.Leader;
+        /// <summary>Whether somebody follows the leader of his level, and not anybody else.</summary>
+        public static bool FollowsLeader(WalkState walk, Level level) =>
+            walk.Follows != null && walk.Follows == level.Leader;
+
+        private bool FollowsLeader(WalkState walk) => FollowsLeader(walk, level);
 
         // To go after somebody has no place in a save.
         private static Errand ErrandOf(WalkState walk) => walk.Errand?.After == null ? walk.Errand : null;

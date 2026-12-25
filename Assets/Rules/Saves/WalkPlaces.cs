@@ -11,6 +11,9 @@ namespace Overdue.Saves
         /// <summary>0 when nothing else in it means anything.</summary>
         public const int IS_USED = 0;
 
+        /// <summary>That of the entity.</summary>
+        public const int NUMBER = 1 * Piece.NUMBER_SIZE;
+
         public const int BITS = 2 * Piece.NUMBER_SIZE;
 
         /// <summary>
@@ -21,6 +24,22 @@ namespace Overdue.Saves
         /// <summary>The place of a corner in the table of them, see <see cref="SavedCorners"/>.</summary>
         public const int CORNER = 4 * Piece.NUMBER_SIZE;
 
+        /// <summary>
+        /// What a new block has beside, and nobody reads or writes again: his speed, half of it and what is made of it,
+        /// and between these the same for everybody.
+        /// </summary>
+        public const int EASED_SPEED_IN_PARTS = 5 * Piece.NUMBER_SIZE;
+        public const int HALF = 6 * Piece.NUMBER_SIZE;
+        public const int WIDTH = 7 * Piece.NUMBER_SIZE;
+        public const int WIDTH_AGAIN = 8 * Piece.NUMBER_SIZE;
+        public const int EASED_SPEED = 9 * Piece.NUMBER_SIZE;
+        public const int SHARE = 10 * Piece.NUMBER_SIZE;
+        public const int SPEED = 11 * Piece.NUMBER_SIZE;
+        public const int HALF_SPEED = 12 * Piece.NUMBER_SIZE;
+
+        /// <summary>For a scavenger: the class of the things that he looks for, as a text with a 0 behind it.</summary>
+        public const int LOOKS_FOR = 13 * Piece.NUMBER_SIZE;
+
         /// <summary>A byte.</summary>
         public const int IS_ON_WAY = 82 * Piece.NUMBER_SIZE;
 
@@ -29,6 +48,9 @@ namespace Overdue.Saves
         public const int REACH = 92 * Piece.NUMBER_SIZE;
         public const int PLACE = 93 * Piece.NUMBER_SIZE;
         public const int UNTIL = 105 * Piece.NUMBER_SIZE;
+
+        /// <summary>The yaw to which he always comes back, a whole number.</summary>
+        public const int YAW_AT_HOME = 107 * Piece.NUMBER_SIZE;
 
         // For DOES.
         public const int GOES_BY_ITSELF = 0;

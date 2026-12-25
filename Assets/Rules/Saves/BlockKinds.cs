@@ -23,6 +23,9 @@ namespace Overdue.Saves
         /// <summary>What the keys do, see <see cref="SavedKeys"/>.</summary>
         public static readonly (uint, uint) KEYS = (ENGINE, 1);
 
+        /// <summary>A whole number: the first program looks at no entity that has this one, or a higher one.</summary>
+        public static readonly (uint, uint) END_OF_ENTITIES = (GAME, 0);
+
         /// <summary>See <see cref="SavedEntity"/>.</summary>
         public static readonly (uint, uint) ENTITY = (GAME, 1);
 

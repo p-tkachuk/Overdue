@@ -19,6 +19,45 @@ namespace Overdue.Saves
         public const string STYLE = "style";
 
         public const string COLOR = "rgb";
+
+        /// <summary>The yaw alone, or for what goes or pushes its direction, see <see cref="Heading"/>.</summary>
+        public const string ANGLE = "angle";
+
         public const string ANGLES = "angles";
+
+        /// <summary>What a class can be told, a bit for each, see <see cref="FlagBits"/>.</summary>
+        public const string FLAGS = "spawnflags";
+
+        public const string MESSAGE = "message";
+        public const string TEAM = "team";
+        public const string SPEED = "speed";
+
+        /// <summary>How much a body hurts whom it runs into.</summary>
+        public const string HARM = "dmg";
+
+        /// <summary>By how much a door stops short, how far one turns, and how far a lift goes down.</summary>
+        public const string LIP = "lip";
+        public const string DISTANCE = "distance";
+        public const string HEIGHT = "height";
+
+        /// <summary>The sounds that a door makes at the other end of its way.</summary>
+        public const string OTHER_SOUND = "noise2";
+
+        /// <summary>From where on a sound gets lost, how far it is heard, and whether height does not count.</summary>
+        public const string LEAST = "min";
+        public const string MOST = "max";
+        public const string IS_FLAT = "force_2d";
+
+        public const string PARTICLE_BITS = "particleflags";
+        public const string LIGHTING = "lighting";
+
+        /// <summary>The three numbers of <see cref="COLOR"/> in words of their own.</summary>
+        public const string RED = "r";
+        public const string GREEN = "g";
+        public const string BLUE = "b";
+
+        public const string SCALES_WHOLE = "newscaling";
+        public const string SCALE = "scale";
+        public const string OFFSET = "offset";
     }
 }

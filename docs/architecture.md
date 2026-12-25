@@ -287,6 +287,9 @@ namespace Overdue.Levels
         /// <summary>Puts it somewhere at once.</summary>
         public void PutAt(Vector3 place, Vector3 angles);
 
+        /// <summary>Moves one that goes by frames. What carries it meanwhile is still drawn on its way.</summary>
+        public void StepTo(Vector3 place, Vector3 angles);
+
         /// <summary>Takes hold of it; who drove it before waits.</summary>
         public void Take(Driver driver);
 
@@ -676,8 +679,8 @@ private void Tick()
 - **A change made in a tick is seen by who comes after it in the same tick.** Nothing is put off to the next one.
 - **Everything that moves by ticks is drawn between the last two,** by the clock's share: things, and the view of a
   scene.
-- **The leader walks by frames,** so that the keys are answered at once. He is put where he is (`PutAt`), and drawn
-  there.
+- **The leader walks by frames,** so that the keys are answered at once. He steps to where he is (`StepTo`) and is drawn
+  there. What carries him, such as a lift, moves by ticks, and he is drawn going with it.
 - The order above is where we start. The spec of `Play` fixes it, with tests for the cases a player can see.
 
 ## Entering a level

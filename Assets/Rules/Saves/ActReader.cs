@@ -6,13 +6,6 @@ namespace Overdue.Saves
     /// <summary>Reads what somebody plays by themselves, and what they were asked to play.</summary>
     internal sealed class ActReader
     {
-        // For IS_ASKED and ASKED_BITS.
-        private const int HAS_ANY = 0x1;
-        private const int LOOPS = 0x1;
-        private const int HOLDS = 0x80;
-        private const int IS_FRAME = 0x100;
-        private const int IS_FRAME_OF_MODEL = 0x200;
-
         private static readonly string USUAL = new Animation().Own;
 
         private readonly IAnimations animations;
@@ -28,14 +21,14 @@ namespace Overdue.Saves
             Piece numbers = saved.Numbers;
             animation.Clear();
             animation.Own = NameAt(numbers, EntityPlaces.OWN_NUMBER, EntityPlaces.OWN_LETTER) ?? USUAL;
-            if ((numbers.Byte(EntityPlaces.IS_ASKED) & HAS_ANY) == 0)
+            if ((numbers.Byte(EntityPlaces.IS_ASKED) & EntityBits.HAS_ANY) == 0)
             {
                 return;
             }
 
             int bits = numbers.Short(EntityPlaces.ASKED_BITS);
             int frame = numbers.Short(EntityPlaces.ASKED_FRAME);
-            if ((bits & IS_FRAME_OF_MODEL) != 0)
+            if ((bits & EntityBits.IS_FRAME_OF_MODEL) != 0)
             {
                 animation.Ask(new Act(null, ActKind.Frame, frame: frame));
                 return;
@@ -51,17 +44,17 @@ namespace Overdue.Saves
 
         private static ActKind KindOf(int bits)
         {
-            if ((bits & IS_FRAME) != 0)
+            if ((bits & EntityBits.IS_FRAME) != 0)
             {
                 return ActKind.Frame;
             }
 
-            if ((bits & HOLDS) != 0)
+            if ((bits & EntityBits.HOLDS) != 0)
             {
                 return ActKind.Hold;
             }
 
-            return (bits & LOOPS) != 0 ? ActKind.Loop : ActKind.Once;
+            return (bits & EntityBits.LOOPS) != 0 ? ActKind.Loop : ActKind.Once;
         }
 
         private string NameAt(in Piece numbers, int number, int letter) =>

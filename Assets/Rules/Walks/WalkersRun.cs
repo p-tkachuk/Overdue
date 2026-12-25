@@ -184,8 +184,9 @@ namespace Overdue.Walks
                 who.Velocity = new Vector3(next * TICKS_IN_SECOND, 0f);
                 legs.Touch(who);
             }
-            else if (!TryUseDoor(who, hold.Door))
+            else if (Barriers.IsOpenDoor(hold.Door) || !TryUseDoor(who, hold.Door))
             {
+                // An open door is like a wall: to use it once more would only keep it where it is.
                 walk.Refused++;
                 if (walk.Refused % PATIENCE == 0 && rescue.TryPutAt(who, walk.Corner.Place))
                 {
@@ -198,11 +199,9 @@ namespace Overdue.Walks
         private bool GoesToAndFro(Entity who, Hindrance met)
         {
             Trail trail = TrailOf(who);
-            if (met == Hindrance.Somebody)
-            {
-                trail.Forget();
-            }
 
+            // Where he goes round somebody does not count. What he has noticed before stays, as he may meet them again
+            // and again.
             if (met == Hindrance.Somebody || (met == Hindrance.None && trail.IsEmpty) || !trail.Follow(who.Place))
             {
                 return false;

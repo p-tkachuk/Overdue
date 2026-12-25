@@ -42,7 +42,9 @@ namespace Overdue.Saves
             if (from.IsWaiting && from.Until > level.Ticks)
             {
                 walk.StandsUntil = from.Until;
-                walk.TurnsTo = from.TurnsWhileWaiting ? from.Yaw : (float?)null;
+
+                // A 0 there says nothing.
+                walk.TurnsTo = from.TurnsWhileWaiting && from.Yaw != 0f ? from.Yaw : (float?)null;
             }
 
             if (from.FollowsPath)

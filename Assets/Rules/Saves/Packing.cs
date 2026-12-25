@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using Overdue.Basics;
 
 namespace Overdue.Saves
 {
-    /// <summary>Unpacks a save, which is packed with gzip.</summary>
+    /// <summary>Packs a save with gzip, and unpacks one.</summary>
     internal static class Packing
     {
         // The largest known save has 2.3 million.
@@ -33,6 +34,23 @@ namespace Overdue.Saves
             FormatGuard.Require(
                 file.AsSpan().LastIndexOf(BitConverter.GetBytes(plain.Length)) >= 0, "The file ends too soon.");
             return plain;
+        }
+
+        /// <param name="pieces">What the file consists of, one behind the other.</param>
+        public static byte[] Pack(IEnumerable<byte[]> pieces)
+        {
+            using var file = new MemoryStream();
+
+            // The game stands still meanwhile, and that counts more than a small file.
+            using (var packed = new GZipStream(file, CompressionLevel.Fastest, true))
+            {
+                foreach (byte[] piece in pieces)
+                {
+                    packed.Write(piece, 0, piece.Length);
+                }
+            }
+
+            return file.ToArray();
         }
 
         private static byte[] Inflate(byte[] file)

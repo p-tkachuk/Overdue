@@ -1,0 +1,46 @@
+using System.IO;
+using Overdue.Basics;
+
+namespace Overdue.Saves
+{
+    /// <summary>Writes a stretch of a save from nothing, one thing behind the other.</summary>
+    internal sealed class BlockBuilder
+    {
+        private const int BITS_OF_BYTE = 8;
+
+        private readonly MemoryStream stream = new MemoryStream();
+
+        public BlockBuilder Byte(int number)
+        {
+            stream.WriteByte(unchecked((byte)number));
+            return this;
+        }
+
+        public BlockBuilder Whole(int number)
+        {
+            for (int index = 0; index < Piece.NUMBER_SIZE; index++)
+            {
+                Byte(number >> (index * BITS_OF_BYTE));
+            }
+
+            return this;
+        }
+
+        /// <summary>A text with its length before it.</summary>
+        public BlockBuilder Text(string text) => Whole(text.Length).Bytes(GameText.ENCODING.GetBytes(text));
+
+        public BlockBuilder Bytes(byte[] bytes)
+        {
+            stream.Write(bytes, 0, bytes.Length);
+            return this;
+        }
+
+        /// <summary>All that was written.</summary>
+        public byte[] ToArray() => stream.ToArray();
+
+        /// <summary>The same as the content of a block, with the head of that before it.</summary>
+        public byte[] ToBlock((uint Module, uint Kind) kind) => new BlockBuilder()
+            .Whole(unchecked((int)kind.Module)).Whole(unchecked((int)kind.Kind)).Whole((int)stream.Length)
+            .Bytes(ToArray()).ToArray();
+    }
+}

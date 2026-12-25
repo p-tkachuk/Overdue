@@ -7,6 +7,7 @@ using Overdue.Collision;
 using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Models;
+using Overdue.Settings;
 
 namespace Overdue.Tests
 {
@@ -22,6 +23,8 @@ namespace Overdue.Tests
         public EmptySpaces Collision { get; } = new EmptySpaces();
 
         public IAnimations Animations { get; } = new FewSequences();
+
+        public FewKeys Keys { get; } = new FewKeys();
 
         /// <summary>One class of each nature, called like it in small letters, and "crate", which is a thing.</summary>
         private sealed class FewKinds : IKinds
@@ -71,7 +74,7 @@ namespace Overdue.Tests
                 number > 0 && number < NAMES.Length && NAMES[number] != null && letter >= 'a' && letter <= 'z'
                     ? $"{NAMES[number]}_{letter}" : null;
 
-            public int NumberOf(string sequence) => throw new NotSupportedException();
+            public int NumberOf(string sequence) => Math.Max(0, Array.IndexOf(NAMES, sequence.Substring(0, sequence.Length - 2)));
 
             public IAnimationsRun Enter(Level level) => throw new NotSupportedException();
         }
@@ -113,5 +116,37 @@ namespace Overdue.Tests
             public void FindTouched(Vector3 lowest, Vector3 highest, Stops kind, List<Entity> found) =>
                 throw new NotSupportedException();
         }
+    }
+
+    /// <summary>The keys that a test binds, by the set and the number of the key.</summary>
+    internal sealed class FewKeys : IKeys
+    {
+        public Dictionary<(int Set, int Key), string> Lines { get; } = new Dictionary<(int, int), string>();
+
+        public int InUse { get; set; }
+
+        public IReadOnlyList<string> Choosable => throw new NotSupportedException();
+
+        public string Line(int set, int key) => Lines.TryGetValue((set, key), out string line) ? line : string.Empty;
+
+        public void Press(string key) => throw new NotSupportedException();
+
+        public void Release(string key) => throw new NotSupportedException();
+
+        public ButtonState Button(string name) => throw new NotSupportedException();
+
+        public void Bind(string key, string line) => throw new NotSupportedException();
+
+        public bool Push() => throw new NotSupportedException();
+
+        public void Remove(int set) => throw new NotSupportedException();
+
+        public void Restore() => throw new NotSupportedException();
+
+        public IReadOnlyList<string> KeysOf(string line) => throw new NotSupportedException();
+
+        public IReadOnlyList<string> FirstKeysOf(string line) => throw new NotSupportedException();
+
+        public void Choose(string line, IReadOnlyList<string> keys) => throw new NotSupportedException();
     }
 }

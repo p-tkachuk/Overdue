@@ -69,7 +69,8 @@ namespace Overdue.Play
                     requests));
             animations = new SequencePlayer(
                 parts.Models, parts.ModelFiles, parts.Texts, Clock, choices);
-            Saves = new SaveFiles(parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, animations);
+            Saves = new SaveFiles(
+                parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, animations, parts.Keys);
             WeatherLines.Add(parts.ConsoleCommands, parts.Weathers, () => Level);
         }
 

@@ -10,7 +10,7 @@ namespace Overdue.Saves
     internal static class Switches
     {
         /// <param name="level">Its entities are there, and the doors stand where they stood.</param>
-        public static void Read(Level level, SavedLamps lamps)
+        public static void Read(Level level, SavedTexts texts)
         {
             var targets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (Entity door in level.Entities.Where(IsOpenDoor))
@@ -23,7 +23,7 @@ namespace Overdue.Saves
             foreach (Entity entity in level.Entities)
             {
                 string name = Classes.Of(entity);
-                if (name == Classes.LAMP && NumberOf(entity) >= Lights.FIRST_SWITCHED && lamps.IsOut(NumberOf(entity)))
+                if (name == Classes.LAMP && NumberOf(entity) >= Lights.FIRST_SWITCHED && texts.IsOut(NumberOf(entity)))
                 {
                     level.Lights.Out.Add(NumberOf(entity));
                 }

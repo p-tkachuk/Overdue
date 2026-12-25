@@ -88,6 +88,14 @@ namespace Overdue.Tests
             Assert.That(walk.TurnsTo, Is.Null);
         }
 
+        [Test]
+        public void AYawOfNothingIsNoneForAWait()
+        {
+            WalkState walk = Walk(Walker((DOES, 1), (BITS, WAITS | TURNS), (UNTIL, 53.5f), (YAW, 0f)));
+
+            Assert.That((walk.StandsUntil, walk.TurnsTo), Is.EqualTo((535L, (float?)null)));
+        }
+
         [TestCase(WAITS | TURNS, 0f)]
         [TestCase(WAITS | TURNS, 49f)]
         [TestCase(WAITS | TURNS, 50f)]

@@ -59,7 +59,7 @@ namespace Overdue.Tests
             var map = new SavedMap();
             var save = new WrittenSave(map).With(
                 new WrittenEntity(5, "member").Whole(1708, 1).Three(1860, new Vector3(0f, 30f, 0f)).Walks((3, 2)));
-            save.Leader.Three(1860, new Vector3(100f, -20f, 0f)).Walks((3, 2));
+            save.Leader.Whole(1708, 0).Three(1860, new Vector3(100f, -20f, 0f)).Walks((3, 2));
             Level level = Read(save).Level(map);
 
             Assert.That(level.Leader, Is.SameAs(level.Find(5)));

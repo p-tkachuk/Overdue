@@ -102,7 +102,8 @@ namespace Overdue.Tests
 
         [TestCase("nowhere")]
         [TestCase("far")]
-        public void HeUsesADoorThatHeIsPushedInto(string target)
+        [TestCase("nowhere", Stage.Away)]
+        public void HeUsesADoorThatHeIsPushedInto(string target, Stage stage = Stage.Home)
         {
             var meeting = new Meeting(target, Nature.Character);
             Street street = meeting.Street;
@@ -110,6 +111,7 @@ namespace Overdue.Tests
             street.AddCorner("home", new Vector3(40f, 0f, 0f), "target", "far");
             Entity door = street.AddBody(
                 "func_door", new Vector3(58f, -50f, 0f), new Vector3(66f, 50f, 90f), "sequence", "9999:9999");
+            door.Mover = new Motion { Stage = stage };
             Assert.That(meeting.Push(), Is.EqualTo(Vector3.Zero));
             Assert.That(street.Movers.Used, Is.EqualTo(new[] { (door, meeting.Who) }));
             meeting.Leader.PutAt(new Vector3(0f, -900f, 0f), Vector3.Zero);

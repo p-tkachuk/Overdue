@@ -16,13 +16,13 @@ namespace Overdue.Saves
             this.levels = levels;
         }
 
-        public string MapName => contents.Lamps.MapName;
+        public string MapName => contents.Texts.MapName;
 
-        public string Comment => contents.Comment;
+        public string Comment => contents.Header.Comment;
 
         public Story Story()
         {
-            var story = new Story { Played = contents.Played };
+            var story = new Story { Played = contents.Header.Played };
             foreach (Piece block in contents.Blocks.OfStory)
             {
                 story.Unread.Add(block.Copy());

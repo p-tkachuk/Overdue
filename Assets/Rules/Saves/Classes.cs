@@ -12,6 +12,7 @@ namespace Overdue.Saves
         public const string LIFT = "func_plat";
         public const string WHEEL = "func_rotating";
         public const string TRAIN = "func_train";
+        public const string WALL = "func_wall";
         public const string PASSAGE = "func_areaportal";
         public const string CORNER = "path_corner";
         public const string ZONE = "trigger_multiple";

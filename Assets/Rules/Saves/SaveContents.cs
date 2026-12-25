@@ -19,9 +19,6 @@ namespace Overdue.Saves
 
         private const int TIME_SIZE = 524;
 
-        // What every save begins with.
-        private static readonly int[] MARKS = { 1004, 988, 432, 38543406 };
-
         private readonly Piece time;
         private readonly Piece mapNumber;
 
@@ -30,38 +27,22 @@ namespace Overdue.Saves
         public SaveContents(byte[] plain)
         {
             var reader = new PieceReader(new Piece(plain, 0, plain.Length));
-            foreach (int mark in MARKS)
-            {
-                FormatGuard.Require(reader.Whole() == mark, "The file does not begin as a save does.");
-            }
-
-            // The length of the texts, which they have themselves too.
-            reader.Whole();
-            Comment = reader.Text();
-
-            // The name of a player, which is the same in every save, and a text that is always empty.
-            reader.Text();
-            Played = reader.Whole();
-            reader.Text();
-
+            Header = SaveHeader.Read(reader);
             Blocks = new SavedBlocks(reader);
-            Lamps = new SavedLamps(Need(BlockKinds.LAMPS, "map"));
+            Texts = new SavedTexts(Need(BlockKinds.TEXTS, "map"));
             Corners = new SavedCorners(Need(BlockKinds.CORNERS, "table of corners"));
             time = Need(BlockKinds.TIME, "time", TIME_SIZE);
             mapNumber = Need(BlockKinds.MAP_NUMBER, "number of the map", Piece.NUMBER_SIZE);
-            Music = Blocks.Find(BlockKinds.MUSIC) is Piece music ? new PieceReader(music).Text() : null;
+            Music = SavedMusic.Read(Blocks.Find(BlockKinds.MUSIC));
             Entities = InOrder(Blocks.Entities);
             Leader = FindLeader(Entities);
         }
 
-        public string Comment { get; }
-
-        /// <summary>In milliseconds.</summary>
-        public int Played { get; }
+        public SaveHeader Header { get; }
 
         public SavedBlocks Blocks { get; }
 
-        public SavedLamps Lamps { get; }
+        public SavedTexts Texts { get; }
 
         public SavedCorners Corners { get; }
 

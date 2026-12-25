@@ -1,11 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
-using System.Numerics;
 using Overdue.Basics;
 using Overdue.Collision;
 using Overdue.Levels;
 using Overdue.Maps;
-using Overdue.Models;
 
 namespace Overdue.Saves
 {
@@ -13,14 +11,14 @@ namespace Overdue.Saves
     internal sealed class LevelMaker
     {
         private readonly EntityMaker entities;
-        private readonly IModelLights lights;
+        private readonly WorldLamp lamps;
         private readonly IWeathers weathers;
         private readonly ICollision collision;
 
-        public LevelMaker(EntityMaker entities, IModelLights lights, IWeathers weathers, ICollision collision)
+        public LevelMaker(EntityMaker entities, WorldLamp lamps, IWeathers weathers, ICollision collision)
         {
             this.entities = entities;
-            this.lights = lights;
+            this.lamps = lamps;
             this.weathers = weathers;
             this.collision = collision;
         }
@@ -34,7 +32,7 @@ namespace Overdue.Saves
                 Ticks = save.Ticks,
                 Music = save.Music,
                 Weather = weathers.Of(map),
-                Lamp = lights.LampOf(WorldNow(map.Things[0], save.Entities[0])),
+                Lamp = lamps.Read(map, save.Entities[0]),
             };
             level.Lights.Step = level.Ticks;
             foreach (Piece block in save.Blocks.OfLevel)
@@ -44,33 +42,15 @@ namespace Overdue.Saves
 
             AddEntities(level, save);
             SetGoing(level, save);
-            Switches.Read(level, save.Lamps);
+            Switches.Read(level, save.Texts);
             level.Space = collision.Enter(level);
             return level;
-        }
-
-        // What the map writes about the world, with the light of its lamp as somebody may have changed it since.
-        private static IReadOnlyDictionary<string, string> WorldNow(
-            IReadOnlyDictionary<string, string> world, in SavedEntity saved)
-        {
-            Dictionary<string, string> words = world.Copy();
-            Replace(words, WordKeys.COLOR, saved.Three(EntityPlaces.LIGHTING_COLOR));
-            Replace(words, WordKeys.ANGLES, saved.Three(EntityPlaces.ANGLES));
-            return words;
-        }
-
-        private static void Replace(IDictionary<string, string> words, string key, Vector3 now)
-        {
-            if (now != Vector3.Zero)
-            {
-                words[key] = Words.Write(now);
-            }
         }
 
         // All have to be there before any is set going, as some go by others.
         private static void SetGoing(Level level, SaveContents save)
         {
-            var movers = new MoverMaker(level);
+            var movers = new MoverMaker(level, new TrainCorners(level));
             var walkers = new WalkMaker(level, save.Corners);
             foreach (SavedEntity saved in save.Entities)
             {

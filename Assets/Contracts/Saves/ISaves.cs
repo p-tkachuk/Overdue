@@ -6,14 +6,23 @@ using Overdue.Stories;
 namespace Overdue.Saves
 {
     /// <summary>
-    /// The game's save files. Kept by the part Saves, one for the program; asked by Play for a game that goes on, and by
-    /// Menus for the list of saves. May be asked from any thread.
+    /// The game's save files. Kept by the part Saves, one for the program; asked by Play for a game that goes on and for
+    /// one that is saved, and by Menus for the list of saves.
     /// </summary>
     public interface ISaves
     {
+        /// <summary>May be asked from any thread.</summary>
         /// <param name="file">The whole file. It is not changed, and not kept.</param>
         /// <exception cref="InvalidDataException">It is no save, or a broken one.</exception>
         ISave Read(byte[] file);
+
+        /// <summary>
+        /// The save of a story and of the level that the player stands in, as they are now. Neither is changed. Asked
+        /// from the thread that the level runs on.
+        /// </summary>
+        /// <param name="comment">See <see cref="ISave.Comment"/>. Of a long one only the beginning is kept.</param>
+        /// <returns>The whole file.</returns>
+        byte[] Write(Story story, Level level, string comment);
     }
 
     /// <summary>A save as read. It never changes, and may be asked from any thread.</summary>

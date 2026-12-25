@@ -36,14 +36,19 @@ namespace Overdue.Saves
             }
 
             double pause = LeadingNumber.Of(thing.Find(WordKeys.WAIT));
-            float now = entity.Numbers.Number(EntityPlaces.WAIT);
-            if (pause != 0 && Math.Abs(pause - now) > SAME_PAUSE)
+            if (IsAnotherPause(pause, entity))
             {
-                words[WordKeys.WAIT] = Words.Write(now);
+                words[WordKeys.WAIT] = Words.Write(entity.Numbers.Number(EntityPlaces.WAIT));
             }
 
             return words;
         }
+
+        /// <summary>
+        /// Whether a word for the pause says something, and something else than the save. A pause of 0 says nothing.
+        /// </summary>
+        public static bool IsAnotherPause(double pause, in SavedEntity entity) =>
+            pause != 0 && Math.Abs(pause - entity.Numbers.Number(EntityPlaces.WAIT)) > SAME_PAUSE;
 
         private static void LayOver(IDictionary<string, string> words, in SavedEntity entity)
         {

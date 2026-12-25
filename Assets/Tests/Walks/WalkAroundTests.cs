@@ -21,6 +21,18 @@ namespace Overdue.Tests
             return street;
         }
 
+        // Walls on three sides, and the corner "far" behind two of them.
+        private static Street Yard(float width)
+        {
+            var street = new Street();
+            street.AddCorner("far", new Vector3(-200f, 300f, 20f), "target", "home");
+            street.AddCorner("home", new Vector3(-1500f, 300f, 0f), "target", "far");
+            street.Build(new Vector3(-60f, -600f, 0f), new Vector3(-40f, 100f, 100f));
+            street.Build(new Vector3(-60f, 80f, 0f), new Vector3(width + 20f, 100f, 100f));
+            street.Build(new Vector3(width, -600f, 0f), new Vector3(width + 20f, 100f, 100f));
+            return street;
+        }
+
         private static int TicksToTheCorner(Street street, int atMost = 300)
         {
             street.Enter();
@@ -173,7 +185,7 @@ namespace Overdue.Tests
             Assert.That(places.Zip(places.Skip(1), Street.Between).Max(), Is.LessThan(8.1f), "On his feet.");
         }
 
-        // Walls on three sides, and his corner behind two of them. The time is for going to and fro twice.
+        // The time is for going to and fro twice.
         [TestCase(300f, -300f)]
         [TestCase(300f, -100f)]
         [TestCase(700f, -300f)]
@@ -182,10 +194,7 @@ namespace Overdue.Tests
         [TestCase(1500f, -100f)]
         public void InAYardHeDoesNotGoToAndFroForGood(float width, float y)
         {
-            Street street = Along(new Vector3(-200f, 300f, 20f));
-            street.Build(new Vector3(-60f, -600f, 0f), new Vector3(-40f, 100f, 100f));
-            street.Build(new Vector3(-60f, 80f, 0f), new Vector3(width + 20f, 100f, 100f));
-            street.Build(new Vector3(width, -600f, 0f), new Vector3(width + 20f, 100f, 100f));
+            Street street = Yard(width);
             Entity who = street.AddWalker("far", new Vector3(width - 100f, y, 0f));
             int most = 250 + (int)(width / 2f);
             for (int tick = 0; tick < most && Street.Between(who.Place, new Vector3(-200f, 300f, 0f)) > 40f; tick++)
@@ -195,6 +204,29 @@ namespace Overdue.Tests
 
             Assert.That(Street.Between(who.Place, new Vector3(-200f, 300f, 0f)), Is.LessThan(40f),
                 $"On foot or put there, after {most} ticks.");
+        }
+
+        // The same yard with two in it, who meet each other as they go to and fro.
+        [TestCase(300f, 100f, 0f)]
+        [TestCase(700f, 540f, -400f)]
+        [TestCase(1100f, 60f, -200f)]
+        [TestCase(1500f, 60f, -400f)]
+        public void TwoInAYardDoNotGoToAndFroForGood(float width, float x, float y)
+        {
+            Street street = Yard(width);
+            var inIt = new List<Entity>
+            {
+                street.AddWalker("far", new Vector3(width - 100f, -300f, 0f)),
+                street.AddWalker("far", new Vector3(x, y, 0f)),
+            };
+            int most = 500 + (int)width;
+            for (int tick = 0; tick < most && inIt.Count > 0; tick++)
+            {
+                street.Pass();
+                inIt.RemoveAll(one => one.Walk.Corner.Words["targetname"] != "far");
+            }
+
+            Assert.That(inIt, Is.Empty, $"Both have been at the corner after {most} ticks.");
         }
 
         [Test]

@@ -14,10 +14,11 @@ namespace Overdue.Tests
     internal sealed class WrittenSave
     {
         public const uint ENGINE = 0, GAME = 1, WALKS = 772845304, MUSIC = 1228461089;
-        private const int LAMPS = 1031, FIELDS = 1096, FIELD = 256;
+        private const int LAMPS = 1031, SOUNDS = 519, FIELDS = 1096, FIELD = 256;
 
         private readonly SavedMap map;
         private readonly Dictionary<int, string> lamps = new Dictionary<int, string> { [0] = "m", [63] = "a" };
+        private readonly Dictionary<int, string> sounds = new Dictionary<int, string>();
         private readonly List<(int Number, bool IsUsed)> corners = new List<(int, bool)>();
 
         public WrittenSave(SavedMap map)
@@ -25,7 +26,7 @@ namespace Overdue.Tests
             this.map = map;
             Checksum = ChecksumOf(map.ThingsText);
             Entities.Add(new WrittenEntity(0, "worldspawn").Whole(272, 3).Model(".0002 .1 .1 .1"));
-            Entities.Add(new WrittenEntity(1, "member").Whole(272, 2));
+            Entities.Add(new WrittenEntity(1, "member").Whole(272, 2).Whole(1708, 1));
         }
 
         public int[] Marks { get; } = { 1004, 988, 432, 38543406 };
@@ -48,8 +49,12 @@ namespace Overdue.Tests
 
         public WrittenEntity Leader => Entities[1];
 
-        /// <summary>Further blocks: some stand before those of the entities, the others behind all.</summary>
+        /// <summary>
+        /// Further blocks: some stand before all but the first, some before those of the entities, the others behind all.
+        /// </summary>
         public List<(uint Module, uint Kind, byte[] Bytes)> Before { get; } = new List<(uint, uint, byte[])>();
+
+        public List<(uint Module, uint Kind, byte[] Bytes)> Between { get; } = new List<(uint, uint, byte[])>();
 
         public List<(uint Module, uint Kind, byte[] Bytes)> Behind { get; } = new List<(uint, uint, byte[])>();
 
@@ -63,6 +68,13 @@ namespace Overdue.Tests
         public WrittenSave WithLamp(int number, string shines)
         {
             lamps[number] = shines;
+            return this;
+        }
+
+        /// <summary>The name of a sound that the level knows, by its number.</summary>
+        public WrittenSave WithSound(int number, string name)
+        {
+            sounds[number] = name;
             return this;
         }
 
@@ -89,6 +101,11 @@ namespace Overdue.Tests
             }
 
             yield return Block(GAME, 6, BitConverter.GetBytes(Checksum));
+            foreach ((uint module, uint kind, byte[] bytes) in Between)
+            {
+                yield return Block(module, kind, bytes);
+            }
+
             foreach (WrittenEntity entity in Entities)
             {
                 yield return Block(GAME, 1, entity.Bytes);
@@ -100,7 +117,7 @@ namespace Overdue.Tests
 
             var level = new byte[524];
             BitConverter.GetBytes(Ticks).CopyTo(level, 0);
-            BitConverter.GetBytes(Ticks * 0.1f).CopyTo(level, 4);
+            BitConverter.GetBytes((float)(Ticks * 0.1)).CopyTo(level, 4);
             yield return Block(GAME, 3, level);
             if (Music != null)
             {
@@ -172,6 +189,11 @@ namespace Overdue.Tests
             {
                 Encoding.ASCII.GetBytes(lamp.Value + "\0?")
                     .CopyTo(bytes, names.Length + 1372 + (LAMPS + lamp.Key) * FIELD);
+            }
+
+            foreach (KeyValuePair<int, string> sound in sounds)
+            {
+                Encoding.ASCII.GetBytes(sound.Value).CopyTo(bytes, names.Length + 1372 + (SOUNDS + sound.Key) * FIELD);
             }
 
             return bytes;

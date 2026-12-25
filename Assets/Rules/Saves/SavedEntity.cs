@@ -21,6 +21,15 @@ namespace Overdue.Saves
             this.whole = whole;
         }
 
+        /// <summary>What <see cref="Copy"/> has given.</summary>
+        /// <exception cref="System.IO.InvalidDataException">It is not that.</exception>
+        public static SavedEntity Of(byte[] blocks)
+        {
+            var reader = new PieceReader(new Piece(blocks, 0, blocks.Length));
+            var entity = new SavedEntity(reader.Block());
+            return reader.IsAtEnd ? entity : entity.WithWalk(reader.Block());
+        }
+
         public int Number => Numbers.Whole(EntityPlaces.NUMBER);
 
         /// <summary>All that its block has, by the <see cref="EntityPlaces"/>.</summary>
@@ -39,7 +48,7 @@ namespace Overdue.Saves
             get
             {
                 Piece rest = whole.From(Block.HEAD_SIZE + EntityPlaces.SIZE);
-                return rest.Length >= Block.HEAD_SIZE + SavedWalk.SIZE
+                return rest.Length >= Block.HEAD_SIZE + WalkPlaces.SIZE
                     ? new SavedWalk(rest.From(Block.HEAD_SIZE)) : (SavedWalk?)null;
             }
         }

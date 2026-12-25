@@ -35,5 +35,22 @@ namespace Overdue.Saves
 
             return rows.Whole(place * ROW_SIZE + ENTITY);
         }
+
+        /// <summary>
+        /// The place of a corner in the table, from 0 on; null for one that is not there, or not used.
+        /// </summary>
+        /// <param name="number">That of the corner's entity.</param>
+        public int? PlaceOf(int number)
+        {
+            for (int place = 0; place < count; place++)
+            {
+                if (NumberOf(place) == number)
+                {
+                    return place;
+                }
+            }
+
+            return null;
+        }
     }
 }

@@ -10,17 +10,6 @@ namespace Overdue.Saves
     /// <summary>Makes an entity of a level as a save has it, but for what it goes on with by itself.</summary>
     internal sealed class EntityMaker
     {
-        // For SOUND, LOOK_BITS, SEEN_BITS and STATE_BITS.
-        private const int IS_HEARD = 0x4000;
-        private const int HAS_LAMP = 0x800;
-        private const int IS_PUT_AWAY = 0x2000;
-        private const int SCALES_WHOLE = 0x4000000;
-        private const int IS_NOT_SEEN = 0x1;
-        private const int IS_EMPTY = 0x20000;
-
-        // By the number for them.
-        private static readonly Stops[] STOPS = { Stops.Nothing, Stops.Zone, Stops.Box, Stops.Body };
-
         private readonly IKinds kinds;
         private readonly ActReader acts;
 
@@ -35,15 +24,22 @@ namespace Overdue.Saves
         {
             Entity entity = level.Add(saved.Number, words, kinds.Find(saved.Class));
             entity.Unread = saved.Copy();
+            Read(entity, saved, level);
+            return entity;
+        }
+
+        /// <summary>Gives an entity that is new what its block says.</summary>
+        /// <param name="level">That of the entity.</param>
+        public void Read(Entity entity, in SavedEntity saved, Level level)
+        {
             entity.PutAt(saved.Three(EntityPlaces.PLACE), saved.Three(EntityPlaces.ANGLES));
             entity.Lowest = saved.Three(EntityPlaces.LOWEST);
             entity.Highest = saved.Three(EntityPlaces.HIGHEST);
             entity.Stops = StopsOf(entity, saved);
-            entity.IsEmpty = saved.Has(EntityPlaces.STATE_BITS, IS_EMPTY);
+            entity.IsEmpty = saved.Has(EntityPlaces.STATE_BITS, EntityBits.IS_EMPTY);
             entity.Hum = HumOf(entity, saved);
             SetLook(entity, saved, level);
             acts.Read(saved, entity.Animation);
-            return entity;
         }
 
         private static void SetLook(Entity entity, in SavedEntity saved, Level level)
@@ -51,8 +47,8 @@ namespace Overdue.Saves
             Look look = entity.Look;
             string model = saved.Model;
             look.Body = Words.Body(model, level.Map.Bodies.Count);
-            look.IsHidden = saved.Has(EntityPlaces.SEEN_BITS, IS_NOT_SEEN)
-                || saved.Has(EntityPlaces.LOOK_BITS, IS_PUT_AWAY);
+            look.IsHidden = saved.Has(EntityPlaces.SEEN_BITS, EntityBits.IS_NOT_SEEN)
+                || saved.Has(EntityPlaces.LOOK_BITS, EntityBits.IS_PUT_AWAY);
             look.Blend = saved.Numbers.Byte(EntityPlaces.ADDS) != 0 ? Blend.Adds : Blend.Covers;
             look.Alpha = saved.Numbers.Number(EntityPlaces.ALPHA);
             look.Drift = new Vector2(
@@ -63,11 +59,11 @@ namespace Overdue.Saves
             {
                 look.Model = model.Length > 0 && !Words.IsBody(model) ? model : null;
                 look.Scale = saved.Three(EntityPlaces.SCALE);
-                look.ScalesWhole = saved.Has(EntityPlaces.LOOK_BITS, SCALES_WHOLE);
+                look.ScalesWhole = saved.Has(EntityPlaces.LOOK_BITS, EntityBits.SCALES_WHOLE);
                 look.Offset = saved.Three(EntityPlaces.OFFSET);
                 look.Lighting = new Lighting(
                     saved.Numbers.Whole(EntityPlaces.LIGHTING_NUMBER), saved.Three(EntityPlaces.LIGHTING_COLOR),
-                    saved.Has(EntityPlaces.LOOK_BITS, HAS_LAMP) ? level.Lamp : null);
+                    saved.Has(EntityPlaces.LOOK_BITS, EntityBits.HAS_LAMP) ? level.Lamp : null);
             }
         }
 
@@ -80,8 +76,7 @@ namespace Overdue.Saves
                 return Stops.Nothing;
             }
 
-            int number = saved.Numbers.Whole(EntityPlaces.STOPS);
-            return number >= 0 && number < STOPS.Length ? STOPS[number] : Stops.Nothing;
+            return SavedNames.StopsOf(saved.Numbers.Whole(EntityPlaces.STOPS));
         }
 
         private static string HumOf(Entity entity, in SavedEntity saved)
@@ -90,7 +85,7 @@ namespace Overdue.Saves
             bool hasPauses = Classes.Of(entity) == Classes.SPEAKER
                 && LeadingNumber.Of(entity.Words.Find(WordKeys.WAIT)) != 0;
             string sound = entity.Words.Find(WordKeys.SOUND);
-            return saved.Has(EntityPlaces.SOUND, IS_HEARD) && !hasPauses && sound.Length > 0 ? sound : null;
+            return saved.Has(EntityPlaces.SOUND, EntityBits.IS_HEARD) && !hasPauses && sound.Length > 0 ? sound : null;
         }
     }
 }

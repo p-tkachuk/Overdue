@@ -18,14 +18,20 @@ namespace Overdue.Saves
             Whole = whole;
         }
 
+        /// <param name="whole">With its head, and nothing else.</param>
+        public Block(byte[] whole)
+            : this(new Piece(whole, 0, whole.Length))
+        {
+        }
+
         /// <summary>All of it as it stands in the file, with its head.</summary>
         public Piece Whole { get; }
 
         public Piece Content => Whole.From(HEAD_SIZE);
 
-        public uint Module => (uint)Whole.Whole(MODULE);
+        public uint Module => unchecked((uint)Whole.Whole(MODULE));
 
-        public uint Kind => (uint)Whole.Whole(KIND);
+        public uint Kind => unchecked((uint)Whole.Whole(KIND));
 
         public bool Is((uint Module, uint Kind) kind) => Module == kind.Module && Kind == kind.Kind;
     }

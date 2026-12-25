@@ -43,6 +43,11 @@ namespace Overdue.Walks
             IsDoor(entity) && WalkWords.Text(entity, WalkWords.SEQUENCE) == FOR_ALL
             && WalkWords.Text(entity, FOR_SKILL).Length == 0;
 
+        /// <summary>Whether it is a door that stands open. To use it does not get it out of the way.</summary>
+        /// <param name="entity">Null for none.</param>
+        public static bool IsOpenDoor(Entity entity) =>
+            entity?.Mover != null && entity.Mover.Stage == Stage.Away && IsDoor(entity);
+
         private static Obstacles Without(Entity who, Matter none)
         {
             Matter matter = MatterFor(who) & ~none;

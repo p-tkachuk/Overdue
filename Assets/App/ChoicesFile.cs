@@ -91,6 +91,8 @@ namespace Overdue.App
             yield return ("skip_scenes", each => each.CanSkipScenes, (each, isOn) => each.CanSkipScenes = isOn);
             yield return ("smooth_pictures", each => each.HasSmoothPictures,
                 (each, isOn) => each.HasSmoothPictures = isOn);
+            yield return ("moving_billboards", each => each.HasMovingBillboards,
+                (each, isOn) => each.HasMovingBillboards = isOn);
             yield return ("wait_for_screen", each => each.WaitsForScreen, (each, isOn) => each.WaitsForScreen = isOn);
         }
     }

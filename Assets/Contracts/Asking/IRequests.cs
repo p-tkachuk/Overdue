@@ -1,3 +1,5 @@
+using Overdue.Levels;
+
 namespace Overdue.Asking
 {
     /// <summary>
@@ -17,5 +19,11 @@ namespace Overdue.Asking
 
         /// <summary>Starts a battle, by its name.</summary>
         void Fight(string battle);
+
+        /// <summary>The player has chosen somebody or something: runs that entry of the dialogs with it.</summary>
+        void Talk(Entity with, string entry);
+
+        /// <summary>The player has chosen something to pick up, or a chest to open.</summary>
+        void PickUp(Entity thing);
     }
 }

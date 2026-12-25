@@ -30,6 +30,7 @@ namespace Overdue.Play
         /// <param name="log">Takes a line for the log, on any thread.</param>
         public Parts(IGameFiles files, IGameTexts texts, string ownFolder, Action<string> log)
         {
+            Log = log;
             Files = files;
             Texts = texts;
             PictureFiles = new PictureFiles(files, texts);
@@ -85,6 +86,9 @@ namespace Overdue.Play
         public IKeys Keys { get; }
 
         public IConsole Console { get; }
+
+        /// <summary>Takes a line for the log, on any thread.</summary>
+        internal Action<string> Log { get; }
 
         /// <summary>Whether all that was asked for ahead has been read.</summary>
         internal bool IsReady => pictures.IsReady && models.IsReady;

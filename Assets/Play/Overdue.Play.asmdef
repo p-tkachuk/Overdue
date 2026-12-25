@@ -2,6 +2,7 @@
     "name": "Overdue.Play",
     "rootNamespace": "Overdue.Play",
     "references": [
+        "Overdue.Animations",
         "Overdue.Basics",
         "Overdue.Collision",
         "Overdue.Contracts",

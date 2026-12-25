@@ -30,7 +30,7 @@ namespace Overdue.Tests
         private static readonly string[] OF_PARTS =
         {
             "Overdue.Pictures", "Overdue.Cutscenes", "Overdue.Parties", "Overdue.Shops", "Overdue.Movers",
-            "Overdue.Leading",
+            "Overdue.Leading", "Overdue.Animations",
         };
 
         [Test]

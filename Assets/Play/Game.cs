@@ -1,8 +1,10 @@
 using System;
 using System.Threading.Tasks;
+using Overdue.Animations;
 using Overdue.Holding;
 using Overdue.Leading;
 using Overdue.Levels;
+using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Stories;
 using Overdue.Timing;
@@ -25,19 +27,29 @@ namespace Overdue.Play
         private readonly ILevelView view;
         private readonly KeyDesk keys;
         private readonly LeaderTurn leader;
+        private readonly IAnimations animations;
+
+        // Which frame everybody shows; null while there is no level.
+        private IAnimationsRun animating;
 
         // The level on its way; null when none is.
         private Task<Level> loading;
 
         /// <param name="view">Null as long as nothing draws a level.</param>
-        public Game(Parts parts, ILevelView view)
+        /// <param name="choices">The player's; null for those at the start.</param>
+        public Game(Parts parts, ILevelView view, Choices choices = null)
         {
             this.parts = parts;
             this.view = view;
             keys = new KeyDesk(parts.Keys);
             leader = new LeaderTurn(
                 new LeaderWalk(Clock, Holds, parts.Keys, parts.Settings, parts.ConsoleCommands, () => Level),
-                new LeaderView(Clock, Holds, Views, Pointer, parts.Settings, parts.ConsoleCommands));
+                new LeaderView(Clock, Holds, Views, Pointer, parts.Settings, parts.ConsoleCommands),
+                new LeaderAhead(
+                    Clock, Holds, Views, Pointer, FloatingPointer, parts.Keys, parts.Settings, parts.ConsoleCommands,
+                    new Requests(parts.Console, parts.Log)));
+            animations = new SequencePlayer(
+                parts.Models, parts.ModelFiles, parts.Texts, Clock, choices ?? new Choices());
             WeatherLines.Add(parts.ConsoleCommands, parts.Weathers, () => Level);
         }
 
@@ -49,6 +61,9 @@ namespace Overdue.Play
         public Views Views { get; } = new Views();
 
         public Pointer Pointer { get; } = new Pointer();
+
+        /// <summary>What shows in the level where the pointer is.</summary>
+        public FloatingPointer FloatingPointer { get; } = new FloatingPointer();
 
         public Shown Shown { get; } = new Shown();
 
@@ -102,6 +117,7 @@ namespace Overdue.Play
             Level = null;
             loading = null;
             leader.Leave();
+            animating = null;
             Holds.Clear();
             view?.Drop();
             parts.EndLevel();
@@ -136,6 +152,7 @@ namespace Overdue.Play
             // What goes by frames follows here: dialog, leader, battle, the choice of the view, animations, effects.
             leader.Frame();
             ChooseView();
+            animating.Frame();
             if (Level.Weather != null)
             {
                 parts.Weathers.Advance(Level.Weather, Clock.Seconds);
@@ -195,6 +212,7 @@ namespace Overdue.Play
                 // here, in the order of the design's table.
                 parts.Console.Run();
                 leader.Enter(made, new NoMovers());
+                animating = animations.Enter(made);
             }
         }
     }

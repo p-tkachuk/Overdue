@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Numerics;
@@ -19,6 +20,8 @@ namespace Overdue.Tests
         private const string KEY = "w";
         private const float FRAME = 1f / 64f;
 
+        private readonly List<string> logged = new List<string>();
+
         private Parts parts;
         private Game game;
 
@@ -27,7 +30,8 @@ namespace Overdue.Tests
         [SetUp]
         public void MakeGame()
         {
-            parts = MadeUpParts.Of(new MadeUpFiles(), _ => { });
+            logged.Clear();
+            parts = MadeUpParts.Of(new MadeUpFiles(), logged.Add);
             game = new Game(parts, null);
             parts.Keys.Bind(KEY, "+forward");
         }
@@ -72,6 +76,38 @@ namespace Overdue.Tests
             game.Frame(new FrameInput(FRAME, mouseStep: new Vector2(20f, 0f)));
             Run(0.5f);
             Assert.That(game.Shown.Eye.Angles.Y, Is.EqualTo(yaw - 20f).Within(0.5f));
+        }
+
+        [Test]
+        public void AClickChoosesWhoIsUnderThePointer()
+        {
+            const string CLICK = "MOUSE1";
+            parts.Keys.Bind(CLICK, "+lmb");
+            Enter();
+            Entity other = game.Level.Add(new Dictionary<string, string> { ["sequence"] = "12:34" });
+            other.Lowest = new Vector3(-16f, -16f, 0f);
+            other.Highest = new Vector3(16f, 16f, 72f);
+            other.PutAt(new Vector3(100f, 60f, 0.05f), Vector3.Zero);
+            other.Stops = Stops.Box;
+            Run(0.2f);
+            Assert.That(game.FloatingPointer.IsShown);
+
+            // Where he is on the picture, from the eye that it is made with.
+            Eye eye = game.Shown.Eye;
+            Vector3 way = other.Place + new Vector3(0f, 0f, 50f) - eye.Place;
+            float yaw = eye.Angles.Y * MathF.PI / 180f;
+            float pitch = eye.Angles.X * MathF.PI / 180f;
+            var over = new Vector3(MathF.Cos(yaw), MathF.Sin(yaw), 0f);
+            float ahead = (Vector3.Dot(way, over) * MathF.Cos(pitch)) - (way.Z * MathF.Sin(pitch));
+            float up = (Vector3.Dot(way, over) * MathF.Sin(pitch)) + (way.Z * MathF.Cos(pitch));
+            float right = Vector3.Dot(way, new Vector3(over.Y, -over.X, 0f));
+            float unit = 320f / MathF.Tan(eye.FieldOfView * MathF.PI / 360f) / ahead;
+            var place = new Vector2(320f + (right * unit), 240f - (up * unit));
+            game.Frame(new FrameInput(FRAME, new[] { new KeyChange(CLICK, true) }, place));
+            Assert.That(logged.FindAll(line => line.Contains("12:34")), Has.Count.EqualTo(1));
+
+            Run(1f, new KeyChange("w", true));
+            Assert.That(game.FloatingPointer.IsShown, Is.False, "The mouse turns him.");
         }
 
         [TestCase(Holder.Menu)]

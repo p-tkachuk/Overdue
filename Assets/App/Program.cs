@@ -58,7 +58,7 @@ namespace Overdue.App
             Parts = new Parts(new GameFiles(Folder.Data), Folder.Texts, Application.persistentDataPath, Debug.Log);
             levelView = new LevelView(
                 levelCamera, Parts.Pictures, Parts.PictureFiles.Missing, levelShaders, Parts.Dice);
-            Game = new Game(Parts, levelView);
+            Game = new Game(Parts, levelView, Choices);
             controls = new Controls();
 
             // Only now every part has added its commands, which the game's own lines call.

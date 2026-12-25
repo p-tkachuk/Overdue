@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
 using NUnit.Framework;
+using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Play;
 using Overdue.Stories;
@@ -98,6 +100,27 @@ namespace Overdue.Tests
 
             Assert.That(parts.Models.Get("models/crate.md2"), Is.Not.Null);
             Assert.That(log, Is.Empty);
+        }
+
+        [Test]
+        public void WhoeverIsInItMoves()
+        {
+            files.All["models/flag.md2"] = MadeUpModel.Triangle(
+                new MadeUpFrame("amb_a1", (0, 0, 0), (1, 0, 0), (0, 1, 0)),
+                new MadeUpFrame("amb_a2", (0, 0, 0), (1, 0, 0), (0, 1, 1)),
+                new MadeUpFrame("wave_a1", (0, 0, 0), (1, 0, 0), (0, 1, 2)),
+                new MadeUpFrame("wave_a2", (0, 0, 0), (1, 0, 0), (0, 1, 3))).ToFile();
+            files.All["models/coat.bmp"] = MadeUpPictures.Bmp(1, 1, null, 10, 20, 30);
+            game.EnterMap("room");
+            FinishLoading();
+            Entity flag = game.Level.Add(new Dictionary<string, string>());
+            flag.Look.Model = "models/flag.md2";
+            flag.Animation.Ask(new Act("wave_a", ActKind.Loop));
+
+            Run(1.25f);
+
+            Assert.That(flag.Look.Moment.Frame, Is.InRange(2, 3));
+            Assert.That(flag.Look.Moment.Next, Is.EqualTo(5 - flag.Look.Moment.Frame));
         }
 
         [Test]

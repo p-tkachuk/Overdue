@@ -35,7 +35,9 @@ namespace Overdue.Tools.StartMenu
         private const float COLUMN_WIDTH = (WIDTH - COLUMN_GAP) / 2f;
         private const float COLUMNS_TOP = 330f;
         private const float FIRST_ROW_TOP = COLUMNS_TOP + 58f;
-        private const float FOOTER_TOP = FIRST_ROW_TOP + SwitchRow.HEIGHT + 26f;
+        private const float ROW_STEP = SwitchRow.HEIGHT + 12f;
+        private const int ROWS = 2;
+        private const float FOOTER_TOP = FIRST_ROW_TOP + ROWS * ROW_STEP + 14f;
 
         private static readonly Color BACK_TOP = new Color32(12, 20, 24, 255);
         private static readonly Color BACK_BOTTOM = new Color32(4, 5, 6, 255);
@@ -140,12 +142,16 @@ namespace Overdue.Tools.StartMenu
         {
             const float RIGHT = PAD + COLUMN_WIDTH + COLUMN_GAP;
             Column("IMPROVEMENTS", "Our additions to the game. Leave them off to play it as it was.", PAD);
-            AddSwitch(PAD, "Enhanced graphics",
+            AddSwitch(PAD, 0, "Enhanced graphics",
                 "Draws the picture finer: smooth edges (4x multisampling), sharp textures seen at a slant, and the 3D " +
                 "world drawn at twice the screen's size. This is slower.",
                 choices.HasSmoothPictures, isOn => choices.HasSmoothPictures = isOn);
+            AddSwitch(PAD, 1, "Moving billboards",
+                "The screens that show advertisements play the pictures that their models have. In the game they " +
+                "stand still.",
+                choices.HasMovingBillboards, isOn => choices.HasMovingBillboards = isOn);
             Column("DISPLAY", "How the picture gets onto the screen.", RIGHT);
-            AddSwitch(RIGHT, "V-sync",
+            AddSwitch(RIGHT, 0, "V-sync",
                 "Each frame waits for the display's refresh, so the picture does not tear. Off, more frames are drawn " +
                 "than the display shows, which can tear the picture.",
                 choices.WaitsForScreen, isOn => choices.WaitsForScreen = isOn);
@@ -158,12 +164,13 @@ namespace Overdue.Tools.StartMenu
             Place(note.rectTransform, left, COLUMNS_TOP + 24f, COLUMN_WIDTH, 24f);
         }
 
-        private void AddSwitch(float left, string title, string help, bool isOn, Action<bool> set) =>
-            switches.Add(new SwitchRow(controls, left, FIRST_ROW_TOP, COLUMN_WIDTH, title, help, isOn, value =>
-            {
-                set(value);
-                keepChoices();
-            }));
+        private void AddSwitch(float left, int row, string title, string help, bool isOn, Action<bool> set) =>
+            switches.Add(new SwitchRow(
+                controls, left, FIRST_ROW_TOP + row * ROW_STEP, COLUMN_WIDTH, title, help, isOn, value =>
+                {
+                    set(value);
+                    keepChoices();
+                }));
 
         private Button BuildFooter()
         {

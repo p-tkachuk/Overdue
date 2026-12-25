@@ -9,6 +9,8 @@ namespace Overdue.Levels
     /// </summary>
     public sealed class Entity
     {
+        private const string LOOPED_WORD = "default_anim";
+
         private readonly Level level;
         private Vector3 placeBefore;
         private Vector3 anglesBefore;
@@ -25,6 +27,10 @@ namespace Overdue.Levels
             Number = number;
             Words = words;
             Kind = kind;
+            if (words != null && words.TryGetValue(LOOPED_WORD, out string sequence))
+            {
+                Animation.TakeAsOwn(sequence);
+            }
         }
 
         /// <summary>Its number, by which saves and dialogs know it.</summary>
@@ -78,7 +84,18 @@ namespace Overdue.Levels
             }
         }
 
+        /// <summary>
+        /// Whether somebody has taken what was in it, such as out of a chest. It stays where it is, but there is no point
+        /// in opening it again. Written by who takes that out.
+        /// </summary>
+        public bool IsEmpty { get; set; }
+
         public Look Look { get; } = new Look();
+
+        /// <summary>
+        /// What it plays and what waits to be played. The word "default_anim" names what it is to loop, if it has one.
+        /// </summary>
+        public Animation Animation { get; } = new Animation();
 
         /// <summary>The sound it makes all the time; null for none.</summary>
         public string Hum { get; set; }

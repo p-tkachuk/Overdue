@@ -6,20 +6,26 @@ using Overdue.Movers;
 
 namespace Overdue.Play
 {
-    /// <summary>The leader's share of a frame: he walks by the keys, and then the view goes after him.</summary>
+    /// <summary>
+    /// The leader's share of a frame: he walks by the keys, the view goes after him, and the mouse points at what is
+    /// before it.
+    /// </summary>
     internal sealed class LeaderTurn
     {
         private readonly ILeaderWalk walk;
         private readonly ILeaderView view;
+        private readonly ILeaderAhead ahead;
 
-        // Both null while there is no level.
+        // All null while there is no level.
         private ILeaderWalkRun walking;
         private ILeaderViewRun seeing;
+        private ILeaderAheadRun pointing;
 
-        public LeaderTurn(ILeaderWalk walk, ILeaderView view)
+        public LeaderTurn(ILeaderWalk walk, ILeaderView view, ILeaderAhead ahead)
         {
             this.walk = walk;
             this.view = view;
+            this.ahead = ahead;
         }
 
         /// <summary>Whether the mouse only turns the view: while the player moves him, or looks out of his eyes.</summary>
@@ -35,18 +41,21 @@ namespace Overdue.Play
         {
             walking = walk.Enter(level, movers);
             seeing = view.Enter(level);
+            pointing = ahead.Enter(level, movers);
         }
 
         public void Leave()
         {
             walking = null;
             seeing = null;
+            pointing = null;
         }
 
         public void Frame()
         {
             walking.Frame(seeing.Yaw);
             seeing.Frame(walking.IsLed);
+            pointing.Frame(TurnsWithTheMouse);
         }
     }
 }

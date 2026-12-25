@@ -552,6 +552,12 @@ namespace Overdue.Asking
         void Go(string mapName, string start);
 
         void Fight(string battle);
+
+        /// <summary>The player has chosen somebody or something: runs that entry of the dialogs with it.</summary>
+        void Talk(Entity with, string entry);
+
+        /// <summary>The player has chosen something to pick up, or a chest to open.</summary>
+        void PickUp(Entity thing);
     }
 
     /// <summary>
@@ -771,7 +777,7 @@ Where one step meets something that comes later, this is how it gets by:
 
 | Step | What is not there yet | Until then |
 |---|---|---|
-| 3 | Dialogs that triggers start | `IRequests` logs the entry. Lines of the console run |
+| 3 | Dialogs that triggers and the player start | `IRequests` logs the entry. Lines of the console run |
 | 3 | The leader's model | The view follows a box |
 | 3 to 9 | The main menu | [The start menu](#our-own-tools) has lists of maps and saves, and from step 9 "New game" |
 | 5 | Dialogs that choose the music | A list of ours plays a map's music |

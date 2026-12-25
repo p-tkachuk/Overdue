@@ -5,8 +5,8 @@ using Overdue.Maps;
 namespace Overdue.Play
 {
     /// <summary>
-    /// Makes the record of a level as it stands when somebody enters it, on another thread, and has the pictures read
-    /// that it shows. Those of its models are asked for by whoever draws them.
+    /// Makes the record of a level as it stands when somebody enters it, on another thread, and has the pictures and
+    /// models read that it shows. The pictures on its models are asked for by whoever draws them.
     /// </summary>
     internal static class Entering
     {
@@ -27,6 +27,14 @@ namespace Overdue.Play
                 foreach (string picture in face.Surface.Pictures)
                 {
                     parts.Pictures.Ahead(picture);
+                }
+            }
+
+            foreach (Entity entity in level.Entities)
+            {
+                if (!string.IsNullOrEmpty(entity.Look.Model))
+                {
+                    parts.Models.Ahead(parts.ModelFiles.Name(entity.Look.Model).Path);
                 }
             }
 

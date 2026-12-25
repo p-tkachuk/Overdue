@@ -13,18 +13,26 @@ namespace Overdue.Tests
     {
         private readonly Dictionary<string, Picture> all = new Dictionary<string, Picture>();
 
-        public bool IsReady => true;
+        /// <summary>What was asked for ahead, and whether it has been read.</summary>
+        public HashSet<string> AskedAhead { get; } = new HashSet<string>();
+
+        public bool IsReady { get; set; } = true;
 
         public Picture Get(string path) => all.TryGetValue(path, out Picture picture) ? picture : null;
 
-        public void Ahead(string path)
-        {
-        }
+        public void Ahead(string path) => AskedAhead.Add(path);
 
         public void Add(string name, Picture picture) => all[name] = picture;
 
         /// <summary>One colour everywhere.</summary>
         public static Picture Plain(Color32 color, int size = 8) => Of(size, size, (across, down) => color);
+
+        /// <summary>
+        /// As red as a place is far to the right, and as green as it is far down: so a colour tells which place of the
+        /// picture is seen.
+        /// </summary>
+        public static Picture Places(int size = 64) => Of(size, size, (across, down) => new Color32(
+            (byte)((across + 0.5f) / size * 255), (byte)((down + 0.5f) / size * 255), 0, 255));
 
         /// <summary>A quarter each: top left, top right, bottom left, bottom right.</summary>
         public static Picture Quarters(int size, Color32 first, Color32 second, Color32 third, Color32 fourth) =>
@@ -51,20 +59,22 @@ namespace Overdue.Tests
         }
 
         /// <summary>A picture that counts as a moving one but stays as it is.</summary>
-        public static Picture Unmoved(Picture picture, bool isSmooth) => new Picture(
-            picture.Width, picture.Height, picture.Pixels, picture.HasAlpha, null, new Stillness(picture, isSmooth));
+        public static Picture Unmoved(Picture picture, bool isSmooth, bool isRepeated = true) => new Picture(
+            picture.Width, picture.Height, picture.Pixels, picture.HasAlpha, null,
+            new Stillness(picture, isSmooth, isRepeated));
 
         private sealed class Stillness : IMovement, IMovingPicture
         {
-            public Stillness(Picture picture, bool isSmooth)
+            public Stillness(Picture picture, bool isSmooth, bool isRepeated)
             {
                 Pixels = picture.Pixels;
                 IsSmooth = isSmooth;
+                IsRepeated = isRepeated;
             }
 
             public bool IsSmooth { get; }
 
-            public bool IsRepeated => true;
+            public bool IsRepeated { get; }
 
             public long Size => 0;
 

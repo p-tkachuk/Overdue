@@ -7,6 +7,7 @@ using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Pictures;
 using Overdue.Showing;
+using Overdue.Unity.Levels;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -37,7 +38,8 @@ namespace Overdue.Tests
         private Color32[] pixels;
 
         /// <param name="samples">How many of them each pixel has: 1, or 4 for smooth edges (MSAA).</param>
-        public DrawnLevel(int width = WIDTH, int height = HEIGHT, int samples = 1)
+        /// <param name="pointer">The name of the pointer's model; null for none.</param>
+        public DrawnLevel(int width = WIDTH, int height = HEIGHT, int samples = 1, string pointer = null)
         {
             Level = new Level(Map) { Weather = new Weather { Sky = new Sky(new string[0], 0f, Vector3.Zero) } };
             target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear)
@@ -51,13 +53,22 @@ namespace Overdue.Tests
             Camera.enabled = false;
             Pictures.Add("missing", MadeUpPictures.Quarters(
                 2, new Color32(255, 0, 255, 255), Color.black, Color.black, new Color32(255, 0, 255, 255)));
-            View = LevelViewUnderTest.Create(Camera, Pictures, Pictures.Get("missing"));
+            View = LevelViewUnderTest.Create(
+                Camera, Pictures, Pictures.Get("missing"),
+                new ModelSource(Models, Models, Lights, condition => Holds(condition), pointer));
             Shown.Eye = new Eye(Vector3.Zero, Vector3.Zero, FIELD_OF_VIEW);
         }
 
         public MadeUpDrawnMap Map { get; } = new MadeUpDrawnMap();
 
         public MadeUpPictures Pictures { get; } = new MadeUpPictures();
+
+        public MadeUpModels Models { get; } = new MadeUpModels();
+
+        public MadeUpModelLights Lights { get; } = new MadeUpModelLights();
+
+        /// <summary>Whether a condition of a model holds.</summary>
+        public Func<string, bool> Holds { get; set; } = condition => false;
 
         public Level Level { get; }
 
@@ -104,6 +115,20 @@ namespace Overdue.Tests
         {
             Entity thing = Level.Add(new Dictionary<string, string>());
             thing.Look.Body = body;
+            return thing;
+        }
+
+        /// <summary>
+        /// Adds a thing with a model of its own, which is known by the name "model" and a number. Without angles a made-up
+        /// model shows the eye its front.
+        /// </summary>
+        public Entity AddThing(MadeUpModel model, Vector3 place, Vector3 angles = default)
+        {
+            Entity thing = Level.Add(new Dictionary<string, string>());
+            thing.Look.Model = Models.Add(model);
+            thing.Lowest = new Vector3(-16);
+            thing.Highest = new Vector3(16);
+            thing.PutAt(place, angles);
             return thing;
         }
 

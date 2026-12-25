@@ -6,17 +6,47 @@ namespace Overdue.Levels
     /// <summary>What an entity looks like. Written by whoever changes it, read by who draws.</summary>
     public sealed class Look
     {
+        /// <summary>The <see cref="Model"/> of a plain square, with which scenes cover the view.</summary>
+        public const string SQUARE = "#2";
+
+        private string model;
+
         /// <summary>The index of the map's body that it is, such as a door's; 0 for one that is none.</summary>
         public int Body { get; set; }
 
         /// <summary>
         /// Its model as the game's data writes one, such as "models/clerk/clerk.mda!SUIT", for the part Models to read;
-        /// null for one that has none.
+        /// null for one that has none. <see cref="SQUARE"/> is in no file: who draws it makes it.
         /// </summary>
-        public string Model { get; set; }
+        public string Model
+        {
+            get => model;
+            set
+            {
+                model = value;
+                ModelsGiven++;
+            }
+        }
+
+        /// <summary>
+        /// How often it was given a model, also the same one again. The look of a model that names none goes by
+        /// conditions, and they are asked anew when this has changed, and not at other times.
+        /// </summary>
+        public int ModelsGiven { get; private set; }
+
+        /// <summary>
+        /// The colour of a <see cref="SQUARE"/>: red, green and blue from 0 to 1. Black until a scene gives it one.
+        /// </summary>
+        public Vector3 SquareColor { get; set; }
 
         /// <summary>Whether it is not drawn, as a trigger never is, or somebody who has left.</summary>
         public bool IsHidden { get; set; }
+
+        /// <summary>
+        /// The one it is seen with, wherever it is itself, such as who holds it in the hand; null for one that is seen
+        /// by itself. Written by who fastens it to the other.
+        /// </summary>
+        public Entity SeenWith { get; set; }
 
         /// <summary>How large the model is along its own axes.</summary>
         public Vector3 Scale { get; set; } = Vector3.One;
@@ -50,6 +80,12 @@ namespace Overdue.Levels
         /// <see cref="Pass.TakesThingsAlpha"/>.
         /// </summary>
         public float Alpha { get; set; }
+
+        /// <summary>
+        /// How strongly it glows as a scene makes it: the alpha by which it is drawn once more, see
+        /// <see cref="Skin.Again"/>. 0 for one that does not.
+        /// </summary>
+        public float Glow { get; set; }
 
         /// <summary>What is added to the <see cref="Pass.Drift"/> of all its pictures.</summary>
         public Vector2 Drift { get; set; }

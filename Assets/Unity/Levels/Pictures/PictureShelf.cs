@@ -33,8 +33,11 @@ namespace Overdue.Unity.Levels
             this.dice = dice;
         }
 
-        /// <summary>All that move, each once.</summary>
-        public IReadOnlyList<MovingPicture> Moving => moving;
+        /// <summary>Whether all pictures that were asked for ahead have been read.</summary>
+        public bool IsReady => pictures.IsReady;
+
+        /// <summary>Has a picture read, for later.</summary>
+        public void Ahead(string name) => pictures.Ahead(name);
 
         public LevelPicture Get(string name, PictureKind kind)
         {
@@ -60,6 +63,15 @@ namespace Overdue.Unity.Levels
             }
 
             return picture;
+        }
+
+        /// <summary>Has all go on that move and can be seen now.</summary>
+        public void Advance(float seconds)
+        {
+            foreach (MovingPicture picture in moving)
+            {
+                picture.Advance(seconds);
+            }
         }
 
         public void Dispose()

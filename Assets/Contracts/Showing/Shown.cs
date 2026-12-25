@@ -43,6 +43,9 @@ namespace Overdue.Showing
         /// for nobody, and never null.
         /// </summary>
         public IReadOnlyList<Entity> Near { get; set; } = Array.Empty<Entity>();
+
+        /// <summary>The pointer that floats in the level; null for none in this picture.</summary>
+        public FloatingPointer Pointer { get; set; }
     }
 
     /// <summary>A place to look from, in map space.</summary>

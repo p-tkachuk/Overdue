@@ -11,12 +11,13 @@ using UnityEngine;
 namespace Overdue.Unity.Levels
 {
     /// <summary>
-    /// Draws the map of a level with Unity: its walls, doors, water, glass, sky and fog, as the level says that they
-    /// are now. To be disposed of at the end of the program.
+    /// Draws a level with Unity: its walls, doors, water, glass, sky and fog, and the people and things in it, as the
+    /// level says that they are now, with the pointer. To be disposed of at the end of the program.
     /// </summary>
     public sealed class LevelView : ILevelView, IDisposable
     {
         private readonly LevelShaders shaders;
+        private readonly ModelSource models;
         private readonly Func<PictureShelf> makeShelf;
         private readonly LevelCamera camera;
         private readonly Gamma gamma;
@@ -30,9 +31,13 @@ namespace Overdue.Unity.Levels
         /// <param name="camera">The view's own from now on, but for what it draws into.</param>
         /// <param name="missing">Is shown for each picture that is not there.</param>
         /// <param name="dice">For pictures that move by chance.</param>
-        public LevelView(Camera camera, IKept<Picture> pictures, Picture missing, LevelShaders shaders, Dice dice)
+        /// <param name="models">For people and things, and the pointer.</param>
+        public LevelView(
+            Camera camera, IKept<Picture> pictures, Picture missing, LevelShaders shaders, Dice dice,
+            ModelSource models)
         {
             this.shaders = shaders;
+            this.models = models;
             makeShelf = () => new PictureShelf(pictures, missing, dice);
             this.camera = new LevelCamera(camera);
             gamma = new Gamma(this.camera, shaders.Gamma);
@@ -43,7 +48,7 @@ namespace Overdue.Unity.Levels
             if (scene?.Level != level)
             {
                 Drop();
-                scene = new LevelScene(level, shaders, makeShelf);
+                scene = new LevelScene(level, shaders, makeShelf, models);
                 steps = scene.Make().GetEnumerator();
             }
 
@@ -54,7 +59,7 @@ namespace Overdue.Unity.Levels
                 {
                     steps = null;
                 }
-                else if (time.Elapsed.TotalMilliseconds >= milliseconds)
+                else if (steps.Current == LevelScene.WAITING || time.Elapsed.TotalMilliseconds >= milliseconds)
                 {
                     return false;
                 }

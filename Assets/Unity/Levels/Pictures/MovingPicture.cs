@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Overdue.Unity.Levels
 {
     /// <summary>
-    /// A picture that moves, one for all faces of the level that show it. It moves on while it is seen.
+    /// A picture that moves, one for all faces and things of the level that show it. It moves on while it is seen.
     /// </summary>
     internal sealed class MovingPicture : LevelPicture
     {
@@ -20,7 +20,7 @@ namespace Overdue.Unity.Levels
             Send();
         }
 
-        /// <summary>Whether a face with it can be seen now. To be set before <see cref="Advance"/>.</summary>
+        /// <summary>Whether something with it can be seen now. To be set before <see cref="Advance"/>.</summary>
         public bool IsSeen { get; set; }
 
         /// <summary>Moves on if it is seen. After that it counts as not seen until somebody says so again.</summary>

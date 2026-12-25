@@ -176,6 +176,7 @@ namespace Overdue.Play
                 parts.Weathers.Advance(Level.Weather, Clock.Seconds);
             }
 
+            Shown.Pointer = FloatingPointer;
             Shown.Gamma = Brightness();
             view?.Show(Shown, Clock.Share);
             if (nextMap != null)

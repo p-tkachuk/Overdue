@@ -37,7 +37,7 @@ namespace Overdue.Unity.Levels
         /// <summary>A picture that stands still.</summary>
         public static LevelPicture Of(string name, Picture picture, PictureKind kind)
         {
-            bool hasCopies = kind == PictureKind.OnFaces;
+            bool hasCopies = kind == PictureKind.OnFaces || kind == PictureKind.UpToRim;
             var made = new LevelPicture(
                 name, picture, hasCopies, hasCopies ? FilterMode.Trilinear : FilterMode.Bilinear, WrapOf(kind), false);
             if (kind == PictureKind.OfSky)
@@ -56,6 +56,6 @@ namespace Overdue.Unity.Levels
         public void Dispose() => CoreUtils.Destroy(Texture);
 
         private static TextureWrapMode WrapOf(PictureKind kind) =>
-            kind == PictureKind.OfSky ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+            kind == PictureKind.OfSky || kind == PictureKind.UpToRim ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
     }
 }

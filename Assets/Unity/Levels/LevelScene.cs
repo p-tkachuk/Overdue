@@ -15,11 +15,15 @@ namespace Overdue.Unity.Levels
     /// </summary>
     internal sealed class LevelScene : IDisposable
     {
+        /// <summary>What a step of <see cref="Make"/> gives that has nothing to do but to wait for a file.</summary>
+        public static readonly object WAITING = new object();
+
         private readonly LevelShaders shaders;
         private readonly GameObject root;
         private readonly ISight sight;
         private readonly PictureShelf shelf;
         private readonly LevelFaces faces;
+        private readonly LevelThings things;
         private readonly SkyBox sky;
         private readonly List<FogCloud> clouds = new List<FogCloud>();
 
@@ -27,7 +31,8 @@ namespace Overdue.Unity.Levels
         private double? shownAt;
 
         /// <param name="makeShelf">Gives an empty one for pictures.</param>
-        public LevelScene(Level level, LevelShaders shaders, Func<PictureShelf> makeShelf)
+        /// <param name="models">For people and things.</param>
+        public LevelScene(Level level, LevelShaders shaders, Func<PictureShelf> makeShelf, ModelSource models)
         {
             Level = level;
             this.shaders = shaders;
@@ -36,6 +41,7 @@ namespace Overdue.Unity.Levels
             sight = level.Map.Sight();
             shelf = makeShelf();
             faces = new LevelFaces(level, shelf, shaders.Surface, root.transform);
+            things = new LevelThings(level, sight, models, shelf, shaders.Model, root.transform);
             sky = new SkyBox(shaders.Sky, makeShelf, root.transform);
         }
 
@@ -46,6 +52,8 @@ namespace Overdue.Unity.Levels
         /// </summary>
         public IEnumerable Make()
         {
+            // They are read while all the rest is made.
+            things.AskAhead();
             foreach (object step in faces.Make())
             {
                 yield return step;
@@ -61,6 +69,11 @@ namespace Overdue.Unity.Levels
                 clouds.Add(new FogCloud(fog, shaders.FogBody, root.transform));
                 yield return null;
             }
+
+            foreach (object step in things.Make())
+            {
+                yield return step;
+            }
         }
 
         /// <param name="camera">Looks from the eye already.</param>
@@ -69,18 +82,22 @@ namespace Overdue.Unity.Levels
             double seconds = (Level.Ticks + (double)share) * Clock.TICK;
             var passed = (float)Math.Max(seconds - (shownAt ?? seconds), 0);
             shownAt = seconds;
+
+            // Unity takes no notice of what is below it before, and the things have to be sorted.
+            if (!root.activeSelf)
+            {
+                root.SetActive(true);
+            }
+
             bool mayDiffer = sight.LookFrom(shown.Eye.Place, Level.OpenPassages);
-            faces.Show(seconds, passed, share, shown.WaterSwell, sight, mayDiffer, camera);
+            faces.Show(seconds, share, shown.WaterSwell, sight, mayDiffer, camera);
+            things.Show(shown, seconds, passed, share, camera);
+            shelf.Advance(passed);
             sky.Show(Level.Weather, sight, camera, shown.Eye.Place, share);
             EverywhereFog.Show(Level.Weather.Fog);
             foreach (FogCloud cloud in clouds)
             {
                 cloud.Show(Level.Ticks);
-            }
-
-            if (!root.activeSelf)
-            {
-                root.SetActive(true);
             }
         }
 
@@ -94,6 +111,7 @@ namespace Overdue.Unity.Levels
             }
 
             sky.Dispose();
+            things.Dispose();
             faces.Dispose();
             shelf.Dispose();
             CoreUtils.Destroy(root);

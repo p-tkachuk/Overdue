@@ -14,9 +14,11 @@ namespace Overdue.Tests
     {
         private const string FOLDER = "Assets/Shaders/Levels/";
 
-        public static ILevelView Create(Camera camera, IKept<Picture> pictures, Picture missing) => new LevelView(
-            camera, pictures, missing, new LevelShaders(Load("Surface"), Load("Sky"), Load("FogBody"), Load("Gamma")),
-            new Dice(1));
+        public static ILevelView Create(
+            Camera camera, IKept<Picture> pictures, Picture missing, ModelSource models) => new LevelView(
+            camera, pictures, missing,
+            new LevelShaders(Load("Surface"), Load("Sky"), Load("FogBody"), Load("Gamma"), Load("Model")),
+            new Dice(1), models);
 
         public static void End(ILevelView view) => ((IDisposable)view).Dispose();
 

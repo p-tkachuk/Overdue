@@ -19,6 +19,9 @@ namespace Overdue.App
         private const string CHOICES_FILE = "choices.txt";
         private const string FOLDER_FILE = "game-folder.txt";
 
+        // The model that the game's data has for the pointer that floats in the level.
+        private const string POINTER = "models/cursor/cursor.md2";
+
         // Whose settings are taken when nobody has any in the copy.
         private const string FIRST_USER = "Player";
 
@@ -56,8 +59,12 @@ namespace Overdue.App
         {
             Close();
             Parts = new Parts(new GameFiles(Folder.Data), Folder.Texts, Application.persistentDataPath, Debug.Log);
+
+            // Nobody keeps yet what the conditions of a look ask for, so none holds.
+            var models = new ModelSource(
+                Parts.ModelFiles, Parts.Models, Parts.ModelLights, condition => false, POINTER);
             levelView = new LevelView(
-                levelCamera, Parts.Pictures, Parts.PictureFiles.Missing, levelShaders, Parts.Dice);
+                levelCamera, Parts.Pictures, Parts.PictureFiles.Missing, levelShaders, Parts.Dice, models);
             Game = new Game(Parts, levelView, Choices);
             controls = new Controls();
 

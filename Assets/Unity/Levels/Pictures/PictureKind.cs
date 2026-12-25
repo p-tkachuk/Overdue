@@ -6,6 +6,9 @@ namespace Overdue.Unity.Levels
         /// <summary>Repeated, and with smaller copies for the distance.</summary>
         OnFaces,
 
+        /// <summary>The same, but not repeated.</summary>
+        UpToRim,
+
         /// <summary>Repeated, and without smaller copies, in which its holes would close.</summary>
         WithHoles,
 

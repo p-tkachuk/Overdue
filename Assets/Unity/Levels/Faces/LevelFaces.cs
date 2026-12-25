@@ -89,13 +89,12 @@ namespace Overdue.Unity.Levels
         }
 
         /// <param name="seconds">The time in the level.</param>
-        /// <param name="passed">How many seconds have gone by since the last time.</param>
         /// <param name="share">How far the time is from the last tick to the next.</param>
         /// <param name="swell">How much a quake raises the waves.</param>
         /// <param name="sight">Has looked from the eye.</param>
         /// <param name="mayDiffer">Whether other faces may be in sight than the last time.</param>
         public void Show(
-            double seconds, float passed, float share, float swell, ISight sight, bool mayDiffer, LevelCamera camera)
+            double seconds, float share, float swell, ISight sight, bool mayDiffer, LevelCamera camera)
         {
             foreach (SurfaceLook look in changingLooks)
             {
@@ -105,11 +104,6 @@ namespace Overdue.Unity.Levels
             ShowWorld(sight, mayDiffer || !hasLooked, camera);
             hasLooked = true;
             ShowBodies(share, sight, camera);
-            for (int index = 0; index < shelf.Moving.Count; index++)
-            {
-                shelf.Moving[index].Advance(passed);
-            }
-
             ShowLight();
         }
 

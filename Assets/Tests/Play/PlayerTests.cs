@@ -50,6 +50,7 @@ namespace Overdue.Tests
             Assert.That(game.IsPointerAway, Is.False);
             float behind = game.Shown.Eye.Place.X;
             Assert.That(behind, Is.LessThan(0f));
+            Assert.That(game.Shown.Pointer, Is.SameAs(game.FloatingPointer));
 
             Run(1f, new KeyChange(KEY, true));
             float gone = Leader.Place.X;

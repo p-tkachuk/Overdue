@@ -365,6 +365,7 @@ MonoBehaviour:
     sky: {fileID: 4800000, guid: da0e6e2a3aa72804dba1443255c26ac1, type: 3}
     fogBody: {fileID: 4800000, guid: b48af9b4698e4ab44b82512560c3285e, type: 3}
     gamma: {fileID: 4800000, guid: 9b056f3cfbd67ca4d9e65f8081386203, type: 3}
+    model: {fileID: 4800000, guid: 702b50166bc2f814db5b63750115ff1d, type: 3}
 --- !u!4 &1533689411
 Transform:
   m_ObjectHideFlags: 0

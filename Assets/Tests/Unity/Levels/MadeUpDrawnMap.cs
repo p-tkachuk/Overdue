@@ -53,6 +53,11 @@ namespace Overdue.Tests
 
         public int Paints { get; private set; }
 
+        /// <summary>The light on what stands at a place, and how often it was asked for.</summary>
+        public Func<Vector3, Vector3> LightOn { get; set; } = place => Vector3.One;
+
+        public int LightsAsked { get; private set; }
+
         /// <summary>
         /// Faces whose light changes at every asking, all of them at once. That takes no new memory, so that a test can
         /// count what the view leaves.
@@ -135,7 +140,11 @@ namespace Overdue.Tests
 
         public ISight Sight() => this;
 
-        public Vector3 LightAt(Vector3 place, Lights lights) => Vector3.One;
+        public Vector3 LightAt(Vector3 place, Lights lights)
+        {
+            LightsAsked++;
+            return LightOn(place);
+        }
 
         IReadOnlyList<Face> ILightmaps.Update(Lights lights)
         {

@@ -1,0 +1,24 @@
+using System.Numerics;
+using Overdue.Levels;
+
+namespace Overdue.Unity.Levels
+{
+    /// <summary>Where something in the level is between two ticks.</summary>
+    internal static class OnTheWay
+    {
+        /// <param name="share">How far the time is from the last tick to the next.</param>
+        public static Vector3 PlaceOf(Entity entity, float share)
+        {
+            // What stands still is to be just where it stands, in every frame.
+            Vector3 before = entity.PlaceBefore;
+            return before == entity.Place ? entity.Place : Vector3.Lerp(before, entity.Place, share);
+        }
+
+        /// <summary>The same for its angles, each by its shorter way round.</summary>
+        public static Vector3 AnglesOf(Entity entity, float share)
+        {
+            Vector3 before = entity.AnglesBefore;
+            return before == entity.Angles ? entity.Angles : MapAngles.Between(before, entity.Angles, share);
+        }
+    }
+}

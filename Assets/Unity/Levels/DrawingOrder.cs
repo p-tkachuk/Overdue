@@ -14,9 +14,18 @@ namespace Overdue.Unity.Levels
         /// <summary>For the bodies that are not the world, which are seen before the sky however far away.</summary>
         public const int BODIES = 2200;
 
+        /// <summary>
+        /// For what is solid of people and things, and then the squares. The same as that of other parts. Within it
+        /// they come in an order of their own, and not the nearest first.
+        /// </summary>
+        public const int THINGS = 2460;
+
         /// <summary>The same as that of other parts, so that they are sorted together.</summary>
         public const int SEEN_THROUGH = 3000;
 
         public const int FOG_BODIES = 3100;
+
+        /// <summary>For the trail of the floating pointer.</summary>
+        public const int TRAIL = 3200;
     }
 }

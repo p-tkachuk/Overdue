@@ -17,11 +17,11 @@ namespace Overdue.Movers
         private readonly Noise noise;
         private readonly float speed;
 
-        public Train(Entity entity, Surroundings around, Corners corners)
+        public Train(Entity entity, Surroundings around)
             : base(entity)
         {
             this.around = around;
-            this.corners = corners;
+            corners = around.Corners;
             noise = new Noise(entity, around.Machine);
             speed = Pace.InATick(Wording.NumberOf(entity, SPEED, Pace.USUAL_SPEED));
         }
@@ -72,7 +72,7 @@ namespace Overdue.Movers
             }
         }
 
-        public override void Use()
+        public override void Use(Entity user)
         {
             if (!Motion.IsOn)
             {
@@ -85,6 +85,24 @@ namespace Overdue.Movers
                 Motion.Due = 0;
                 noise.Halt();
             }
+        }
+
+        /// <summary>
+        /// It is called to a corner, and goes on from there. One that is on its way or waits to go on does not mind.
+        /// </summary>
+        public void ComeTo(Entity corner)
+        {
+            if (Motion.IsOn)
+            {
+                return;
+            }
+
+            Motion.Corner = corner;
+            Motion.IsOn = true;
+            Motion.Due = around.Now + 1;
+
+            // What the corner has for trains is not for one that was called.
+            Motion.HasFired = true;
         }
 
         // It stands at its first corner.

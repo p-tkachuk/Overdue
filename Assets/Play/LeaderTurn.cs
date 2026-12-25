@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using Overdue.Leading;
 using Overdue.Levels;
 using Overdue.Movers;
@@ -28,7 +29,9 @@ namespace Overdue.Play
             this.ahead = ahead;
         }
 
-        /// <summary>Whether the mouse only turns the view: while the player moves him, or looks out of his eyes.</summary>
+        /// <summary>
+        /// Whether the mouse only turns the view: while the player moves him, or looks out of his eyes.
+        /// </summary>
         public bool TurnsWithTheMouse => walking != null && (walking.IsLed || seeing.IsFromHisEyes);
 
         /// <summary>Who is too near to the view of him.</summary>
@@ -50,6 +53,9 @@ namespace Overdue.Play
             seeing = null;
             pointing = null;
         }
+
+        /// <summary>From the next frame on this is his speed.</summary>
+        public void Throw(Vector3 speed) => walking?.Throw(speed);
 
         public void Frame()
         {

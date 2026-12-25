@@ -1,4 +1,3 @@
-using System;
 using System.Numerics;
 using Overdue.Levels;
 using Overdue.Settings;
@@ -9,12 +8,7 @@ namespace Overdue.Movers
     internal sealed class SlidingWay : DoorWay
     {
         private const string ORIGIN = "origin";
-        private const string DIRECTION = "angle";
-        private const string LIP = "lip";
         private const double USUAL_LIP = 8;
-        private const double UPWARDS = -1;
-        private const double DOWNWARDS = -2;
-        private const double TO_RADIANS = Math.PI / 180;
 
         // A door that the player can use himself, and that goes nowhere all the same if its way is no longer than this.
         private const string ENTRY = "sequence";
@@ -34,15 +28,11 @@ namespace Overdue.Movers
         {
             this.choices = choices;
             origin = Wording.PlaceOf(door, ORIGIN);
-            float lip = (float)Wording.NumberOf(door, LIP, USUAL_LIP);
-            Vector3 size = door.Highest - door.Lowest;
-            Vector3 direction = DirectionOf(Wording.NumberOf(door, DIRECTION));
-
-            // Between two planes that are square to the direction and just hold the box.
-            float length = Vector3.Dot(size, Vector3.Abs(direction)) - lip;
+            Vector3 direction = Straight.DirectionOf(door);
+            float length = Straight.LengthOf(door, direction, USUAL_LIP);
             way = direction * length;
             isStuck = length < NOWHERE && Wording.TextOf(door, ENTRY) == FOR_THE_PLAYER;
-            upwards = Vector3.UnitZ * (size.Z - lip);
+            upwards = Vector3.UnitZ * Straight.LengthOf(door, Vector3.UnitZ, USUAL_LIP);
         }
 
         public override float Length => Way.Length();
@@ -63,17 +53,5 @@ namespace Overdue.Movers
 
         public override (Vector3 Lowest, Vector3 Highest) FindSpace() =>
             (origin + Door.Lowest, origin + Door.Highest);
-
-        private static Vector3 DirectionOf(double angle)
-        {
-            if (angle == UPWARDS)
-            {
-                return Vector3.UnitZ;
-            }
-
-            return angle == DOWNWARDS
-                ? -Vector3.UnitZ
-                : new Vector3((float)Math.Cos(angle * TO_RADIANS), (float)Math.Sin(angle * TO_RADIANS), 0);
-        }
     }
 }

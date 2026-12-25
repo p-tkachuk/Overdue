@@ -1,3 +1,4 @@
+using System.Numerics;
 using Overdue.Levels;
 
 namespace Overdue.Asking
@@ -14,7 +15,10 @@ namespace Overdue.Asking
         /// <summary>Runs an entry of the dialogs.</summary>
         void RunEntry(string entry);
 
-        /// <summary>Goes to another map, or to another start in it.</summary>
+        /// <summary>
+        /// Goes to another map, or to another start in it. The level stays as it is until the tick or the frame is over
+        /// in which this is asked, so that everybody in it can end what he is doing. The first of a frame counts.
+        /// </summary>
         void Go(string mapName, string start);
 
         /// <summary>Starts a battle, by its name.</summary>
@@ -25,5 +29,14 @@ namespace Overdue.Asking
 
         /// <summary>The player has chosen something to pick up, or a chest to open.</summary>
         void PickUp(Entity thing);
+
+        /// <summary>Shows a line of text in the middle of the screen for a while.</summary>
+        void Say(string message);
+
+        /// <summary>
+        /// Throws the leader of the party: from the next frame on this is his speed, in units a second, whatever it
+        /// was. Nothing happens while something else than the player's keys moves him.
+        /// </summary>
+        void Throw(Vector3 speed);
     }
 }

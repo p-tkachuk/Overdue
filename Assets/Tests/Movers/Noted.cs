@@ -23,7 +23,7 @@ namespace Overdue.Tests
         public void Quit() => throw new NotSupportedException("Nobody ends the program here.");
     }
 
-    /// <summary>Notes what was asked of other parts, in one list: "entry 5:10", "line fog 1".</summary>
+    /// <summary>Notes what was asked of other parts, in one list: "entry 5:10", "line fog 1", "say Hello".</summary>
     internal sealed class HeardRequests : IRequests
     {
         public List<string> Asked { get; } = new List<string>();
@@ -36,8 +36,17 @@ namespace Overdue.Tests
 
         public void Fight(string battle) => Asked.Add("fight " + battle);
 
-        public void Talk(Entity with, string entry) => Asked.Add($"talk {with.Number} {entry}");
+        public void Say(string message) => Asked.Add("say " + message);
 
-        public void PickUp(Entity thing) => Asked.Add($"pick up {thing.Number}");
+        public void Talk(Entity with, string entry) => throw new NotSupportedException("Nobody talks here.");
+
+        public void PickUp(Entity thing) => throw new NotSupportedException("Nobody picks anything up here.");
+
+        /// <summary>Whole numbers are enough here: "throw 0 0 210".</summary>
+        public void Throw(Vector3 speed) => Asked.Add(FormattableString.Invariant(
+            $"throw {Whole(speed.X)} {Whole(speed.Y)} {Whole(speed.Z)}"));
+
+        // Without the sign of a zero.
+        private static int Whole(float number) => (int)MathF.Round(number);
     }
 }

@@ -123,6 +123,52 @@ namespace Overdue.Tests
             Assert.That(door.Place, Is.EqualTo(Vector3.Zero));
         }
 
+        [Test]
+        public void AnExitLeadsToTheNextMapAtTheEndOfTheFrame()
+        {
+            Entity exit = null;
+            Enter((level, map) => exit = AddZone(
+                level, new Vector3(100f, 0f, 0f), "trigger_changelevel", "map", "nowhere", "target", "gate"));
+            Entity leader = game.Level.Leader;
+            Run(0.5f);
+            Assert.That(game.IsLoading, Is.False);
+
+            leader.PutAt(exit.Place + new Vector3(100f, 0f, leader.Place.Z), leader.Angles);
+            Run(FRAME);
+
+            Assert.That(game.IsLoading);
+            Assert.That(game.Level, Is.Null);
+        }
+
+        [Test]
+        public void AStreamThrowsHim()
+        {
+            Enter((level, map) => AddZone(
+                level, Vector3.Zero, "trigger_push", "angle", "0", "speed", "30"));
+            float before = game.Level.Leader.Place.X;
+
+            Run(0.5f);
+
+            Assert.That(game.Level.Leader.Place.X, Is.GreaterThan(before + 50f));
+        }
+
+        // A zone that nobody sees, 60 units to every side of a place on the ground.
+        private static Entity AddZone(Level level, Vector3 place, string name, params string[] words)
+        {
+            var all = new Dictionary<string, string> { ["classname"] = name };
+            for (int index = 0; index < words.Length; index += 2)
+            {
+                all[words[index]] = words[index + 1];
+            }
+
+            Entity zone = level.Add(all);
+            zone.Lowest = place - new Vector3(60f, 60f, 0f);
+            zone.Highest = place + new Vector3(60f, 60f, 100f);
+            zone.Stops = Stops.Zone;
+            zone.Look.IsHidden = true;
+            return zone;
+        }
+
         // Clicks on a place in the level, wherever the eye has it on the picture.
         private void Click(Vector3 at)
         {

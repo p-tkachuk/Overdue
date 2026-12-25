@@ -85,6 +85,23 @@ namespace Overdue.Tests
         public Entity AddMadeOf(Matter matter, string name, params string[] words) => AddBody(
             map.AddBody(new Vector3(-50f, -50f, -10f), new Vector3(50f, 50f, 0f), matter), name, words);
 
+        /// <summary>
+        /// A zone that nobody sees: 100 units to every side of a place on the ground, and as high. Two are far enough
+        /// from each other when their places are 300 units apart.
+        /// </summary>
+        public Entity AddZone(string name, Vector3 place, params string[] words)
+        {
+            Entity zone = AddBody(name, place - new Vector3(50f, 50f, 0f), place + new Vector3(50f, 50f, 100f), words);
+            zone.Stops = Stops.Zone;
+            zone.Look.IsHidden = true;
+            return zone;
+        }
+
+        /// <param name="delay">Null for none.</param>
+        public Entity AddRelay(string name, string target, string delay) => delay == null
+            ? Add("trigger_relay", "targetname", name, "target", target)
+            : Add("trigger_relay", "targetname", name, "target", target, "delay", delay);
+
         public Entity AddCorner(string name, Vector3 place, params string[] words)
         {
             Entity corner = Add("path_corner", words.Concat(new[]
@@ -121,6 +138,8 @@ namespace Overdue.Tests
 
         public Entity AddWalker(Vector3 place) => AddSomebody(place, Nature.Character);
 
+        public Entity AddFlyer(Vector3 place) => AddSomebody(place, Nature.Flyer);
+
         /// <summary>Lets some ticks pass, as Play does.</summary>
         public void Pass(int ticks)
         {
@@ -135,6 +154,33 @@ namespace Overdue.Tests
                         movers.Tick(entity);
                     }
                 }
+            }
+        }
+
+        /// <summary>
+        /// Lets some ticks pass with two frames in each, in which the leader touches the zones that he is in, as he
+        /// does while he walks or stands.
+        /// </summary>
+        public void Stay(int ticks)
+        {
+            for (int tick = 0; tick < ticks; tick++)
+            {
+                Pass(1);
+                TouchZones(Level.Leader);
+                TouchZones(Level.Leader);
+            }
+        }
+
+        /// <summary>One frame of somebody's walk, in which he touches the zones that he is in.</summary>
+        public void TouchZones(Entity mover)
+        {
+            var zones = new List<Entity>();
+            var around = new Vector3(2f);
+            Level.Space.FindTouched(
+                mover.Place + mover.Lowest - around, mover.Place + mover.Highest + around, Stops.Zone, zones);
+            foreach (Entity zone in zones)
+            {
+                Run.Touch(zone, mover);
             }
         }
 

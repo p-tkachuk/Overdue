@@ -7,6 +7,9 @@ namespace Overdue.Movers
     /// <summary>Those who walk in a level: the leader of the party and others on their feet.</summary>
     internal sealed class People
     {
+        // So far from a zone somebody still touches it.
+        private const float BESIDE = 2;
+
         private readonly Level level;
 
         public People(Level level) => this.level = level;
@@ -31,7 +34,18 @@ namespace Overdue.Movers
             }
         }
 
-        private static bool IsOnFoot(Entity entity) =>
+        /// <summary>
+        /// Whether the leader is in a zone, as those count who are told that they touch it: also just beside it.
+        /// </summary>
+        public bool IsLeaderIn(Entity zone)
+        {
+            var beside = new Vector3(BESIDE);
+            return level.Leader != null
+                && IsTouched(level.Leader, zone.Place + zone.Lowest - beside, zone.Place + zone.Highest + beside);
+        }
+
+        /// <summary>Whether he walks by his nature.</summary>
+        public static bool IsOnFoot(Entity entity) =>
             entity.Kind?.Nature is Nature.Character or Nature.Member or Nature.Scavenger;
 
         private static bool IsTouched(Entity who, Vector3 lowest, Vector3 highest)

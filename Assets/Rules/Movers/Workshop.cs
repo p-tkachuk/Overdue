@@ -1,62 +1,101 @@
 using System;
 using System.Collections.Generic;
-using Overdue.Asking;
 using Overdue.Levels;
-using Overdue.Settings;
-using Overdue.Showing;
 
 namespace Overdue.Movers
 {
-    /// <summary>Makes what the class of each entity says, and puts doors together that move as one.</summary>
+    /// <summary>Makes what the class of each entity says, and puts those together that belong together.</summary>
     internal sealed class Workshop
     {
-        private const string CLASS = "classname";
+        /// <summary>The key of an entity's class.</summary>
+        public const string CLASS = "classname";
+
         private const string TEAM = "team";
 
-        private readonly List<Thing> things = new List<Thing>();
+        private readonly Surroundings around;
         private readonly Dictionary<string, Team> teams = new Dictionary<string, Team>(StringComparer.Ordinal);
-        private readonly Corners corners;
 
-        public Workshop(Level level, IRequests requests, IMachine machine, Choices choices)
+        // A lift comes just before its zone.
+        private Lift lift;
+
+        public Workshop(Surroundings around) => this.around = around;
+
+        /// <summary>Makes all that a level has, in the order of their numbers.</summary>
+        public IReadOnlyList<Thing> MakeAll()
         {
-            corners = new Corners(level);
-            Around = new Surroundings(level, requests, machine, choices);
-            foreach (Entity entity in level.Entities)
+            var things = new List<Thing>();
+            foreach (Entity entity in around.Level.Entities)
             {
                 string name = Wording.TextOf(entity, CLASS);
                 if (name == Corners.CLASS)
                 {
-                    corners.Add(entity);
+                    around.Corners.Add(entity);
                 }
-                else if (Make(name, entity) is Thing thing)
+                else if ((MakeBody(name, entity) ?? MakeOther(name, entity)) is Thing thing)
                 {
                     things.Add(thing);
-                    Around.Names.Add(thing);
+                    around.Roster.Add(thing);
+                    around.Names.Add(thing);
                 }
             }
+
+            return things;
         }
 
-        public Surroundings Around { get; }
-
-        /// <summary>In the order of their numbers.</summary>
-        public IReadOnlyList<Thing> Things => things;
-
-        private Thing Make(string name, Entity entity)
+        private Thing MakeBody(string name, Entity entity)
         {
             switch (name)
             {
                 case "func_door":
-                    return JoinTeam(new Door(entity, new SlidingWay(entity, Around.Choices), Around));
+                    return JoinTeam(new Door(entity, new SlidingWay(entity, around.Choices), around));
                 case "func_door_rotating":
-                    return JoinTeam(new Door(entity, new TurningWay(entity, Around.Level), Around));
+                    return JoinTeam(new Door(entity, new TurningWay(entity, around.Level), around));
                 case "func_train":
-                    return new Train(entity, Around, corners);
+                    return new Train(entity, around);
                 case "func_rotating":
-                    return new Wheel(entity, Around);
+                    return new Wheel(entity, around);
                 case "func_wall":
                     return new Wall(entity);
+                case "func_button":
+                    return new Button(entity, around);
+                case "func_plat":
+                    lift = new Lift(entity, around);
+                    return lift;
+                default:
+                    return null;
+            }
+        }
+
+        private Thing MakeOther(string name, Entity entity)
+        {
+            switch (name)
+            {
                 case "func_areaportal":
-                    return new Passage(entity, Around);
+                    return new Passage(entity, around);
+                case "trigger_multiple":
+                    return new RestingZone(entity, around);
+                case "trigger_once":
+                    return new SingleZone(entity, around);
+                case "trigger_console":
+                    return new LineZone(entity, around);
+                case "trigger_changelevel":
+                    return new Exit(entity, around);
+                case "trigger_push":
+                    return new Stream(entity, around);
+                case "trigger_relay":
+                    return new Relay(entity, around);
+                case "trigger_elevator":
+                    return new Call(entity, around);
+                case "lift_zone":
+                    return lift == null ? null : new LiftZone(entity, lift, around);
+                case "light":
+                    return SwitchedLamp.CanBeSwitched(entity) ? new SwitchedLamp(entity, around) : null;
+                case "target_speaker":
+                    return new Speaker(entity, around);
+                case "spew":
+                    return new Sparks(entity);
+                case WaitingUse.CLASS:
+                    return new WaitingUse(entity, around);
                 default:
                     return null;
             }
@@ -67,7 +106,7 @@ namespace Overdue.Movers
             string name = Wording.TextOf(door.Entity, TEAM);
             if (name.Length == 0 || !teams.TryGetValue(name, out Team team))
             {
-                team = new Team(Around);
+                team = new Team(around);
                 if (name.Length > 0)
                 {
                     teams.Add(name, team);

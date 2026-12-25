@@ -21,13 +21,13 @@ namespace Overdue.Movers
         public void Add(Entity corner) => corners.TryAdd(Wording.TextOf(corner, Names.NAME), corner);
 
         /// <summary>The corner that a train or another corner names; null when there is none.</summary>
-        public Entity After(Entity entity)
-        {
-            string name = entity == null ? string.Empty : Wording.TextOf(entity, NEXT);
-            return name.Length > 0 && corners.TryGetValue(name, out Entity corner)
+        public Entity After(Entity entity) => entity == null ? null : Find(Wording.TextOf(entity, NEXT));
+
+        /// <summary>The corner of a name; null when the level has none.</summary>
+        public Entity Find(string name) =>
+            !string.IsNullOrEmpty(name) && corners.TryGetValue(name, out Entity corner)
                 && level.Find(corner.Number) == corner
                 ? corner
                 : null;
-        }
     }
 }

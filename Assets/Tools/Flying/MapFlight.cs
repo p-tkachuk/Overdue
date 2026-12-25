@@ -83,6 +83,12 @@ namespace Overdue.Tools.Flying
                 return;
             }
 
+            // On the way to a map that the leader has walked to.
+            if (program.Game.IsLoading)
+            {
+                watchedUntil = Time.realtimeSinceStartup + WATCHED_SECONDS;
+            }
+
             if (Time.realtimeSinceStartup < watchedUntil)
             {
                 focus.Hold();

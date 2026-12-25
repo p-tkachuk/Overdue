@@ -53,7 +53,7 @@ namespace Overdue.Movers
             carriage.Move(new Step(Entity, new Pose(Entity.Place, angles + turn)));
         }
 
-        public override void Use() => Entity.Mover.IsOn = !Entity.Mover.IsOn;
+        public override void Use(Entity user) => Entity.Mover.IsOn = !Entity.Mover.IsOn;
 
         private static Vector3 LessRounds(Vector3 angles) =>
             new Vector3(angles.X % ROUND, angles.Y % ROUND, angles.Z % ROUND);

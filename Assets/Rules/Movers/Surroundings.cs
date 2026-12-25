@@ -14,10 +14,13 @@ namespace Overdue.Movers
             Requests = requests;
             Machine = machine;
             Choices = choices;
-            var people = new People(level);
-            Carriage = new Carriage(level, people);
-            Lookout = new Lookout(level, people);
+            People = new People(level);
+            Carriage = new Carriage(level, People);
+            Lookout = new Lookout(level, People);
+            Corners = new Corners(level);
             Names = new Names(level);
+            Roster = new Roster();
+            Later = new Later(this);
         }
 
         public Level Level { get; }
@@ -28,15 +31,27 @@ namespace Overdue.Movers
 
         public Choices Choices { get; }
 
+        public People People { get; }
+
         public Carriage Carriage { get; }
 
         public Lookout Lookout { get; }
 
+        public Corners Corners { get; }
+
         public Names Names { get; }
+
+        public Roster Roster { get; }
+
+        public Later Later { get; }
 
         public long Now => Level.Ticks;
 
         /// <summary>Whether nobody has taken it out of the level.</summary>
         public bool IsThere(Entity entity) => Level.Find(entity.Number) == entity;
+
+        /// <summary>Whether it is the leader of the party.</summary>
+        /// <param name="who">Null for nobody.</param>
+        public bool IsLeader(Entity who) => who != null && who == Level.Leader;
     }
 }

@@ -37,6 +37,12 @@ namespace Overdue.Play
         // Which frame everybody shows; null while there is no level.
         private IAnimationsRun animating;
 
+        // Where somebody in the level has asked to go in this frame, and to which start there; null for nowhere.
+        private string nextMap, nextStart;
+
+        // The class of the one who leads the party, in this level and in those that he walks to from it.
+        private string leaderClass;
+
         // The level on its way; null when none is.
         private Task<Level> loading;
 
@@ -48,7 +54,7 @@ namespace Overdue.Play
             this.view = view;
             keys = new KeyDesk(parts.Keys);
             choices ??= new Choices();
-            var requests = new Requests(parts.Console, parts.Log);
+            var requests = new Requests(parts.Console, parts.Log, Go, speed => leader.Throw(speed));
             movers = new MoverSystem(requests, new QuietMachine(), choices);
             leader = new LeaderTurn(
                 new LeaderWalk(Clock, Holds, parts.Keys, parts.Settings, parts.ConsoleCommands, () => Level),
@@ -98,9 +104,11 @@ namespace Overdue.Play
         /// It is there some frames later.
         /// </summary>
         /// <param name="leader">The class of the one who leads the party; null for a map without anybody.</param>
-        public void EnterMap(string mapName, string leader = null)
+        /// <param name="start">The name of the start where he comes in; null for the map's usual one.</param>
+        public void EnterMap(string mapName, string leader = null, string start = null)
         {
-            var arrival = new Arrival { Gone = Story?.Gone, Leader = leader };
+            leaderClass = leader;
+            var arrival = new Arrival { Gone = Story?.Gone, Leader = leader, Entrance = start };
             Enter(() => Entering.Make(parts, mapName, arrival));
         }
 
@@ -124,6 +132,7 @@ namespace Overdue.Play
 
             Level = null;
             loading = null;
+            nextMap = null;
             leader.Leave();
             moving = null;
             animating = null;
@@ -169,6 +178,21 @@ namespace Overdue.Play
 
             Shown.Gamma = Brightness();
             view?.Show(Shown, Clock.Share);
+            if (nextMap != null)
+            {
+                EnterMap(nextMap, leaderClass, string.IsNullOrEmpty(nextStart) ? null : nextStart);
+            }
+        }
+
+        // Whoever asks is in the middle of his work in the level, so it is left at the end of the frame. The first of a
+        // frame counts.
+        private void Go(string mapName, string start)
+        {
+            if (nextMap == null)
+            {
+                nextMap = mapName;
+                nextStart = start;
+            }
         }
 
         // Who fills the picture or is not in it goes only for the leader's own view.

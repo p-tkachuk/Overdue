@@ -8,7 +8,6 @@ namespace Overdue.Movers
     {
         private const string SPEED = "speed";
         private const string WAIT = "wait";
-        private const string TARGET = "target";
         private const double USUAL_WAIT = 3;
         private const int STAYS_UNTIL_USED = 32;
 
@@ -27,7 +26,7 @@ namespace Overdue.Movers
             this.around = around;
             this.way = way;
             noise = new Noise(entity, around.Machine);
-            target = Wording.TextOf(entity, TARGET);
+            target = Wording.TextOf(entity, Effect.TARGET);
             wait = Wording.NumberOf(entity, WAIT, USUAL_WAIT);
             StaysUntilUsed = Wording.HasFlag(entity, STAYS_UNTIL_USED);
             Speed = Pace.InATick(Wording.NumberOf(entity, SPEED, Pace.USUAL_SPEED));
@@ -83,7 +82,7 @@ namespace Overdue.Movers
 
         public override void Tick() => Team.Tick(this);
 
-        public override void Use() => Team.Use();
+        public override void Use(Entity user) => Team.Use();
 
         /// <summary>
         /// Sets out for the other end if it is at home or on its way back. If it is there, its waiting begins anew.
@@ -113,8 +112,8 @@ namespace Overdue.Movers
             return true;
         }
 
-        /// <summary>Uses what it names, as it does whenever it opens.</summary>
-        public void UseTarget() => around.Names.UseByDoor(target, Team);
+        /// <summary>Uses what it names, as it does whenever it opens. It shows no message.</summary>
+        public void UseTarget() => around.Names.UseByDoor(target, this);
 
         /// <summary>
         /// Sets out for its home if nobody is in its space. If somebody is, it goes on with what it does, and looks

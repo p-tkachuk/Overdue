@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using Overdue.Asking;
 using Overdue.Levels;
 using Overdue.Movers;
@@ -157,5 +158,9 @@ namespace Overdue.Tests
         public void Talk(Entity with, string entry) => Said.Add($"talk {entry} with {with.Number}");
 
         public void PickUp(Entity thing) => Said.Add($"pick up {thing.Number}");
+
+        public void Say(string message) => throw new NotSupportedException();
+
+        public void Throw(Vector3 speed) => throw new NotSupportedException();
     }
 }

@@ -185,7 +185,7 @@ namespace Overdue.Movers
 
         private void Open()
         {
-            if (isOpening || !around.Names.BeginOpening())
+            if (isOpening)
             {
                 return;
             }
@@ -199,7 +199,6 @@ namespace Overdue.Movers
             }
 
             isOpening = false;
-            around.Names.EndUse();
         }
     }
 }

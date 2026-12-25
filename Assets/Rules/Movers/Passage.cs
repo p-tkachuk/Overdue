@@ -30,10 +30,10 @@ namespace Overdue.Movers
             }
         }
 
-        public override void Use() => Set(!open.Contains(number));
+        public override void Use(Entity user) => Set(!open.Contains(number));
 
         /// <summary>Its doors open and shut it as they go.</summary>
-        public override void UseByDoor()
+        public override void UseByDoor(Entity door)
         {
         }
     }

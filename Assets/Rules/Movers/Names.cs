@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Overdue.Levels;
 
@@ -9,100 +10,123 @@ namespace Overdue.Movers
         /// <summary>The key of a thing's name.</summary>
         public const string NAME = "targetname";
 
-        // Doors can name each other so that they would set each other off for ever. No level comes near so many.
-        private const int MOST_OPENINGS = 1000;
+        // Things can name each other so that they would set each other off for ever. No level comes near so many uses.
+        private const int MOST_USES = 1000;
 
         private readonly Level level;
-        private readonly List<(string Name, Thing Thing)> named = new List<(string, Thing)>();
+        private readonly Dictionary<string, List<Thing>> named =
+            new Dictionary<string, List<Thing>>(StringComparer.OrdinalIgnoreCase);
 
-        // How often a team has opened by a single use from outside, and how many of the uses that came of it still run.
-        private int openings;
+        // How many names were used by a single use from outside, and how many of these uses still run.
+        private int uses;
         private int depth;
 
+        // How many were used in a tick.
+        private int usesInTick;
+        private long tick;
+
         public Names(Level level) => this.level = level;
+
+        /// <summary>
+        /// Whether so much was set off in this tick already that what can wait has to. Only a level whose things name
+        /// each other in circles comes to that.
+        /// </summary>
+        public bool AreBusy => tick == level.Ticks && usesInTick >= MOST_USES;
 
         /// <summary>Takes in a thing. They come in the order of their numbers.</summary>
         public void Add(Thing thing)
         {
             string name = Wording.TextOf(thing.Entity, NAME);
-            if (name.Length > 0)
+            if (name.Length == 0)
             {
-                named.Add((name, thing));
+                return;
             }
+
+            if (!named.TryGetValue(name, out List<Thing> things))
+            {
+                things = new List<Thing>(1);
+                named.Add(name, things);
+            }
+
+            things.Add(thing);
         }
+
+        /// <summary>All that have a name, by their numbers, also those that are gone from the level.</summary>
+        public IReadOnlyList<Thing> Find(string name) =>
+            !string.IsNullOrEmpty(name) && named.TryGetValue(name, out List<Thing> things)
+                ? things
+                : (IReadOnlyList<Thing>)Array.Empty<Thing>();
 
         /// <summary>Uses all that have a name, each thing or team once.</summary>
-        public void Use(string name)
-        {
-            depth++;
-            foreach (Thing thing in Find(name, null))
-            {
-                thing.Use();
-            }
-
-            EndUse();
-        }
-
-        /// <summary>A team is to open, and what its doors name is used by that.</summary>
-        /// <returns>Whether it may. Then <see cref="EndUse"/> has to follow.</returns>
-        public bool BeginOpening()
-        {
-            if (openings == MOST_OPENINGS)
-            {
-                return false;
-            }
-
-            openings++;
-            depth++;
-            return true;
-        }
+        /// <param name="user">What names them; null for nobody.</param>
+        public void Use(string name, Entity user) => UseAll(name, user, null);
 
         /// <summary>A door that opens uses what it names, but not its own team.</summary>
-        public void UseByDoor(string name, Team own)
-        {
-            foreach (Thing thing in Find(name, own))
-            {
-                thing.UseByDoor();
-            }
-        }
+        public void UseByDoor(string name, Door door) => UseAll(name, door.Entity, door.Team);
 
         /// <summary>Opens or shuts the passages of a name.</summary>
         public void SetPassages(string name, bool isOpen)
         {
-            foreach ((string other, Thing thing) in named)
+            foreach (Thing thing in Find(name))
             {
-                if (thing is Passage passage && Wording.IsSameName(name, other) && IsThere(thing))
+                if (thing is Passage passage && IsThere(thing))
                 {
                     passage.Set(isOpen);
                 }
             }
         }
 
-        /// <summary>What came of a use is done.</summary>
-        public void EndUse()
+        // What one of them does can lead back here, and can take others out of the level.
+        private void UseAll(string name, Entity user, Team opening)
         {
-            depth--;
-            if (depth == 0)
+            IReadOnlyList<Thing> things = Find(name);
+            if (things.Count == 0 || uses == MOST_USES)
             {
-                openings = 0;
+                return;
+            }
+
+            Count();
+            depth++;
+            try
+            {
+                var used = new HashSet<object>();
+                foreach (Thing thing in things)
+                {
+                    if (thing.Together == opening || !IsThere(thing) || !used.Add(thing.Together))
+                    {
+                        continue;
+                    }
+
+                    if (opening == null)
+                    {
+                        thing.Use(user);
+                    }
+                    else
+                    {
+                        thing.UseByDoor(user);
+                    }
+                }
+            }
+            finally
+            {
+                depth--;
+                if (depth == 0)
+                {
+                    uses = 0;
+                }
             }
         }
 
-        // They are gathered first, as what one of them does can change the others.
-        private List<Thing> Find(string name, Team except)
+        private void Count()
         {
-            var found = new List<Thing>();
-            var together = new HashSet<object>();
-            foreach ((string other, Thing thing) in named)
+            uses++;
+            if (tick != level.Ticks)
             {
-                if (Wording.IsSameName(name, other) && thing.Together != except && IsThere(thing)
-                    && together.Add(thing.Together))
-                {
-                    found.Add(thing);
-                }
+                tick = level.Ticks;
+                usesInTick = 0;
             }
 
-            return found;
+            usesInTick++;
         }
 
         private bool IsThere(Thing thing) => level.Find(thing.Entity.Number) == thing.Entity;

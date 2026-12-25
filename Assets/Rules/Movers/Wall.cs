@@ -13,7 +13,7 @@ namespace Overdue.Movers
         public Wall(Entity entity)
             : base(entity) => comesBack = Wording.HasFlag(entity, COMES_BACK);
 
-        public override void Use()
+        public override void Use(Entity user)
         {
             bool isStopping = Entity.Stops == Stops.Body;
             if (isStopping || comesBack)

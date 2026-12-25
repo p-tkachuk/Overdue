@@ -12,14 +12,14 @@ namespace Overdue.Levels
         public Stage Stage { get; set; }
 
         /// <summary>
-        /// For what is on or off: whether a turning body turns, and whether a train is on its way or waits at a corner
-        /// to go on by itself.
+        /// For what is on or off: whether a turning body turns, whether a train is on its way or waits at a corner to
+        /// go on by itself, whether a lamp is lit, and whether a sound that goes on and on is heard.
         /// </summary>
         public bool IsOn { get; set; }
 
         /// <summary>
         /// The tick of the level (<see cref="Level.Ticks"/>) in which it does by itself what comes next: an open door
-        /// shuts, a waiting train goes on. 0 while it waits for no tick.
+        /// shuts, a waiting train goes on, a zone can go off again. 0 while it waits for no tick.
         /// </summary>
         public long Due { get; set; }
 
@@ -34,8 +34,15 @@ namespace Overdue.Levels
         /// </summary>
         public Entity Corner { get; set; }
 
-        /// <summary>For a train: whether it has already set off what <see cref="Corner"/> has for it.</summary>
+        /// <summary>
+        /// For a train: whether it has already set off what <see cref="Corner"/> has for it. For a zone that goes off
+        /// as the leader comes in, such as an exit: whether it has, or he was in it from the beginning, and he has not
+        /// been out of it since.
+        /// </summary>
         public bool HasFired { get; set; }
+
+        /// <summary>For a lift, which sets out and arrives softly: how many units it went in the last tick.</summary>
+        public float Step { get; set; }
     }
 
     /// <summary>

@@ -54,6 +54,12 @@ namespace Overdue.Levels
         /// <summary>What there is to bump into in it; null until the level is entered.</summary>
         public ISpace Space { get; set; }
 
+        /// <summary>
+        /// The name of the corner to which the next call sends a train, when the call names none itself. Written by the
+        /// console's line for it; null at first.
+        /// </summary>
+        public string CalledCorner { get; set; }
+
         /// <summary>The one the player walks; null while there is none.</summary>
         /// <exception cref="ArgumentException">It is not in this level.</exception>
         public Entity Leader

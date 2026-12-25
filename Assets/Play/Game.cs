@@ -51,14 +51,16 @@ namespace Overdue.Play
         /// <param name="view">Null as long as nothing draws a level.</param>
         /// <param name="choices">The player's; null for those at the start.</param>
         /// <param name="over">Null as long as nothing draws what lies over the level.</param>
-        public Game(Parts parts, ILevelView view, Choices choices = null, IInterfaceView over = null)
+        /// <param name="output">Null as long as nobody listens.</param>
+        public Game(
+            Parts parts, ILevelView view, Choices choices = null, IInterfaceView over = null, ISoundOutput output = null)
         {
             this.parts = parts;
             picture = new PictureTurn(Shown, parts.Settings, view, over);
             keys = new KeyDesk(parts.Keys);
             choices ??= new Choices();
             var requests = new Requests(parts.Console, parts.Log, Go, speed => leader.Throw(speed));
-            sounds = new SoundTurn(parts, Clock, Heard, () => Level);
+            sounds = new SoundTurn(parts, Clock, Heard, () => Level, output);
             movers = new MoverSystem(requests, new Machine(sounds.Sounds), choices);
             walks = new Walkers(parts.Dice, requests, Holds);
             leader = new LeaderTurn(

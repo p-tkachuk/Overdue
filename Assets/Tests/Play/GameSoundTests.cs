@@ -27,6 +27,7 @@ namespace Overdue.Tests
 
         private Parts parts;
         private Game game;
+        private CountingOutput output;
 
         [SetUp]
         public void MakeGame()
@@ -36,7 +37,8 @@ namespace Overdue.Tests
             files.All[SONG] = Wave(1000, 60000);
             logged.Clear();
             parts = MadeUpParts.Of(files, logged.Add);
-            game = new Game(parts, null);
+            output = new CountingOutput();
+            game = new Game(parts, null, output: output);
         }
 
         [TearDown]
@@ -57,6 +59,23 @@ namespace Overdue.Tests
             game.Leave();
             game.Frame(new FrameInput(FRAME));
             Assert.That(game.Heard.Sounds, Is.Empty);
+        }
+
+        [Test]
+        public void WhatIsHeardIsPlayedInEveryFrame()
+        {
+            game.Frame(new FrameInput(FRAME));
+            Assert.That(output.Played, Is.EqualTo(new[] { 0 }), "also without a level");
+
+            Enter();
+            Run(0.5f);
+            Assert.That(output.Played.Last(), Is.EqualTo(1));
+            Assert.That(output.Heard, Is.SameAs(game.Heard));
+            int before = output.Drops;
+            game.Leave();
+            Assert.That(output.Drops, Is.EqualTo(before + 1));
+            game.Frame(new FrameInput(FRAME));
+            Assert.That(output.Played.Last(), Is.Zero);
         }
 
         [Test]
@@ -123,6 +142,24 @@ namespace Overdue.Tests
             {
                 game.Frame(new FrameInput(FRAME));
             }
+        }
+
+        private sealed class CountingOutput : ISoundOutput
+        {
+            /// <summary>How many sounds there were in each frame.</summary>
+            public List<int> Played { get; } = new List<int>();
+
+            public Heard Heard { get; private set; }
+
+            public int Drops { get; private set; }
+
+            public void Play(Heard heard)
+            {
+                Heard = heard;
+                Played.Add(heard.Sounds.Count);
+            }
+
+            public void Drop() => Drops++;
         }
 
         private sealed class Words : ICall

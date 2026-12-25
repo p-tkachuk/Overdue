@@ -7,6 +7,7 @@ using Overdue.Play;
 using Overdue.Settings;
 using Overdue.Unity.Interface;
 using Overdue.Unity.Levels;
+using Overdue.Unity.Sounds;
 using UnityEngine;
 
 namespace Overdue.App
@@ -19,6 +20,9 @@ namespace Overdue.App
     {
         private const string CHOICES_FILE = "choices.txt";
         private const string FOLDER_FILE = "game-folder.txt";
+
+        // For packed sounds, which Unity reads from the disk only. It is in the folder for what may be deleted.
+        private const string SOUNDS_FOLDER = "sounds";
 
         // The model that the game's data has for the pointer that floats in the level.
         private const string POINTER = "models/cursor/cursor.md2";
@@ -35,6 +39,8 @@ namespace Overdue.App
         private PictureQuality quality;
         private LevelView levelView;
         private InterfaceView interfaceView;
+        private SoundOutput soundOutput;
+        private TemporaryFolder unpackedSounds;
         private Controls controls;
 
         /// <summary>The game; null before <see cref="Open"/>.</summary>
@@ -69,8 +75,9 @@ namespace Overdue.App
             levelView = new LevelView(
                 levelCamera, Parts.Pictures, Parts.PictureFiles.Missing, levelShaders, Parts.Dice, models);
             interfaceView = new InterfaceView(levelCamera, interfaceShaders);
+            soundOutput = new SoundOutput(unpackedSounds.Place, Debug.LogWarning);
             CarryOutChoices();
-            Game = new Game(Parts, levelView, Choices, interfaceView);
+            Game = new Game(Parts, levelView, Choices, interfaceView, soundOutput);
             controls = new Controls();
 
             // Only now every part has added its commands, which the game's own lines call.
@@ -84,6 +91,8 @@ namespace Overdue.App
                 Path.Combine(ours, FOLDER_FILE), textPlaces.text, Environment.GetCommandLineArgs());
             choicesFile = new ChoicesFile(Path.Combine(ours, CHOICES_FILE));
             Choices = choicesFile.Read();
+            unpackedSounds = new TemporaryFolder(Path.Combine(Application.temporaryCachePath, SOUNDS_FOLDER));
+            unpackedSounds.Empty();
             quality = new PictureQuality();
             CarryOutChoices();
         }
@@ -126,6 +135,8 @@ namespace Overdue.App
         {
             Game?.Leave();
             Game = null;
+            soundOutput?.Dispose();
+            soundOutput = null;
             interfaceView?.Dispose();
             interfaceView = null;
             levelView?.Dispose();

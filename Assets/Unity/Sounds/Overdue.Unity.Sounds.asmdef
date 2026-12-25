@@ -1,0 +1,11 @@
+{
+    "name": "Overdue.Unity.Sounds",
+    "rootNamespace": "Overdue.Unity.Sounds",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts",
+        "Overdue.Unity.Space"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": false
+}

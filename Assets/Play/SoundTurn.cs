@@ -19,10 +19,15 @@ namespace Overdue.Play
         private readonly IVoices voices;
         private readonly IFaces faces;
         private readonly SoundCommands commands;
+        private readonly Heard heard;
+        private readonly ISoundOutput output;
 
         /// <param name="level">Gives the one being played; null for none.</param>
-        public SoundTurn(Parts parts, Clock clock, Heard heard, Func<Level> level)
+        /// <param name="output">Null as long as nobody listens.</param>
+        public SoundTurn(Parts parts, Clock clock, Heard heard, Func<Level> level, ISoundOutput output)
         {
+            this.heard = heard;
+            this.output = output;
             Sounds = new SoundSystem(parts.Sounds, parts.Files, parts.Settings, clock, parts.Dice, heard);
             music = new MusicPlace(Sounds, clock);
             battleMusic = new MusicPlace(Sounds, clock);
@@ -46,6 +51,7 @@ namespace Overdue.Play
             faces.Leave();
             music.Leave();
             Sounds.Leave();
+            output?.Drop();
         }
 
         /// <summary>What is seen of it. To be asked before the level is drawn.</summary>
@@ -62,6 +68,7 @@ namespace Overdue.Play
             battleMusic.Frame(halt);
             commands.Frame();
             Sounds.Frame(ear, halt);
+            output?.Play(heard);
         }
     }
 }

@@ -15,6 +15,13 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void ThereAreVoicesForAFullLevel()
+        {
+            // Up to 120 sounds are heard at once.
+            Assert.That(AudioSettings.GetConfiguration().numRealVoices, Is.EqualTo(128));
+        }
+
+        [Test]
         public void TheProgramBeginsWithTheSceneMain()
         {
             Assert.That(EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path),

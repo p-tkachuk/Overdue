@@ -8,6 +8,7 @@
         "Overdue.Play",
         "Overdue.Unity.Interface",
         "Overdue.Unity.Levels",
+        "Overdue.Unity.Sounds",
         "Unity.InputSystem",
         "Unity.RenderPipelines.Core.Runtime",
         "Unity.RenderPipelines.Universal.Runtime"

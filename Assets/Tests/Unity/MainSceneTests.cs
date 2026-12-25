@@ -35,6 +35,22 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void NobodyListensInItAsThePartThatPlaysMakesItsOwnEar()
+        {
+            Scene main = EditorSceneManager.OpenScene(MAIN, OpenSceneMode.Additive);
+            try
+            {
+                Assert.That(
+                    main.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<AudioListener>(true)),
+                    Is.Empty);
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(main, true);
+            }
+        }
+
+        [Test]
         public void TheListOfTextsHasNoMistake()
         {
             string list = AssetDatabase.LoadAssetAtPath<TextAsset>(TEXT_PLACES).text;

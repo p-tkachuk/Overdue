@@ -46,51 +46,6 @@ namespace Overdue.Tests
         public void Choose(string line, IReadOnlyList<string> keys) => throw new NotSupportedException();
     }
 
-    /// <summary>The variables of the console, and nothing more.</summary>
-    internal sealed class MadeUpSettings : ISettings
-    {
-        private readonly Dictionary<string, string> values =
-            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-        public int Changes { get; private set; }
-
-        public string User => null;
-
-        public void Add(string name, string start) => values.TryAdd(name, start);
-
-        public string Text(string name) => values.TryGetValue(name, out string value) ? value : string.Empty;
-
-        public float Number(string name) => float.TryParse(Text(name), out float number) ? number : 0f;
-
-        public void Set(string name, string value)
-        {
-            values[name] = value;
-            Changes++;
-        }
-
-        public void Set(string name, float value) => Set(name, value.ToString());
-
-        public float Start(string setting) => 0f;
-
-        public bool TryRange(string setting, out float lowest, out float highest)
-        {
-            lowest = highest = 0f;
-            return false;
-        }
-
-        public void Apply(SettingsFor use)
-        {
-        }
-
-        public IReadOnlyList<string> Users() => throw new NotSupportedException();
-
-        public bool IsUserName(string name) => throw new NotSupportedException();
-
-        public void Load(string user) => throw new NotSupportedException();
-
-        public void Save() => throw new NotSupportedException();
-    }
-
     /// <summary>The console's commands, called with numbers.</summary>
     internal sealed class NumberCommands : ICommands
     {

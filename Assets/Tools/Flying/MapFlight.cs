@@ -1,21 +1,30 @@
 using Overdue.App;
 using Overdue.Holding;
+using Overdue.Levels;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Overdue.Tools.Flying
 {
     /// <summary>
-    /// Lets the player choose any map from a list and fly through it. The mouse turns the view, W, A, S and D move, E and
-    /// Q go up and down, Shift goes faster, the wheel changes the speed, and Escape shows the list again. It is in the
-    /// scene Main, and runs before the program, which shows in the same frame what this has chosen.
+    /// Lets the player choose any map from a list, and walk there with the game's own keys or fly through it. In flight
+    /// the mouse turns the view, W, A, S and D move, E and Q go up and down, Shift goes faster, and the wheel changes the
+    /// speed. F10 changes between both, and Escape shows the list again. It is in the scene Main, and runs before the
+    /// program, which shows in the same frame what this has chosen.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class MapFlight : MonoBehaviour
     {
         private const string HINT =
-            "Choose a map. The mouse turns the view; W A S D move, E and Q go up and down, Shift goes faster, " +
-            "the wheel changes the speed; Escape comes back to this list.";
+            "Choose a map. You walk with the game's own keys. F10 flies instead, and walks again from where you are: " +
+            "then W A S D move, E and Q go up and down, Shift goes faster, the wheel changes the speed. " +
+            "Escape comes back to this list.";
+
+        // Who leads through a map that is entered from the list.
+        private const string LEADER = "character_boots";
+
+        private const Things WHILE_THE_LIST_IS_OPEN = Things.Keys | Things.Pointer | Things.Leader;
+        private const Things IN_FLIGHT = WHILE_THE_LIST_IS_OPEN | Things.View;
 
         private const float FIELD_OF_VIEW = 90f;
         private const float DEGREES_PER_PIXEL = 0.1f;
@@ -34,6 +43,8 @@ namespace Overdue.Tools.Flying
 
         private MapMenuView list;
         private string chosen;
+
+        // Null while the player walks, and before a map is there.
         private Flight flight;
         private float speed = FIRST_SPEED;
         private GameViewFocus focus;
@@ -55,7 +66,7 @@ namespace Overdue.Tools.Flying
             flight = null;
             focus = new GameViewFocus();
             list.SetStatus($"{mapName} is being read...");
-            program.Game.EnterMap(mapName);
+            program.Game.EnterMap(mapName, LEADER);
         }
 
         private void Update()
@@ -78,24 +89,50 @@ namespace Overdue.Tools.Flying
             }
 
             Keyboard keyboard = Keyboard.current;
-            if (flight == null || keyboard == null)
+            if (program.Game.Level == null || keyboard == null)
             {
                 return;
             }
 
+            // What this has is let go of a frame after it ends, so that the game is not told of the key that ended it,
+            // and its view begins where the leader has been put.
+            Things kept = Needed();
+            Switch(keyboard);
+            Hold(kept | Needed());
+            if (flight != null)
+            {
+                Fly(keyboard, Mouse.current);
+                program.Game.Views[Holder.Tool] = flight.ToEye(FIELD_OF_VIEW);
+            }
+        }
+
+        private void Switch(Keyboard keyboard)
+        {
             if (keyboard.escapeKey.wasPressedThisFrame)
             {
                 ShowList(!list.IsOpen);
             }
-
-            if (!list.IsOpen)
+            else if (keyboard.f10Key.wasPressedThisFrame && !list.IsOpen)
             {
-                // Without the focus nothing answers the keys and the mouse. A pointer shows that, and a click ends it.
-                ShowPointer(!Application.isFocused);
-                Fly(keyboard, Mouse.current);
+                Level level = program.Game.Level;
+                if (flight == null)
+                {
+                    flight = new Flight(program.Game.Shown.Eye);
+                }
+                else if (Landing.Land(level, flight))
+                {
+                    flight = null;
+                }
             }
+        }
 
-            program.Game.Shown.Eye = flight.ToEye(FIELD_OF_VIEW);
+        private Things Needed() =>
+            flight != null ? IN_FLIGHT : list.IsOpen ? WHILE_THE_LIST_IS_OPEN : Things.None;
+
+        private void Hold(Things things)
+        {
+            program.Game.Holds.LetGo(Holder.Tool, IN_FLIGHT);
+            program.Game.Holds.Take(Holder.Tool, things);
         }
 
         private void Arrive()
@@ -114,15 +151,29 @@ namespace Overdue.Tools.Flying
 
             chosen = null;
             watchedUntil = Time.realtimeSinceStartup + WATCHED_SECONDS;
-            flight = FlightStart.Of(program.Game.Level.Map);
-            program.Game.Shown.Eye = flight.ToEye(FIELD_OF_VIEW);
-            program.Game.Holds.Take(Holder.Tool, Things.Keys | Things.Pointer | Things.Leader | Things.View);
+            Level level = program.Game.Level;
+
+            // Some maps are only for scenes, and nobody can stand where one would begin.
+            if (!Landing.HasRoom(level, level.Leader?.Place ?? default))
+            {
+                flight = FlightStart.Of(level.Map);
+                program.Game.Views[Holder.Tool] = flight.ToEye(FIELD_OF_VIEW);
+            }
+
             list.SetStatus(HINT);
             ShowList(false);
+            Hold(Needed());
         }
 
         private void Fly(Keyboard keyboard, Mouse mouse)
         {
+            if (list.IsOpen)
+            {
+                return;
+            }
+
+            // Without the focus nothing answers the keys and the mouse. A pointer shows that, and a click ends it.
+            ShowPointer(!Application.isFocused);
             if (mouse != null)
             {
                 Vector2 moved = mouse.delta.ReadValue() * DEGREES_PER_PIXEL;
@@ -145,7 +196,7 @@ namespace Overdue.Tools.Flying
         private void ShowList(bool isShown)
         {
             list.IsOpen = isShown;
-            ShowPointer(isShown);
+            ShowPointer(isShown || flight == null);
         }
 
         private static void ShowPointer(bool isShown)

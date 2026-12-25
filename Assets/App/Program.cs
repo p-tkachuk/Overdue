@@ -1,6 +1,8 @@
 using System;
 using System.IO;
+using System.Linq;
 using Overdue.Files;
+using Overdue.Holding;
 using Overdue.Play;
 using Overdue.Settings;
 using Overdue.Unity.Levels;
@@ -17,6 +19,9 @@ namespace Overdue.App
         private const string CHOICES_FILE = "choices.txt";
         private const string FOLDER_FILE = "game-folder.txt";
 
+        // Whose settings are taken when nobody has any in the copy.
+        private const string FIRST_USER = "Player";
+
         [SerializeField] private TextAsset textPlaces;
         [SerializeField] private Camera levelCamera;
         [SerializeField] private LevelShaders levelShaders;
@@ -24,6 +29,7 @@ namespace Overdue.App
         private ChoicesFile choicesFile;
         private PictureQuality quality;
         private LevelView levelView;
+        private Controls controls;
 
         /// <summary>The game; null before <see cref="Open"/>.</summary>
         public Game Game { get; private set; }
@@ -53,6 +59,10 @@ namespace Overdue.App
             levelView = new LevelView(
                 levelCamera, Parts.Pictures, Parts.PictureFiles.Missing, levelShaders, Parts.Dice);
             Game = new Game(Parts, levelView);
+            controls = new Controls();
+
+            // Only now every part has added its commands, which the game's own lines call.
+            Parts.Settings.Load(Parts.Settings.Users().FirstOrDefault() ?? FIRST_USER);
         }
 
         private void Awake()
@@ -66,7 +76,24 @@ namespace Overdue.App
             quality.Apply(Choices);
         }
 
-        private void Update() => Game?.Frame(new FrameInput(Time.unscaledDeltaTime));
+        private void Update()
+        {
+            if (Game == null)
+            {
+                return;
+            }
+
+            Game.Frame(controls.Read(Time.unscaledDeltaTime));
+            if (Game.Holds.Of(Things.Pointer) == Holder.Tool)
+            {
+                controls.LeavePointer();
+            }
+            else
+            {
+                // Without the focus nothing answers the mouse. A pointer shows that, and a click ends it.
+                controls.PutPointerAway(Game.IsPointerAway && Application.isFocused);
+            }
+        }
 
         private void OnDestroy()
         {

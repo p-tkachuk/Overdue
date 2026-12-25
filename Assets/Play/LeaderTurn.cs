@@ -1,0 +1,52 @@
+using System;
+using System.Collections.Generic;
+using Overdue.Leading;
+using Overdue.Levels;
+using Overdue.Movers;
+
+namespace Overdue.Play
+{
+    /// <summary>The leader's share of a frame: he walks by the keys, and then the view goes after him.</summary>
+    internal sealed class LeaderTurn
+    {
+        private readonly ILeaderWalk walk;
+        private readonly ILeaderView view;
+
+        // Both null while there is no level.
+        private ILeaderWalkRun walking;
+        private ILeaderViewRun seeing;
+
+        public LeaderTurn(ILeaderWalk walk, ILeaderView view)
+        {
+            this.walk = walk;
+            this.view = view;
+        }
+
+        /// <summary>Whether the mouse only turns the view: while the player moves him, or looks out of his eyes.</summary>
+        public bool TurnsWithTheMouse => walking != null && (walking.IsLed || seeing.IsFromHisEyes);
+
+        /// <summary>Who is too near to the view of him.</summary>
+        public IReadOnlyList<Entity> Near => seeing?.Near ?? Array.Empty<Entity>();
+
+        /// <summary>Whom the view of him does not show; null for nobody.</summary>
+        public Entity Unseen => seeing?.Unseen;
+
+        public void Enter(Level level, IMoversRun movers)
+        {
+            walking = walk.Enter(level, movers);
+            seeing = view.Enter(level);
+        }
+
+        public void Leave()
+        {
+            walking = null;
+            seeing = null;
+        }
+
+        public void Frame()
+        {
+            walking.Frame(seeing.Yaw);
+            seeing.Frame(walking.IsLed);
+        }
+    }
+}

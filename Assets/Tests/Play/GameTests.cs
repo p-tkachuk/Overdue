@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using NUnit.Framework;
+using Overdue.Collision;
 using Overdue.Holding;
 using Overdue.Levels;
 using Overdue.Play;
@@ -156,6 +157,7 @@ namespace Overdue.Tests
             {
                 var level = new Level(new EmptyMap(mapName));
                 level.Leader = level.Add(NO_WORDS);
+                level.Space = new Spaces().Enter(level);
                 return level;
             });
             FinishLoading();

@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using System.Numerics;
+using Overdue.Levels;
 
 namespace Overdue.Showing
 {
@@ -27,6 +30,19 @@ namespace Overdue.Showing
         /// brighter. The player sets it.
         /// </summary>
         public float Gamma { get; set; } = 1f;
+
+        /// <summary>
+        /// Who is not drawn in this picture, such as the one out of whose eyes it is seen; null for nobody. For all
+        /// others there is <see cref="Look.IsHidden"/>, which hides from every picture.
+        /// </summary>
+        public Entity Unseen { get; set; }
+
+        /// <summary>
+        /// Who stands so near to the eye that they would fill this picture: each is seen through as if their
+        /// <see cref="Look.Blend"/> was <see cref="Models.Blend.Mixes"/> and their <see cref="Look.Alpha"/> 0.1. Empty
+        /// for nobody, and never null.
+        /// </summary>
+        public IReadOnlyList<Entity> Near { get; set; } = Array.Empty<Entity>();
     }
 
     /// <summary>A place to look from, in map space.</summary>

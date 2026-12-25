@@ -2,7 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
+using Overdue.Collision;
+using Overdue.Levels;
 using Overdue.Maps;
+using Overdue.Showing;
 using Overdue.Tools.Flying;
 
 namespace Overdue.Tests
@@ -53,8 +56,47 @@ namespace Overdue.Tests
             Near(FlightStart.Of(new EmptyMapWith()).Place, new Vector3(0f, 50f, 0f));
         }
 
+        [Test]
+        public void TheLeaderIsPutWhereItHasComeToIfThereIsRoom()
+        {
+            var level = new Level(new EmptyMapWith()) { Space = new GroundBelow() };
+            level.Leader = level.Add(new Dictionary<string, string>());
+            level.Leader.Highest = new Vector3(0f, 0f, 64f);
+            level.Leader.PutAt(new Vector3(500f, 0f, 1f), Vector3.Zero);
+
+            Assert.That(Landing.Land(level, new Flight(new Vector3(0f, 0f, -200f), 30f)), "He can go on where he was.");
+            Near(level.Leader.Place, new Vector3(500f, 0f, 1f));
+            Assert.That(Landing.Land(level, new Flight(new Vector3(10f, 20f, 14f), 30f)), "His feet are in the ground.");
+            Near(level.Leader.Place, new Vector3(10f, 20f, -10f));
+            Assert.That(level.Leader.Angles.Y, Is.EqualTo(30f));
+
+            level.Leader.PutAt(new Vector3(0f, 0f, -200f), Vector3.Zero);
+            Assert.That(Landing.Land(level, new Flight(new Vector3(0f, 0f, -200f), 0f)), Is.False);
+        }
+
+        [Test]
+        public void ItGoesOnFromAnEye()
+        {
+            var eye = new Eye(new Vector3(1f, 2f, 3f), new Vector3(20f, 40f, 0f), 90f);
+
+            Assert.That(new Flight(eye).ToEye(90f), Is.EqualTo(eye));
+        }
+
         private static void Near(Vector3 place, Vector3 expected) =>
             Assert.That(Vector3.Distance(place, expected), Is.LessThan(0.001f), $"{place}");
+
+        // All that is below a height of 0 is solid.
+        private sealed class GroundBelow : ISpace
+        {
+            public Meeting Move(Vector3 from, Vector3 to, Vector3 lowest, Vector3 highest, in Obstacles obstacles) =>
+                new Meeting(
+                    1f, to, Vector3.Zero, 0f, null, Matter.None, null, from.Z + lowest.Z < 0f, null, false);
+
+            public Matter At(Vector3 point) => throw new System.NotSupportedException();
+
+            public void FindTouched(Vector3 lowest, Vector3 highest, Stops kind, List<Entity> found) =>
+                throw new System.NotSupportedException();
+        }
 
         private sealed class EmptyMapWith : IMap
         {

@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Overdue.Holding;
+using Overdue.Leading;
 using Overdue.Levels;
 using Overdue.Showing;
 using Overdue.Stories;
@@ -22,6 +23,8 @@ namespace Overdue.Play
 
         private readonly Parts parts;
         private readonly ILevelView view;
+        private readonly KeyDesk keys;
+        private readonly LeaderTurn leader;
 
         // The level on its way; null when none is.
         private Task<Level> loading;
@@ -31,12 +34,21 @@ namespace Overdue.Play
         {
             this.parts = parts;
             this.view = view;
+            keys = new KeyDesk(parts.Keys);
+            leader = new LeaderTurn(
+                new LeaderWalk(Clock, Holds, parts.Keys, parts.Settings, parts.ConsoleCommands, () => Level),
+                new LeaderView(Clock, Holds, Views, Pointer, parts.Settings, parts.ConsoleCommands));
             WeatherLines.Add(parts.ConsoleCommands, parts.Weathers, () => Level);
         }
 
         public Clock Clock { get; } = new Clock();
 
         public Holds Holds { get; } = new Holds();
+
+        /// <summary>Where everybody looks from who can have the view.</summary>
+        public Views Views { get; } = new Views();
+
+        public Pointer Pointer { get; } = new Pointer();
 
         public Shown Shown { get; } = new Shown();
 
@@ -48,6 +60,9 @@ namespace Overdue.Play
 
         public bool IsLoading => loading != null;
 
+        /// <summary>Whether there is no pointer now, as the mouse only turns the view of the leader.</summary>
+        public bool IsPointerAway => Holds.Of(Things.Pointer) == Holder.Walking && leader.TurnsWithTheMouse;
+
         /// <summary>Begins a story, from a new game or a save. What was played before is dropped.</summary>
         public void Begin(Story story)
         {
@@ -57,11 +72,12 @@ namespace Overdue.Play
 
         /// <summary>
         /// Leaves the level and goes to a map as nobody has been in it yet, but for what is gone from it in the story.
-        /// It is there some frames later. Nobody leads the party in it yet: that comes with the part Leader.
+        /// It is there some frames later.
         /// </summary>
-        public void EnterMap(string mapName)
+        /// <param name="leader">The class of the one who leads the party; null for a map without anybody.</param>
+        public void EnterMap(string mapName, string leader = null)
         {
-            var arrival = new Arrival { Gone = Story?.Gone };
+            var arrival = new Arrival { Gone = Story?.Gone, Leader = leader };
             Enter(() => Entering.Make(parts, mapName, arrival));
         }
 
@@ -85,6 +101,7 @@ namespace Overdue.Play
 
             Level = null;
             loading = null;
+            leader.Leave();
             Holds.Clear();
             view?.Drop();
             parts.EndLevel();
@@ -94,13 +111,17 @@ namespace Overdue.Play
         public void Frame(FrameInput input)
         {
             Clock.Advance(input.Seconds, Holds.Of(Things.Time) != Holder.Walking, isBattleStill: false);
+            Pointer.Place = input.PointerPlace;
+            Pointer.Step = input.MouseStep;
             if (IsLoading)
             {
+                keys.Keep(input.Keys);
                 Load();
                 return;
             }
 
-            // The keys go here to the one who has them.
+            // A menu and a tool read the keys themselves while they have them.
+            keys.Pass(input.Keys, areTheGames: Holds.Of(Things.Keys) < Holder.Menu);
             parts.Console.Run();
             if (Level == null)
             {
@@ -113,6 +134,8 @@ namespace Overdue.Play
             }
 
             // What goes by frames follows here: dialog, leader, battle, the choice of the view, animations, effects.
+            leader.Frame();
+            ChooseView();
             if (Level.Weather != null)
             {
                 parts.Weathers.Advance(Level.Weather, Clock.Seconds);
@@ -120,6 +143,16 @@ namespace Overdue.Play
 
             Shown.Gamma = Brightness();
             view?.Show(Shown, Clock.Share);
+        }
+
+        // Who fills the picture or is not in it goes only for the leader's own view.
+        private void ChooseView()
+        {
+            Holder holder = Holds.Of(Things.View);
+            bool isLeaders = holder == Holder.Walking;
+            Shown.Eye = Views[holder];
+            Shown.Near = isLeaders ? leader.Near : Array.Empty<Entity>();
+            Shown.Unseen = isLeaders ? leader.Unseen : null;
         }
 
         // What the slider cannot be moved to is no brightness to play with, such as 0 for one that is no number.
@@ -161,6 +194,7 @@ namespace Overdue.Play
                 // What the level before has left for the console is done before the parts enter this one, which they do
                 // here, in the order of the design's table.
                 parts.Console.Run();
+                leader.Enter(made, new NoMovers());
             }
         }
     }

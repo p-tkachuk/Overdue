@@ -10,10 +10,10 @@ namespace Overdue.Tools.Flying
     /// <summary>Where a flight through a map begins.</summary>
     internal static class FlightStart
     {
-        private const string PLAYER_START = "info_player_start";
+        /// <summary>A thing's place is in its middle, and the eyes are higher.</summary>
+        public const float EYES_ABOVE_PLACE = 24f;
 
-        // A thing's place is in its middle, and the eyes are higher.
-        private const float EYES_ABOVE_PLACE = 24f;
+        private const string PLAYER_START = "info_player_start";
 
         /// <summary>The place where the player begins; the middle of the map when it has none.</summary>
         public static Flight Of(IMap map)

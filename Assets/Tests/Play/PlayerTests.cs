@@ -1,0 +1,152 @@
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Numerics;
+using System.Threading;
+using System.Threading.Tasks;
+using NUnit.Framework;
+using Overdue.Collision;
+using Overdue.Holding;
+using Overdue.Levels;
+using Overdue.Maps;
+using Overdue.Play;
+using Overdue.Showing;
+
+namespace Overdue.Tests
+{
+    /// <summary>The player's keys and mouse, from the frame they come in with to the leader and the view of him.</summary>
+    public sealed class PlayerTests
+    {
+        private const string KEY = "w";
+        private const float FRAME = 1f / 64f;
+
+        private Parts parts;
+        private Game game;
+
+        private Entity Leader => game.Level.Leader;
+
+        [SetUp]
+        public void MakeGame()
+        {
+            parts = MadeUpParts.Of(new MadeUpFiles(), _ => { });
+            game = new Game(parts, null);
+            parts.Keys.Bind(KEY, "+forward");
+        }
+
+        [TearDown]
+        public void LetGo() => parts.Dispose();
+
+        [Test]
+        public void HeWalksWhileTheKeyIsHeldAndTheViewComesAfterHim()
+        {
+            Enter();
+            Run(0.2f);
+            Assert.That(Leader.Place.X, Is.Zero);
+            Assert.That(game.IsPointerAway, Is.False);
+            float behind = game.Shown.Eye.Place.X;
+            Assert.That(behind, Is.LessThan(0f));
+
+            Run(1f, new KeyChange(KEY, true));
+            float gone = Leader.Place.X;
+            Assert.That(gone, Is.GreaterThan(50f));
+            Assert.That(game.IsPointerAway, "The mouse turns him.");
+            Assert.That(game.Shown.Eye.Place.X, Is.GreaterThan(behind + 25f));
+
+            Run(1f, new KeyChange(KEY, false));
+            float stopped = Leader.Place.X;
+            Run(1f);
+            Assert.That(Leader.Place.X, Is.EqualTo(stopped).Within(0.1f));
+            Assert.That(game.IsPointerAway, Is.False);
+        }
+
+        [Test]
+        public void TheMouseTurnsTheViewWhileHeWalks()
+        {
+            foreach (string name in new[] { "sensitivity", "m_yaw", "m_pitch" })
+            {
+                parts.Settings.Set(name, 1f);
+            }
+
+            Enter();
+            Run(0.2f, new KeyChange(KEY, true));
+            float yaw = game.Shown.Eye.Angles.Y;
+            game.Frame(new FrameInput(FRAME, mouseStep: new Vector2(20f, 0f)));
+            Run(0.5f);
+            Assert.That(game.Shown.Eye.Angles.Y, Is.EqualTo(yaw - 20f).Within(0.5f));
+        }
+
+        [TestCase(Holder.Menu)]
+        [TestCase(Holder.Tool)]
+        public void WhoHasTheKeysKeepsThemFromTheGame(Holder holder)
+        {
+            Enter();
+            Run(0.5f, new KeyChange(KEY, true));
+            game.Holds.Take(holder, Things.Keys);
+            Run(0.5f, new KeyChange(KEY, false));
+            float stopped = Leader.Place.X;
+            Run(0.5f, new KeyChange(KEY, true));
+            Assert.That(Leader.Place.X, Is.EqualTo(stopped).Within(0.1f));
+        }
+
+        [Test]
+        public void AKeyThatGoesUpWhileALevelIsLoadingIsLetGo()
+        {
+            Enter();
+            Run(0.5f, new KeyChange(KEY, true));
+            Enter(new KeyChange(KEY, false));
+            Run(0.5f);
+            Assert.That(Leader.Place.X, Is.Zero);
+        }
+
+        [Test]
+        public void ThePictureIsOfTheOneWhoHasTheView()
+        {
+            Enter();
+            var eye = new Eye(new Vector3(1f, 2f, 3f), new Vector3(4f, 5f, 0f), 60f);
+            game.Views[Holder.Tool] = eye;
+            game.Holds.Take(Holder.Tool, Things.View);
+            Run(0.1f);
+            Assert.That(game.Shown.Eye, Is.EqualTo(eye));
+            Assert.That(game.Shown.Near, Is.Empty);
+            game.Holds.LetGo(Holder.Tool, Things.View);
+            Run(0.1f);
+            Assert.That(game.Shown.Eye, Is.Not.EqualTo(eye));
+        }
+
+        // He stands on a floor that goes on for a long way.
+        private void Enter(params KeyChange[] meanwhile)
+        {
+            var isTold = new TaskCompletionSource<bool>();
+            game.Enter(() =>
+            {
+                isTold.Task.Wait();
+                var level = new Level(new MapOfBodies(new Solid[] { MadeUpSolids.Floor(0f) }));
+                level.Leader = level.Add(new Dictionary<string, string>());
+                level.Leader.Lowest = new Vector3(-12f, -12f, 0f);
+                level.Leader.Highest = new Vector3(12f, 12f, 64f);
+                level.Leader.PutAt(new Vector3(0f, 0f, 0.05f), Vector3.Zero);
+                level.Leader.Stops = Stops.Box;
+                level.Space = new Spaces().Enter(level);
+                return level;
+            });
+            game.Frame(new FrameInput(0f, meanwhile));
+            isTold.SetResult(true);
+            Stopwatch waited = Stopwatch.StartNew();
+            while (game.IsLoading && waited.Elapsed.TotalSeconds < 10)
+            {
+                game.Frame(new FrameInput(0f));
+                Thread.Sleep(1);
+            }
+
+            Assert.That(game.Level, Is.Not.Null);
+        }
+
+        // The keys go down and up in the first frame.
+        private void Run(float seconds, params KeyChange[] keys)
+        {
+            for (float passed = 0f; passed < seconds; passed += FRAME)
+            {
+                game.Frame(new FrameInput(FRAME, passed == 0f ? keys : null));
+            }
+        }
+    }
+}

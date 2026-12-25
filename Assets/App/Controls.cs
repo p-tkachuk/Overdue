@@ -1,0 +1,144 @@
+using System.Collections.Generic;
+using Overdue.Play;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using MapVector2 = System.Numerics.Vector2;
+
+namespace Overdue.App
+{
+    /// <summary>
+    /// The keyboard and the mouse, told in the game's terms: keys by its names, and the pointer on its screen of 640 by
+    /// 480. A key counts by where it is on an American keyboard, whatever is written on it.
+    /// </summary>
+    public sealed class Controls
+    {
+        private const float WIDTH = 640f;
+        private const float HEIGHT = 480f;
+
+        private const string WHEEL_UP = "MWHEELUP";
+        private const string WHEEL_DOWN = "MWHEELDOWN";
+
+        private static readonly string[] MOUSE_BUTTONS = { "MOUSE1", "MOUSE2", "MOUSE3" };
+
+        private readonly List<KeyChange> changes = new List<KeyChange>();
+
+        // Which keys were down in the frame before, and after them which buttons of the mouse.
+        private readonly bool[] held = new bool[KeyPlaces.ALL.Length + MOUSE_BUTTONS.Length];
+
+        private MapVector2 pointer = new MapVector2(WIDTH / 2f, HEIGHT / 2f);
+
+        // Where in the window the pointer was as it was put away.
+        private Vector2 leftAt;
+        private bool isAway;
+
+        /// <summary>Puts the pointer away, so that the mouse only turns something, or shows it where it was.</summary>
+        public void PutPointerAway(bool isWanted)
+        {
+            Mouse mouse = Mouse.current;
+            if (isWanted && !isAway && mouse != null)
+            {
+                leftAt = mouse.position.ReadValue();
+            }
+
+            CursorLockMode wanted = isWanted ? CursorLockMode.Locked : CursorLockMode.None;
+            if (Cursor.lockState != wanted || Cursor.visible == isWanted)
+            {
+                Cursor.visible = !isWanted;
+                Cursor.lockState = wanted;
+            }
+
+            if (!isWanted && isAway)
+            {
+                mouse?.WarpCursorPosition(leftAt);
+            }
+
+            isAway = isWanted;
+        }
+
+        /// <summary>From now on somebody else shows the pointer or not, and it is not moved here.</summary>
+        public void LeavePointer() => isAway = false;
+
+        /// <summary>What happened since the frame before. The list is filled anew by the next call.</summary>
+        public FrameInput Read(float seconds)
+        {
+            changes.Clear();
+            ReadKeys(Keyboard.current);
+            Mouse mouse = Mouse.current;
+            if (mouse == null)
+            {
+                return new FrameInput(seconds, changes, pointer);
+            }
+
+            ReadButtons(mouse);
+            if (!isAway)
+            {
+                pointer = ToScreen(mouse.position.ReadValue(), Screen.width, Screen.height);
+            }
+
+            Vector2 step = mouse.delta.ReadValue();
+            return new FrameInput(seconds, changes, pointer, new MapVector2(step.x, -step.y));
+        }
+
+        /// <summary>A place in the window, from its lower left, on the game's screen, whose middle is the window's.</summary>
+        public static MapVector2 ToScreen(Vector2 place, float width, float height)
+        {
+            float scale = HEIGHT / height;
+            return new MapVector2(((place.x - (width / 2f)) * scale) + (WIDTH / 2f), (height - place.y) * scale);
+        }
+
+        private void ReadKeys(Keyboard keyboard)
+        {
+            for (int index = 0; index < KeyPlaces.ALL.Length; index++)
+            {
+                (string name, Key[] places) = KeyPlaces.ALL[index];
+                bool isHeld = false;
+                bool wasPressed = false;
+                foreach (Key place in places)
+                {
+                    isHeld |= keyboard != null && keyboard[place].isPressed;
+                    wasPressed |= keyboard != null && keyboard[place].wasPressedThisFrame;
+                }
+
+                Note(index, name, isHeld, wasPressed);
+            }
+        }
+
+        private void ReadButtons(Mouse mouse)
+        {
+            for (int button = 0; button < MOUSE_BUTTONS.Length; button++)
+            {
+                ButtonControl control = button == 0 ? mouse.leftButton
+                    : button == 1 ? mouse.rightButton : mouse.middleButton;
+                Note(
+                    KeyPlaces.ALL.Length + button, MOUSE_BUTTONS[button], control.isPressed,
+                    control.wasPressedThisFrame);
+            }
+
+            // The wheel is a key that goes down and up at once.
+            float wheel = mouse.scroll.ReadValue().y;
+            if (wheel != 0f)
+            {
+                string name = wheel > 0f ? WHEEL_UP : WHEEL_DOWN;
+                changes.Add(new KeyChange(name, true));
+                changes.Add(new KeyChange(name, false));
+            }
+        }
+
+        private void Note(int index, string name, bool isHeld, bool wasPressed)
+        {
+            // One that went down and up between two frames is told as both.
+            if (!held[index] && (isHeld || wasPressed))
+            {
+                changes.Add(new KeyChange(name, true));
+                held[index] = true;
+            }
+
+            if (held[index] && !isHeld)
+            {
+                changes.Add(new KeyChange(name, false));
+                held[index] = false;
+            }
+        }
+    }
+}

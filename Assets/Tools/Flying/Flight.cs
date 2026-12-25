@@ -20,6 +20,13 @@ namespace Overdue.Tools.Flying
             this.yaw = yaw;
         }
 
+        /// <summary>Begins where an eye looks from, and looks the same way.</summary>
+        public Flight(Eye eye)
+            : this(eye.Place, eye.Angles.Y)
+        {
+            Turn(0f, -eye.Angles.X);
+        }
+
         public Vector3 Place { get; private set; }
 
         /// <summary>Turns by degrees to the right and up. It never goes over straight up or down.</summary>

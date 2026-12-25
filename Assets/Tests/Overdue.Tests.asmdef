@@ -19,7 +19,8 @@
         "Overdue.Saves",
         "Overdue.Settings",
         "Overdue.Shops",
-        "Overdue.Sounds"
+        "Overdue.Sounds",
+        "Overdue.Walks"
     ],
     "includePlatforms": [
         "Editor"

@@ -4,6 +4,7 @@ using System.Numerics;
 using Overdue.Leading;
 using Overdue.Levels;
 using Overdue.Movers;
+using Overdue.Walks;
 
 namespace Overdue.Play
 {
@@ -21,6 +22,8 @@ namespace Overdue.Play
         private ILeaderWalkRun walking;
         private ILeaderViewRun seeing;
         private ILeaderAheadRun pointing;
+        private IWalksRun others;
+        private Level level;
 
         public LeaderTurn(ILeaderWalk walk, ILeaderView view, ILeaderAhead ahead)
         {
@@ -40,8 +43,11 @@ namespace Overdue.Play
         /// <summary>Whom the view of him does not show; null for nobody.</summary>
         public Entity Unseen => seeing?.Unseen;
 
-        public void Enter(Level level, IMoversRun movers)
+        /// <param name="others">They give way when he runs into them.</param>
+        public void Enter(Level level, IMoversRun movers, IWalksRun others)
         {
+            this.level = level;
+            this.others = others;
             walking = walk.Enter(level, movers);
             seeing = view.Enter(level);
             pointing = ahead.Enter(level, movers);
@@ -52,6 +58,8 @@ namespace Overdue.Play
             walking = null;
             seeing = null;
             pointing = null;
+            others = null;
+            level = null;
         }
 
         /// <summary>From the next frame on this is his speed.</summary>
@@ -60,6 +68,11 @@ namespace Overdue.Play
         public void Frame()
         {
             walking.Frame(seeing.Yaw);
+            foreach (Entity met in walking.Met)
+            {
+                others.Push(met, level.Leader);
+            }
+
             seeing.Frame(walking.IsLed);
             pointing.Frame(TurnsWithTheMouse);
         }

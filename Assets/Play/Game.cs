@@ -11,6 +11,7 @@ using Overdue.Showing;
 using Overdue.Sounds;
 using Overdue.Stories;
 using Overdue.Timing;
+using Overdue.Walks;
 
 namespace Overdue.Play
 {
@@ -33,9 +34,13 @@ namespace Overdue.Play
         private readonly IAnimations animations;
         private readonly IMovers movers;
         private readonly ISounds sounds;
+        private readonly IWalks walks;
 
         // What moves by itself; null while there is no level.
         private IMoversRun moving;
+
+        // Who walks by ticks; null while there is no level.
+        private IWalksRun walking;
 
         // Which frame everybody shows; null while there is no level.
         private IAnimationsRun animating;
@@ -60,6 +65,7 @@ namespace Overdue.Play
             var requests = new Requests(parts.Console, parts.Log, Go, speed => leader.Throw(speed));
             sounds = new SoundSystem(parts.Sounds, parts.Files, parts.Settings, Clock, parts.Dice, Heard);
             movers = new MoverSystem(requests, new Machine(sounds), choices);
+            walks = new Walkers(parts.Dice, requests, Holds);
             leader = new LeaderTurn(
                 new LeaderWalk(Clock, Holds, parts.Keys, parts.Settings, parts.ConsoleCommands, () => Level),
                 new LeaderView(Clock, Holds, Views, Pointer, parts.Settings, parts.ConsoleCommands),
@@ -160,6 +166,7 @@ namespace Overdue.Play
             leader.Leave();
             sounds.Leave();
             moving = null;
+            walking = null;
             animating = null;
             Holds.Clear();
             view?.Drop();
@@ -257,9 +264,14 @@ namespace Overdue.Play
             Level.Lights.Step = Level.Ticks;
             foreach (Entity entity in Level.Entities)
             {
-                if (entity.Driver == Driver.Mover)
+                switch (entity.Driver)
                 {
-                    moving.Tick(entity);
+                    case Driver.Mover:
+                        moving.Tick(entity);
+                        break;
+                    case Driver.Walk:
+                        walking.Tick(entity);
+                        break;
                 }
             }
         }
@@ -290,7 +302,8 @@ namespace Overdue.Play
                 // here, in the order of the design's table.
                 parts.Console.Run();
                 moving = movers.Enter(made);
-                leader.Enter(made, moving);
+                walking = walks.Enter(made, moving);
+                leader.Enter(made, moving, walking);
                 animating = animations.Enter(made);
                 sounds.Enter(made, animating);
             }

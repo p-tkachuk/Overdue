@@ -153,6 +153,45 @@ namespace Overdue.Tests
             Assert.That(game.Level.Leader.Place.X, Is.GreaterThan(before + 50f));
         }
 
+        [Test]
+        public void PeopleGoTheirWaysAndGiveWayToHim()
+        {
+            Entity walker = null;
+            Entity idler = null;
+            Enter((level, map) =>
+            {
+                AddCorner(level, new Vector3(0f, 200f, 0f), "one", "two");
+                AddCorner(level, new Vector3(400f, 200f, 0f), "two", "one");
+                walker = AddSomebody(level, new Vector3(0f, 200f, 0.05f), "one");
+                idler = AddSomebody(level, new Vector3(60f, 0f, 0.05f), "home");
+            });
+            Vector3 before = walker.Place;
+            Run(1f);
+            Assert.That(Vector3.Distance(walker.Place, before), Is.InRange(50f, 90f), "80 units in a second.");
+            Assert.That(idler.Place.X, Is.EqualTo(60f));
+
+            Run(1f, new KeyChange(KEY, true));
+            Assert.That(idler.Place.X, Is.GreaterThan(80f));
+        }
+
+        private static void AddCorner(Level level, Vector3 place, string name, string next) =>
+            level.Add(new Dictionary<string, string>
+            {
+                ["classname"] = "path_corner", ["targetname"] = name, ["target"] = next,
+            }).PutAt(place, Vector3.Zero);
+
+        private static Entity AddSomebody(Level level, Vector3 place, string target)
+        {
+            Entity one = level.Add(
+                new Dictionary<string, string> { ["target"] = target },
+                new EntityKind("character_clerk", Nature.Character, speed: 8f));
+            one.Lowest = new Vector3(-16f, -16f, 0f);
+            one.Highest = new Vector3(16f, 16f, 64f);
+            one.PutAt(place, Vector3.Zero);
+            one.Stops = Stops.Box;
+            return one;
+        }
+
         // A zone that nobody sees, 60 units to every side of a place on the ground.
         private static Entity AddZone(Level level, Vector3 place, string name, params string[] words)
         {

@@ -44,6 +44,7 @@ namespace Overdue.Tests
             Assert.That(walk.Go(1f).Leader.Place.Z, Is.EqualTo(0f).Within(0.2f));
         }
 
+        [TestCase(Driver.Walk)]
         [TestCase(Driver.Talk)]
         [TestCase(Driver.Scene)]
         public void WhoDrivesHimMovesHim(Driver driver)

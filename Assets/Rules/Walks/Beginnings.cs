@@ -59,7 +59,8 @@ namespace Overdue.Walks
             return true;
         }
 
-        // Puts him to a corner of his way by chance, or to the next one after it that has room for him.
+        // Puts him to a corner of his way by chance, or to the next one after it that has room for him. When it comes
+        // round to the one by chance he gives up, and stays where he is.
         private void Place(Entity who, Corner first)
         {
             Corner corner = first;
@@ -73,31 +74,38 @@ namespace Overdue.Walks
             }
 
             Obstacles obstacles = Barriers.For(who);
+            corner = corner.IsEnd ? first : corner;
+            Corner start = corner;
+
+            // Others may lead round among themselves, and never back to the start.
             var tried = new HashSet<Corner>();
             for (int left = CHOICE * paths.Count; left > 0; left--)
             {
-                corner = corner.IsEnd ? first : corner;
-                if (tried.Add(corner) && TryPut(who, corner, obstacles) || !corner.LeadsOn)
+                if (tried.Add(corner) && TryPut(who, corner, obstacles))
                 {
                     return;
                 }
 
                 corner = corner.Leave();
+                corner = corner.IsEnd ? first : corner;
+                if (corner == start)
+                {
+                    return;
+                }
             }
         }
 
         private bool TryPut(Entity who, Corner corner, in Obstacles obstacles)
         {
-            bool flies = who.Kind.Nature == Nature.Flyer;
-            Vector3 place = corner.Entity.Place + (flies ? Vector3.Zero : Vector3.UnitZ * ABOVE);
+            Vector3 place = corner.Entity.Place;
             if (!footing.HasRoom(who, place, obstacles))
             {
                 return false;
             }
 
-            if (!flies && footing.TrySetDown(who, place, DEEPEST, obstacles, out Vector3 ground))
+            if (who.Kind.Nature != Nature.Flyer)
             {
-                place = ground;
+                place = footing.LetDown(who, place + Vector3.UnitZ * ABOVE, DEEPEST, obstacles);
             }
 
             who.PutAt(place, who.Angles);

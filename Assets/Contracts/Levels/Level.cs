@@ -76,7 +76,11 @@ namespace Overdue.Levels
             }
         }
 
-        /// <summary>The music that plays; null for none.</summary>
+        /// <summary>
+        /// The name of the music that plays, also while it pauses; null for none. Written by the part Sounds. A level
+        /// that is made with one, as from a save, begins with it from its beginning; one that has none when it is
+        /// entered keeps what plays.
+        /// </summary>
         public string Music { get; set; }
 
         /// <summary>The blocks of a save about the level that no part understands, written back as they were.</summary>

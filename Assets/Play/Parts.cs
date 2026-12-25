@@ -50,6 +50,7 @@ namespace Overdue.Play
             Spaces = new Spaces();
             Levels = new LevelMaker(Kinds, ModelLights, Weathers, Spaces);
             ConsoleCommands = new Commands(log);
+            DialogCommands = new Commands(log);
             var settings = new SettingsSystem(files, texts, ConsoleCommands, ownFolder, log);
             Settings = settings.Settings;
             Keys = settings.Keys;
@@ -93,6 +94,9 @@ namespace Overdue.Play
 
         /// <summary>What lines of the console can call.</summary>
         public ICommands ConsoleCommands { get; }
+
+        /// <summary>What the dialogs can call.</summary>
+        public ICommands DialogCommands { get; }
 
         public ISettings Settings { get; }
 

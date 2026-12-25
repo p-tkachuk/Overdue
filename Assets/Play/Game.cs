@@ -33,7 +33,7 @@ namespace Overdue.Play
         private readonly LeaderTurn leader;
         private readonly IAnimations animations;
         private readonly IMovers movers;
-        private readonly ISounds sounds;
+        private readonly SoundTurn sounds;
         private readonly IWalks walks;
 
         // What moves by itself; null while there is no level.
@@ -63,8 +63,8 @@ namespace Overdue.Play
             keys = new KeyDesk(parts.Keys);
             choices ??= new Choices();
             var requests = new Requests(parts.Console, parts.Log, Go, speed => leader.Throw(speed));
-            sounds = new SoundSystem(parts.Sounds, parts.Files, parts.Settings, Clock, parts.Dice, Heard);
-            movers = new MoverSystem(requests, new Machine(sounds), choices);
+            sounds = new SoundTurn(parts, Clock, Heard, () => Level);
+            movers = new MoverSystem(requests, new Machine(sounds.Sounds), choices);
             walks = new Walkers(parts.Dice, requests, Holds);
             leader = new LeaderTurn(
                 new LeaderWalk(Clock, Holds, parts.Keys, parts.Settings, parts.ConsoleCommands, () => Level),
@@ -147,7 +147,7 @@ namespace Overdue.Play
             loading = Task.Run(() =>
             {
                 Level level = make();
-                sounds.Ahead(level);
+                sounds.Sounds.Ahead(level);
                 return level;
             });
         }
@@ -190,8 +190,11 @@ namespace Overdue.Play
             }
 
             // Last, as it is heard from where the picture is seen from. Music goes on without a level too.
-            sounds.Frame(Shown.Eye, Holds.Of(Things.Time) >= Holder.Menu ? Halt.Game : Halt.Nothing);
+            sounds.Frame(Shown.Eye, HaltOfSounds());
         }
+
+        // A menu and a tool stop the game, and what is heard of it.
+        private Halt HaltOfSounds() => Holds.Of(Things.Time) >= Holder.Menu ? Halt.Game : Halt.Nothing;
 
         // One frame while nothing is being loaded.
         private void GoOn(FrameInput input)
@@ -213,6 +216,7 @@ namespace Overdue.Play
             leader.Frame();
             ChooseView();
             animating.Frame();
+            sounds.MoveFaces(HaltOfSounds());
             if (Level.Weather != null)
             {
                 parts.Weathers.Advance(Level.Weather, Clock.Seconds);

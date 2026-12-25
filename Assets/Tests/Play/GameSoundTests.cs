@@ -7,6 +7,7 @@ using System.Numerics;
 using System.Text;
 using System.Threading;
 using NUnit.Framework;
+using Overdue.Asking;
 using Overdue.Collision;
 using Overdue.Holding;
 using Overdue.Levels;
@@ -19,6 +20,7 @@ namespace Overdue.Tests
     public sealed class GameSoundTests
     {
         private const string HUM = "sound/drip.wav";
+        private const string SONG = "music/waves.wav";
         private const float FRAME = 1f / 64f;
 
         private readonly List<string> logged = new List<string>();
@@ -31,6 +33,7 @@ namespace Overdue.Tests
         {
             var files = new MadeUpFiles();
             files.All[HUM] = Wave(1000, 4000);
+            files.All[SONG] = Wave(1000, 60000);
             logged.Clear();
             parts = MadeUpParts.Of(files, logged.Add);
             game = new Game(parts, null);
@@ -73,11 +76,33 @@ namespace Overdue.Tests
             Assert.That(game.Heard.Sounds.Single().At, Is.GreaterThan(at));
         }
 
-        private void Enter()
+        [Test]
+        public void MusicGoesOnFromLevelToLevel()
+        {
+            Enter(SONG);
+            Run(3f);
+            HeardSound song = game.Heard.Sounds.Single(one => one.Sound.Name == SONG);
+            Assert.That(song.Loudness, Is.GreaterThan(0f));
+            Enter();
+            Run(0.5f);
+            Assert.That(game.Level.Music, Is.EqualTo(SONG));
+            Assert.That(game.Heard.Sounds.Single(one => one.Sound.Name == SONG).At, Is.GreaterThan(3.4f));
+        }
+
+        [Test]
+        public void ALineOfADialogIsHeard()
+        {
+            Enter();
+            parts.DialogCommands.Run(new Words("playsound", "drip"));
+            Run(0.1f);
+            Assert.That(game.Heard.Sounds.Count(one => one.Sound.Name == HUM), Is.EqualTo(2));
+        }
+
+        private void Enter(string music = null)
         {
             game.Enter(() =>
             {
-                var level = new Level(new EmptyMap("cellar"));
+                var level = new Level(new EmptyMap("cellar")) { Music = music };
                 level.Leader = level.Add(new Dictionary<string, string>());
                 level.Add(new Dictionary<string, string>()).Hum = "drip";
                 level.Space = new Spaces().Enter(level);
@@ -98,6 +123,27 @@ namespace Overdue.Tests
             {
                 game.Frame(new FrameInput(FRAME));
             }
+        }
+
+        private sealed class Words : ICall
+        {
+            private readonly string[] arguments;
+
+            public Words(string name, params string[] arguments)
+            {
+                Name = name;
+                this.arguments = arguments;
+            }
+
+            public string Name { get; }
+
+            public int Count => arguments.Length;
+
+            public string Text(int index) => arguments[index];
+
+            public double Number(int index) => 0;
+
+            public void Answer(int index, double value) => throw new InvalidOperationException();
         }
 
         // Silence with 16 bits a sample.

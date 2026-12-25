@@ -63,6 +63,18 @@ namespace Overdue.Walks
             return !down.BeginsInside && down.IsStopped && (down.Matter & Matter.Somebody) == 0;
         }
 
+        /// <summary>
+        /// Lets him down from a place to whatever is under it, also out of what he is in there, such as a ceiling right
+        /// above him.
+        /// </summary>
+        /// <param name="deepest">How far down that may be.</param>
+        /// <returns>The place itself when there is nothing.</returns>
+        public Vector3 LetDown(Entity who, Vector3 place, float deepest, in Obstacles obstacles)
+        {
+            Meeting down = Drop(who, place, place - Vector3.UnitZ * deepest, obstacles);
+            return down.IsStopped && !down.StaysInside ? down.Place : place;
+        }
+
         /// <summary>Whether nothing is in his way when he is at a place.</summary>
         public bool HasRoom(Entity who, Vector3 place, in Obstacles obstacles) =>
             !Drop(who, place, place, obstacles).BeginsInside;

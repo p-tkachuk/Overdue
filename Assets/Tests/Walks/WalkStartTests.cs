@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NUnit.Framework;
+using Overdue.Chance;
 using Overdue.Levels;
 
 namespace Overdue.Tests
@@ -138,6 +139,44 @@ namespace Overdue.Tests
                 street.Enter();
                 Assert.That(who.Place.X, Is.EqualTo(0f).Or.EqualTo(600f));
             }
+        }
+
+        [Test]
+        public void WhenItComesRoundHeGivesUp()
+        {
+            // One who is not moved on, so that he begins with c0. The first who leaves c0 comes to c2.
+            int seed = 0;
+            while (new Dice(seed).Below(8) != 0)
+            {
+                seed++;
+            }
+
+            var street = new Street(seed: seed);
+            street.AddCorner("c0", LINE[0], "target", "c1;c2");
+            street.AddCorner("c1", LINE[1], "target", "c0");
+            street.AddCorner("c2", LINE[2], "target", "c0");
+            foreach (Vector3 taken in new[] { LINE[0], LINE[2] })
+            {
+                street.Build(taken - new Vector3(20f, 20f, 0f), taken + new Vector3(20f, 20f, 50f));
+            }
+
+            Entity who = street.AddSomebody("c0", HOME);
+            street.Enter();
+            Assert.That(Street.Between(who.Place, HOME), Is.Zero, "There is room at c1, but he does not come to it.");
+            Assert.That(who.Walk.Corner.Words["targetname"], Is.EqualTo("c0"));
+        }
+
+        [Test]
+        public void UnderALowCeilingHeIsSetDownToo()
+        {
+            // The corners are 20 over the floor, and he is 64 high: there is room for him, but not a unit higher.
+            var street = new Street();
+            street.AddRound(LINE[0], LINE[1]);
+            street.Build(new Vector3(-2000f, -2000f, 84.5f), new Vector3(2000f, 2000f, 100f));
+            Entity who = street.AddSomebody("c0", HOME);
+            street.Enter();
+            Assert.That(Street.Between(who.Place, HOME), Is.GreaterThan(1f));
+            Assert.That(who.Place.Z, Is.EqualTo(Street.OVER).Within(0.01f));
         }
 
         [Test]

@@ -1,0 +1,35 @@
+using Overdue.Levels;
+
+namespace Overdue.Sounds
+{
+    /// <summary>
+    /// One place for music, with one track at a time. Kept by the part Sounds, twice for the program: one plays the
+    /// music of the levels, and goes on from one to the next; the other plays that of a battle while the first pauses.
+    /// </summary>
+    public interface IMusic
+    {
+        /// <summary>
+        /// Takes up a level, whose <see cref="Level.Music"/> this place then keeps. Not asked for a battle's.
+        /// </summary>
+        void Enter(Level level);
+
+        /// <summary>Lets go of the level. What plays goes on.</summary>
+        void Leave();
+
+        /// <summary>Begins a track while the one before goes away.</summary>
+        /// <param name="name">As the game's data writes it; empty for none.</param>
+        void Play(string name, float volume = 1f, bool isLooped = true);
+
+        /// <summary>The track goes away.</summary>
+        void End();
+
+        /// <summary>The track goes away too, and waits there for <see cref="Resume"/>.</summary>
+        void Pause();
+
+        /// <summary>A track that waits comes back, from where it was.</summary>
+        void Resume();
+
+        /// <summary>One frame. Asked by Play before that of <see cref="ISounds"/>, with the same halt.</summary>
+        void Frame(Halt halt);
+    }
+}

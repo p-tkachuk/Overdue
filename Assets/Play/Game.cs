@@ -8,6 +8,7 @@ using Overdue.Movers;
 using Overdue.Saves;
 using Overdue.Settings;
 using Overdue.Showing;
+using Overdue.Sounds;
 using Overdue.Stories;
 using Overdue.Timing;
 
@@ -31,6 +32,7 @@ namespace Overdue.Play
         private readonly LeaderTurn leader;
         private readonly IAnimations animations;
         private readonly IMovers movers;
+        private readonly ISounds sounds;
 
         // What moves by itself; null while there is no level.
         private IMoversRun moving;
@@ -56,7 +58,8 @@ namespace Overdue.Play
             keys = new KeyDesk(parts.Keys);
             choices ??= new Choices();
             var requests = new Requests(parts.Console, parts.Log, Go, speed => leader.Throw(speed));
-            movers = new MoverSystem(requests, new QuietMachine(), choices);
+            sounds = new SoundSystem(parts.Sounds, parts.Files, parts.Settings, Clock, parts.Dice, Heard);
+            movers = new MoverSystem(requests, new Machine(sounds), choices);
             leader = new LeaderTurn(
                 new LeaderWalk(Clock, Holds, parts.Keys, parts.Settings, parts.ConsoleCommands, () => Level),
                 new LeaderView(Clock, Holds, Views, Pointer, parts.Settings, parts.ConsoleCommands),
@@ -82,6 +85,9 @@ namespace Overdue.Play
         public FloatingPointer FloatingPointer { get; } = new FloatingPointer();
 
         public Shown Shown { get; } = new Shown();
+
+        /// <summary>What is heard, for the side of Unity.</summary>
+        public Heard Heard { get; } = new Heard();
 
         /// <summary>The game's save files.</summary>
         public ISaves Saves { get; }
@@ -132,7 +138,12 @@ namespace Overdue.Play
         public void Enter(Func<Level> make)
         {
             Leave();
-            loading = Task.Run(make);
+            loading = Task.Run(() =>
+            {
+                Level level = make();
+                sounds.Ahead(level);
+                return level;
+            });
         }
 
         /// <summary>Leaves the level, or the one on its way. All that was kept about it is dropped at once.</summary>
@@ -147,6 +158,7 @@ namespace Overdue.Play
             loading = null;
             nextMap = null;
             leader.Leave();
+            sounds.Leave();
             moving = null;
             animating = null;
             Holds.Clear();
@@ -164,9 +176,19 @@ namespace Overdue.Play
             {
                 keys.Keep(input.Keys);
                 Load();
-                return;
+            }
+            else
+            {
+                GoOn(input);
             }
 
+            // Last, as it is heard from where the picture is seen from. Music goes on without a level too.
+            sounds.Frame(Shown.Eye, Holds.Of(Things.Time) >= Holder.Menu ? Halt.Game : Halt.Nothing);
+        }
+
+        // One frame while nothing is being loaded.
+        private void GoOn(FrameInput input)
+        {
             // A menu and a tool read the keys themselves while they have them.
             keys.Pass(input.Keys, areTheGames: Holds.Of(Things.Keys) < Holder.Menu);
             parts.Console.Run();
@@ -270,6 +292,7 @@ namespace Overdue.Play
                 moving = movers.Enter(made);
                 leader.Enter(made, moving);
                 animating = animations.Enter(made);
+                sounds.Enter(made, animating);
             }
         }
     }

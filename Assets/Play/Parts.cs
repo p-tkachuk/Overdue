@@ -8,6 +8,7 @@ using Overdue.Maps;
 using Overdue.Models;
 using Overdue.Pictures;
 using Overdue.Settings;
+using Overdue.Sounds;
 
 namespace Overdue.Play
 {
@@ -23,8 +24,12 @@ namespace Overdue.Play
         // All model files together have 325 MB, and the largest has 3.4.
         private const long MODELS_KEPT = 64L << 20;
 
+        // Unpacked samples take four times the room of most files, and many levels have the same steps and doors.
+        private const long SOUNDS_KEPT = 64L << 20;
+
         private readonly Kept<Picture> pictures;
         private readonly Kept<IModel> models;
+        private readonly Kept<Sound> sounds;
 
         /// <param name="ownFolder">Where the program writes settings and saves. It need not be there yet.</param>
         /// <param name="log">Takes a line for the log, on any thread.</param>
@@ -39,6 +44,7 @@ namespace Overdue.Play
             Weathers = new Weathers();
             ModelFiles = new ModelFiles(files, texts, pictures.ForReaders);
             models = new Kept<IModel>(ModelFiles.Read, model => model.Size, MODELS_KEPT, log);
+            sounds = new Kept<Sound>(new SoundFiles(files).Read, sound => sound.Size, SOUNDS_KEPT, log);
             ModelLights = new ModelLights();
             Kinds = new KindTable(files);
             Spaces = new Spaces();
@@ -71,6 +77,9 @@ namespace Overdue.Play
         /// <summary>The models by their files' paths, kept from level to level.</summary>
         public IKept<IModel> Models => models;
 
+        /// <summary>The sounds by the names that the game's data gives them, kept from level to level.</summary>
+        public IKept<Sound> Sounds => sounds;
+
         public IModelLights ModelLights { get; }
 
         /// <summary>The game's table of who and what can be in a level.</summary>
@@ -95,13 +104,14 @@ namespace Overdue.Play
         internal Action<string> Log { get; }
 
         /// <summary>Whether all that was asked for ahead has been read.</summary>
-        internal bool IsReady => pictures.IsReady && models.IsReady;
+        internal bool IsReady => pictures.IsReady && models.IsReady && sounds.IsReady;
 
         public void Dispose()
         {
             // The threads that read models ask for pictures.
             models.Dispose();
             pictures.Dispose();
+            sounds.Dispose();
         }
 
         /// <summary>Lets go of what is too much, when a level has been left and before the next one is made.</summary>
@@ -109,6 +119,7 @@ namespace Overdue.Play
         {
             models.EndLevel();
             pictures.EndLevel();
+            sounds.EndLevel();
         }
     }
 }

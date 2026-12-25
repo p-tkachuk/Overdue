@@ -29,7 +29,7 @@ namespace Overdue.Levels
         {
             IReadOnlyDictionary<string, string> words = thing.Words;
             thing.PutAt(words.ReadVector(MapKeys.PLACE), words.ReadAngles());
-            thing.Hum = Sounds.HumOf(words, name);
+            thing.Hum = FirstHum.Of(words, name);
             if (thing.Kind != null)
             {
                 kindLook.Give(thing);

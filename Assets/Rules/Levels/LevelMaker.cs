@@ -33,7 +33,7 @@ namespace Overdue.Levels
         {
             IReadOnlyDictionary<string, string> world = WordsOfWorld(map);
             var level = new Level(map) { Weather = weathers.Of(map), Lamp = lights.LampOf(world) };
-            level.Add(WORLD, world).Hum = Sounds.HumOf(world, MapClasses.NameOf(world));
+            level.Add(WORLD, world).Hum = FirstHum.Of(world, MapClasses.NameOf(world));
             AddLeader(level, arrival.Leader);
             AddThings(level, arrival);
             FirstPlaces.PutAll(level);

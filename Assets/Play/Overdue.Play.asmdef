@@ -14,7 +14,8 @@
         "Overdue.Movers",
         "Overdue.Pictures",
         "Overdue.Saves",
-        "Overdue.Settings"
+        "Overdue.Settings",
+        "Overdue.Sounds"
     ],
     "autoReferenced": false,
     "noEngineReferences": true

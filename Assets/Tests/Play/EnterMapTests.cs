@@ -25,6 +25,9 @@ namespace Overdue.Tests
         private Parts parts;
         private Game game;
 
+        // Steps are asked for in every level, and here nobody has recorded any.
+        private IEnumerable<string> LogButSteps => log.Where(line => !line.Contains("footsteps"));
+
         [SetUp]
         public void MakeGame()
         {
@@ -62,7 +65,7 @@ namespace Overdue.Tests
 
             Assert.That(game.Level.Map.Faces.Single().Surface.Pictures.Single(), Is.EqualTo(WALL).IgnoreCase);
             Assert.That(parts.Pictures.Get(WALL), Is.Not.Null);
-            Assert.That(log, Is.Empty, "Nobody had to wait for a picture of the level.");
+            Assert.That(LogButSteps, Is.Empty, "Nobody had to wait for a picture of the level.");
         }
 
         [Test]
@@ -99,7 +102,7 @@ namespace Overdue.Tests
             FinishLoading();
 
             Assert.That(parts.Models.Get("models/crate.md2"), Is.Not.Null);
-            Assert.That(log, Is.Empty);
+            Assert.That(LogButSteps, Is.Empty);
         }
 
         [Test]

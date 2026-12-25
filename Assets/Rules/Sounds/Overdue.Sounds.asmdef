@@ -1,0 +1,10 @@
+{
+    "name": "Overdue.Sounds",
+    "rootNamespace": "Overdue.Sounds",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

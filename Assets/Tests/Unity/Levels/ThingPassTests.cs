@@ -202,6 +202,25 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void OnePassTakesTheLampAndAnotherTheRest()
+        {
+            level.Map.LightOn = place => new Vector3(0.4f);
+            Entity thing = level.AddThing(
+                new MadeUpModel().Add(new Skin(
+                    new[]
+                    {
+                        new Pass("red", light: PassLight.WithoutLamp),
+                        new Pass("green", Blend.Adds, light: PassLight.LampAlone),
+                    },
+                    false)),
+                PLACE);
+            thing.Look.Lighting = new Lighting(
+                Lighting.BY_MAP, Vector3.Zero, new Lamp(new Vector3(0.5f), new Vector3(-1, 0, 0)));
+            level.Draw();
+            DrawnLevel.AssertColor(level.Middle, 80, 100, 0);
+        }
+
+        [Test]
         public void ACornersOwnColourTakesThePlaceOfTheLight()
         {
             level.Map.LightOn = place => new Vector3(0.2f);

@@ -1,0 +1,10 @@
+{
+    "name": "Overdue.Saves",
+    "rootNamespace": "Overdue.Saves",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

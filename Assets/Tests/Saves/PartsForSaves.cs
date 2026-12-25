@@ -1,0 +1,117 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using Overdue.Animations;
+using Overdue.Collision;
+using Overdue.Levels;
+using Overdue.Maps;
+using Overdue.Models;
+
+namespace Overdue.Tests
+{
+    /// <summary>The other parts of the program, as small as the tests can have them.</summary>
+    internal sealed class PartsForSaves
+    {
+        public IKinds Kinds { get; } = new FewKinds();
+
+        public IModelLights Lights { get; } = new LampByWords();
+
+        public OneWeather Weathers { get; } = new OneWeather();
+
+        public EmptySpaces Collision { get; } = new EmptySpaces();
+
+        public IAnimations Animations { get; } = new FewSequences();
+
+        /// <summary>One class of each nature, called like it in small letters, and "crate", which is a thing.</summary>
+        private sealed class FewKinds : IKinds
+        {
+            public IReadOnlyList<EntityKind> All { get; } = Enum.GetValues(typeof(Nature)).Cast<Nature>()
+                .Select(nature => new EntityKind(nature.ToString().ToLowerInvariant(), nature, "models/of/kind.mda"))
+                .Append(new EntityKind("crate", Nature.Thing)).ToArray();
+
+            public EntityKind Find(string name) =>
+                All.FirstOrDefault(kind => string.Equals(kind.Name, name, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>A lamp with the color of "rgb", 1 1 1 without it, and "angles" for its direction.</summary>
+        private sealed class LampByWords : IModelLights
+        {
+            public Lamp LampOf(IReadOnlyDictionary<string, string> world) =>
+                new Lamp(Three(world, "rgb", Vector3.One), Three(world, "angles", -Vector3.One));
+
+            public Lighting LightingOf(IReadOnlyDictionary<string, string> thing, Lamp lamp) =>
+                throw new NotSupportedException("The save says how a thing is lit.");
+
+            public ModelLight On(Vector3 atPlace, in Stance stance, in Lighting lighting) =>
+                throw new NotSupportedException();
+
+            public void Shade(
+                in ModelLight light, PassLight part, ReadOnlySpan<Vector3> normals, Span<Vector3> colors) =>
+                throw new NotSupportedException();
+
+            private static Vector3 Three(IReadOnlyDictionary<string, string> words, string key, Vector3 usual)
+            {
+                if (!words.TryGetValue(key, out string text))
+                {
+                    return usual;
+                }
+
+                float[] numbers = text.Split(' ').Select(one => float.Parse(one)).ToArray();
+                return new Vector3(numbers[0], numbers[1], numbers[2]);
+            }
+        }
+
+        /// <summary>Knows 1 for "amb", 2 for "walk" and 4 for "talk".</summary>
+        private sealed class FewSequences : IAnimations
+        {
+            private static readonly string[] NAMES = { null, "amb", "walk", null, "talk" };
+
+            public string NameOf(int number, char letter) =>
+                number > 0 && number < NAMES.Length && NAMES[number] != null && letter >= 'a' && letter <= 'z'
+                    ? $"{NAMES[number]}_{letter}" : null;
+
+            public int NumberOf(string sequence) => throw new NotSupportedException();
+
+            public IAnimationsRun Enter(Level level) => throw new NotSupportedException();
+        }
+    }
+
+    /// <summary>The same weather for every map.</summary>
+    internal sealed class OneWeather : IWeathers
+    {
+        public Weather Weather { get; } = new Weather();
+
+        public Weather Of(IMap map) => Weather;
+
+        public void ChangeSky(Weather weather, string words) => throw new NotSupportedException();
+
+        public void ChangeFog(Weather weather, string words) => throw new NotSupportedException();
+
+        public void Advance(Weather weather, float seconds) => throw new NotSupportedException();
+    }
+
+    /// <summary>Gives nothing to bump into, and keeps what the level had when it was asked.</summary>
+    internal sealed class EmptySpaces : ICollision
+    {
+        /// <summary>How many entities, how many open passages, and whether there was a leader, each time.</summary>
+        public List<(int Entities, int Passages, bool HasLeader)> Asked { get; } = new List<(int, int, bool)>();
+
+        public ISpace Enter(Level level)
+        {
+            Asked.Add((level.Entities.Count, level.OpenPassages.Count, level.Leader != null));
+            return new Nothing();
+        }
+
+        private sealed class Nothing : ISpace
+        {
+            public Meeting Move(Vector3 from, Vector3 to, Vector3 lowest, Vector3 highest, in Obstacles obstacles) =>
+                throw new NotSupportedException();
+
+            public Matter At(Vector3 point) => throw new NotSupportedException();
+
+            public void FindTouched(Vector3 lowest, Vector3 highest, Stops kind, List<Entity> found) =>
+                throw new NotSupportedException();
+        }
+    }
+}

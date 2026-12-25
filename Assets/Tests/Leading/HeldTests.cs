@@ -70,7 +70,7 @@ namespace Overdue.Tests
         public void HeIsDrivenByTheKeys()
         {
             MadeUpWalk walk = OnOpenGround();
-            walk.Leader.Take(Driver.Walk);
+            walk.Leader.Take(Driver.Mover);
             Assert.That(walk.Frame().Leader.Driver, Is.EqualTo(Driver.Keys));
         }
 

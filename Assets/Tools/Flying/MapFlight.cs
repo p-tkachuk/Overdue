@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using Overdue.App;
 using Overdue.Holding;
 using Overdue.Levels;
@@ -16,7 +19,7 @@ namespace Overdue.Tools.Flying
     public sealed class MapFlight : MonoBehaviour
     {
         private const string HINT =
-            "Choose a map. You walk with the game's own keys. F10 flies instead, and walks again from where you are: " +
+            "Choose a map, or one of your saves behind them. You walk with the game's own keys. F10 flies instead, and walks again from where you are: " +
             "then W A S D move, E and Q go up and down, Shift goes faster, the wheel changes the speed. " +
             "Escape comes back to this list.";
 
@@ -41,6 +44,9 @@ namespace Overdue.Tools.Flying
 
         [SerializeField] private Program program;
 
+        // By the names that the list shows.
+        private readonly Dictionary<string, string> saves = new Dictionary<string, string>();
+
         private MapMenuView list;
         private string chosen;
 
@@ -50,23 +56,56 @@ namespace Overdue.Tools.Flying
         private GameViewFocus focus;
         private float watchedUntil;
 
-        /// <summary>Shows the list of the maps of the copy that the program has opened.</summary>
+        /// <summary>Shows the list of the maps and saves of the copy that the program has opened.</summary>
         public void Open()
         {
             list?.Discard();
             flight = null;
-            list = MapMenuView.Create(transform, program.Parts.Maps.Names, Choose);
+            FindSaves();
+            list = MapMenuView.Create(transform, program.Parts.Maps.Names.Concat(saves.Keys).ToList(), Choose);
             list.SetStatus(HINT);
             ShowList(true);
         }
 
-        private void Choose(string mapName)
+        private void FindSaves()
         {
-            chosen = mapName;
+            saves.Clear();
+            var folder = new DirectoryInfo(Path.Combine(program.Folder.Data, "SAVE"));
+            if (folder.Exists)
+            {
+                foreach (FileInfo file in folder.GetFiles("anoxsave*.sav", SearchOption.AllDirectories))
+                {
+                    saves[$"{file.Directory.Name} {Path.GetFileNameWithoutExtension(file.Name)}"] = file.FullName;
+                }
+            }
+        }
+
+        private void Choose(string name)
+        {
+            chosen = name;
             flight = null;
             focus = new GameViewFocus();
-            list.SetStatus($"{mapName} is being read...");
-            program.Game.EnterMap(mapName, LEADER);
+            list.SetStatus($"{name} is being read...");
+            if (!saves.TryGetValue(name, out string file))
+            {
+                program.Game.EnterMap(name, LEADER);
+                return;
+            }
+
+            try
+            {
+                program.Game.Continue(program.Game.Saves.Read(File.ReadAllBytes(file)));
+            }
+            catch (IOException error)
+            {
+                chosen = null;
+                list.SetStatus($"{name} could not be read: {error.Message} {HINT}");
+            }
+            catch (InvalidDataException error)
+            {
+                chosen = null;
+                list.SetStatus($"{name} is no save that can be read: {error.Message} {HINT}");
+            }
         }
 
         private void Update()

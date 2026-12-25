@@ -5,6 +5,7 @@ using Overdue.Holding;
 using Overdue.Leading;
 using Overdue.Levels;
 using Overdue.Movers;
+using Overdue.Saves;
 using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Stories;
@@ -64,6 +65,7 @@ namespace Overdue.Play
                     requests));
             animations = new SequencePlayer(
                 parts.Models, parts.ModelFiles, parts.Texts, Clock, choices);
+            Saves = new SaveFiles(parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, animations);
             WeatherLines.Add(parts.ConsoleCommands, parts.Weathers, () => Level);
         }
 
@@ -81,6 +83,9 @@ namespace Overdue.Play
 
         public Shown Shown { get; } = new Shown();
 
+        /// <summary>The game's save files.</summary>
+        public ISaves Saves { get; }
+
         /// <summary>What lasts from level to level; null before one begins.</summary>
         public Story Story { get; private set; }
 
@@ -97,6 +102,14 @@ namespace Overdue.Play
         {
             Leave();
             Story = story;
+        }
+
+        /// <summary>Goes on with a save. What was played before is dropped. Its level is there some frames later.</summary>
+        public void Continue(ISave save)
+        {
+            Begin(save.Story());
+            leaderClass = null;
+            Enter(() => Entering.Make(parts, save));
         }
 
         /// <summary>
@@ -249,6 +262,8 @@ namespace Overdue.Play
             {
                 loading = null;
                 Level = made;
+                // After a save nobody has said who leads.
+                leaderClass ??= made.Leader?.Kind?.Name;
                 // What the level before has left for the console is done before the parts enter this one, which they do
                 // here, in the order of the design's table.
                 parts.Console.Run();

@@ -102,10 +102,16 @@ namespace Overdue.Levels
         /// </summary>
         public Motion Mover { get; set; }
 
+        /// <summary>For who walks by ticks: his way, and how far he has come. Null for anything else.</summary>
+        public WalkState Walk { get; set; }
+
         /// <summary>The sound it makes all the time; null for none.</summary>
         public string Hum { get; set; }
 
-        /// <summary>What a save had about it that no part understands, written back as it was. Null for none.</summary>
+        /// <summary>
+        /// The blocks that a save had about it, as they were: what no part understands of them is written back from here.
+        /// Null for what was made since. Only the part Saves looks into it.
+        /// </summary>
         public byte[] Unread { get; set; }
 
         /// <summary>Moves it. It is drawn going there until the next tick.</summary>

@@ -79,6 +79,9 @@ namespace Overdue.Levels
         /// <summary>The music that plays; null for none.</summary>
         public string Music { get; set; }
 
+        /// <summary>The blocks of a save about the level that no part understands, written back as they were.</summary>
+        public IList<byte[]> Unread { get; } = new List<byte[]>();
+
         /// <summary>The entity with a number; null for none.</summary>
         public Entity Find(int number) => entities.Find(number);
 

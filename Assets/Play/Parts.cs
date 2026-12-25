@@ -41,7 +41,8 @@ namespace Overdue.Play
             models = new Kept<IModel>(ModelFiles.Read, model => model.Size, MODELS_KEPT, log);
             ModelLights = new ModelLights();
             Kinds = new KindTable(files);
-            Levels = new LevelMaker(Kinds, ModelLights, Weathers, new Spaces());
+            Spaces = new Spaces();
+            Levels = new LevelMaker(Kinds, ModelLights, Weathers, Spaces);
             ConsoleCommands = new Commands(log);
             var settings = new SettingsSystem(files, texts, ConsoleCommands, ownFolder, log);
             Settings = settings.Settings;
@@ -74,6 +75,9 @@ namespace Overdue.Play
 
         /// <summary>The game's table of who and what can be in a level.</summary>
         public IKinds Kinds { get; }
+
+        /// <summary>Makes the space of a level, in which everybody moves.</summary>
+        public ICollision Spaces { get; }
 
         /// <summary>Makes what is in a level.</summary>
         public ILevels Levels { get; }

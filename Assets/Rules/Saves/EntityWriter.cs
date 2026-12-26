@@ -10,14 +10,15 @@ namespace Overdue.Saves
     /// </summary>
     internal static class EntityWriter
     {
-        public static void Write(EntityChange change, bool isLeader, Deeds deeds)
+        /// <param name="lampOfWorld">The one of the level as it is now.</param>
+        public static void Write(EntityChange change, bool isLeader, Deeds deeds, Lamp lampOfWorld)
         {
             WritePlace(change);
             WriteStops(change, deeds);
             WriteLook(change);
             if (change.Now.Kind != null)
             {
-                WriteModel(change);
+                WriteModel(change, lampOfWorld);
             }
 
             if (isLeader && change.Now.Velocity != change.Was.Velocity)
@@ -135,7 +136,7 @@ namespace Overdue.Saves
         }
 
         // For one with a kind alone: for all others the same places mean nothing.
-        private static void WriteModel(EntityChange change)
+        private static void WriteModel(EntityChange change, Lamp lampOfWorld)
         {
             Look now = change.Now.Look;
             Look was = change.Was.Look;
@@ -155,7 +156,7 @@ namespace Overdue.Saves
                 numbers.Three(EntityPlaces.OFFSET, now.Offset);
             }
 
-            bool hasLamp = now.Lighting.Lamp != null;
+            bool hasLamp = IsLitByWorld(change.Now, lampOfWorld);
             if (now.Lighting.Number != was.Lighting.Number || now.Lighting.Color != was.Lighting.Color
                 || hasLamp != (was.Lighting.Lamp != null))
             {
@@ -174,6 +175,14 @@ namespace Overdue.Saves
             {
                 numbers.Field(EntityPlaces.CLASS, EntityPlaces.WORD_SIZE, name);
             }
+        }
+
+        // A scene can give somebody a lamp of his own for a while. No save has that one, and the world's would shine on
+        // him for good instead: so only one of a kind that has the world's lamp anyway is written with it.
+        private static bool IsLitByWorld(Entity entity, Lamp lampOfWorld)
+        {
+            Lamp lamp = entity.Look.Lighting.Lamp;
+            return lamp != null && (lamp == lampOfWorld || entity.Kind.HasLamp);
         }
     }
 }

@@ -66,7 +66,11 @@ namespace Overdue.Stories
 
         public IList<WorldSkill> WorldSkills { get; } = new List<WorldSkill>();
 
-        /// <summary>Where the character stood when it was last in a level. Written by Play and Saves.</summary>
+        /// <summary>
+        /// Where the character stood when it was last in a level. It is not kept up for the leader and the companions
+        /// in the level that is played: they stand where the level has them, and a save goes by that. Written by who
+        /// takes a character out of a level, and by Saves.
+        /// </summary>
         public Vector3 Place { get; set; }
 
         /// <summary>What a save had about it that no part understands, written back as it was. Null for none.</summary>

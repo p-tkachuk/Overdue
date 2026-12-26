@@ -78,12 +78,13 @@ namespace Overdue.Tests
 
             UnpackedSave written = Written(map, save, _ => { });
 
-            Assert.That(written.Blocks.Select(one => (one.Module, one.Kind)), Is.EqualTo(new (uint, uint)[]
+            // What experience is worth has nine blocks, which another test counts.
+            Assert.That(written.Blocks.Select(one => (one.Module, one.Kind)).Where(one => one != (RULES, 654326u)), Is.EqualTo(new (uint, uint)[]
             {
                 (0, 0), (0, 1), (1, 7), (1, 6), (1, 11), (1, 2), (1, 0), (1, 1), (1, 1), (1, 3), (1, 8), (1, 9), (1, 10),
                 (1228461089, 0), (772845304, 0), (RULES, 654324), (RULES, 654321), (RULES, 654323), (RULES, 654325),
-                (RULES, 654326), (SCENES, 0), (WINDOWS, 13), (WINDOWS, 1), (WINDOWS, 9), (WINDOWS, 10), (WINDOWS, 3),
-                (WINDOWS, 5), (WINDOWS, 7), (WINDOWS, 12), (WINDOWS, 11), (VIEW, 0), (VIEW, 1),
+                (SCENES, 0), (WINDOWS, 13), (WINDOWS, 1), (WINDOWS, 9), (WINDOWS, 10), (WINDOWS, 3), (WINDOWS, 5),
+                (WINDOWS, 7), (WINDOWS, 12), (WINDOWS, 11), (VIEW, 0), (VIEW, 1),
             }));
         }
 
@@ -92,11 +93,11 @@ namespace Overdue.Tests
         {
             var map = new SavedMap();
             var save = new WrittenSave(map);
-            save.Behind.Add((RULES, 654326, new byte[] { 3 }));
-            save.Behind.Add((RULES, 654326, new byte[] { 1 }));
-            save.Behind.Add((RULES, 654326, new byte[] { 2 }));
+            save.Behind.Add((RULES, 654322, new byte[] { 3 }));
+            save.Behind.Add((RULES, 654322, new byte[] { 1 }));
+            save.Behind.Add((RULES, 654322, new byte[] { 2 }));
 
-            Assert.That(Written(map, save, _ => { }).Blocks.Where(one => one.Module == RULES).Select(one => one.Bytes[0]),
+            Assert.That(Written(map, save, _ => { }).Blocks.Where(one => one.Module == RULES && one.Kind == 654322).Select(one => one.Bytes[0]),
                 Is.EqualTo(new[] { 3, 1, 2 }));
         }
 
@@ -111,7 +112,7 @@ namespace Overdue.Tests
             save.Before.Add((1, 98, new byte[] { 4 }));
             save.Before.Add((772845304, 1, new byte[436]));
 
-            Assert.That(Written(map, save, _ => { }).Blocks.Select(one => (one.Module, one.Kind)), Is.EqualTo(new (uint, uint)[]
+            Assert.That(Written(map, save, _ => { }).Blocks.Select(one => (one.Module, one.Kind)).Where(one => one.Module != RULES), Is.EqualTo(new (uint, uint)[]
             {
                 (0, 0), (0, 1), (1, 6), (1, 1), (1, 1), (1, 3), (1, 98), (1, 99), (1228461089, 0), (772845304, 0), (772845304, 1),
                 (WINDOWS, 1), (WINDOWS, 9), (WINDOWS, 10), (WINDOWS, 5), (WINDOWS, 7), (WINDOWS, 12), (WINDOWS, 11),
@@ -150,14 +151,14 @@ namespace Overdue.Tests
         {
             var map = new SavedMap();
             var save = new WrittenSave(map);
-            save.Behind.Add((RULES, 654321, new byte[] { 1 }));
+            save.Behind.Add((RULES, 654322, new byte[] { 1 }));
             ISaves saves = SavesUnderTest.Create(Parts);
             var story = new Story();
-            story.Unread.Add(WrittenSave.Block(RULES, 654321, new byte[] { 8 }));
+            story.Unread.Add(WrittenSave.Block(RULES, 654322, new byte[] { 8 }));
 
             var written = new UnpackedSave(saves.Write(story, saves.Read(save.File()).Level(map), "Other"));
 
-            Assert.That(written.Find(RULES, 654321).Bytes, Is.EqualTo(new byte[] { 8 }));
+            Assert.That(written.Find(RULES, 654322).Bytes, Is.EqualTo(new byte[] { 8 }));
         }
 
         [Test]
@@ -185,12 +186,19 @@ namespace Overdue.Tests
         private WrittenSave Full(SavedMap map)
         {
             var save = new WrittenSave(map);
+            save.Leader.At(1f, 2f, 3f);
             save.Before.Add((0, 1, new byte[4 * 256 + 4]));
             save.Before.Add(StoryBlocks.Gone("8c5f77a \"!\" \"!\" 12 -340 5"));
             save.Between.Add((1, 11, new byte[] { 0, 0, 0, 0 }));
             save.Between.Add((1, 2, Enumerable.Range(0, 724).Select(one => (byte)one).ToArray()));
             save.Between.Add((1, 0, new byte[] { 200, 0, 0, 0 }));
-            save.Behind.Add((RULES, 654324, new byte[] { 1, 2, 3 }));
+            save.Behind.AddRange(new[]
+            {
+                PartyBlocks.Box(5),
+                PartyBlocks.PartyOf(new[] { PartyBlocks.Member("Bo", 1f, 2f, 3f) }, new[] { PartyBlocks.Member("Anna", 4f, 5f, 6f) }, "Bo"),
+                PartyBlocks.Shops(0), PartyBlocks.Waiting((byte)1, (byte)1, "2 Anna 1 2 3", "Anna"),
+            });
+            save.Behind.AddRange(PartyBlocks.Worth("Harbour", 1f, 2f, 3f, 4f, 5f, 6f, 7f, 8f));
             save.Behind.AddRange(new[]
             {
                 StoryBlocks.File("harbour"), StoryBlocks.Numbers(("mill", 2f), ("quay21", 1f), ("quay1p", 0.1f)),
@@ -208,6 +216,11 @@ namespace Overdue.Tests
             (1, 2) => new byte[724],
             (1, 10) => new byte[0],
             (1, 7) => StoryBlocks.Gone("0 \"!\" \"!\" 1 2 3").Item3,
+            (RULES, 654324) => PartyBlocks.Box(5).Item3,
+            (RULES, 654321) => PartyBlocks.PartyOf(new byte[0][], new byte[0][], string.Empty).Item3,
+            (RULES, 654323) => PartyBlocks.Shops(0).Item3,
+            (RULES, 654325) => PartyBlocks.Waiting((byte)1, (byte)1, "2 Anna 1 2 3", "Anna").Item3,
+            (RULES, 654326) => PartyBlocks.Worth("Harbour")[0].Item3,
             (WINDOWS, 1) => StoryBlocks.Numbers(("mill", 2f)).Item3,
             (WINDOWS, 3) => StoryBlocks.Text("Bay$", "x").Item3,
             (WINDOWS, 5) => new byte[0],

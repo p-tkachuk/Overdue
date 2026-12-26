@@ -89,6 +89,32 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void AControlGetsTheClickAndThenTheKeysUntilItLetsThemGo()
+        {
+            files.All["gameflow/shed.ape"] = new DialogFile()
+                .Switch("1:1", Command.Line(
+                    "CreateAPE2DControl push a 0 0 width=40 height=40 sequence=1:9 gamevar=v returnvalue=4"))
+                .Switch("1:9", Command.Set("pressed", new Sum("pressed", "+", "v")))
+                .Bytes();
+            parts.Keys.Bind("x", "gamevar sent 5");
+            Enter("shed");
+            game.Frame(new FrameInput(0.01f));
+            Assert.That(game.Shown.Cutouts, Is.Not.Empty);
+
+            game.Frame(new FrameInput(0.01f, pointerPlace: new Vector2(20f, 20f), mouseButtons: 1));
+            Assert.That(Variables.Number("pressed"), Is.EqualTo(4));
+            Assert.That(Press("x"), Is.Zero);
+            Press("ENTER");
+            Assert.That(Variables.Number("pressed"), Is.EqualTo(8));
+            Press("ESCAPE");
+            Assert.That(Press("x"), Is.EqualTo(5));
+
+            Enter("attic");
+            game.Frame(new FrameInput(0.01f));
+            Assert.That(game.Shown.Cutouts, Is.Empty);
+        }
+
+        [Test]
         public void TheTimePlayedLosesNothing()
         {
             Enter("attic");
@@ -142,6 +168,13 @@ namespace Overdue.Tests
             game.EnterMap("room");
             WaitForLevel();
             Assert.That(Variables.Number("begun"), Is.EqualTo(1));
+        }
+
+        // One key goes down and up. What the line has sent that one of them is bound to.
+        private double Press(string key)
+        {
+            game.Frame(new FrameInput(0.01f, new[] { new KeyChange(key, true), new KeyChange(key, false) }));
+            return Variables.Number("sent");
         }
 
         private void Enter(string mapName)

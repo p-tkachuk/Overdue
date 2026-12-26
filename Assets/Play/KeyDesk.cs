@@ -1,19 +1,25 @@
+using System;
 using System.Collections.Generic;
 using Overdue.Settings;
 
 namespace Overdue.Play
 {
-    /// <summary>Passes the keys of each frame on to what they are bound to.</summary>
+    /// <summary>Passes the keys of each frame on to who takes them, or to what they are bound to.</summary>
     internal sealed class KeyDesk
     {
         private readonly IKeys keys;
+        private readonly Func<string, bool> takes;
 
         // What went up while a level was loading.
         private readonly List<string> late = new List<string>();
 
-        public KeyDesk(IKeys keys)
+        /// <param name="takes">
+        /// Gets each key that goes down while the game has the keys, and says whether it is for nobody else.
+        /// </param>
+        public KeyDesk(IKeys keys, Func<string, bool> takes)
         {
             this.keys = keys;
+            this.takes = takes;
         }
 
         /// <param name="areTheGames">
@@ -34,7 +40,7 @@ namespace Overdue.Play
                 {
                     keys.Release(change.Key);
                 }
-                else if (areTheGames)
+                else if (areTheGames && !takes(change.Key))
                 {
                     keys.Press(change.Key);
                 }

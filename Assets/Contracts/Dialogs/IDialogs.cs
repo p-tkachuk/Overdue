@@ -31,6 +31,12 @@ namespace Overdue.Dialogs
         int PointedAt { get; set; }
 
         /// <summary>
+        /// The number of the open window whose turn it is in <see cref="Frame"/>, so that an entry runs now which the
+        /// window runs in every frame. 0 when it is no window's turn.
+        /// </summary>
+        int WindowInTurn { get; }
+
+        /// <summary>
         /// Runs the entry that sets up a new game. Asked once for a story, before the first level is entered, and not
         /// for the story of a save.
         /// </summary>

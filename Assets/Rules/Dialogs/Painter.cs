@@ -71,6 +71,27 @@ namespace Overdue.Dialogs
             return true;
         }
 
+        public bool Part(List<Cutout> to, string name, Vector2 from, Vector2 partFrom, Vector2 size)
+        {
+            Picture picture = pictures.Get(name);
+            if (picture == null)
+            {
+                return false;
+            }
+
+            to.Add(new Cutout(
+                picture, from, from + size, partFrom, partFrom + size, Vector4.One, moving.Show(picture)));
+            return true;
+        }
+
+        public void GoTo(string name, int frame)
+        {
+            if (pictures.Get(name) is Picture picture)
+            {
+                moving.Find(picture)?.GoTo(frame);
+            }
+        }
+
         public void Advance(float seconds) => moving.Advance(seconds);
     }
 }

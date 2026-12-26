@@ -22,7 +22,9 @@ namespace Overdue.Play
 
         private readonly IDialogs dialogs;
         private readonly IPainter painter;
+        private readonly IControlBoard board;
         private readonly IDialogWindows windows;
+        private readonly IDialogControls controls;
         private readonly Clock clock;
         private readonly Holds holds;
 
@@ -44,7 +46,9 @@ namespace Overdue.Play
                 parts.Files, parts.Settings, parts.Console, parts.DialogCommands, parts.ConsoleCommands,
                 new NobodyActs(), parts.Dice, clock, holds, pointer, choices, parts.Log);
             painter = new Painter(parts.Pictures, parts.Dice);
-            windows = new DialogWindows(painter, parts.Settings, holds, pointer);
+            board = new ControlBoard(painter, pointer, clock);
+            windows = new DialogWindows(painter, parts.Settings, holds, pointer, board);
+            controls = new DialogControls(parts.DialogCommands, board, windows, painter, parts.Files, clock);
         }
 
         /// <summary>A new game begins.</summary>
@@ -61,6 +65,7 @@ namespace Overdue.Play
             story = savedStory;
             running = dialogs.Begin(savedStory);
             windows.Begin(savedStory, running);
+            controls.Begin(running);
             rest = 0;
             isTakenUp = true;
         }
@@ -94,7 +99,13 @@ namespace Overdue.Play
         /// <summary>
         /// Closes the windows, which can still ask for something in the level, and forgets what is only the level's.
         /// </summary>
-        public void Leave() => running?.Leave();
+        public void Leave()
+        {
+            running?.Leave();
+
+            // Last, as what runs while a window closes can still make some.
+            controls.Leave();
+        }
 
         /// <summary>Reads what the level has. To be asked before the lines run that the level before has left.</summary>
         /// <returns>The entry to run when everybody is in the level; null for none.</returns>
@@ -118,13 +129,19 @@ namespace Overdue.Play
         }
 
         /// <summary>
-        /// The player points and clicks in the windows. Asked first in every frame, also without a level.
+        /// The player points and clicks in the windows and their controls. Asked first in every frame, also without a
+        /// level.
         /// </summary>
         public void Point()
         {
             painter.Advance(clock.Seconds);
+            controls.Frame();
             windows.Frame();
         }
+
+        /// <summary>A key goes down that no menu and no tool has.</summary>
+        /// <returns>Whether a control takes it. Then it is for nobody else.</returns>
+        public bool Press(string key) => board.Press(key);
 
         /// <summary>One frame of a level.</summary>
         /// <param name="pointedAt">What the player pointed at last; null for nothing.</param>
@@ -147,7 +164,8 @@ namespace Overdue.Play
         }
 
         /// <summary>
-        /// Adds the open windows, and over them the pointer while they have it. Asked last in a frame of a level.
+        /// Adds the open windows and their controls, and over them the pointer while they have it. Asked last
+        /// in a frame of a level.
         /// </summary>
         public void Paint(List<Cutout> to)
         {

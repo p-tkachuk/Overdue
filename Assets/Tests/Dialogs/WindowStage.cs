@@ -8,6 +8,7 @@ using Overdue.Painting;
 using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Stories;
+using Overdue.Timing;
 
 namespace Overdue.Tests
 {
@@ -34,7 +35,8 @@ namespace Overdue.Tests
             Shelf.Add($"graphics/interface/windows/{FRAME}.pcx", 64, 64);
             Shelf.Add("graphics/mouse_cursor", 32, 32);
             Painter = WindowsUnderTest.Painter(Shelf, new Dice(1));
-            Windows = WindowsUnderTest.Windows(Painter, this, Holds, Pointer);
+            Board = WindowsUnderTest.Board(Painter, Pointer, new Clock());
+            Windows = WindowsUnderTest.Windows(Painter, this, Holds, Pointer, Board);
             Windows.Begin(Story, this);
         }
 
@@ -57,7 +59,12 @@ namespace Overdue.Tests
 
         public bool HasSubtitles { get; set; }
 
+        /// <summary>The controls over the windows, of which there are none at first.</summary>
+        public IControlBoard Board { get; }
+
         int IDialogsRun.PointedAt { get; set; }
+
+        int IDialogsRun.WindowInTurn => 0;
 
         /// <summary>
         /// A window without a frame that has been open for long, so that its text is all there. It is put to the open

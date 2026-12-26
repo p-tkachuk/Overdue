@@ -6,6 +6,8 @@ using Overdue.Files;
 using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Models;
+using Overdue.Mystech;
+using Overdue.Parties;
 using Overdue.Pictures;
 using Overdue.Settings;
 using Overdue.Sounds;
@@ -49,6 +51,8 @@ namespace Overdue.Play
             Kinds = new KindTable(files);
             Spaces = new Spaces();
             Levels = new LevelMaker(Kinds, ModelLights, Weathers, Spaces);
+            Party = new PartySystem(files, texts);
+            Magic = new MystechSystem(texts, Party.Records, Party.Things, Dice);
             ConsoleCommands = new Commands(log);
             DialogCommands = new Commands(log);
             var settings = new SettingsSystem(files, texts, ConsoleCommands, ownFolder, log);
@@ -91,6 +95,12 @@ namespace Overdue.Play
 
         /// <summary>Makes what is in a level.</summary>
         public ILevels Levels { get; }
+
+        /// <summary>The rules of the party.</summary>
+        public PartySystem Party { get; }
+
+        /// <summary>The rules of the devices and petals.</summary>
+        public MystechSystem Magic { get; }
 
         /// <summary>What lines of the console can call.</summary>
         public ICommands ConsoleCommands { get; }

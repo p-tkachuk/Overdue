@@ -100,7 +100,7 @@ namespace Overdue.Tests
                 new WrittenEntity(5, "member").Whole(LEADS, 3).At(1f, 2f, 3f).Walks((2, 0x80), (3, 2)));
             save.Leader.Whole(LEADS, 0).Walks((2, PLAYED), (3, 2));
             save.Between.Add((UnpackedSave.GAME, 2, Enumerable.Repeat((byte)9, 724).ToArray()));
-            save.Behind.AddRange(StoryBlocks.OfNothing());
+            save.Behind.AddRange(PartyBlocks.OfNothing().Concat(StoryBlocks.OfNothing()));
 
             Assert.That(Written(map, save, _ => { }).Bytes, Is.EqualTo(save.Unpacked()));
         }

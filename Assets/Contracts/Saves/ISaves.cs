@@ -17,8 +17,9 @@ namespace Overdue.Saves
         ISave Read(byte[] file);
 
         /// <summary>
-        /// The save of a story and of the level that the player stands in, as they are now. Neither is changed. Asked
-        /// from the thread that the level runs on.
+        /// The save of a story and of the level that the player stands in, as they are now. Neither is changed, but for
+        /// what <see cref="Mystech.IDevices.AddInsides"/> does to the story, which nobody can tell. Asked from the
+        /// thread that the level runs on.
         /// </summary>
         /// <param name="comment">See <see cref="ISave.Comment"/>. Of a long one only the beginning is kept.</param>
         /// <returns>The whole file.</returns>

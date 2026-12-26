@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Overdue.Levels;
 using Overdue.Stories;
 
 namespace Overdue.Saves
@@ -22,7 +23,7 @@ namespace Overdue.Saves
             };
         }
 
-        public IEnumerable<byte[]> Write(Story story) =>
+        public IEnumerable<byte[]> Write(Story story, Level level) =>
             story.Open.Files.Select(name => new BlockBuilder().EndedText(name).ToArray());
     }
 }

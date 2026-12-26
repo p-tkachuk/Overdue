@@ -23,6 +23,8 @@ namespace Overdue.Tests
             {
                 (ENGINE, 0), (ENGINE, 1), (GAME, 6), (GAME, 11), (GAME, 2), (GAME, 0), (GAME, 1), (GAME, 1), (WALKS, 1), (GAME, 1),
                 (GAME, 1), (GAME, 1), (GAME, 1), (GAME, 3), (GAME, 8), (GAME, 10), (MUSIC, 0), (WALKS, 0),
+                (PARTY, 654324), (PARTY, 654321), (PARTY, 654323), (PARTY, 654326), (PARTY, 654326), (PARTY, 654326), (PARTY, 654326),
+                (PARTY, 654326), (PARTY, 654326), (PARTY, 654326), (PARTY, 654326), (PARTY, 654326),
                 (WINDOWS, 1), (WINDOWS, 9), (WINDOWS, 10), (WINDOWS, 5), (WINDOWS, 7), (WINDOWS, 12), (WINDOWS, 11), (VIEW, 0), (VIEW, 1),
             }));
         }
@@ -53,12 +55,12 @@ namespace Overdue.Tests
         public void TheStorysBlocksAreThere()
         {
             var story = new Story { Played = 77 };
-            story.Unread.Add(WrittenSave.Block(PARTY, 654321, new byte[] { 8 }));
+            story.Unread.Add(WrittenSave.Block(PARTY, 654322, new byte[] { 8 }));
 
             UnpackedSave written = Written(Enter(new SavedMap()), story, "A comment");
 
             Assert.That((written.Played, written.Comment), Is.EqualTo((77, "A comment")));
-            Assert.That(written.Find(PARTY, 654321).Bytes, Is.EqualTo(new byte[] { 8 }));
+            Assert.That(written.Find(PARTY, 654322).Bytes, Is.EqualTo(new byte[] { 8 }));
         }
 
         [Test]

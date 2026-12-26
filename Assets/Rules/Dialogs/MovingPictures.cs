@@ -27,15 +27,18 @@ namespace Overdue.Dialogs
         /// <returns>How it is played; null for one that stands still.</returns>
         public PlayedPicture Show(Picture picture)
         {
-            if (picture.Movement == null)
+            PlayedPicture played = Find(picture);
+            if (played != null)
             {
-                return null;
+                shown.Add(played);
             }
 
-            PlayedPicture played = playing.GetValue(picture, start);
-            shown.Add(played);
             return played;
         }
+
+        /// <summary>How a picture is played, without showing it; null for one that stands still.</summary>
+        public PlayedPicture Find(Picture picture) =>
+            picture.Movement == null ? null : playing.GetValue(picture, start);
 
         /// <summary>Moves on what was shown since the last time.</summary>
         public void Advance(float seconds)

@@ -23,6 +23,14 @@ namespace Overdue.Painting
         /// <returns>False when there is no such picture. Nothing is added then.</returns>
         bool Picture(List<Cutout> to, string name, Vector2 from, Vector2? size, Vector4 color);
 
+        /// <summary>Adds a part of a picture in its own size.</summary>
+        /// <param name="name">The path of its file.</param>
+        /// <param name="from">The upper left corner of the part on the screen.</param>
+        /// <param name="partFrom">Its upper left corner in the picture.</param>
+        /// <param name="size">Its size in both.</param>
+        /// <returns>False when there is no such picture. Nothing is added then.</returns>
+        bool Part(List<Cutout> to, string name, Vector2 from, Vector2 partFrom, Vector2 size);
+
         /// <summary>
         /// Adds a frame round a box, from a picture of 64 by 64: a wreath of squares of 16 outside the box.
         /// </summary>
@@ -30,6 +38,14 @@ namespace Overdue.Painting
         /// <param name="size">The size of the box.</param>
         /// <returns>False when there is no such picture. Nothing is added then.</returns>
         bool Frame(List<Cutout> to, string name, Vector2 from, Vector2 size);
+
+        /// <summary>
+        /// Has a picture that is an animation go on from one of its frames, wherever it is painted. Nothing happens
+        /// for a picture that is not there or is none, or that has no such frame.
+        /// </summary>
+        /// <param name="name">The path of its file.</param>
+        /// <param name="frame">The number of the frame as its file has it.</param>
+        void GoTo(string name, int frame);
 
         /// <summary>
         /// Moves the pictures on that move. Asked by Play once a frame, before anybody paints. Those that nobody has

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Overdue.Basics;
+using Overdue.Levels;
 using Overdue.Stories;
 
 namespace Overdue.Saves
@@ -30,7 +31,7 @@ namespace Overdue.Saves
             return story => Read(contents[0], story);
         }
 
-        public IEnumerable<byte[]> Write(Story story)
+        public IEnumerable<byte[]> Write(Story story, Level level)
         {
             // Of several in one place the one that was made last comes first.
             IEnumerable<(string Name, double Number)> rows = story.Variables.Numbers

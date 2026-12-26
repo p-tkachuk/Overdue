@@ -72,7 +72,7 @@ namespace Overdue.Play
         {
             this.parts = parts;
             picture = new PictureTurn(Shown, parts.Settings, view, over);
-            keys = new KeyDesk(parts.Keys);
+            keys = new KeyDesk(parts.Keys, key => dialogs.Press(key));
             choices ??= new Choices();
             var requests = new Requests(
                 parts.Console, parts.Log, Go, speed => leader.Throw(speed), entry => dialogs.Run(entry));
@@ -98,8 +98,8 @@ namespace Overdue.Play
                 parts.Levels, parts.ModelLights, Holds, requests, parts.DialogCommands, parts.ConsoleCommands,
                 parts.Log);
             Saves = new SaveFiles(
-                parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, animations, parts.Keys,
-                parts.Texts);
+                parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, animations, parts.Keys, parts.Texts,
+                parts.Party.Records, parts.Magic.Bugs, parts.Magic.Devices);
             WeatherLines.Add(parts.ConsoleCommands, parts.Weathers, () => Level);
             Shown.Cutouts = cutouts;
         }
@@ -148,6 +148,12 @@ namespace Overdue.Play
         {
             Leave();
             Story = save.Story();
+            foreach (Member member in Story.Party.Everybody)
+            {
+                // The figures of a save are those of the moment, but what they go by may have changed since.
+                parts.Party.Members.WorkOut(member);
+            }
+
             dialogs.TakeUp(Story);
             leaderClass = null;
             Enter(() => Entering.Make(parts, save));

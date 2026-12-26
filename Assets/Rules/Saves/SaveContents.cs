@@ -26,19 +26,20 @@ namespace Overdue.Saves
         private readonly Piece mapNumber;
 
         /// <param name="plain">An unpacked file.</param>
+        /// <param name="parts">Read what the story has in records.</param>
         /// <exception cref="InvalidDataException">It is no save, or a broken one.</exception>
-        public SaveContents(byte[] plain)
+        public SaveContents(byte[] plain, StoryParts parts)
         {
             var reader = new PieceReader(new Piece(plain, 0, plain.Length));
             Header = SaveHeader.Read(reader);
-            Blocks = new SavedBlocks(reader);
+            Blocks = new SavedBlocks(reader, parts);
             Texts = new SavedTexts(Need(BlockKinds.TEXTS, "map"));
             Corners = new SavedCorners(Need(BlockKinds.CORNERS, "table of corners"));
             time = Need(BlockKinds.TIME, "time", TIME_SIZE);
             mapNumber = Need(BlockKinds.MAP_NUMBER, "number of the map", Piece.NUMBER_SIZE);
             Music = SavedMusic.Read(Blocks.Find(BlockKinds.MUSIC));
             Scenes = SavedScenes.Read(Blocks.WithRecord);
-            Story = new SavedStory(Blocks.WithRecord);
+            Story = new SavedStory(parts, Blocks.WithRecord);
             Entities = InOrder(Blocks.Entities);
             Leader = FindLeader(Entities);
         }

@@ -6,7 +6,8 @@ namespace Overdue.Mystech
     /// <summary>
     /// The rules of bugs: what they are and put out, and how the party comes to them. The facts are in the records,
     /// <see cref="BugBox"/> and <see cref="Party"/>. Kept by the part MysTech; asked by Skills, which catches them, by
-    /// Screens for the bench, by Saves and by the debug menu. All calls come on one thread.
+    /// Screens for the bench, by Saves and by the debug menu. All calls come on one thread, but for
+    /// <see cref="Read"/>, which may be asked from any thread, also for several boxes at once.
     /// </summary>
     public interface IBugs
     {

@@ -20,7 +20,7 @@ namespace Overdue.Tests
             var save = new WrittenSave(map);
             var ofStory = new (uint, uint)[]
             {
-                (WrittenSave.GAME, 8), (WrittenSave.GAME, 9), (PARTY, 654326), (PARTY, 654326), (PARTY, 654324), (DIALOGS, 99),
+                (WrittenSave.GAME, 8), (WrittenSave.GAME, 9), (PARTY, 99), (PARTY, 99), (PARTY, 654322), (DIALOGS, 99),
                 (123456, 0), (4000000000, 1),
             };
             var ofLevel = new (uint, uint)[]
@@ -53,7 +53,7 @@ namespace Overdue.Tests
                 new WrittenEntity(2, "character").Walks((2, 4)), new WrittenEntity(5, "crate"));
             save.Before.Add((WrittenSave.GAME, 9, new byte[] { 1, 2, 3 }));
             save.Before.Add((WrittenSave.ENGINE, 1, new byte[40]));
-            save.Behind.Add((PARTY, 654323, new byte[0]));
+            save.Behind.Add((PARTY, 654322, new byte[0]));
 
             ISave read = Read(save);
             Level level = read.Level(map);

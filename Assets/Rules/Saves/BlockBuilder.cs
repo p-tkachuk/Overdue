@@ -33,10 +33,11 @@ namespace Overdue.Saves
         }
 
         /// <summary>A text with its length before it.</summary>
+        /// <param name="text">Null is as good as an empty one.</param>
         public BlockBuilder Text(string text)
         {
             // Two that stand for one letter can become one byte, so it is these that are counted.
-            byte[] letters = GameText.ENCODING.GetBytes(text);
+            byte[] letters = GameText.ENCODING.GetBytes(text ?? string.Empty);
             return Whole(letters.Length).Bytes(letters);
         }
 

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using Overdue.Basics;
+using Overdue.Levels;
 using Overdue.Stories;
 
 namespace Overdue.Saves
@@ -43,7 +44,7 @@ namespace Overdue.Saves
             };
         }
 
-        public IEnumerable<byte[]> Write(Story story) =>
+        public IEnumerable<byte[]> Write(Story story, Level level) =>
             story.Gone.All.Reverse().Select(gone => new BlockBuilder().Ended(RowOf(gone)).ToArray());
 
         private static GoneThings Read(string row)
@@ -56,39 +57,25 @@ namespace Overdue.Saves
                 uint.TryParse(
                     stretches[0].Trim(), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out uint map),
                 "What is gone in the save is gone from no map.");
-            float[] place = stretches[PLACE].Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Number).ToArray();
+            float[] place = stretches[PLACE].Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(PlaceWords.Read)
+                .ToArray();
             FormatGuard.Require(place.Length == NUMBERS, "What is gone in the save has no place.");
             return stretches[VALUE] == NO_WORD && stretches[KEY] == NO_WORD
                 ? new GoneThings(map, new Vector3(place[0], place[1], place[2]))
                 : new GoneThings(map, stretches[KEY], stretches[VALUE]);
         }
 
-        private static float Number(string text)
-        {
-            FormatGuard.Require(
-                double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double number)
-                && !double.IsNaN(number) && !double.IsInfinity(number),
-                "What is gone in the save has a place that is no number.");
-            return (float)number;
-        }
-
         private static string RowOf(GoneThings gone)
         {
             string map = gone.Map.ToString("x", CultureInfo.InvariantCulture);
             return gone.Key == null
-                ? $"{map} \"{NO_WORD}\" \"{NO_WORD}\" {Whole(gone.Place.X)} {Whole(gone.Place.Y)} {Whole(gone.Place.Z)}"
+                ? $"{map} \"{NO_WORD}\" \"{NO_WORD}\" {PlaceWords.Write(gone.Place)}"
                 : $"{map} \"{Word(gone.Value)}\" \"{Word(gone.Key)}\" 0 0 0";
-        }
-
-        private static string Whole(float number)
-        {
-            double rounded = float.IsNaN(number) ? 0.0 : Math.Round((double)number);
-            return ((int)Math.Clamp(rounded, int.MinValue, int.MaxValue)).ToString(CultureInfo.InvariantCulture);
         }
 
         // As it can stand between two quotes. It is made of a file's letters first, as others can become quotes there.
         private static string Word(string word) =>
-            GameText.ENCODING.GetString(GameText.ENCODING.GetBytes(word ?? string.Empty))
-                .Replace(QUOTE.ToString(), INSTEAD_OF_QUOTE).Replace("\0", string.Empty);
+            SavedName.InLettersOfFile(word).Replace(QUOTE.ToString(), INSTEAD_OF_QUOTE)
+                .Replace("\0", string.Empty);
     }
 }

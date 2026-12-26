@@ -109,7 +109,17 @@ namespace Overdue.Tests
                 return true;
             }
 
-            public bool GoTo(int frame) => false;
+            /// <summary>There are 200 frames, and going to one leaves its number in the first pixel.</summary>
+            public bool GoTo(int frame)
+            {
+                if (frame < 0 || frame >= 200)
+                {
+                    return false;
+                }
+
+                Pixels[0] = (byte)frame;
+                return true;
+            }
         }
     }
 }

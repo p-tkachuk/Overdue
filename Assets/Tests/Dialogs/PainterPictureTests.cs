@@ -44,7 +44,25 @@ namespace Overdue.Tests
         {
             Assert.That(painter.Picture(painted.Cutouts, "nobody.pcx", Vector2.Zero, null, Vector4.One), Is.False);
             Assert.That(painter.Frame(painted.Cutouts, "nobody.pcx", Vector2.Zero, new Vector2(50f)), Is.False);
+            Assert.That(
+                painter.Part(painted.Cutouts, "nobody.pcx", Vector2.Zero, Vector2.Zero, new Vector2(8f)), Is.False);
             Assert.That(painted.Cutouts, Is.Empty);
+        }
+
+        [Test]
+        public void APartHasItsOwnSizeAndMovesWithItsPicture()
+        {
+            shelf.Add("faces/bob.atd", 40, 30, true);
+
+            bool isThere = painter.Part(
+                painted.Cutouts, "faces/bob.atd", new Vector2(5f, 6f), new Vector2(8f, 9f), new Vector2(10f, 20f));
+            painter.Advance(0.05f);
+
+            Assert.That(isThere, Is.True);
+            Assert.That(painted.Things, Is.EqualTo(new[] { "bob.atd 5 6 15 26" }));
+            Assert.That(Painted.Part(painted.Cutouts[0]), Is.EqualTo("8 9 18 29"));
+            Assert.That(painted.Cutouts[0].First.Color, Is.EqualTo(Vector4.One));
+            Assert.That(painted.Cutouts[0].Played.Pixels[0], Is.EqualTo(50));
         }
 
         [Test]

@@ -17,12 +17,14 @@ namespace Overdue.Tests
             StoryBlocks.Gone("8c5f77a \"!\" \"!\" 12 -340 5"), StoryBlocks.File("harbour"), StoryBlocks.Numbers(("mill", 2f)),
             StoryBlocks.LongArrays((3, 1f)), StoryBlocks.ShortArrays((4, 1f)), StoryBlocks.Text("Bay$", "x"),
             StoryBlocks.Windows((0, 120100)), StoryBlocks.Opened((0, 1000)), StoryBlocks.Entered(500), StoryBlocks.Scenes("rain"),
+            PartyBlocks.Box(5), PartyBlocks.PartyOf(new[] { PartyBlocks.Member("Bo") }, new byte[0][], "Bo"),
+            PartyBlocks.Shops(1, 0, "Chandler", (byte)0, 0), PartyBlocks.Waiting((byte)1, (byte)1, "2 Anna 1 2 3", "Anna"),
         };
 
         private static readonly (uint, uint, byte[])[] KEPT =
         {
-            (GAME, 8, new byte[] { 1, 0, 0, 0 }), (GAME, 9, new byte[] { 9 }), (PARTY, 654324, new byte[] { 1, 2 }),
-            (PARTY, 654321, new byte[] { 3 }), (DIALOGS, 99, new byte[] { 5 }), (1500798241, 1, new byte[] { 4 }),
+            (GAME, 8, new byte[] { 1, 0, 0, 0 }), (GAME, 9, new byte[] { 9 }), (PARTY, 654322, new byte[] { 1, 2 }),
+            (PARTY, 99, new byte[] { 3 }), (DIALOGS, 99, new byte[] { 5 }), (1500798241, 1, new byte[] { 4 }),
         };
 
         [Test]
@@ -37,6 +39,9 @@ namespace Overdue.Tests
 
             Assert.That((story.Variables.Numbers.Count, story.Variables.Texts.Count), Is.EqualTo((0, 0)));
             Assert.That((story.Open.Files.Count, story.Gone.All.Count, story.Unread.Count), Is.EqualTo((0, 0, 0)));
+            Assert.That(
+                (story.Party.Everybody.Count(), story.Party.Leader, story.Worth.Name, story.Worth.Experience, story.Shops.All.Count),
+                Is.EqualTo((0, (Member)null, (string)null, 1000f, 0)));
             Assert.That((story.Variables.Array('D').Length, story.Open.Windows.Count(one => one.Number != 0), story.Open.LevelEntered),
                 Is.EqualTo((10000, 0, 0L)));
         }
@@ -50,19 +55,23 @@ namespace Overdue.Tests
                 Is.EqualTo(new uint[] { 1, 9, 10, 5, 7, 12, 11 }));
             Assert.That(written.Blocks.Where(one => one.Module == DIALOGS).Select(one => one.Bytes),
                 Is.EqualTo(StoryBlocks.OfNothing().Select(one => one.Bytes)));
+            Assert.That(Whole(written.Blocks.Where(one => one.Module == PARTY)), Is.EqualTo(Whole(PartyBlocks.OfNothing())));
             Assert.That(Of(written, GAME, 7), Is.Empty);
         }
 
         [Test]
         public void AllBlocksOfAStoryStandInTheOrderOfAFile()
         {
-            UnpackedSave written = WriteAgain(KEPT.Concat(READ.Reverse()).Append(StoryBlocks.Text("Fog$", "y")).ToArray());
+            UnpackedSave written = WriteAgain(PartyBlocks.Worth("Harbour", 1f, 2f, 3f, 4f, 5f, 6f, 7f, 8f)
+                .Concat(KEPT).Concat(READ.Reverse()).Append(StoryBlocks.Text("Fog$", "y")).ToArray());
 
             Assert.That(written.Blocks.Where(one => one.Module is DIALOGS or PARTY or 1500798241 || one is (GAME, 7 or 8 or 9, _))
+                .Where(one => one is not (PARTY, 654326, _) || one.Bytes[0] is 1 or 9)
                 .Select(one => (one.Module, one.Kind)), Is.EqualTo(new (uint, uint)[]
                 {
-                    (GAME, 7), (GAME, 8), (GAME, 9), (PARTY, 654324), (PARTY, 654321), (DIALOGS, 13), (DIALOGS, 1), (DIALOGS, 9),
-                    (DIALOGS, 10), (DIALOGS, 3), (DIALOGS, 3), (DIALOGS, 5), (DIALOGS, 7), (DIALOGS, 12), (DIALOGS, 11),
+                    (GAME, 7), (GAME, 8), (GAME, 9), (PARTY, 654324), (PARTY, 654321), (PARTY, 654323), (PARTY, 654325),
+                    (PARTY, 654326), (PARTY, 654326), (PARTY, 99), (PARTY, 654322), (DIALOGS, 13), (DIALOGS, 1),
+                    (DIALOGS, 9), (DIALOGS, 10), (DIALOGS, 3), (DIALOGS, 3), (DIALOGS, 5), (DIALOGS, 7), (DIALOGS, 12), (DIALOGS, 11),
                     (DIALOGS, 99), (1500798241, 1),
                 }));
         }
@@ -74,6 +83,7 @@ namespace Overdue.Tests
 
             Assert.That((Of(written, GAME, 7).Count(), Of(written, DIALOGS, 13).Count()), Is.EqualTo((0, 0)));
             Assert.That(Of(written, DIALOGS, 1).Single(), Is.Empty);
+            Assert.That(Whole(written.Blocks.Where(one => one.Module == PARTY)), Is.EqualTo(Whole(PartyBlocks.OfNothing())));
         }
 
         [Test]
@@ -138,6 +148,9 @@ namespace Overdue.Tests
         [TestCase("harbour \"!\" \"!\" 12 -340 5")]
         [TestCase("8c5f77a \"two crabs 0 0 0")]
         public void ARowOfWhatIsGoneThatSaysSomethingElseIsNoSave(string row) => IsNoSave(StoryBlocks.Gone(row));
+
+        private static IEnumerable<byte[]> Whole(IEnumerable<(uint Module, uint Kind, byte[] Bytes)> blocks) =>
+            blocks.Select(one => WrittenSave.Block(one.Module, one.Kind, one.Bytes));
 
         private static void Change(Story story)
         {

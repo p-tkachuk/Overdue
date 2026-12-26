@@ -60,7 +60,7 @@ namespace Overdue.Saves
 
                 var change = new EntityChange(entity, reader.Read(entity, saved), saved, now);
                 bool isLeader = entity == level.Leader;
-                EntityWriter.Write(change, isLeader, deeds);
+                EntityWriter.Write(change, isLeader, deeds, level.Lamp);
                 if (!isNew)
                 {
                     WordWriter.Write(change);

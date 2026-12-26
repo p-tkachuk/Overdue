@@ -19,6 +19,32 @@ namespace Overdue.Saves
         /// <exception cref="InvalidDataException">It ends before.</exception>
         public int Whole() => Take(Piece.NUMBER_SIZE).Whole(0);
 
+        /// <summary>A number that need not be whole.</summary>
+        /// <exception cref="InvalidDataException">It ends before.</exception>
+        public float Number() => Take(Piece.NUMBER_SIZE).Number(0);
+
+        /// <summary>A byte without a sign.</summary>
+        /// <exception cref="InvalidDataException">It ends before.</exception>
+        public int Byte() => Take(1).Byte(0);
+
+        /// <summary>The number that a list begins with: how many come then.</summary>
+        /// <exception cref="InvalidDataException">It is below 0, or it ends before.</exception>
+        public int Count()
+        {
+            int count = Whole();
+            FormatGuard.Require(count >= 0, "A list in the save has fewer than none.");
+            return count;
+        }
+
+        /// <summary>Goes on behind a certain whole number if that comes next, and stays where it is if not.</summary>
+        /// <returns>Whether it came.</returns>
+        public bool Passes(int mark)
+        {
+            bool isNext = piece.Length - at >= Piece.NUMBER_SIZE && piece.Whole(at) == mark;
+            at += isNext ? Piece.NUMBER_SIZE : 0;
+            return isNext;
+        }
+
         /// <summary>A text with its length before it.</summary>
         /// <exception cref="InvalidDataException">It has no such length, or ends before.</exception>
         public string Text() => Take(Whole()).Text();
@@ -41,6 +67,9 @@ namespace Overdue.Saves
             at += count;
             return next;
         }
+
+        /// <summary>All that is left.</summary>
+        public Piece Rest() => Take(piece.Length - at);
 
         /// <summary>A block with its head.</summary>
         /// <exception cref="InvalidDataException">It ends before.</exception>

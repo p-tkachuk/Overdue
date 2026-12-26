@@ -34,6 +34,8 @@ namespace Overdue.Dialogs
             set => level.PointedAt = value;
         }
 
+        public int WindowInTurn => runner.Windows.InTurn;
+
         public Variables Variables => story.Variables;
 
         /// <summary>They stay from level to level, and no save has them.</summary>

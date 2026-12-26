@@ -10,7 +10,10 @@ using Overdue.Files;
 using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Models;
+using Overdue.Mystech;
+using Overdue.Parties;
 using Overdue.Settings;
+using Overdue.Stories;
 
 namespace Overdue.Tests
 {
@@ -30,6 +33,12 @@ namespace Overdue.Tests
         public FewKeys Keys { get; } = new FewKeys();
 
         public IGameTexts Texts { get; } = new OneTable();
+
+        public IGameRecords Records { get; } = new FewRecords();
+
+        public IBugs Bugs { get; } = new PetalsAlone();
+
+        public IDevices Devices { get; } = new Lanterns();
 
         /// <summary>
         /// One class of each nature, called like it in small letters, with a speed of 5; "crate", which is a thing; and

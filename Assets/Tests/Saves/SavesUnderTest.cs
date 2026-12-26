@@ -7,6 +7,7 @@ namespace Overdue.Tests
     {
         public static ISaves Create(PartsForSaves parts) =>
             new SaveFiles(
-                parts.Kinds, parts.Lights, parts.Weathers, parts.Collision, parts.Animations, parts.Keys, parts.Texts);
+                parts.Kinds, parts.Lights, parts.Weathers, parts.Collision, parts.Animations, parts.Keys, parts.Texts,
+                parts.Records, parts.Bugs, parts.Devices);
     }
 }

@@ -14,10 +14,11 @@ namespace Overdue.Saves
         private readonly List<Block> withRecord = new List<Block>();
 
         /// <param name="reader">Stands behind the header.</param>
+        /// <param name="parts">Say which blocks have a record.</param>
         /// <exception cref="System.IO.InvalidDataException">
         /// A block goes beyond the end, or an entity has another size than all have.
         /// </exception>
-        public SavedBlocks(PieceReader reader)
+        public SavedBlocks(PieceReader reader, StoryParts parts)
         {
             bool isBehindEntity = false;
             while (!reader.IsAtEnd)
@@ -32,7 +33,7 @@ namespace Overdue.Saves
                 {
                     entities[^1] = entities[^1].WithWalk(block);
                 }
-                else if (HasRecord(block))
+                else if (parts.Has(block) || block.Is(BlockKinds.AMBIENT_SCENES))
                 {
                     withRecord.Add(block);
                 }
@@ -55,12 +56,6 @@ namespace Overdue.Saves
 
         /// <summary>Those that have a record, of the story and of the level.</summary>
         public IReadOnlyList<Block> WithRecord => withRecord;
-
-        /// <summary>
-        /// Whether all that a block says goes into a record of the story or the level, from which it is made again.
-        /// </summary>
-        public static bool HasRecord(in Block block) =>
-            SavedStory.Has(block) || block.Is(BlockKinds.AMBIENT_SCENES);
 
         /// <summary>
         /// What is in the first block of a kind that is the level's and kept as it is; null when there is none.

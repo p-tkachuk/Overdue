@@ -29,6 +29,15 @@ namespace Overdue.Tests
             .ToArray();
 
         /// <summary>
+        /// The rectangles of one colour in their order, with red, green, blue and alpha up to 255:
+        /// "10 20 30 40: 0 240 255 191". Those that have no size are left out.
+        /// </summary>
+        public string[] Boxes => Cutouts
+            .Where(one => one.Picture == null && one.First.Place.X < one.Third.Place.X
+                && one.First.Place.Y < one.Third.Place.Y)
+            .Select(one => $"{Place(one)}: {ColorOf(one.First)}").ToArray();
+
+        /// <summary>
         /// The rows of letters from the back to the front: "32,50 Hello", with the place of the first letter. Letters
         /// that follow each other in one height are a row.
         /// </summary>
@@ -87,6 +96,11 @@ namespace Overdue.Tests
         {
             one.First.Place.X, one.First.Place.Y, one.Third.Place.X, one.Third.Place.Y,
         }.Select(Number));
+
+        public static string ColorOf(CutoutCorner corner) => string.Join(" ", new[]
+        {
+            corner.Color.X, corner.Color.Y, corner.Color.Z, corner.Color.W,
+        }.Select(share => Number((float)System.Math.Round(share * 255f, 1))));
 
         /// <summary>The part of the picture that is shown, as left, top, right and bottom.</summary>
         public static string Part(Cutout one) =>

@@ -14,13 +14,16 @@ namespace Overdue.Saves
         private readonly WorldLamp lamps;
         private readonly IWeathers weathers;
         private readonly ICollision collision;
+        private readonly Companions companions;
 
-        public LevelMaker(EntityMaker entities, WorldLamp lamps, IWeathers weathers, ICollision collision)
+        public LevelMaker(
+            EntityMaker entities, WorldLamp lamps, IWeathers weathers, ICollision collision, Companions companions)
         {
             this.entities = entities;
             this.lamps = lamps;
             this.weathers = weathers;
             this.collision = collision;
+            this.companions = companions;
         }
 
         /// <exception cref="InvalidDataException">The map is not that of the save.</exception>
@@ -49,6 +52,7 @@ namespace Overdue.Saves
             SavedPlumes.Read(level, save.Blocks.Find(BlockKinds.PLUMES));
             SetGoing(level, save);
             Switches.Read(level, save.Texts);
+            companions.Put(level, save.Story.MakeParty());
             level.Space = collision.Enter(level);
             return level;
         }

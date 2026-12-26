@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Overdue.Basics;
+using Overdue.Levels;
 using Overdue.Stories;
 
 namespace Overdue.Saves
@@ -28,7 +29,7 @@ namespace Overdue.Saves
             return story => Read(contents[0], story);
         }
 
-        public IEnumerable<byte[]> Write(Story story)
+        public IEnumerable<byte[]> Write(Story story, Level level)
         {
             var content = new byte[size];
             Write(story, new Draft(content, 0));

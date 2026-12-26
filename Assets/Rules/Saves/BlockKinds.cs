@@ -62,6 +62,25 @@ namespace Overdue.Saves
         /// <summary>The text that names the music that plays, see <see cref="SavedMusic"/>.</summary>
         public static readonly (uint, uint) MUSIC = (MUSICS, 0);
 
+        /// <summary>The bugs for MysTech devices, see <see cref="BugsPart"/>.</summary>
+        public static readonly (uint, uint) BUGS = (PARTY, 654324);
+
+        /// <summary>
+        /// Who is in the party and who is not, its things, battles and quests, see <see cref="PartyPart"/>.
+        /// </summary>
+        public static readonly (uint, uint) MEMBERS = (PARTY, 654321);
+
+        /// <summary>The shops that dialogs have made, see <see cref="ShopsPart"/>.</summary>
+        public static readonly (uint, uint) SHOPS = (PARTY, 654323);
+
+        /// <summary>
+        /// The parties that wait while another one is played, see <see cref="WaitingPart"/>. There is none mostly.
+        /// </summary>
+        public static readonly (uint, uint) WAITING = (PARTY, 654325);
+
+        /// <summary>One of nine blocks about what experience is worth, see <see cref="WorthPart"/>.</summary>
+        public static readonly (uint, uint) WORTH = (PARTY, 654326);
+
         /// <summary>The numbers in which the dialogs remember the story, see <see cref="NumbersPart"/>.</summary>
         public static readonly (uint, uint) NUMBERS = (DIALOGS, 1);
 

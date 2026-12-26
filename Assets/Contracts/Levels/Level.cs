@@ -80,7 +80,9 @@ namespace Overdue.Levels
 
         /// <summary>
         /// The two others of the party who are in the level, in the order in which they joined
-        /// (Party.At): always two places, null where nobody is. Written by who brings them in.
+        /// (Party.At): always two places, null where nobody is. Written by who brings them in, and by Saves for those
+        /// whom a save has in the level. Of the others in the party the record says where they are to stand
+        /// (Member.Place).
         /// </summary>
         public IList<Entity> Companions { get; } = new Entity[COMPANIONS];
 

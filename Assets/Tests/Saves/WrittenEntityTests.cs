@@ -177,11 +177,24 @@ namespace Overdue.Tests
                 one.Look.Scale = new Vector3(2f, 3f, 4f);
                 one.Look.ScalesWhole = true;
                 one.Look.Offset = PLACE;
-                one.Look.Lighting = new Lighting(500, Vector3.One / 2f, new Lamp(Vector3.One, Vector3.One));
+                one.Look.Lighting = new Lighting(500, Vector3.One / 2f, null);
             }, one => one.Whole(104, 0x10));
 
             Assert.That((crate.Three(112), crate.Three(160), crate.Whole(16), crate.Three(48), crate.Whole(104)),
-                Is.EqualTo((new Vector3(2f, 3f, 4f), PLACE, 500, Vector3.One / 2f, 0x4000810)));
+                Is.EqualTo((new Vector3(2f, 3f, 4f), PLACE, 500, Vector3.One / 2f, 0x4000010)));
+        }
+
+        [TestCase(true, 0x810)]
+        [TestCase(false, 0x10)]
+        public void OnlyTheLampOfTheWorldIsWritten(bool isTheWorlds, int bits)
+        {
+            SavedMap map = new SavedMap().With("classname", "crate");
+            var save = new WrittenSave(map).With(new WrittenEntity(2, "crate").Whole(104, 0x10));
+
+            UnpackedSave written = Written(map, save, level => level.Find(2).Look.Lighting =
+                new Lighting(Lighting.BY_MAP, Vector3.Zero, isTheWorlds ? level.Lamp : new Lamp(Vector3.One, Vector3.One)));
+
+            Assert.That(written.Entity(2).Whole(104), Is.EqualTo(bits));
         }
 
         [Test]

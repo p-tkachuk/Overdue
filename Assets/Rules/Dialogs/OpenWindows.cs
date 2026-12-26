@@ -31,6 +31,9 @@ namespace Overdue.Dialogs
             this.runner = runner;
         }
 
+        /// <summary>The number of the one whose entry of every frame runs now; 0 for none.</summary>
+        public int InTurn { get; private set; }
+
         /// <summary>
         /// Opens one. All of this happens also when no place is free, or when it is closed by what runs meanwhile.
         /// </summary>
@@ -127,12 +130,20 @@ namespace Overdue.Dialogs
         /// <summary>Runs what the windows do in every frame.</summary>
         public void RunAlways()
         {
-            for (int place = 0; place < OpenDialogs.PLACES; place++)
+            try
             {
-                if (entries.FindWindow(open.Windows[place].Number) is WindowEntry window)
+                for (int place = 0; place < OpenDialogs.PLACES; place++)
                 {
-                    runner.Run(window.Always);
+                    if (entries.FindWindow(open.Windows[place].Number) is WindowEntry window)
+                    {
+                        InTurn = window.Number;
+                        runner.Run(window.Always);
+                    }
                 }
+            }
+            finally
+            {
+                InTurn = 0;
             }
         }
 

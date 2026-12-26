@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Overdue.Levels;
 using Overdue.Stories;
 
 namespace Overdue.Saves
 {
     /// <summary>
     /// One kind of a story's blocks that has a record. All that such blocks say goes into the record, and they are made
-    /// anew from it each time. <see cref="SavedStory"/> has the list of these. They keep nothing.
+    /// anew from it each time. <see cref="StoryParts"/> has the list of these. They keep nothing.
     /// </summary>
     internal interface IStoryPart
     {
@@ -22,7 +23,8 @@ namespace Overdue.Saves
         /// <exception cref="InvalidDataException">One is not as it should be.</exception>
         Action<Story> Read(IReadOnlyList<Piece> contents);
 
+        /// <param name="level">The one that is saved with the story. Hardly any part asks it for something.</param>
         /// <returns>What is to be in each block of the kind, in the order of the file.</returns>
-        IEnumerable<byte[]> Write(Story story);
+        IEnumerable<byte[]> Write(Story story, Level level);
     }
 }

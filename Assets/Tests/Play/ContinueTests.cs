@@ -50,6 +50,25 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void ThePartyOfASaveComesBackAndItsFiguresGoByWhatItWears()
+        {
+            Continue(Save(0));
+            var anna = new Member("Anna") { Shields = 50, MostShields = 50 };
+            game.Story.Party.Members.Add(anna);
+            game.Story.Party.Leader = anna;
+            game.Story.Party.Things.Add(new Thing("Rope", 3));
+            game.Story.Bugs.Petals = 40;
+
+            Continue(game.Saves.Read(game.Saves.Write(game.Story, game.Level, string.Empty)));
+
+            Party party = game.Story.Party;
+            Assert.That(party.Leader, Is.Not.SameAs(anna).And.SameAs(party.Members[0]));
+            Assert.That((party.Leader.Name, party.Things[0].Name, party.Things[0].Count, game.Story.Bugs.Petals),
+                Is.EqualTo(("Anna", "Rope", 3, 40)));
+            Assert.That(party.Leader.Shields, Is.Zero, "She wears nothing that gives any.");
+        }
+
+        [Test]
         public void ASaveOfAnotherMapLeavesNoLevel()
         {
             ISave save = Save(1);

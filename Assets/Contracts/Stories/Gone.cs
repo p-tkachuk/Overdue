@@ -5,7 +5,7 @@ namespace Overdue.Stories
 {
     /// <summary>
     /// What does not come back when its map is entered again: what somebody took, and whom the party has beaten. Held
-    /// by the story; written by the parts Skills, Battles and Saves, read by Levels.
+    /// by the story; written by the parts Skills, Orders, Battles and Saves, read by Levels.
     /// </summary>
     public sealed class Gone
     {

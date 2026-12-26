@@ -66,7 +66,7 @@ namespace Overdue.Stories
         public byte[] Unread { get; set; }
     }
 
-    /// <summary>A battle that has been fought. Written by the parts Dialogs, Battles and Saves.</summary>
+    /// <summary>A battle that has been fought. Written by the parts Orders, Battles and Saves.</summary>
     public sealed class FoughtBattle
     {
         public FoughtBattle(string name, bool isRepeated)

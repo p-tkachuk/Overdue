@@ -50,7 +50,8 @@ namespace Overdue.Walks
 
         /// <summary>
         /// Sends somebody to a corner of a path, in place of the path and of the errand that he is on. He goes on from
-        /// there as those do who walk by themselves, also if somebody had kept him; a wait comes first.
+        /// there as those do who walk by themselves, also if somebody had kept him; a wait comes first. A talk of his
+        /// is over (<see cref="Entity.Talk"/>).
         /// </summary>
         /// <returns>Whether there is a corner of that name. If not, nothing has changed.</returns>
         bool SendAlong(Entity who, string corner);
@@ -69,7 +70,7 @@ namespace Overdue.Walks
         /// tick he is put in his place there. The way behind somebody is kept for as long as anybody follows him;
         /// without one it is laid anew, straight behind him. When the two follow each other the other way round, they
         /// change places, and the way is that of the one who is in front now; this comes before others are told to
-        /// follow him.
+        /// follow him. A talk of his is over (<see cref="Entity.Talk"/>).
         /// </summary>
         /// <param name="whom">Null: he follows nobody any more.</param>
         /// <param name="distance">

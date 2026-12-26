@@ -15,6 +15,11 @@ namespace Overdue.Levels
         /// </summary>
         Walk,
 
+        /// <summary>
+        /// Ticks of the part Orders: a dialog has given him a speed, and he flies until something stops him.
+        /// </summary>
+        Flight,
+
         Talk,
         Battle,
         Scene,

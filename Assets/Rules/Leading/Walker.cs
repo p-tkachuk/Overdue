@@ -34,7 +34,7 @@ namespace Overdue.Leading
         private Vector3 speed;
         private Footing ground;
 
-        /// <param name="met">Gets everybody who stops him, each once.</param>
+        /// <param name="met">Gets everybody who stops him, on whom he stands or in whom he is, each once.</param>
         public Walker(List<Entity> met)
         {
             this.met = met;
@@ -50,6 +50,9 @@ namespace Overdue.Leading
             place = him.Place;
             speed = him.Velocity;
             ground = room.Under(place, out Meeting begin);
+
+            // Somebody can have walked into him, or a door has shut on him.
+            Meet(begin.BeginsIn);
             if (begin.BeginsInside)
             {
                 MoveInside(push, seconds, begin.BeginsInMap);

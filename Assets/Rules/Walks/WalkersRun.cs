@@ -130,6 +130,7 @@ namespace Overdue.Walks
                 return false;
             }
 
+            EndTalk(who);
             Take(who);
             pathWalking.Give(who, first);
             who.Walk.IsKept = false;
@@ -156,6 +157,7 @@ namespace Overdue.Walks
         {
             if (whom != null)
             {
+                EndTalk(who);
                 Take(who);
                 following.Begin(who, whom, distance);
                 LetGoIfDone(whom);
@@ -193,6 +195,13 @@ namespace Overdue.Walks
         {
             who.Walk ??= new WalkState();
             who.Take(Driver.Walk);
+        }
+
+        // A talk would come before the path, and before the one whom he is to follow.
+        private static void EndTalk(Entity who)
+        {
+            who.Talk = null;
+            who.LetGo(Driver.Talk);
         }
 
         private static void LetGoIfDone(Entity who)

@@ -45,6 +45,13 @@ namespace Overdue.Stories
         /// <summary>The battles that have been fought and do not start again, in their order.</summary>
         public IList<FoughtBattle> Fought { get; } = new List<FoughtBattle>();
 
+        /// <summary>
+        /// The classes for whose meeting a dialog has named an entry, in the order in which they were named, the same
+        /// two more than once if they were. Written by the part Orders, and by Saves for those of a save, which has
+        /// room for nine.
+        /// </summary>
+        public IList<ClassPair> Pairs { get; } = new List<ClassPair>();
+
         /// <summary>The blocks of a save that no part understands, written back as they were.</summary>
         public IList<byte[]> Unread { get; } = new List<byte[]>();
     }

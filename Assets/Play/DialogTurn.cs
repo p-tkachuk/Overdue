@@ -38,13 +38,14 @@ namespace Overdue.Play
         // Whether the story is one of a save whose level nobody has entered yet, so that its windows go on.
         private bool isTakenUp;
 
-        public DialogTurn(Parts parts, Clock clock, Holds holds, Pointer pointer, Choices choices)
+        /// <param name="acting">Those who talk in the windows.</param>
+        public DialogTurn(Parts parts, Clock clock, Holds holds, Pointer pointer, Choices choices, IActing acting)
         {
             this.clock = clock;
             this.holds = holds;
             dialogs = new DialogSystem(
                 parts.Files, parts.Settings, parts.Console, parts.DialogCommands, parts.ConsoleCommands,
-                new NobodyActs(), parts.Dice, clock, holds, pointer, choices, parts.Log);
+                acting, parts.Dice, clock, holds, pointer, choices, parts.Log);
             painter = new Painter(parts.Pictures, parts.Dice);
             board = new ControlBoard(painter, pointer, clock);
             windows = new DialogWindows(painter, parts.Settings, holds, pointer, board);
@@ -95,6 +96,19 @@ namespace Overdue.Play
 
         /// <returns>False when there is no such entry.</returns>
         public bool Run(string entry) => running != null && running.Run(entry);
+
+        /// <summary>Runs an entry with somebody whom the player has chosen in this frame.</summary>
+        /// <returns>False when there is no such entry.</returns>
+        public bool Talk(Entity with, string entry)
+        {
+            if (running == null)
+            {
+                return false;
+            }
+
+            running.PointedAt = with.Number;
+            return running.Run(entry);
+        }
 
         /// <summary>
         /// Closes the windows, which can still ask for something in the level, and forgets what is only the level's.
@@ -171,26 +185,6 @@ namespace Overdue.Play
         {
             windows.Paint(to);
             windows.PaintPointer(to);
-        }
-
-        // Until the part Talks is there.
-        private sealed class NobodyActs : IActing
-        {
-            public void Begin(int window, WindowTalk talk)
-            {
-            }
-
-            public void End(int window, WindowTalk talk)
-            {
-            }
-
-            public void Look(int window, WindowTalk talk, WindowView view)
-            {
-            }
-
-            public void LookBack(int window, WindowView view)
-            {
-            }
         }
     }
 }

@@ -6,8 +6,6 @@ using Overdue.Cutscenes;
 using Overdue.Holding;
 using Overdue.Leading;
 using Overdue.Levels;
-using Overdue.Movers;
-using Overdue.Orders;
 using Overdue.Particles;
 using Overdue.Saves;
 using Overdue.Scenes;
@@ -16,7 +14,6 @@ using Overdue.Showing;
 using Overdue.Sounds;
 using Overdue.Stories;
 using Overdue.Timing;
-using Overdue.Walks;
 
 namespace Overdue.Play
 {
@@ -31,29 +28,18 @@ namespace Overdue.Play
         private readonly KeyDesk keys;
         private readonly LeaderTurn leader;
         private readonly IAnimations animations;
-        private readonly IMovers movers;
         private readonly SoundTurn sounds;
         private readonly DialogTurn dialogs;
-        private readonly IWalks walks;
+        private readonly PeopleTurn people;
         private readonly IParticles particles;
         private readonly IScenes scenes;
-        private readonly IOrders orders;
         private readonly StoryTurn records;
 
         // What lies over the level in this frame.
         private readonly List<Cutout> cutouts = new List<Cutout>();
 
-        // What moves by itself; null while there is no level.
-        private IMoversRun moving;
-
-        // Who walks by ticks; null while there is no level.
-        private IWalksRun walking;
-
         // Which frame everybody shows; null while there is no level.
         private IAnimationsRun animating;
-
-        // What the dialogs have told somebody to do; null while there is no level.
-        private IOrdersRun ordering;
 
         // Where somebody in the level has asked to go in this frame, and to which start there; null for nowhere.
         private string nextMap, nextStart;
@@ -79,11 +65,14 @@ namespace Overdue.Play
             keys = new KeyDesk(parts.Keys, key => dialogs.Press(key));
             choices ??= new Choices();
             var requests = new Requests(
-                parts.Console, parts.Log, Go, speed => leader.Throw(speed), entry => dialogs.Run(entry));
+                parts.Console, parts.Log, Go, speed => leader.Throw(speed), entry => dialogs.Run(entry),
+                (with, entry) => dialogs.Talk(with, entry));
             sounds = new SoundTurn(parts, Clock, Heard, () => Level, output);
-            dialogs = new DialogTurn(parts, Clock, Holds, Pointer, choices);
-            movers = new MoverSystem(requests, new Machine(sounds.Sounds), choices);
-            walks = new Walkers(parts.Dice, requests, Holds);
+            particles = new ParticleMaker(
+                parts.Files, parts.Texts, parts.Models, parts.ModelFiles, parts.Pictures, Clock, parts.Dice, parts.Log);
+            people = new PeopleTurn(
+                parts, requests, new Machine(sounds.Sounds), particles, Shown, Clock, Holds, choices);
+            dialogs = new DialogTurn(parts, Clock, Holds, Pointer, choices, people.Talks);
             var leaderView = new LeaderView(Clock, Holds, Views, Pointer, parts.Settings, parts.ConsoleCommands);
             leader = new LeaderTurn(
                 new LeaderWalk(Clock, Holds, parts.Keys, parts.Settings, parts.ConsoleCommands, () => Level),
@@ -93,15 +82,10 @@ namespace Overdue.Play
                     requests));
             animations = new SequencePlayer(
                 parts.Models, parts.ModelFiles, parts.Texts, Clock, choices);
-            particles = new ParticleMaker(
-                parts.Files, parts.Texts, parts.Models, parts.ModelFiles, parts.Pictures, Clock, parts.Dice, parts.Log);
             scenes = new ScenePlayer(
                 new CutsceneSystem(), parts.Files, parts.Levels, animations, Clock, Holds, Views, leaderView.Lens, requests,
                 parts.ConsoleCommands, parts.DialogCommands, SceneEffects.Of(parts, sounds, particles),
                 parts.Log);
-            orders = new OrderSystem(
-                parts.Levels, parts.ModelLights, parts.Party.Members, parts.Settings, Holds, requests,
-                parts.DialogCommands, parts.ConsoleCommands, parts.Log);
             records = new StoryTurn(parts, requests, () => Level);
             Saves = new SaveFiles(
                 parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, animations, parts.Keys, parts.Texts,
@@ -216,7 +200,7 @@ namespace Overdue.Play
 
             // First, as a window that closes can still ask for something in the level.
             dialogs.Leave();
-            orders.Leave();
+            people.Leave();
             scenes.Leave();
             Level = null;
             loading = null;
@@ -229,10 +213,7 @@ namespace Overdue.Play
             Shown.IsVeilAdded = false;
             Shown.WaterSwell = 0f;
             cutouts.Clear();
-            moving = null;
-            walking = null;
             animating = null;
-            ordering = null;
             Holds.Clear();
             picture.Leave();
             parts.EndLevel();
@@ -293,7 +274,7 @@ namespace Overdue.Play
 
             // What goes by frames follows here: orders, dialog, leader, scenes, battle, the choice of the view, animations,
             // effects.
-            ordering.Frame();
+            people.Frame();
             dialogs.Frame(leader.PointedAt);
             records.Frame();
             leader.Frame();
@@ -335,24 +316,12 @@ namespace Overdue.Play
             Shown.Unseen = isLeaders ? leader.Unseen : null;
         }
 
-        // One tick: all that moves in one loop over the entities, each by the one who drives it, and then the scenes.
+        // One tick: all that moves in the level, and then the scenes.
         private void Tick()
         {
             Level.Ticks++;
             Level.Lights.Step = Level.Ticks;
-            foreach (Entity entity in Level.Entities)
-            {
-                switch (entity.Driver)
-                {
-                    case Driver.Mover:
-                        moving.Tick(entity);
-                        break;
-                    case Driver.Walk:
-                        walking.Tick(entity);
-                        break;
-                }
-            }
-
+            people.Tick();
             scenes.Tick();
         }
 
@@ -381,14 +350,13 @@ namespace Overdue.Play
                 // when everybody is in it.
                 string firstEntry = dialogs.Enter(made);
                 parts.Console.Run();
-                moving = movers.Enter(made);
-                walking = walks.Enter(made, moving);
-                leader.Enter(made, moving, walking);
+                people.Enter(made);
+                leader.Enter(made, people);
                 animating = animations.Enter(made);
                 sounds.Enter(made, animating);
                 particles.Enter(made);
-                scenes.Enter(made, moving, leader.View);
-                ordering = orders.Enter(made, Story ?? new Story(), isNew, moving, walking, leader.View);
+                scenes.Enter(made, people.Moving, leader.View);
+                people.BringIn(Story, isNew, leader);
                 if (firstEntry != null)
                 {
                     dialogs.Run(firstEntry);

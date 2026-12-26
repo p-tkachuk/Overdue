@@ -1,0 +1,9 @@
+{
+    "name": "Overdue.Talks",
+    "rootNamespace": "Overdue.Talks",
+    "references": [
+        "Overdue.Contracts"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

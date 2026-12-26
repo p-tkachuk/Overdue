@@ -25,6 +25,7 @@
         "Overdue.Settings",
         "Overdue.Shops",
         "Overdue.Sounds",
+        "Overdue.Talks",
         "Overdue.Walks"
     ],
     "includePlatforms": [

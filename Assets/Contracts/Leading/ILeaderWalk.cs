@@ -42,8 +42,8 @@ namespace Overdue.Leading
         bool IsLed { get; }
 
         /// <summary>
-        /// Everybody and everything that stopped him in this frame or that he stands on, each once, in the order he met
-        /// them. For those who give way when he runs into them.
+        /// Everybody and everything that stopped him in this frame, that he stands on, or that he is in, each once,
+        /// in the order he met them. For those who give way when he runs into them.
         /// </summary>
         IReadOnlyList<Entity> Met { get; }
     }

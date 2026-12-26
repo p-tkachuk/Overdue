@@ -19,6 +19,9 @@ namespace Overdue.Levels
         // The tick in which it was moved last. Before any other tick it stood where it stands now.
         private long movedAt;
 
+        // Whether it was put anywhere yet.
+        private bool isPlaced;
+
         // One bit for each driver that has taken it.
         private int takenBy;
 
@@ -56,6 +59,12 @@ namespace Overdue.Levels
 
         /// <summary>Pitch, yaw and roll in degrees; a positive pitch looks down.</summary>
         public Vector3 Angles { get; private set; }
+
+        /// <summary>
+        /// The yaw with which it came into the level, in whole degrees: somebody turns back there after a talk. It is
+        /// that of the first <see cref="PutAt"/>, and Saves writes it for one of a save.
+        /// </summary>
+        public float HomeYaw { get; set; }
 
         /// <summary>Where it was at the tick before; between two ticks it is drawn on its way from there.</summary>
         public Vector3 PlaceBefore => movedAt == level.Ticks ? placeBefore : Place;
@@ -112,6 +121,9 @@ namespace Overdue.Levels
         /// <summary>For who walks by ticks: his way, and how far he has come. Null for anything else.</summary>
         public WalkState Walk { get; set; }
 
+        /// <summary>For who talks, or has just talked: with whom, and what he does. Null for anybody else.</summary>
+        public TalkState Talk { get; set; }
+
         /// <summary>The sound it makes all the time; null for none.</summary>
         public string Hum { get; set; }
 
@@ -122,8 +134,8 @@ namespace Overdue.Levels
         public IList<Plume> Plumes { get; set; }
 
         /// <summary>
-        /// The blocks that a save had about it, as they were: what no part understands of them is written back from here.
-        /// Null for what was made since. Only the part Saves looks into it.
+        /// The blocks that a save had about it, as they were: what no part understands of them is written back from
+        /// here. Null for what was made since. Only the part Saves looks into it.
         /// </summary>
         public byte[] Unread { get; set; }
 
@@ -171,6 +183,11 @@ namespace Overdue.Levels
             Place = placeBefore = place;
             Angles = anglesBefore = angles;
             movedAt = level.Ticks;
+            if (!isPlaced)
+            {
+                isPlaced = true;
+                HomeYaw = MathF.Truncate(angles.Y);
+            }
         }
 
         /// <summary>

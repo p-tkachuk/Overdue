@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Numerics;
 using Overdue.Leading;
 using Overdue.Levels;
-using Overdue.Movers;
-using Overdue.Walks;
 
 namespace Overdue.Play
 {
@@ -22,8 +20,7 @@ namespace Overdue.Play
         private ILeaderWalkRun walking;
         private ILeaderViewRun seeing;
         private ILeaderAheadRun pointing;
-        private IWalksRun others;
-        private Level level;
+        private PeopleTurn others;
 
         public LeaderTurn(ILeaderWalk walk, ILeaderView view, ILeaderAhead ahead)
         {
@@ -40,6 +37,9 @@ namespace Overdue.Play
         /// <summary>What the player pointed at last; null for nothing.</summary>
         public Entity PointedAt => pointing?.PointedAt;
 
+        /// <summary>What the player points at in this level; null while there is none.</summary>
+        public ILeaderAheadRun Ahead => pointing;
+
         /// <summary>Where he is seen from in this level; null while there is none.</summary>
         public ILeaderViewRun View => seeing;
 
@@ -49,14 +49,13 @@ namespace Overdue.Play
         /// <summary>Whom the view of him does not show; null for nobody.</summary>
         public Entity Unseen => seeing?.Unseen;
 
-        /// <param name="others">They give way when he runs into them.</param>
-        public void Enter(Level level, IMoversRun movers, IWalksRun others)
+        /// <param name="others">They are told whom he runs into.</param>
+        public void Enter(Level level, PeopleTurn others)
         {
-            this.level = level;
             this.others = others;
-            walking = walk.Enter(level, movers);
+            walking = walk.Enter(level, others.Moving);
             seeing = view.Enter(level);
-            pointing = ahead.Enter(level, movers);
+            pointing = ahead.Enter(level, others.Moving);
         }
 
         public void Leave()
@@ -65,7 +64,6 @@ namespace Overdue.Play
             seeing = null;
             pointing = null;
             others = null;
-            level = null;
         }
 
         /// <summary>From the next frame on this is his speed.</summary>
@@ -76,7 +74,7 @@ namespace Overdue.Play
             walking.Frame(seeing.Yaw);
             foreach (Entity met in walking.Met)
             {
-                others.Push(met, level.Leader);
+                others.Meet(met);
             }
 
             seeing.Frame(walking.IsLed);

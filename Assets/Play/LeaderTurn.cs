@@ -37,6 +37,9 @@ namespace Overdue.Play
         /// </summary>
         public bool TurnsWithTheMouse => walking != null && (walking.IsLed || seeing.IsFromHisEyes);
 
+        /// <summary>What the player pointed at last; null for nothing.</summary>
+        public Entity PointedAt => pointing?.PointedAt;
+
         /// <summary>Who is too near to the view of him.</summary>
         public IReadOnlyList<Entity> Near => seeing?.Near ?? Array.Empty<Entity>();
 

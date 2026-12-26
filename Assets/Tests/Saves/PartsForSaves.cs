@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Numerics;
+using System.Text;
 using Overdue.Animations;
 using Overdue.Collision;
+using Overdue.Files;
 using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Models;
@@ -26,6 +29,8 @@ namespace Overdue.Tests
 
         public FewKeys Keys { get; } = new FewKeys();
 
+        public IGameTexts Texts { get; } = new OneTable();
+
         /// <summary>
         /// One class of each nature, called like it in small letters, with a speed of 5; "crate", which is a thing; and
         /// "runner", a character who has all that a kind can say.
@@ -43,11 +48,32 @@ namespace Overdue.Tests
                 All.FirstOrDefault(kind => string.Equals(kind.Name, name, StringComparison.OrdinalIgnoreCase));
         }
 
-        /// <summary>A lamp with the color of "rgb", 1 1 1 without it, and "angles" for its direction.</summary>
+        /// <summary>Has nothing but the table of what can happen: three actions, and texts that are none.</summary>
+        private sealed class OneTable : IGameTexts
+        {
+            private const string ACTIONS =
+                "none\0\0\0\0INVALID_none\0\0\0\0gate\0\0\0\0THINK_shut\0\0Gate_Shut\0\0\0DO_USE_it\0gate\0USE_open\0Use_Gate\0\0\0\0";
+
+            public IReadOnlyList<string> Differing => Array.Empty<string>();
+
+            public string Text(string name, params object[] values) => throw new NotSupportedException();
+
+            public bool HasText(string name) => throw new NotSupportedException();
+
+            public byte[] Table(string name) => name == "SaveActions" ? Encoding.ASCII.GetBytes(ACTIONS) : Array.Empty<byte>();
+        }
+
+        /// <summary>
+        /// A lamp with the color of "rgb", or of "r", "g" and "b", and 1 where there is none; and "angles" for its direction,
+        /// or "angle" for the second number of it, or 45 120 0.
+        /// </summary>
         private sealed class LampByWords : IModelLights
         {
             public Lamp LampOf(IReadOnlyDictionary<string, string> world) =>
-                new Lamp(Three(world, "rgb", Vector3.One), Three(world, "angles", -Vector3.One));
+                new Lamp(
+                    Three(world, "rgb", new Vector3(One(world, "r", 1f), One(world, "g", 1f), One(world, "b", 1f))),
+                    Three(world, "angles",
+                        world.ContainsKey("angle") ? new Vector3(0f, One(world, "angle", 0f), 0f) : new Vector3(45f, 120f, 0f)));
 
             public Lighting LightingOf(IReadOnlyDictionary<string, string> thing, Lamp lamp) =>
                 throw new NotSupportedException("The save says how a thing is lit.");
@@ -59,6 +85,9 @@ namespace Overdue.Tests
                 in ModelLight light, PassLight part, ReadOnlySpan<Vector3> normals, Span<Vector3> colors) =>
                 throw new NotSupportedException();
 
+            private static float One(IReadOnlyDictionary<string, string> words, string key, float usual) =>
+                words.TryGetValue(key, out string text) ? float.Parse(text, CultureInfo.InvariantCulture) : usual;
+
             private static Vector3 Three(IReadOnlyDictionary<string, string> words, string key, Vector3 usual)
             {
                 if (!words.TryGetValue(key, out string text))
@@ -66,7 +95,7 @@ namespace Overdue.Tests
                     return usual;
                 }
 
-                float[] numbers = text.Split(' ').Select(one => float.Parse(one)).ToArray();
+                float[] numbers = text.Split(' ').Select(one => float.Parse(one, CultureInfo.InvariantCulture)).ToArray();
                 return new Vector3(numbers[0], numbers[1], numbers[2]);
             }
         }

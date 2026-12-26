@@ -14,14 +14,18 @@ namespace Overdue.Saves
         /// <summary>The sounds have the numbers from 1 to this one.</summary>
         public const int LAST_SOUND = 255;
 
-        /// <summary>How a lamp shines that is out.</summary>
+        /// <summary>How a lamp shines that is out, and how one that is lit and does not flicker.</summary>
         public const string DARK = "a";
+        public const string LIT = "m";
 
         // Behind the two names there is something, in it the clock, then the fields, and then something more.
         private const int CLOCK = 1068;
         private const int BEFORE_FIELDS = 1372;
         private const int FIELDS = 1096;
         private const int BEHIND_FIELDS = 24;
+
+        /// <summary>How many bytes stand behind the two names.</summary>
+        public const int SIZE_BEHIND_NAMES = BEFORE_FIELDS + FIELDS * FIELD_SIZE + BEHIND_FIELDS;
 
         // Which field the sound 0 would have, and the lamp 0 has.
         private const int SOUNDS = 519;
@@ -40,7 +44,8 @@ namespace Overdue.Saves
             // The same name again.
             reader.Text();
             fields = content.Length - FIELDS * FIELD_SIZE - BEHIND_FIELDS;
-            Clock = fields - BEFORE_FIELDS + CLOCK;
+            BehindNames = fields - BEFORE_FIELDS;
+            Clock = BehindNames + CLOCK;
             reader.Take(BEFORE_FIELDS);
             reader.Take(FIELDS * FIELD_SIZE);
             reader.Take(BEHIND_FIELDS);
@@ -48,6 +53,9 @@ namespace Overdue.Saves
         }
 
         public string MapName { get; }
+
+        /// <summary>Where all begins that stands behind the two names.</summary>
+        public int BehindNames { get; }
 
         /// <summary>Where the milliseconds stand that the level has been running, a whole number.</summary>
         public int Clock { get; }

@@ -57,6 +57,7 @@ namespace Overdue.Unity.Levels
             mesh = UnityObjects.MakeMesh("Sky");
             mesh.MarkDynamic();
             renderer = UnityObjects.Draw(mesh, null, EVERYWHERE, parent);
+            renderer.sortingOrder = DrawingOrder.BEFORE_PATCHES;
             MakeRoom(ROOM);
         }
 

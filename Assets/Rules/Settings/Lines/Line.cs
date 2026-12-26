@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -10,12 +11,18 @@ namespace Overdue.Settings
         public const int NO_KEY = -1;
 
         private readonly IReadOnlyList<string> words;
+        private readonly string text;
+        private readonly Range rest;
 
         /// <param name="words">At least one.</param>
+        /// <param name="text">What it was read from.</param>
+        /// <param name="rest">Where in that all words but the first one stand.</param>
         /// <param name="key">The number of the key that has sent it, if it has to know that.</param>
-        public Line(IReadOnlyList<string> words, int key)
+        public Line(IReadOnlyList<string> words, string text, Range rest, int key)
         {
             this.words = words;
+            this.text = text;
+            this.rest = rest;
             Key = key;
         }
 
@@ -26,6 +33,9 @@ namespace Overdue.Settings
 
         /// <summary>How many words are behind the name.</summary>
         public int Count => words.Count - 1;
+
+        /// <summary>All that stands behind the name as it is written, marks and all; empty for nothing.</summary>
+        public string Rest => text[rest];
 
         /// <summary>A word behind the name; empty when there is none.</summary>
         public string Text(int index) => index >= 0 && index < Count ? words[index + 1] : string.Empty;

@@ -29,6 +29,7 @@ namespace Overdue.Play
         private readonly IAnimations animations;
         private readonly IMovers movers;
         private readonly SoundTurn sounds;
+        private readonly DialogTurn dialogs;
         private readonly IWalks walks;
         private readonly IParticles particles;
 
@@ -61,8 +62,10 @@ namespace Overdue.Play
             picture = new PictureTurn(Shown, parts.Settings, view, over);
             keys = new KeyDesk(parts.Keys);
             choices ??= new Choices();
-            var requests = new Requests(parts.Console, parts.Log, Go, speed => leader.Throw(speed));
+            var requests = new Requests(
+                parts.Console, parts.Log, Go, speed => leader.Throw(speed), entry => dialogs.Run(entry));
             sounds = new SoundTurn(parts, Clock, Heard, () => Level, output);
+            dialogs = new DialogTurn(parts, Clock, Holds, Pointer, choices);
             movers = new MoverSystem(requests, new Machine(sounds.Sounds), choices);
             walks = new Walkers(parts.Dice, requests, Holds);
             leader = new LeaderTurn(
@@ -76,7 +79,8 @@ namespace Overdue.Play
             particles = new ParticleMaker(
                 parts.Files, parts.Texts, parts.Models, parts.ModelFiles, parts.Pictures, Clock, parts.Dice, parts.Log);
             Saves = new SaveFiles(
-                parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, animations, parts.Keys);
+                parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, animations, parts.Keys,
+                parts.Texts);
             WeatherLines.Add(parts.ConsoleCommands, parts.Weathers, () => Level);
         }
 
@@ -111,17 +115,20 @@ namespace Overdue.Play
         /// <summary>Whether there is no pointer now, as the mouse only turns the view of the leader.</summary>
         public bool IsPointerAway => Holds.Of(Things.Pointer) == Holder.Walking && leader.TurnsWithTheMouse;
 
-        /// <summary>Begins a story, from a new game or a save. What was played before is dropped.</summary>
+        /// <summary>Begins a new game with a story just made. What was played before is dropped.</summary>
         public void Begin(Story story)
         {
             Leave();
             Story = story;
+            dialogs.Begin(story);
         }
 
         /// <summary>Goes on with a save. What was played before is dropped. Its level is there some frames later.</summary>
         public void Continue(ISave save)
         {
-            Begin(save.Story());
+            Leave();
+            Story = save.Story();
+            dialogs.TakeUp(Story);
             leaderClass = null;
             Enter(() => Entering.Make(parts, save));
         }
@@ -135,7 +142,10 @@ namespace Overdue.Play
         public void EnterMap(string mapName, string leader = null, string start = null)
         {
             leaderClass = leader;
-            var arrival = new Arrival { Gone = Story?.Gone, Leader = leader, Entrance = start };
+            var arrival = new Arrival
+            {
+                Gone = Story?.Gone, Leader = leader, Entrance = start, Variable = dialogs.Number,
+            };
             Enter(() => Entering.Make(parts, mapName, arrival));
         }
 
@@ -163,6 +173,8 @@ namespace Overdue.Play
                 return;
             }
 
+            // First, as a window that closes can still ask for something in the level.
+            dialogs.Leave();
             Level = null;
             loading = null;
             nextMap = null;
@@ -184,6 +196,7 @@ namespace Overdue.Play
             Clock.Advance(input.Seconds, Holds.Of(Things.Time) != Holder.Walking, isBattleStill: false);
             Pointer.Place = input.PointerPlace;
             Pointer.Step = input.MouseStep;
+            Pointer.Buttons = input.MouseButtons;
             bool wasLoading = IsLoading;
             if (wasLoading)
             {
@@ -230,6 +243,7 @@ namespace Overdue.Play
             }
 
             // What goes by frames follows here: dialog, leader, battle, the choice of the view, animations, effects.
+            dialogs.Frame(leader.PointedAt);
             leader.Frame();
             ChooseView();
             animating.Frame();
@@ -307,7 +321,9 @@ namespace Overdue.Play
                 // After a save nobody has said who leads.
                 leaderClass ??= made.Leader?.Kind?.Name;
                 // What the level before has left for the console is done before the parts enter this one, which they do
-                // here, in the order of the design's table.
+                // here, in the order of the design's table, but after its dialogs are there. Its own first entry comes
+                // when everybody is in it.
+                string firstEntry = dialogs.Enter(made);
                 parts.Console.Run();
                 moving = movers.Enter(made);
                 walking = walks.Enter(made, moving);
@@ -315,6 +331,10 @@ namespace Overdue.Play
                 animating = animations.Enter(made);
                 sounds.Enter(made, animating);
                 particles.Enter(made);
+                if (firstEntry != null)
+                {
+                    dialogs.Run(firstEntry);
+                }
             }
         }
     }

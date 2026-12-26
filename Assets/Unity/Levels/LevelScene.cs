@@ -24,6 +24,7 @@ namespace Overdue.Unity.Levels
         private readonly PictureShelf shelf;
         private readonly LevelFaces faces;
         private readonly LevelThings things;
+        private readonly LevelPatches patches;
         private readonly SkyBox sky;
         private readonly List<FogCloud> clouds = new List<FogCloud>();
 
@@ -42,6 +43,7 @@ namespace Overdue.Unity.Levels
             shelf = makeShelf();
             faces = new LevelFaces(level, shelf, shaders.Surface, root.transform);
             things = new LevelThings(level, sight, models, shelf, shaders.Model, root.transform);
+            patches = new LevelPatches(shaders.Patch, root.transform);
             sky = new SkyBox(shaders.Sky, makeShelf, root.transform);
         }
 
@@ -92,6 +94,8 @@ namespace Overdue.Unity.Levels
             bool mayDiffer = sight.LookFrom(shown.Eye.Place, Level.OpenPassages);
             faces.Show(seconds, share, shown.WaterSwell, sight, mayDiffer, camera);
             things.Show(shown, seconds, passed, share, camera);
+            patches.Show(shown.Patches);
+            SeenThroughOrder.Arrange(things.Sorted, patches, shown.Eye.Place);
             shelf.Advance(passed);
             sky.Show(Level.Weather, sight, camera, shown.Eye.Place, share);
             EverywhereFog.Show(Level.Weather.Fog);
@@ -111,6 +115,7 @@ namespace Overdue.Unity.Levels
             }
 
             sky.Dispose();
+            patches.Dispose();
             things.Dispose();
             faces.Dispose();
             shelf.Dispose();

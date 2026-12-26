@@ -1,5 +1,6 @@
 using Overdue.Animations;
 using Overdue.Collision;
+using Overdue.Files;
 using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Models;
@@ -20,14 +21,16 @@ namespace Overdue.Saves
         /// <param name="collision">Asked for the space of a level that is made.</param>
         /// <param name="animations">Asked for the names and the numbers of sequences.</param>
         /// <param name="keys">Asked for what the keys do when a save is written.</param>
+        /// <param name="texts">Asked for the table of what can happen in a level.</param>
         public SaveFiles(
             IKinds kinds, IModelLights lights, IWeathers weathers, ICollision collision, IAnimations animations,
-            IKeys keys)
+            IKeys keys, IGameTexts texts)
         {
             var entities = new EntityMaker(kinds, animations);
             var lamps = new WorldLamp(lights);
             levels = new LevelMaker(entities, lamps, weathers, collision);
-            writer = new SaveWriter(new EntitiesWriter(entities, lamps, animations), new LevelWriter(keys));
+            writer = new SaveWriter(
+                new EnteredLevel(texts), new EntitiesWriter(entities, lamps, animations), new LevelWriter(keys));
         }
 
         public ISave Read(byte[] file) => new SaveFile(new SaveContents(Packing.Unpack(file)), levels);

@@ -181,6 +181,12 @@ namespace Overdue.Tests
             public double Number(int index) => 0;
 
             public void Answer(int index, double value) => throw new InvalidOperationException();
+
+            public string Rest => throw new InvalidOperationException();
+
+            public string Word(int index) => throw new InvalidOperationException();
+
+            public void Answer(int index, string text) => throw new InvalidOperationException();
         }
 
         // Silence with 16 bits a sample.

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Overdue.Animations;
 using Overdue.Levels;
@@ -20,10 +21,12 @@ namespace Overdue.Saves
 
         /// <param name="texts">What the first of the level's blocks says.</param>
         /// <param name="blocks">Get the names of new sounds, and what is about the leader.</param>
+        /// <param name="camera">For a level that comes from no save; null for any other.</param>
         /// <returns>
         /// The blocks of each entity that is in the file, by its number: its own, and then that about how it walks.
         /// </returns>
-        public IReadOnlyDictionary<int, byte[]> Write(Level level, SavedTexts texts, LevelBlocks blocks)
+        public IReadOnlyDictionary<int, byte[]> Write(
+            Level level, SavedTexts texts, LevelBlocks blocks, EnteredCamera camera)
         {
             var corners = new SavedCorners(blocks.Find(BlockKinds.CORNERS).Value);
             var trainCorners = new TrainCorners(level);
@@ -45,7 +48,7 @@ namespace Overdue.Saves
 
                 // What is new is made as it is at rest, and is written like all others then.
                 bool isNew = entity.Unread == null;
-                byte[] own = isNew ? maker.Make(entity) : entity.Unread;
+                byte[] own = isNew ? Make(entity, maker, camera != null) : entity.Unread;
                 SavedEntity saved = SavedEntity.Of(own);
                 var now = (byte[])own.Clone();
                 written.Add(entity.Number, now);
@@ -73,7 +76,30 @@ namespace Overdue.Saves
                 }
             }
 
+            foreach (Entity entity in camera?.Entities ?? Array.Empty<Entity>())
+            {
+                // Nothing goes on with them, so that there is nothing to lay over their blocks.
+                written.Add(entity.Number, maker.Make(entity));
+            }
+
             return written;
+        }
+
+        /// <param name="isEntered">Whether the level comes from no save.</param>
+        private static byte[] Make(Entity entity, NewEntityMaker maker, bool isEntered)
+        {
+            if (entity.Number == SaveContents.WORLD)
+            {
+                return EnteredWorld.Make(entity);
+            }
+
+            byte[] blocks = maker.Make(entity);
+            if (isEntered && entity.Number == SaveContents.FIRST_OF_PARTY)
+            {
+                EnteredFirst.Write(entity, blocks);
+            }
+
+            return blocks;
         }
 
         private static bool IsInFile(Entity entity) =>

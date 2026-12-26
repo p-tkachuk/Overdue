@@ -1,0 +1,124 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading;
+using NUnit.Framework;
+using Overdue.Collision;
+using Overdue.Holding;
+using Overdue.Levels;
+using Overdue.Play;
+using Overdue.Saves;
+using Overdue.Stories;
+
+namespace Overdue.Tests
+{
+    /// <summary>The dialogs in the whole game: when what of them runs.</summary>
+    public sealed class GameDialogTests
+    {
+        private const string ROOM =
+            "{ \"classname\" \"worldspawn\" \"sequence\" \"1:1\" }{ \"classname\" \"path_corner\" \"origin\" \"8 16 24\" }";
+
+        private MadeUpFiles files;
+        private Parts parts;
+        private Game game;
+
+        private Variables Variables => game.Story.Variables;
+
+        [SetUp]
+        public void MakeGame()
+        {
+            files = new MadeUpFiles();
+            files.All["maps/room.bsp"] = new MadeUpMap { Things = ROOM }.ToFile();
+            files.All["gameflow/room.ape"] = new DialogFile().Switch("1:1", Command.Set("begun", 1)).Bytes();
+            files.All["gameflow/cellar.ape"] = new DialogFile()
+                .Window("1:5", Record.Last("1:6"))
+                .Switch("1:1", Command.Set("cellar", 1), Command.Goto("1:5"))
+                .Switch("1:6", Command.Console("gamevar sent 5"), Command.Console("invoke 1:9"))
+                .Bytes();
+            files.All["gameflow/attic.ape"] = new DialogFile()
+                .Switch("1:1", Command.Set("found", new Sum("sent", "+", "called")))
+                .Switch("1:9", Command.Set("called", 20))
+                .Bytes();
+            parts = MadeUpParts.Of(files, _ => { });
+            game = new Game(parts, null);
+            game.Begin(new Story());
+        }
+
+        [TearDown]
+        public void LetGo() => parts.Dispose();
+
+        [Test]
+        public void ALevelBeginsWithItsEntryAfterWhatTheOneBeforeHasSent()
+        {
+            Enter("cellar");
+            Assert.That(Variables.Number("cellar"), Is.EqualTo(1));
+            Assert.That(game.Story.Open.Find(10005), Is.Not.Negative);
+
+            Enter("attic");
+
+            Assert.That(game.Story.Open.Find(10005), Is.Negative);
+            Assert.That(Variables.Number("found"), Is.EqualTo(25), "The lines run when its entries are there.");
+        }
+
+        [Test]
+        public void AWindowThatNobodyDrawsHoldsNobody()
+        {
+            Enter("cellar");
+            game.Frame(new FrameInput(0.01f));
+
+            Assert.That(game.Story.Open.Find(10005), Is.Not.Negative);
+            Assert.That(game.Holds.Of(Things.Leader), Is.EqualTo(Holder.Walking));
+        }
+
+        [Test]
+        public void TheTimePlayedLosesNothing()
+        {
+            Enter("attic");
+            for (int frame = 0; frame < 640; frame++)
+            {
+                game.Frame(new FrameInput(1f / 64f));
+            }
+
+            Assert.That(game.Story.Played, Is.EqualTo(10_000));
+        }
+
+        [Test]
+        public void ASaveGoesOnWithoutTheEntryOfItsLevel()
+        {
+            WrittenSave save = new WrittenSave(new SavedMap()) { MapName = "room" }.With(
+                new WrittenEntity(2, "path_corner").At(8f, 16f, 25f));
+            save.Checksum = WrittenSave.ChecksumOf(parts.Maps.Read("room").ThingsText);
+            game.Continue(game.Saves.Read(save.File()));
+            WaitForLevel();
+            Assert.That(Variables.Number("begun"), Is.Zero);
+
+            game.EnterMap("room");
+            WaitForLevel();
+            Assert.That(Variables.Number("begun"), Is.EqualTo(1));
+        }
+
+        private void Enter(string mapName)
+        {
+            game.Enter(() =>
+            {
+                var level = new Level(new EmptyMap(mapName));
+                level.Add(0, new Dictionary<string, string> { ["classname"] = "worldspawn", ["sequence"] = "1:1" });
+                level.Leader = level.Add(new Dictionary<string, string>());
+                level.Space = new Spaces().Enter(level);
+                return level;
+            });
+            WaitForLevel();
+        }
+
+        private void WaitForLevel()
+        {
+            Stopwatch waited = Stopwatch.StartNew();
+            while (game.IsLoading)
+            {
+                Assert.That(waited.Elapsed, Is.LessThan(TimeSpan.FromSeconds(10)));
+                game.Frame(new FrameInput(0f));
+                Thread.Sleep(1);
+            }
+        }
+    }
+}

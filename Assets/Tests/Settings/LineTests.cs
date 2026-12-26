@@ -93,6 +93,49 @@ namespace Overdue.Tests
             Assert.That(program.Settings.Text("answer"), Is.EqualTo("12"));
         }
 
+        [TestCase("test one \"two three\"  four ", "one \"two three\"  four")]
+        [TestCase("  test   \"one\"; test_b two", "\"one\"")]
+        [TestCase("\"test\" one\t two // three", "one\t two")]
+        [TestCase("test", "")]
+        [TestCase("alias other \"test one  two\"; other", "one  two")]
+        public void AnotherPartsCommandGetsWhatStandsBehindItsNameAsItIsWritten(string line, string rest)
+        {
+            var seen = new List<string>();
+            program.Commands.Seen = call =>
+            {
+                if (call.Name == "test")
+                {
+                    seen.Add(call.Rest);
+                }
+            };
+            program.Run(line);
+
+            Assert.That(seen, Is.EqualTo(new[] { rest }));
+        }
+
+        [Test]
+        public void AWordOfAnotherPartsCommandIsItsArgument()
+        {
+            var words = new List<string>();
+            program.Commands.Seen = call => words.AddRange(Enumerable.Range(0, 3).Select(call.Word));
+            program.Run("test one \"two three\"");
+
+            Assert.That(words, Is.EqualTo(new[] { "one", "two three", string.Empty }));
+        }
+
+        [Test]
+        public void AnotherPartsCommandCanAnswerWithAText()
+        {
+            program.Commands.Seen = call =>
+            {
+                call.Answer(1, "two  words");
+                call.Answer(2, "nowhere");
+            };
+            program.Run("test one answer");
+
+            Assert.That(program.Settings.Text("answer"), Is.EqualTo("two  words"));
+        }
+
         [Test]
         public void ALineThatACommandAddsIsStillCarriedOutInTheSameRun()
         {

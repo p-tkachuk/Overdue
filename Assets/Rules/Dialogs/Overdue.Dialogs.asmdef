@@ -1,0 +1,10 @@
+{
+    "name": "Overdue.Dialogs",
+    "rootNamespace": "Overdue.Dialogs",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

@@ -145,11 +145,6 @@ namespace Overdue.Tests
         }
 
         [Test]
-        public void ALevelOfNoSaveWaitsForTheFourthPiece() =>
-            Assert.Throws<NotSupportedException>(() =>
-                SavesUnderTest.Create(Parts).Write(new Story(), new Level(new SavedMap()), "New"));
-
-        [Test]
         public void TheBlocksOfTheStoryAreThoseOfTheOneThatIsGiven()
         {
             var map = new SavedMap();

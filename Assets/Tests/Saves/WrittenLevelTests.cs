@@ -181,25 +181,6 @@ namespace Overdue.Tests
             Assert.That(world.Bytes, Is.EqualTo(Before.World.Bytes));
         }
 
-        [Test]
-        public void StreamsOfSparksGoWithWhatTheyComeFrom()
-        {
-            var map = new SavedMap();
-            WrittenSave save = new WrittenSave(map).With(new WrittenEntity(5, "crate"), new WrittenEntity(6, "crate"));
-            save.Behind.Add((GAME, 10, new[] { 5, 6, 5, 1 }.SelectMany((number, index) => Row(number, index)).ToArray()));
-
-            UnpackedSave written = Written(map, save, level => level.Remove(level.Find(5)));
-
-            Assert.That(written.Find(GAME, 10).Bytes, Is.EqualTo(Row(6, 1).Concat(Row(1, 3))));
-        }
-
-        private static byte[] Row(int number, int filled)
-        {
-            byte[] row = Enumerable.Repeat((byte)(filled + 1), 132).ToArray();
-            BitConverter.GetBytes(number).CopyTo(row, 88);
-            return row;
-        }
-
         private static byte[] ViewBlock() => Enumerable.Repeat((byte)9, 724).ToArray();
 
         private UnpackedSave.SavedNumbers OfLeader(Action<Entity> change)

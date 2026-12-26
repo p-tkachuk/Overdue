@@ -1,0 +1,74 @@
+using System;
+using System.Collections.Generic;
+
+namespace Overdue.Dialogs
+{
+    /// <summary>A row of commands that run one behind the other.</summary>
+    internal sealed class SwitchEntry : Entry
+    {
+        public SwitchEntry(int number, IList<SwitchCommand> commands)
+            : base(number)
+        {
+            Commands = commands;
+        }
+
+        public IList<SwitchCommand> Commands { get; }
+    }
+
+    internal sealed class SwitchCommand
+    {
+        // While the file is read there come more to the two.
+        private readonly List<SwitchCommand> held = new List<SwitchCommand>();
+        private readonly List<SwitchCommand> otherwise = new List<SwitchCommand>();
+
+        /// <param name="text">Null when the file has none.</param>
+        /// <param name="expression">Null when the file has none.</param>
+        public SwitchCommand(CommandKind kind, string text, IReadOnlyList<Operand> values, Operand expression)
+        {
+            Kind = kind;
+            Text = text;
+            Values = values;
+            Expression = expression;
+        }
+
+        public CommandKind Kind { get; }
+
+        public string Text { get; }
+
+        /// <summary>What the places in the text are filled with.</summary>
+        public IReadOnlyList<Operand> Values { get; }
+
+        public Operand Expression { get; }
+
+        /// <summary>What a condition or a loop runs.</summary>
+        public IList<SwitchCommand> Held => held;
+
+        /// <summary>What a condition runs that does not hold.</summary>
+        public IList<SwitchCommand> Otherwise => otherwise;
+
+        /// <summary>The same with another text and another expression.</summary>
+        public SwitchCommand With(string text, Operand expression) => CopyWith(text, Values, expression, one => one);
+
+        /// <summary>The same with other names of numbers, and so all that it holds.</summary>
+        /// <param name="rename">Gets each name as the file writes it.</param>
+        public SwitchCommand Renamed(Func<string, string> rename)
+        {
+            var values = new List<Operand>();
+            foreach (Operand value in Values)
+            {
+                values.Add(value.Renamed(rename));
+            }
+
+            return CopyWith(Text, values, Expression?.Renamed(rename), one => one.Renamed(rename));
+        }
+
+        private SwitchCommand CopyWith(
+            string text, IReadOnlyList<Operand> values, Operand expression, Func<SwitchCommand, SwitchCommand> below)
+        {
+            var copy = new SwitchCommand(Kind, text, values, expression);
+            held.ForEach(one => copy.held.Add(below(one)));
+            otherwise.ForEach(one => copy.otherwise.Add(below(one)));
+            return copy;
+        }
+    }
+}

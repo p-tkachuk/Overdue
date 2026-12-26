@@ -19,5 +19,10 @@ namespace Overdue.Showing
         /// the pointer cannot, at the edge of the window.
         /// </summary>
         public Vector2 Step { get; set; }
+
+        /// <summary>
+        /// The mouse buttons that are down: 1 for the left one, 2 for the right, 4 for the middle, added up.
+        /// </summary>
+        public int Buttons { get; set; }
     }
 }

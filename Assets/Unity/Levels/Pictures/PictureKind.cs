@@ -12,7 +12,9 @@ namespace Overdue.Unity.Levels
         /// <summary>Repeated, and without smaller copies, in which its holes would close.</summary>
         WithHoles,
 
-        /// <summary>Neither repeated nor with smaller copies.</summary>
+        /// <summary>
+        /// Neither repeated nor with smaller copies, whatever the player chooses for what is seen at a slant.
+        /// </summary>
         OfSky,
     }
 }

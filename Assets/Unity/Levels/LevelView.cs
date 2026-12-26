@@ -12,7 +12,8 @@ namespace Overdue.Unity.Levels
 {
     /// <summary>
     /// Draws a level with Unity: its walls, doors, water, glass, sky and fog, and the people and things in it, as the
-    /// level says that they are now, with the pointer. To be disposed of at the end of the program.
+    /// level says that they are now, with the pointer, and the smoke and sparks of each frame. To be disposed of at the
+    /// end of the program.
     /// </summary>
     public sealed class LevelView : ILevelView, IDisposable
     {

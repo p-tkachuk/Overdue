@@ -41,12 +41,12 @@ namespace Overdue.Tests
             Assert.That(SizesOf("particles/two"), Is.EqualTo(new[] { 3f }));
         }
 
-        [TestCase("genblend : 0x0302 : 0x0303", PatchBlend.Mixes, PatchDepth.Before)]
-        [TestCase("genblend : 770 : 771", PatchBlend.Mixes, PatchDepth.Before)]
+        [TestCase("genblend : 0x0302 : 0x0303", PatchBlend.Mixes, PatchDepth.InFront)]
+        [TestCase("genblend : 770 : 771", PatchBlend.Mixes, PatchDepth.InFront)]
         [TestCase("gendepth : 0 : 0x0203", PatchBlend.Adds, PatchDepth.Before)]
         [TestCase("gendepth : 0 : 0x204", PatchBlend.Adds, PatchDepth.Behind)]
         [TestCase("gendepth : 0 : 0x207", PatchBlend.Adds, PatchDepth.Always)]
-        [TestCase("genloop : 0", PatchBlend.Adds, PatchDepth.Before)]
+        [TestCase("genloop : 0", PatchBlend.Adds, PatchDepth.InFront)]
         public void ItSaysHowItIsDrawn(string line, PatchBlend blend, PatchDepth depth)
         {
             stage.Stream("generator : a", line, FLOW, LIFE);

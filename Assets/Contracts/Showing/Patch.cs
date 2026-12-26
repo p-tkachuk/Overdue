@@ -118,7 +118,7 @@ namespace Overdue.Showing
     /// </summary>
     public enum PatchDepth
     {
-        /// <summary>Where nothing is nearer to the eye.</summary>
+        /// <summary>Where nothing is nearer to the eye. What is just as near does not hide it.</summary>
         Before,
 
         /// <summary>Only where something is nearer.</summary>
@@ -126,5 +126,8 @@ namespace Overdue.Showing
 
         /// <summary>Everywhere.</summary>
         Always,
+
+        /// <summary>Only where all else is farther from the eye: what is just as near hides it.</summary>
+        InFront,
     }
 }

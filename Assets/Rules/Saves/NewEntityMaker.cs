@@ -54,6 +54,15 @@ namespace Overdue.Saves
                 ? new BlockBuilder().Bytes(block.Bytes).Bytes(NewWalk.Make(entity)).ToArray() : block.Bytes;
         }
 
+        /// <summary>Writes into a new block that it knows no other entity.</summary>
+        public static void WriteNobody(Draft numbers)
+        {
+            for (int index = 0; index < NewPlaces.COUNT_OF_OTHERS; index++)
+            {
+                numbers.Whole(NewPlaces.OTHERS + index * Piece.NUMBER_SIZE, EntityBits.NOBODY);
+            }
+        }
+
         private static void WriteItself(Entity entity, Draft numbers)
         {
             numbers.Whole(EntityPlaces.NUMBER, entity.Number);
@@ -74,11 +83,7 @@ namespace Overdue.Saves
             numbers.Field(
                 EntityPlaces.CLASS, EntityPlaces.WORD_SIZE,
                 entity.Kind?.Name ?? Classes.NameInSave(entity.Words.Find(WordKeys.CLASS)));
-            for (int index = 0; index < NewPlaces.COUNT_OF_OTHERS; index++)
-            {
-                numbers.Whole(NewPlaces.OTHERS + index * Piece.NUMBER_SIZE, EntityBits.NOBODY);
-            }
-
+            WriteNobody(numbers);
             numbers.Whole(NewPlaces.MARK, MARK);
             numbers.Three(EntityPlaces.LOWEST, entity.Lowest);
             numbers.Three(EntityPlaces.HIGHEST, entity.Highest);

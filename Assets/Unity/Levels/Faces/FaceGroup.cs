@@ -43,6 +43,11 @@ namespace Overdue.Unity.Levels
             bounds = look.IsSeenThrough ? FaceMesh.BoundsAroundMiddle(faces[0]) : FaceMesh.BoundsOf(faces);
             mesh = FaceMesh.Make($"Faces from {faces[0].Number} on", faces, indices, light);
             renderer = UnityObjects.Draw(mesh, look.MaterialOf(isWorld), bounds, body);
+            if (isWorld && !look.IsSeenThrough)
+            {
+                renderer.sortingOrder = DrawingOrder.BEFORE_PATCHES;
+            }
+
             MakeRoom();
         }
 

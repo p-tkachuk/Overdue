@@ -1,4 +1,5 @@
-using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Overdue.Saves
 {
@@ -16,6 +17,10 @@ namespace Overdue.Saves
             this.sounds = sounds;
         }
 
+        /// <summary>The names in a word that can have several. What is behind the third one does not count.</summary>
+        public static IReadOnlyList<string> NamesIn(string word) =>
+            word.Split(BETWEEN_NAMES).Take(NAMES_OF_WORD).ToArray();
+
         /// <summary>The number of a sound; 0 for one without a name, or when the level has no room for it.</summary>
         public int NumberOf(string sound) => sounds.NumberOf(sound);
 
@@ -23,8 +28,8 @@ namespace Overdue.Saves
         /// <param name="at">The place of the first.</param>
         public void Write(NewBlock block, string key, int at)
         {
-            string[] names = block.Text(key).Split(BETWEEN_NAMES);
-            for (int index = 0; index < Math.Min(names.Length, NAMES_OF_WORD); index++)
+            IReadOnlyList<string> names = NamesIn(block.Text(key));
+            for (int index = 0; index < names.Count; index++)
             {
                 block.Numbers.Whole(at + index * Piece.NUMBER_SIZE, NumberOf(names[index]));
             }

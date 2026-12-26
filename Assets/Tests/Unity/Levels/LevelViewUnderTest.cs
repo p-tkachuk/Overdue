@@ -17,7 +17,8 @@ namespace Overdue.Tests
         public static ILevelView Create(
             Camera camera, IKept<Picture> pictures, Picture missing, ModelSource models) => new LevelView(
             camera, pictures, missing,
-            new LevelShaders(Load("Surface"), Load("Sky"), Load("FogBody"), Load("Gamma"), Load("Model")),
+            new LevelShaders(
+                Load("Surface"), Load("Sky"), Load("FogBody"), Load("Gamma"), Load("Model"), Load("Patch")),
             new Dice(1), models);
 
         public static void End(ILevelView view) => ((IDisposable)view).Dispose();

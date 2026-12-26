@@ -77,7 +77,7 @@ namespace Overdue.App
             }
 
             Vector2 step = mouse.delta.ReadValue();
-            return new FrameInput(seconds, changes, pointer, new MapVector2(step.x, -step.y));
+            return new FrameInput(seconds, changes, pointer, new MapVector2(step.x, -step.y), ButtonsOf(mouse));
         }
 
         /// <summary>A place in the window, from its lower left, on the game's screen, whose middle is the window's.</summary>
@@ -86,6 +86,10 @@ namespace Overdue.App
             float scale = HEIGHT / height;
             return new MapVector2(((place.x - (width / 2f)) * scale) + (WIDTH / 2f), (height - place.y) * scale);
         }
+
+        private static int ButtonsOf(Mouse mouse) =>
+            (mouse.leftButton.isPressed ? 1 : 0) + (mouse.rightButton.isPressed ? 2 : 0)
+            + (mouse.middleButton.isPressed ? 4 : 0);
 
         private void ReadKeys(Keyboard keyboard)
         {

@@ -20,7 +20,7 @@ namespace Overdue.Particles
 
         public PatchBlend Blend { get; set; } = PatchBlend.Adds;
 
-        public PatchDepth Depth { get; set; } = PatchDepth.Before;
+        public PatchDepth Depth { get; set; } = PatchDepth.InFront;
 
         /// <summary>Whether it has finished after one cycle.</summary>
         public bool RunsOnce { get; set; }

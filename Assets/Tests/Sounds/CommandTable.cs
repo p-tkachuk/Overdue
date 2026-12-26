@@ -47,5 +47,11 @@ namespace Overdue.Tests
             Text(index), NumberStyles.Float, CultureInfo.InvariantCulture, out double number) ? number : 0.0;
 
         public void Answer(int index, double value) => Answers[index] = value;
+
+        public string Rest => string.Join(" ", words);
+
+        public string Word(int index) => Text(index);
+
+        public void Answer(int index, string text) => throw new NotSupportedException();
     }
 }

@@ -357,6 +357,7 @@ MonoBehaviour:
     fogBody: {fileID: 4800000, guid: b48af9b4698e4ab44b82512560c3285e, type: 3}
     gamma: {fileID: 4800000, guid: 9b056f3cfbd67ca4d9e65f8081386203, type: 3}
     model: {fileID: 4800000, guid: 702b50166bc2f814db5b63750115ff1d, type: 3}
+    patch: {fileID: 4800000, guid: a50f8873097174d4b8bf19c981a85d11, type: 3}
   interfaceShaders:
     cutout: {fileID: 4800000, guid: 363343a4dc09f314cb9c32b0e9033122, type: 3}
     veil: {fileID: 4800000, guid: fc838de675f05fb4aa9c5f2a4f23667c, type: 3}

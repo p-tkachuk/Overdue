@@ -41,6 +41,7 @@ namespace Overdue.Saves
             }
 
             AddEntities(level, save);
+            SavedPlumes.Read(level, save.Blocks.Find(BlockKinds.PLUMES));
             SetGoing(level, save);
             Switches.Read(level, save.Texts);
             level.Space = collision.Enter(level);

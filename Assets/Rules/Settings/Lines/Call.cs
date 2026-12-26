@@ -18,16 +18,23 @@ namespace Overdue.Settings
 
         public int Count => line.Count;
 
+        public string Rest => line.Rest;
+
         public string Text(int index) => line.Text(index);
 
         public double Number(int index) => GameNumber.Read(line.Text(index));
 
-        public void Answer(int index, double value)
+        // No word of the console stands for anything else.
+        public string Word(int index) => line.Text(index);
+
+        public void Answer(int index, double value) => Answer(index, GameNumber.Write(value));
+
+        public void Answer(int index, string text)
         {
             string name = line.Text(index);
             if (name.Length > 0)
             {
-                variables.Set(name, GameNumber.Write(value));
+                variables.Set(name, text);
             }
         }
     }

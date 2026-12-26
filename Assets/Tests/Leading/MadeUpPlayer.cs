@@ -84,6 +84,12 @@ namespace Overdue.Tests
             public double Number(int index) => numbers[index];
 
             public void Answer(int index, double value) => throw new NotSupportedException();
+
+            public string Rest => throw new NotSupportedException();
+
+            public string Word(int index) => throw new NotSupportedException();
+
+            public void Answer(int index, string text) => throw new NotSupportedException();
         }
     }
 

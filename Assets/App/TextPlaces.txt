@@ -699,6 +699,9 @@ table GridShades nox A70D8 52
 table GridColor nox A6D18 16
 table GridArrowColor nox A6D58 16
 
+# What can happen to what is in a level, by the numbers that a save has for it
+table SaveActions game 25128 3916
+
 # The directions a model's normals are numbers of, and the picture for one that cannot be loaded
 table ModelNormals graphics 1CFC8 24576
 table MissingPicture graphics 29E40 768

@@ -5,8 +5,10 @@ namespace Overdue.Saves
     /// <summary>The table of the corners of paths. Who walks has the places of corners in it.</summary>
     internal sealed class SavedCorners
     {
+        /// <summary>The size of the row that each corner has.</summary>
+        public const int ROW_SIZE = 44;
+
         private const int HEAD_SIZE = 8;
-        private const int ROW_SIZE = 44;
 
         // In a row.
         private const int IS_USED = 0;

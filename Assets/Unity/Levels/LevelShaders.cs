@@ -15,14 +15,16 @@ namespace Overdue.Unity.Levels
         [SerializeField] private Shader fogBody;
         [SerializeField] private Shader gamma;
         [SerializeField] private Shader model;
+        [SerializeField] private Shader patch;
 
-        public LevelShaders(Shader surface, Shader sky, Shader fogBody, Shader gamma, Shader model)
+        public LevelShaders(Shader surface, Shader sky, Shader fogBody, Shader gamma, Shader model, Shader patch)
         {
             this.surface = surface;
             this.sky = sky;
             this.fogBody = fogBody;
             this.gamma = gamma;
             this.model = model;
+            this.patch = patch;
         }
 
         /// <summary>For the faces of the map.</summary>
@@ -38,5 +40,8 @@ namespace Overdue.Unity.Levels
 
         /// <summary>For people and things, and for the square.</summary>
         public Shader Model => model;
+
+        /// <summary>For smoke, sparks, beams and the like.</summary>
+        public Shader Patch => patch;
     }
 }

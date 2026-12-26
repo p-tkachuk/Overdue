@@ -6,6 +6,7 @@
         "Overdue.Basics",
         "Overdue.Collision",
         "Overdue.Contracts",
+        "Overdue.Dialogs",
         "Overdue.Files",
         "Overdue.Leading",
         "Overdue.Levels",

@@ -8,8 +8,22 @@ namespace Overdue.Stories
     /// </summary>
     public sealed class Story
     {
-        /// <summary>How long it has been played, in milliseconds of the game's time.</summary>
+        /// <summary>
+        /// How long it has been played, in milliseconds of the game's time. Play moves it on with the clock.
+        /// </summary>
         public long Played { get; set; }
+
+        /// <summary>
+        /// How much of that went by in battles, whose time can stand still by itself. Play moves it on too. A save does
+        /// not have it.
+        /// </summary>
+        public long PlayedInBattles { get; set; }
+
+        /// <summary>The numbers and texts of the dialogs.</summary>
+        public Variables Variables { get; } = new Variables();
+
+        /// <summary>The files and windows of the dialogs that are open.</summary>
+        public OpenDialogs Open { get; } = new OpenDialogs();
 
         /// <summary>Who is in the party and who has been, their figures and gear, money and things.</summary>
         public Party Party { get; } = new Party();

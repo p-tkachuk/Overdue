@@ -44,8 +44,11 @@ namespace Overdue.Saves
         /// <summary>The number that stands for what the map writes, see <see cref="MapNumber"/>.</summary>
         public static readonly (uint, uint) MAP_NUMBER = (GAME, 6);
 
-        /// <summary>The streams of sparks and smoke, see <see cref="SavedStreams"/>.</summary>
-        public static readonly (uint, uint) STREAMS = (GAME, 10);
+        /// <summary>What happens when two meet. A level that was just entered has nothing there.</summary>
+        public static readonly (uint, uint) MEETINGS = (GAME, 8);
+
+        /// <summary>What streams out of entities, such as smoke, see <see cref="SavedPlumes"/>.</summary>
+        public static readonly (uint, uint) PLUMES = (GAME, 10);
 
         /// <summary>The corners of paths, see <see cref="SavedCorners"/>.</summary>
         public static readonly (uint, uint) CORNERS = (WALKS, 0);
@@ -55,6 +58,10 @@ namespace Overdue.Saves
 
         /// <summary>The text that names the music that plays, see <see cref="SavedMusic"/>.</summary>
         public static readonly (uint, uint) MUSIC = (MUSICS, 0);
+
+        /// <summary>How the camera looks, see <see cref="EnteredCamera"/>, and another one that says nothing.</summary>
+        public static readonly (uint, uint) CAMERA = (VIEW, 0);
+        public static readonly (uint, uint) BEHIND_CAMERA = (VIEW, 1);
 
         /// <summary>
         /// Whether a block that is no entity's is about the level, and not about the story. Of what nobody knows it is

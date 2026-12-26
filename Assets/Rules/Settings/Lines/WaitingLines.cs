@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Overdue.Settings
@@ -33,13 +34,13 @@ namespace Overdue.Settings
             while (words.Count == 0 && (begun.Count > 0 || behind.Count > 0))
             {
                 Rest rest = begun.Count > 0 ? begun.Pop() : behind.Dequeue();
-                int next = LineReader.Read(rest.Text, rest.Start, words);
+                int next = LineReader.Read(rest.Text, rest.Start, words, out Range behindName);
                 if (next < rest.Text.Length)
                 {
                     begun.Push(new Rest(rest.Text, next, Line.NO_KEY));
                 }
 
-                line = new Line(words, rest.Key);
+                line = new Line(words, rest.Text, behindName, rest.Key);
             }
 
             return words.Count > 0;

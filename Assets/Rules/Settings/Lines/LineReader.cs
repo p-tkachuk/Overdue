@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Overdue.Settings
@@ -14,10 +15,12 @@ namespace Overdue.Settings
         private const char LAST_BLANK = ' ';
 
         /// <summary>Reads the line that begins at a place in a text.</summary>
-        /// <param name="words">Gets its words, which may be none.</param>
+        /// <param name="words">Gets its words, which may be none. Empty before.</param>
+        /// <param name="rest">Where in the text all words but the first one stand, with their marks.</param>
         /// <returns>Where the next line begins: at the end of the text when there is none.</returns>
-        public static int Read(string text, int at, List<string> words)
+        public static int Read(string text, int at, List<string> words, out Range rest)
         {
+            rest = default;
             while (at < text.Length)
             {
                 char next = text[at];
@@ -29,19 +32,20 @@ namespace Overdue.Settings
                 if (next <= LAST_BLANK)
                 {
                     at++;
+                    continue;
                 }
-                else if (next == MARK)
-                {
-                    at = ReadMarked(text, at + 1, words);
-                }
-                else if (string.CompareOrdinal(text, at, REMARK, 0, REMARK.Length) == 0)
+
+                if (string.CompareOrdinal(text, at, REMARK, 0, REMARK.Length) == 0)
                 {
                     int end = text.IndexOf(END_OF_TEXT_LINE, at);
                     return end < 0 ? text.Length : end + 1;
                 }
-                else
+
+                int start = at;
+                at = next == MARK ? ReadMarked(text, at + 1, words) : ReadWord(text, at, words);
+                if (words.Count > 1)
                 {
-                    at = ReadWord(text, at, words);
+                    rest = words.Count == 2 ? start..at : rest.Start..at;
                 }
             }
 

@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Overdue.Unity.Space;
-using UnityEngine;
 using MapVector = System.Numerics.Vector3;
 
 namespace Overdue.Unity.Levels
@@ -12,9 +10,6 @@ namespace Overdue.Unity.Levels
     /// </summary>
     internal sealed class FarthestFirst<T>
     {
-        // In meters: Unity tells two things apart that are so much nearer or farther, however far they are.
-        private const float APART = 0.0002f;
-
         private static readonly Comparison<Sorted> ORDER = Compare;
 
         private readonly List<Sorted> all = new List<Sorted>();
@@ -26,13 +21,12 @@ namespace Overdue.Unity.Levels
 
         public void Clear() => all.Clear();
 
-        /// <param name="number">That of the entity.</param>
+        /// <param name="number">No two have the same.</param>
         /// <param name="at">Where it is in the map.</param>
         public void Add(T thing, int number, MapVector at) => all.Add(new Sorted(thing, number, at));
 
         public void Sort(MapVector eye)
         {
-            Vector3 from = MapSpace.ToUnityPosition(eye);
             for (int index = 0; index < all.Count; index++)
             {
                 Sorted one = all[index];
@@ -41,30 +35,15 @@ namespace Overdue.Unity.Levels
             }
 
             all.Sort(ORDER);
-            float before = float.PositiveInfinity;
-            for (int index = 0; index < all.Count; index++)
-            {
-                Sorted one = all[index];
-                Vector3 place = MapSpace.ToUnityPosition(one.At);
-                float away = Vector3.Distance(place, from);
-                if (away > before - APART)
-                {
-                    float nearer = Mathf.Max(before - APART, 0);
-                    place = from + (place - from) * (away > 0 ? nearer / away : 1);
-                    away = nearer;
-                }
-
-                before = away;
-                one.Place = place;
-                all[index] = one;
-            }
         }
 
+        /// <summary>Where it is in the map.</summary>
+        public MapVector PlaceOf(int index) => all[index].At;
+
         /// <summary>
-        /// A place in Unity by which Unity puts it into the same order: its own, or one just before it when another
-        /// thing is as far.
+        /// After <see cref="Sort"/>: the higher, the farther it is, and the same for all that are equally far.
         /// </summary>
-        public Vector3 PlaceOf(int index) => all[index].Place;
+        public float AwayOf(int index) => all[index].Away;
 
         private static int Compare(Sorted one, Sorted other)
         {
@@ -80,7 +59,6 @@ namespace Overdue.Unity.Levels
                 Number = number;
                 At = at;
                 Away = 0;
-                Place = default;
             }
 
             public T Thing { get; }
@@ -90,8 +68,6 @@ namespace Overdue.Unity.Levels
             public MapVector At { get; }
 
             public float Away { get; set; }
-
-            public Vector3 Place { get; set; }
         }
     }
 }

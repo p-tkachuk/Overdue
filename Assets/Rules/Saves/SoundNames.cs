@@ -14,8 +14,9 @@ namespace Overdue.Saves
         private readonly LevelBlocks blocks;
         private readonly SavedTexts texts;
 
-        // What each name has for a number, and the numbers that have no name yet.
-        private readonly Dictionary<string, int> numbers =
+        // What each name has for a number, letter by letter and in any case, and the numbers that have no name yet.
+        private readonly Dictionary<string, int> numbers = new Dictionary<string, int>();
+        private readonly Dictionary<string, int> numbersInAnyCase =
             new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
         private readonly Queue<int> free = new Queue<int>();
@@ -33,6 +34,7 @@ namespace Overdue.Saves
                 {
                     // Of several with one name the first one counts.
                     numbers.TryAdd(name, number);
+                    numbersInAnyCase.TryAdd(name, number);
                 }
                 else
                 {
@@ -53,7 +55,7 @@ namespace Overdue.Saves
             }
 
             string name = sound.Replace(SEPARATOR_OF_MAPS, SEPARATOR);
-            if (numbers.TryGetValue(name, out int number))
+            if (numbers.TryGetValue(name, out int number) || numbersInAnyCase.TryGetValue(name, out number))
             {
                 return number;
             }
@@ -65,6 +67,7 @@ namespace Overdue.Saves
 
             number = free.Dequeue();
             numbers.Add(name, number);
+            numbersInAnyCase.Add(name, number);
             blocks.Change(BlockKinds.TEXTS).Field(texts.PlaceOfSound(number), SavedTexts.FIELD_SIZE, name);
             return number;
         }

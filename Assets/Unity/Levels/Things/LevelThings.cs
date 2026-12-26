@@ -7,7 +7,6 @@ using Overdue.Maps;
 using Overdue.Models;
 using Overdue.Showing;
 using UnityEngine;
-using UnityEngine.Rendering;
 using MapVector = System.Numerics.Vector3;
 
 namespace Overdue.Unity.Levels
@@ -15,9 +14,6 @@ namespace Overdue.Unity.Levels
     /// <summary>All people and things of a level, which is what has a model, and the pointer among them.</summary>
     internal sealed class LevelThings : IDisposable
     {
-        // What is not of the things has the order 0, and Unity goes by it first among all that is solid.
-        private const int FIRST_ORDER = 1;
-
         private readonly Level level;
         private readonly PictureShelf pictures;
         private readonly ThingSight sight;
@@ -27,7 +23,6 @@ namespace Overdue.Unity.Levels
         private readonly List<ThingSlot> slots = new List<ThingSlot>();
         private readonly PointerThing pointer;
 
-        private readonly FarthestFirst<DrawnModel> sorted = new FarthestFirst<DrawnModel>();
         private readonly FarthestFirst<Square> squares = new FarthestFirst<Square>();
         private long frames;
 
@@ -43,6 +38,12 @@ namespace Overdue.Unity.Levels
             maker = new ThingMaker(level, source, pictures, shader, parent);
             pointer = new PointerThing(source.Pointer, maker);
         }
+
+        /// <summary>
+        /// Those that have something to draw with all that is seen through. After <see cref="Show"/> they have to be
+        /// sorted, and each be told where it is with <see cref="DrawnModel.SortBy"/>.
+        /// </summary>
+        public FarthestFirst<DrawnModel> Sorted { get; } = new FarthestFirst<DrawnModel>();
 
         /// <summary>Has all models read that there are, for <see cref="Make"/>.</summary>
         public void AskAhead()
@@ -112,10 +113,10 @@ namespace Overdue.Unity.Levels
         public void Show(Shown shown, double seconds, float passed, float share, LevelCamera camera)
         {
             Follow();
-            sorted.Clear();
+            Sorted.Clear();
             squares.Clear();
             var frame = new ThingFrame(++frames, shown, seconds, passed, share, sight, camera);
-            int order = FIRST_ORDER;
+            int order = DrawingOrder.FIRST_THING;
             for (int index = 0; index < slots.Count; index++)
             {
                 ThingSlot slot = slots[index];
@@ -140,7 +141,7 @@ namespace Overdue.Unity.Levels
                 order = Place(pointer.Drawn, int.MaxValue, shown.Pointer?.Place ?? default, order);
             }
 
-            Sort(shown.Eye.Place, order);
+            SortSquares(shown.Eye.Place, order);
             maker.SendNumbers();
         }
 
@@ -164,7 +165,7 @@ namespace Overdue.Unity.Levels
         {
             if (drawn.IsSorted)
             {
-                sorted.Add(drawn, number, sortedAt);
+                Sorted.Add(drawn, number, sortedAt);
             }
 
             return drawn.TakeOrders(order);
@@ -180,24 +181,12 @@ namespace Overdue.Unity.Levels
         }
 
         /// <param name="order">For the first square.</param>
-        private void Sort(MapVector eye, int order)
+        private void SortSquares(MapVector eye, int order)
         {
             squares.Sort(eye);
             for (int index = 0; index < squares.Count; index++)
             {
                 squares[index].SetOrder(order + index);
-            }
-
-            sorted.Sort(eye);
-            for (int index = 0; index < sorted.Count; index++)
-            {
-                sorted[index].SortBy(sorted.PlaceOf(index));
-            }
-
-            if (sorted.Count > 0)
-            {
-                // Or Unity would go by where they were in the last frame.
-                SortingGroup.UpdateAllSortingGroups();
             }
         }
 

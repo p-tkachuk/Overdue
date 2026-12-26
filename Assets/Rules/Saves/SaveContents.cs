@@ -14,10 +14,13 @@ namespace Overdue.Saves
         /// <summary>The number of the entity that is the world.</summary>
         public const int WORLD = 0;
 
-        // That of the entity who leads when the save says it of nobody.
-        private const int FIRST_OF_PARTY = 1;
+        /// <summary>
+        /// That of the entity who led when the level was entered, and who leads when the save says it of nobody.
+        /// </summary>
+        public const int FIRST_OF_PARTY = 1;
 
-        private const int TIME_SIZE = 524;
+        /// <summary>The size of the block with the time.</summary>
+        public const int TIME_SIZE = 524;
 
         private readonly Piece time;
         private readonly Piece mapNumber;

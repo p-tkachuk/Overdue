@@ -7,8 +7,8 @@ using Overdue.Settings;
 namespace Overdue.Saves
 {
     /// <summary>
-    /// Writes what the blocks of a level say of it as a whole: its time, its lamps, its music, the keys, and the
-    /// streams of sparks in it.
+    /// Writes what the blocks of a level say of it as a whole: its time, its lamps, its music, the keys, and what
+    /// streams out of its entities.
     /// </summary>
     internal sealed class LevelWriter
     {
@@ -17,9 +17,6 @@ namespace Overdue.Saves
         private const int SECONDS = 4;
 
         private const int MILLISECONDS_OF_TICK = 100;
-
-        // How a lamp shines that is lit, and does not flicker.
-        private const string LIT = "m";
 
         private readonly IKeys keys;
 
@@ -41,10 +38,17 @@ namespace Overdue.Saves
                 blocks.Put(BlockKinds.KEYS, SavedKeys.Write(keys));
             }
 
-            if (blocks.Find(BlockKinds.STREAMS) is Piece streams && SavedStreams.Write(streams, inFile) is byte[] left)
+            if (SavedPlumes.Write(level, blocks.Find(BlockKinds.PLUMES), inFile) is byte[] plumes)
             {
-                blocks.Put(BlockKinds.STREAMS, left);
+                blocks.Put(BlockKinds.PLUMES, plumes);
             }
+        }
+
+        /// <summary>Writes how long a level has run into the block with the time.</summary>
+        public static void WriteTicks(Level level, Draft time)
+        {
+            time.Whole(TICKS, unchecked((int)level.Ticks));
+            time.Number(SECONDS, SavedTime.Of(level.Ticks));
         }
 
         // Whom the first program does not look at is not there for it.
@@ -67,9 +71,7 @@ namespace Overdue.Saves
             long gone = level.Ticks - time.Whole(TICKS);
             int clock = blocks.Find(BlockKinds.TEXTS).Value.Whole(texts.Clock);
             blocks.Change(BlockKinds.TEXTS).Whole(texts.Clock, unchecked((int)(clock + gone * MILLISECONDS_OF_TICK)));
-            Draft now = blocks.Change(BlockKinds.TIME);
-            now.Whole(TICKS, unchecked((int)level.Ticks));
-            now.Number(SECONDS, SavedTime.Of(level.Ticks));
+            WriteTicks(level, blocks.Change(BlockKinds.TIME));
         }
 
         // One that flickers is not out, and goes on as it did.
@@ -82,7 +84,7 @@ namespace Overdue.Saves
                 if (lamp >= Lights.FIRST_SWITCHED && SavedTexts.HasLamp(lamp) && isOut != texts.IsOut(lamp))
                 {
                     blocks.Change(BlockKinds.TEXTS).Field(
-                        texts.PlaceOfLamp(lamp), SavedTexts.FIELD_SIZE, isOut ? SavedTexts.DARK : LIT);
+                        texts.PlaceOfLamp(lamp), SavedTexts.FIELD_SIZE, isOut ? SavedTexts.DARK : SavedTexts.LIT);
                 }
             }
         }

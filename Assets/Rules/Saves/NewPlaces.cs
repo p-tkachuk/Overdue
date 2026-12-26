@@ -23,6 +23,10 @@ namespace Overdue.Saves
 
         public const int KIND_BITS = 100;
 
+        /// <summary>Two numbers that the world and the first one of the party have, and nobody else.</summary>
+        public const int GROUND_BITS = 184;
+        public const int SECOND_GROUND_BITS = 228;
+
         /// <summary>What stops it, and how it moves, see <see cref="SavedMoves"/>.</summary>
         public const int STOPPED_BY = 196;
         public const int MOVES = 204;
@@ -38,7 +42,10 @@ namespace Overdue.Saves
         public const int OTHERS = 1640;
         public const int COUNT_OF_OTHERS = 12;
 
-        // Of those: the lift of a zone and the zone of a lift, and in a team of doors the one behind and the first.
+        // Of those: what somebody stands on.
+        public const int STANDS_ON = 1652;
+
+        // Also of those: the lift of a zone and the zone of a lift, and in a team of doors the one behind and the first.
         public const int LIFT_OR_ZONE = 1660;
         public const int NEXT_OF_TEAM = 1664;
         public const int FIRST_OF_TEAM = 1668;

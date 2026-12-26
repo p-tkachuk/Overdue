@@ -15,6 +15,18 @@ namespace Overdue.Settings
         /// </summary>
         public bool MendsStuckDoor { get; set; }
 
+        /// <summary>
+        /// Whether the door of a tower that the dialogs keep shut until nobody can walk through it any more opens once
+        /// the tasks before it are done.
+        /// </summary>
+        public bool MendsTowerDoor { get; set; }
+
+        /// <summary>
+        /// Whether a condition of a dialog that misspells the answer it asks about reads that answer after all. So a
+        /// trader does not offer a book again that the party has read.
+        /// </summary>
+        public bool MendsMisspeltAnswers { get; set; }
+
         /// <summary>Whether the screens that show advertisements play them, and do not stand still.</summary>
         public bool HasMovingBillboards { get; set; }
 

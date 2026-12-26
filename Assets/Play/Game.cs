@@ -58,8 +58,11 @@ namespace Overdue.Play
         // Where somebody in the level has asked to go in this frame, and to which start there; null for nowhere.
         private string nextMap, nextStart;
 
-        // The class of the one who leads the party, in this level and in those that he walks to from it.
+        // The class of the one who is walked through the levels as long as the story has nobody in its party.
         private string leaderClass;
+
+        // Whether the level, or the one on its way, was just made from its map. False for one of a save.
+        private bool isNew;
 
         // The level on its way; null when none is.
         private Task<Level> loading;
@@ -97,8 +100,8 @@ namespace Overdue.Play
                 parts.ConsoleCommands, parts.DialogCommands, SceneEffects.Of(parts, sounds, particles),
                 parts.Log);
             orders = new OrderSystem(
-                parts.Levels, parts.ModelLights, Holds, requests, parts.DialogCommands, parts.ConsoleCommands,
-                parts.Log);
+                parts.Levels, parts.ModelLights, parts.Party.Members, parts.Settings, Holds, requests,
+                parts.DialogCommands, parts.ConsoleCommands, parts.Log);
             records = new StoryTurn(parts, requests, () => Level);
             Saves = new SaveFiles(
                 parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, animations, parts.Keys, parts.Texts,
@@ -161,22 +164,26 @@ namespace Overdue.Play
             records.Begin(Story);
             dialogs.TakeUp(Story);
             leaderClass = null;
-            Enter(() => Entering.Make(parts, save));
+            Enter(() => Entering.Make(parts, save), isNew: false);
         }
 
         /// <summary>
         /// Leaves the level and goes to a map as nobody has been in it yet, but for what is gone from it in the story.
         /// It is there some frames later.
         /// </summary>
-        /// <param name="leader">The class of the one who leads the party; null for a map without anybody.</param>
+        /// <param name="leader">
+        /// The class of the one who is walked there, when the story has nobody in its party; null for nobody.
+        /// </param>
         /// <param name="start">The name of the start where he comes in; null for the map's usual one.</param>
         public void EnterMap(string mapName, string leader = null, string start = null)
         {
+            // First, as only then the story has its one party again.
+            Leave();
             dialogs.GiveUpSavedLevel();
-            leaderClass = leader;
+            leaderClass = Story?.Party.Leader is Member leads ? "character_" + leads.Name.ToLowerInvariant() : leader;
             var arrival = new Arrival
             {
-                Gone = Story?.Gone, Leader = leader, Entrance = start, Variable = dialogs.Number,
+                Gone = Story?.Gone, Leader = leaderClass, Entrance = start, Variable = dialogs.Number,
             };
             Enter(() => Entering.Make(parts, mapName, arrival));
         }
@@ -185,9 +192,11 @@ namespace Overdue.Play
         /// <param name="make">
         /// Makes the level's record, on another thread. Nothing else runs meanwhile, so it can read the story.
         /// </param>
-        public void Enter(Func<Level> make)
+        /// <param name="isNew">Whether nobody has been in it yet. False for one of a save.</param>
+        public void Enter(Func<Level> make, bool isNew = true)
         {
             Leave();
+            this.isNew = isNew;
             loading = Task.Run(() =>
             {
                 Level level = make();
@@ -367,8 +376,6 @@ namespace Overdue.Play
             {
                 loading = null;
                 Level = made;
-                // After a save nobody has said who leads.
-                leaderClass ??= made.Leader?.Kind?.Name;
                 // What the level before has left for the console is done before the parts enter this one, which they do
                 // here, in the order of the design's table, but after its dialogs are there. Its own first entry comes
                 // when everybody is in it.
@@ -381,7 +388,7 @@ namespace Overdue.Play
                 sounds.Enter(made, animating);
                 particles.Enter(made);
                 scenes.Enter(made, moving, leader.View);
-                ordering = orders.Enter(made, moving, walking, leader.View);
+                ordering = orders.Enter(made, Story ?? new Story(), isNew, moving, walking, leader.View);
                 if (firstEntry != null)
                 {
                     dialogs.Run(firstEntry);

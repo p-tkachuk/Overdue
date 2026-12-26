@@ -106,6 +106,36 @@ namespace Overdue.Tests
             Assert.That(guard.Look.Lighting.Lamp, Is.Null);
         }
 
+        [TestCase("light_setambientcolor .25 .5 1")]
+        [TestCase("light_setambientdir 10 -15 5")]
+        public void WhoeverHasALampOfHisOwnKeepsIt(string line)
+        {
+            var own = new Lamp(COLOR, Vector3.UnitX);
+            stage.Level.Lamp = LAMP;
+            Entity lit = AddLit("lit", own), dark = AddLit("dark", null);
+
+            stage.Say(line);
+            Assert.That(lit.Look.Lighting.Lamp, Is.SameAs(own));
+            Assert.That(dark.Look.Lighting.Lamp, Is.SameAs(stage.Level.Lamp));
+
+            stage.Say(line);
+            Assert.That(lit.Look.Lighting.Lamp, Is.SameAs(own));
+            Assert.That(dark.Look.Lighting.Lamp, Is.SameAs(stage.Level.Lamp));
+        }
+
+        [Test]
+        public void WithoutALampBeforeItGoesToThoseWhoHaveNone()
+        {
+            var own = new Lamp(COLOR, Vector3.UnitX);
+            stage.Level.Lamp = null;
+            Entity lit = AddLit("lit", own), dark = AddLit("dark", null);
+
+            stage.Say("light_setambientcolor .25 .5 1");
+
+            Assert.That(lit.Look.Lighting.Lamp, Is.SameAs(own));
+            Assert.That(dark.Look.Lighting.Lamp, Is.SameAs(stage.Level.Lamp));
+        }
+
         [Test]
         public void AWordIsWrittenAndTheOthersStay()
         {
@@ -171,6 +201,15 @@ namespace Overdue.Tests
 
             Assert.That(stage.Level.Lamp.Color, Is.EqualTo(new Vector3(red, green, blue)));
             Assert.That(stage.Level.Lamp.Direction, Is.EqualTo(new Vector3(x, y, z)));
+        }
+
+        private Entity AddLit(string name, Lamp lamp)
+        {
+            Entity made = stage.Add(
+                name, Vector3.Zero, new Dictionary<string, string> { ["classname"] = "lit" },
+                new EntityKind("lit", Nature.Character, hasLamp: true));
+            made.Look.Lighting = new Lighting(Lighting.BY_MAP, Vector3.Zero, lamp);
+            return made;
         }
     }
 }

@@ -41,8 +41,8 @@ namespace Overdue.Levels
         public int Number { get; }
 
         /// <summary>
-        /// What the game's table says of its class; null for one that the table does not have, such as a door. It
-        /// becomes another one when another member of the party takes the lead.
+        /// What the game's table says of its class; null for one that the table does not have, such as a door. It stays
+        /// the same: who takes the lead of the party has an entity of his own (<see cref="Level.Leader"/>).
         /// </summary>
         public EntityKind Kind { get; set; }
 

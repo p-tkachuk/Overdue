@@ -41,6 +41,14 @@ namespace Overdue.Orders
                 }
             });
 
+        /// <summary>A command that can change a party.</summary>
+        public void AddForParties(string name, Action<EnteredLevel, ICall> order) =>
+            Add(name, (level, call) =>
+            {
+                level.Parties.Characters.BeginChange();
+                order(level, call);
+            });
+
         /// <summary>A command that looks for somebody. It answers also while there is no level.</summary>
         /// <param name="answer">Which word names the variable for the answer.</param>
         public void AddSearch(string name, int answer, Func<EnteredLevel, ICall, Entity> search) =>

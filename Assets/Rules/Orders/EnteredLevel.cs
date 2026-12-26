@@ -12,9 +12,10 @@ namespace Overdue.Orders
     {
         private readonly IRequests requests;
 
+        /// <param name="partiesIn">Makes the parties of the story in this level, whose finder it gets.</param>
         public EnteredLevel(
             Level level, IMoversRun movers, IWalksRun walks, ILeaderViewRun view, IRequests requests,
-            Action<string> log)
+            Action<string> log, Func<Finder, LevelParties> partiesIn)
         {
             this.requests = requests;
             Level = level;
@@ -26,6 +27,7 @@ namespace Overdue.Orders
             Mistakes = new Mistakes(log);
             AfterWalks = new WaitingEntries(level, who => who.Walk?.Finished ?? 0);
             AfterPlays = new WaitingEntries(level, who => who.Animation.Finished);
+            Parties = partiesIn(Finder);
         }
 
         public Level Level { get; }
@@ -48,6 +50,8 @@ namespace Overdue.Orders
         /// <summary>The entries that wait for the end of what somebody plays.</summary>
         public WaitingEntries AfterPlays { get; }
 
+        public LevelParties Parties { get; }
+
         public bool IsLeader(Entity who) => who == Level.Leader;
 
         /// <summary>Whom a word of a line names; null for nobody, which is a mistake of the line then.</summary>
@@ -63,6 +67,9 @@ namespace Overdue.Orders
             return found;
         }
 
+        /// <summary>A line names a character whom the game does not have.</summary>
+        public void TellNoCharacter(ICall call, string name) => Mistakes.Tell(call, "finds no character", name);
+
         /// <inheritdoc/>
         public void Frame()
         {
@@ -71,13 +78,21 @@ namespace Overdue.Orders
             AfterPlays.FindDue();
             AfterWalks.RunDue(requests);
             AfterPlays.RunDue(requests);
+            Parties.Frame();
         }
 
-        /// <summary>No entry runs any more, also when this is asked by one that runs.</summary>
+        /// <inheritdoc/>
+        public void LineUp() => Parties.LineUp();
+
+        /// <summary>
+        /// The level is left. No entry runs any more, also when this is asked by one that runs, and the parties that
+        /// waited are no more.
+        /// </summary>
         public void End()
         {
             AfterWalks.Clear();
             AfterPlays.Clear();
+            Parties.Leave();
         }
     }
 }

@@ -5,6 +5,7 @@ using Overdue.Asking;
 using Overdue.Holding;
 using Overdue.Levels;
 using Overdue.Orders;
+using Overdue.Stories;
 
 namespace Overdue.Tests
 {
@@ -24,7 +25,8 @@ namespace Overdue.Tests
             Walks = new OrderWalks(Said);
             Requests = new OrderRequests(Said);
             orders = OrdersUnderTest.Create(
-                Makers, new OrderLights(), Holds, Requests, Dialogs, Console, line => Logged.Add(line));
+                Makers, new OrderLights(), new PartyMembers(), new PartySettings(), Holds, Requests, Dialogs, Console,
+                line => Logged.Add(line));
             Dialogs.Add("cam_anoxmariomode", call => Said.Add("camera " + call.Number(0)));
             Enter();
         }
@@ -64,7 +66,7 @@ namespace Overdue.Tests
                 new EntityKind("character_hero", Nature.Member));
             Level.Leader.PutAt(HOME, Vector3.Zero);
             Numbers["hero"] = 1;
-            run = orders.Enter(Level, new OrderMovers(Said), Walks, new OrderView(Said, Level));
+            run = orders.Enter(Level, new Story(), true, new OrderMovers(Said), Walks, new OrderView(Said, Level));
         }
 
         public void Leave() => orders.Leave();

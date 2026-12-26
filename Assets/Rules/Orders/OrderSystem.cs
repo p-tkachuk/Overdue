@@ -5,6 +5,9 @@ using Overdue.Leading;
 using Overdue.Levels;
 using Overdue.Models;
 using Overdue.Movers;
+using Overdue.Parties;
+using Overdue.Settings;
+using Overdue.Stories;
 using Overdue.Walks;
 
 namespace Overdue.Orders
@@ -12,6 +15,10 @@ namespace Overdue.Orders
     /// <summary>What dialogs and lines of the console tell the characters and things of a level.</summary>
     public sealed class OrderSystem : IOrders
     {
+        private readonly ILevels levels;
+        private readonly IMembers members;
+        private readonly ISettings settings;
+        private readonly Holds holds;
         private readonly IRequests requests;
         private readonly Action<string> log;
 
@@ -22,9 +29,13 @@ namespace Overdue.Orders
         /// <param name="console">The table of the commands of the console.</param>
         /// <param name="log">Is told of a name that finds nobody.</param>
         public OrderSystem(
-            ILevels levels, IModelLights lights, Holds holds, IRequests requests, ICommands dialogs, ICommands console,
-            Action<string> log)
+            ILevels levels, IModelLights lights, IMembers members, ISettings settings, Holds holds, IRequests requests,
+            ICommands dialogs, ICommands console, Action<string> log)
         {
+            this.levels = levels;
+            this.members = members;
+            this.settings = settings;
+            this.holds = holds;
             this.requests = requests;
             this.log = log;
 
@@ -40,6 +51,8 @@ namespace Overdue.Orders
             AfterOrders.AddTo(book);
             PlayOrders.AddTo(book);
             LevelOrders.AddTo(book);
+            MemberOrders.AddTo(book);
+            new SplitOrders(holds).AddTo(book);
 
             var consoleBook = new OrderBook(console, () => entered);
             LevelOrders.AddTo(consoleBook);
@@ -47,10 +60,13 @@ namespace Overdue.Orders
         }
 
         /// <inheritdoc/>
-        public IOrdersRun Enter(Level level, IMoversRun movers, IWalksRun walks, ILeaderViewRun view)
+        public IOrdersRun Enter(
+            Level level, Story story, bool isNew, IMoversRun movers, IWalksRun walks, ILeaderViewRun view)
         {
             Leave();
-            entered = new EnteredLevel(level, movers, walks, view, requests, log);
+            entered = new EnteredLevel(level, movers, walks, view, requests, log, finder =>
+                new LevelParties(level, story, walks, finder, levels, members, settings, holds));
+            entered.Parties.Enter(isNew);
             return entered;
         }
 

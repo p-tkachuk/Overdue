@@ -26,7 +26,8 @@ namespace Overdue.Walks
         /// <summary>
         /// One tick of somebody whom <see cref="Driver.Walk"/> drives. Asked for each of them once in every tick, in
         /// the order of their numbers, after <see cref="Level.Ticks"/> has gone up. A battle, which drives its fighters
-        /// itself, asks this for those that it has sent somewhere.
+        /// itself, asks this for those that it has sent somewhere. Before the first tick of a level Orders asks it once
+        /// for each who begins to follow somebody there, so that he stands in his place from the beginning.
         /// </summary>
         void Tick(Entity who);
 
@@ -64,8 +65,11 @@ namespace Overdue.Walks
         void Stand(Entity who, float seconds, float? yaw = null);
 
         /// <summary>
-        /// Has somebody walk behind somebody else, on the way that one goes, until he is told otherwise. When the two
-        /// follow each other the other way round, they change places.
+        /// Has somebody walk behind somebody else, on the way that one goes, until he is told otherwise. In his next
+        /// tick he is put in his place there. The way behind somebody is kept for as long as anybody follows him;
+        /// without one it is laid anew, straight behind him. When the two follow each other the other way round, they
+        /// change places, and the way is that of the one who is in front now; this comes before others are told to
+        /// follow him.
         /// </summary>
         /// <param name="whom">Null: he follows nobody any more.</param>
         /// <param name="distance">

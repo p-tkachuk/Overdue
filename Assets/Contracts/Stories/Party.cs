@@ -7,8 +7,8 @@ namespace Overdue.Stories
 {
     /// <summary>
     /// Who is in the party and who has been, and what they own together. Written by the parts Parties and Shops, by
-    /// Orders and Battles, which give and take money, and by Saves; read by everybody. New, it
-    /// is that of a new game: nobody, no money and no things.
+    /// Orders, where a dialog gives money or the party splits, by Battles, which give and take money, and by Saves; read
+    /// by everybody. New, it is that of a new game: nobody, no money and no things.
     /// </summary>
     public sealed class Party
     {
@@ -43,7 +43,9 @@ namespace Overdue.Stories
         /// <summary>Which party is played where there are several; 0 for the one there always is.</summary>
         public int Number { get; set; }
 
-        /// <summary>The parties that stand somewhere else in the level and wait.</summary>
+        /// <summary>
+        /// The parties that stand somewhere else in the level and wait, in the order of their numbers.
+        /// </summary>
         public IList<WaitingParty> Waiting { get; } = new List<WaitingParty>();
 
         /// <summary>What a save had about it that no part understands, written back as it was. Null for none.</summary>

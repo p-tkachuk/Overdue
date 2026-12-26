@@ -10,7 +10,6 @@ namespace Overdue.Orders
     /// </summary>
     internal sealed class Finder
     {
-        private const string MEMBER = "character_";
         private const string PARTY = "PlayerChar";
         private const double FARTHEST = 4096.0;
 
@@ -29,7 +28,9 @@ namespace Overdue.Orders
         public Entity ByName(string name) => Member(name) ?? ByTargetname(name) ?? BySequence(name);
 
         /// <summary>The same, and by the class at last.</summary>
-        public Entity ByNameOrClass(string name) => ByName(name) ?? First(EntityWords.CLASS, name);
+        public Entity ByNameOrClass(string name) => ByName(name) ?? ByClass(name);
+
+        public Entity ByClass(string name) => First(EntityWords.CLASS, name);
 
         public Entity ByTargetname(string name) => First(EntityWords.TARGET, name);
 
@@ -70,7 +71,7 @@ namespace Overdue.Orders
                 return null;
             }
 
-            string ofMember = MEMBER + name;
+            string ofMember = EntityWords.MEMBER + name;
             foreach (Entity who in new Others(level))
             {
                 if (who.Kind?.Nature == Nature.Member && who.Says(EntityWords.CLASS, ofMember))

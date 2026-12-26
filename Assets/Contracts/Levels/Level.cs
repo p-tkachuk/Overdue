@@ -62,7 +62,10 @@ namespace Overdue.Levels
         /// </summary>
         public string CalledCorner { get; set; }
 
-        /// <summary>The one the player walks; null while there is none.</summary>
+        /// <summary>
+        /// The one the player walks; null while there is none. It is another one when another member of the party takes
+        /// the lead, which the part Orders writes.
+        /// </summary>
         /// <exception cref="ArgumentException">It is not in this level.</exception>
         public Entity Leader
         {
@@ -80,9 +83,8 @@ namespace Overdue.Levels
 
         /// <summary>
         /// The two others of the party who are in the level, in the order in which they joined
-        /// (Party.At): always two places, null where nobody is. Written by who brings them in, and by Saves for those
-        /// whom a save has in the level. Of the others in the party the record says where they are to stand
-        /// (Member.Place).
+        /// (Party.At): always two places, null where nobody is. Written by the part Orders, and before it by Saves for
+        /// those whom a save has in the level: Orders brings in the others of the party, as it enters the level.
         /// </summary>
         public IList<Entity> Companions { get; } = new Entity[COMPANIONS];
 

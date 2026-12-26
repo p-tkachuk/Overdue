@@ -27,9 +27,10 @@ namespace Overdue.Walks
             noted = level.Ticks;
             foreach (Entity entity in level.Entities)
             {
-                if (entity.Walk?.Follows != null)
+                if (entity.Walk?.Follows is Entity whom)
                 {
                     entity.Stops = Stops.Nothing;
+                    tracks.Join(entity, whom);
                 }
             }
         }

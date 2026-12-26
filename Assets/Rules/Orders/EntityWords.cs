@@ -11,6 +11,9 @@ namespace Overdue.Orders
         public const string SEQUENCE = "sequence";
         public const string SCALING = "newscaling";
 
+        /// <summary>With this the class of one of the party's characters begins; his name comes behind it.</summary>
+        public const string MEMBER = "character_";
+
         /// <summary>Whether a word of his says this. One that he does not have says nothing.</summary>
         public static bool Says(
             this Entity who, string key, string value,

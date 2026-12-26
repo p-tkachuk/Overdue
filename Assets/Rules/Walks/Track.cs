@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Overdue.Levels;
 
 namespace Overdue.Walks
 {
@@ -24,10 +23,7 @@ namespace Overdue.Walks
             this.places = places.ToList();
         }
 
-        /// <summary>Who has gone on it. Some may follow somebody else by now.</summary>
-        public HashSet<Entity> Followers { get; } = new HashSet<Entity>();
-
-        /// <summary>The same way for somebody else, whom nobody follows on it yet.</summary>
+        /// <summary>The same way for somebody else, who goes on from its end.</summary>
         public Track Copy() => new Track(places);
 
         /// <summary>Takes in where he is now.</summary>

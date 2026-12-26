@@ -21,6 +21,9 @@ namespace Overdue.Walks
         private readonly Footing footing;
         private readonly Dictionary<Entity, Track> tracks = new Dictionary<Entity, Track>();
 
+        // By whom they follow, also before there is a way behind that one. Some may follow somebody else by now.
+        private readonly Dictionary<Entity, HashSet<Entity>> followers = new Dictionary<Entity, HashSet<Entity>>();
+
         public Tracks(Level level, Footing footing)
         {
             this.level = level;
@@ -30,12 +33,12 @@ namespace Overdue.Walks
         /// <summary>Takes in where all are now, and forgets the ways of those whom nobody follows any more.</summary>
         public void Note()
         {
-            if (tracks.Count == 0)
+            if (followers.Count == 0)
             {
                 return;
             }
 
-            foreach (Entity whom in tracks.Keys.ToList())
+            foreach (Entity whom in followers.Keys.ToList())
             {
                 ForgetUnlessFollowed(whom);
             }
@@ -49,13 +52,13 @@ namespace Overdue.Walks
         /// <summary>The way behind somebody, for one who follows him. When there is none yet it is laid.</summary>
         public Track Behind(Entity whom, Entity follower)
         {
+            Join(follower, whom);
             if (!tracks.TryGetValue(whom, out Track track))
             {
                 track = new Track(Lay(whom).Reverse());
                 tracks.Add(whom, track);
             }
 
-            track.Followers.Add(follower);
             track.Note(whom.Place);
             return track;
         }
@@ -63,36 +66,36 @@ namespace Overdue.Walks
         /// <summary>Somebody begins to follow somebody. A way that is not there yet is laid later.</summary>
         public void Join(Entity follower, Entity whom)
         {
-            if (tracks.TryGetValue(whom, out Track track))
+            if (!followers.TryGetValue(whom, out HashSet<Entity> all))
             {
-                track.Followers.Add(follower);
+                all = new HashSet<Entity>();
+                followers.Add(whom, all);
             }
+
+            all.Add(follower);
         }
 
-        /// <summary>Takes the way behind one as that behind another. Who follows that one goes on along it.</summary>
+        /// <summary>
+        /// Takes the way behind one as that behind another, whom somebody follows or is about to. Who follows that one
+        /// goes on along it.
+        /// </summary>
         public void Copy(Entity from, Entity to)
         {
             if (tracks.TryGetValue(from, out Track track))
             {
-                Track copy = track.Copy();
-                if (tracks.TryGetValue(to, out Track old))
-                {
-                    copy.Followers.UnionWith(old.Followers);
-                }
-
-                tracks[to] = copy;
+                tracks[to] = track.Copy();
             }
         }
 
         /// <summary>Forgets the way behind somebody, unless somebody in the level follows him.</summary>
         public void ForgetUnlessFollowed(Entity whom)
         {
-            if (tracks.TryGetValue(whom, out Track track))
+            if (followers.TryGetValue(whom, out HashSet<Entity> all))
             {
-                track.Followers.RemoveWhere(
-                    one => one.Walk?.Follows != whom || level.Find(one.Number) != one);
-                if (track.Followers.Count == 0 || level.Find(whom.Number) != whom)
+                all.RemoveWhere(one => one.Walk?.Follows != whom || level.Find(one.Number) != one);
+                if (all.Count == 0 || level.Find(whom.Number) != whom)
                 {
+                    followers.Remove(whom);
                     tracks.Remove(whom);
                 }
             }

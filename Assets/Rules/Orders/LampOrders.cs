@@ -43,12 +43,15 @@ namespace Overdue.Orders
             Put(level.Level, new Lamp(color, turned.Direction));
         }
 
+        // Whoever has another lamp than the world had until now was given it by a scene, and keeps it.
         private static void Put(Level level, Lamp lamp)
         {
+            Lamp before = level.Lamp;
             level.Lamp = lamp;
             foreach (Entity who in level.Entities)
             {
-                if (who.Kind != null && who.Kind.HasLamp)
+                Lamp his = who.Look.Lighting.Lamp;
+                if (who.Kind != null && who.Kind.HasLamp && (his == null || his == before))
                 {
                     who.Look.GiveLamp(lamp);
                 }

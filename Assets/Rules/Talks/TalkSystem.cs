@@ -41,12 +41,12 @@ namespace Overdue.Talks
         /// <inheritdoc/>
         public void End(int window, WindowTalk talk) => talks?.End(talk);
 
-        /// <summary>Does nothing yet: where a talk is seen from is not in this piece.</summary>
+        /// <summary>Does nothing: where a talk is seen from is what <see cref="TalkView"/> knows.</summary>
         public void Look(int window, WindowTalk talk, WindowView view)
         {
         }
 
-        /// <summary>Does nothing yet, as <see cref="Look"/>.</summary>
+        /// <summary>Does nothing, as <see cref="Look"/>.</summary>
         public void LookBack(int window, WindowView view)
         {
         }

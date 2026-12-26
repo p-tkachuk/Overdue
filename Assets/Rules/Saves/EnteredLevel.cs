@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Overdue.Files;
 using Overdue.Levels;
 
@@ -40,20 +39,10 @@ namespace Overdue.Saves
             this.texts = texts;
         }
 
-        /// <param name="ofStory">The blocks that the story has from a save, which go into the same file.</param>
         /// <param name="level">It is only read.</param>
         /// <param name="camera">That of the same level.</param>
         /// <returns>Each with its head.</returns>
-        public IEnumerable<byte[]> Make(IEnumerable<byte[]> ofStory, Level level, EnteredCamera camera)
-        {
-            IEnumerable<byte[]> made = MakeOfLevel(level, camera);
-
-            // Once a save was read this one goes with the story.
-            return ofStory.Any(block => new Block(block).Is(BlockKinds.MEETINGS))
-                ? made : made.Append(BlockBuilder.Empty(BlockKinds.MEETINGS, Piece.NUMBER_SIZE));
-        }
-
-        private IEnumerable<byte[]> MakeOfLevel(Level level, EnteredCamera camera) => new[]
+        public IEnumerable<byte[]> Make(Level level, EnteredCamera camera) => new[]
         {
             EnteredTexts.Make(level, EnteredSounds.Of(level.Map)),
             BlockBuilder.Empty(BlockKinds.KEYS, 0),

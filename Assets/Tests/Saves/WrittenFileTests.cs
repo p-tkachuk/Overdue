@@ -114,7 +114,7 @@ namespace Overdue.Tests
 
             Assert.That(Written(map, save, _ => { }).Blocks.Select(one => (one.Module, one.Kind)).Where(one => one.Module != RULES), Is.EqualTo(new (uint, uint)[]
             {
-                (0, 0), (0, 1), (1, 6), (1, 1), (1, 1), (1, 3), (1, 98), (1, 99), (1228461089, 0), (772845304, 0), (772845304, 1),
+                (0, 0), (0, 1), (1, 6), (1, 1), (1, 1), (1, 3), (1, 8), (1, 98), (1, 99), (1228461089, 0), (772845304, 0), (772845304, 1),
                 (WINDOWS, 1), (WINDOWS, 9), (WINDOWS, 10), (WINDOWS, 5), (WINDOWS, 7), (WINDOWS, 12), (WINDOWS, 11),
                 (NOBODYS, 2), (NOBODYS, 1),
             }.Where(one => one != (0u, 1u))));
@@ -192,6 +192,7 @@ namespace Overdue.Tests
             save.Between.Add((1, 11, new byte[] { 0, 0, 0, 0 }));
             save.Between.Add((1, 2, Enumerable.Range(0, 724).Select(one => (byte)one).ToArray()));
             save.Between.Add((1, 0, new byte[] { 200, 0, 0, 0 }));
+            save.Pairs.AddRange(StoryBlocks.Pairs(("crab", "Gull", "40:1250"), ("worldspawn", "crab", "3:7")));
             save.Behind.AddRange(new[]
             {
                 PartyBlocks.Box(5),
@@ -215,6 +216,8 @@ namespace Overdue.Tests
             (0, 1) => new byte[4 * 256 + 4],
             (1, 2) => new byte[724],
             (1, 10) => new byte[0],
+            (1, 8) => StoryBlocks.Pairs(("crab", "gull", "1:2"))[0].Item3,
+            (1, 9) => StoryBlocks.Pairs(("crab", "gull", "1:2"))[1].Item3,
             (1, 7) => StoryBlocks.Gone("0 \"!\" \"!\" 1 2 3").Item3,
             (RULES, 654324) => PartyBlocks.Box(5).Item3,
             (RULES, 654321) => PartyBlocks.PartyOf(new byte[0][], new byte[0][], string.Empty).Item3,

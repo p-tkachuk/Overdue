@@ -31,6 +31,7 @@ namespace Overdue.Play
         private readonly SoundTurn sounds;
         private readonly DialogTurn dialogs;
         private readonly PeopleTurn people;
+        private readonly TalkTurn talks;
         private readonly IParticles particles;
         private readonly IScenes scenes;
         private readonly StoryTurn records;
@@ -72,8 +73,9 @@ namespace Overdue.Play
                 parts.Files, parts.Texts, parts.Models, parts.ModelFiles, parts.Pictures, Clock, parts.Dice, parts.Log);
             people = new PeopleTurn(
                 parts, requests, new Machine(sounds.Sounds), particles, Shown, Clock, Holds, choices);
-            dialogs = new DialogTurn(parts, Clock, Holds, Pointer, choices, people.Talks);
             var leaderView = new LeaderView(Clock, Holds, Views, Pointer, parts.Settings, parts.ConsoleCommands);
+            talks = new TalkTurn(parts, people.Talks, Clock, Holds, Views, Pointer, leaderView.Lens);
+            dialogs = new DialogTurn(parts, Clock, Holds, Pointer, choices, talks);
             leader = new LeaderTurn(
                 new LeaderWalk(Clock, Holds, parts.Keys, parts.Settings, parts.ConsoleCommands, () => Level),
                 leaderView,
@@ -200,6 +202,7 @@ namespace Overdue.Play
 
             // First, as a window that closes can still ask for something in the level.
             dialogs.Leave();
+            talks.Leave();
             people.Leave();
             scenes.Leave();
             Level = null;
@@ -272,11 +275,12 @@ namespace Overdue.Play
                 Tick();
             }
 
-            // What goes by frames follows here: orders, dialog, leader, scenes, battle, the choice of the view, animations,
-            // effects.
+            // What goes by frames follows here: orders, dialogs, the view of a talk, leader, scenes, battle, the choice
+            // of the view, animations, effects.
             people.Frame();
             dialogs.Frame(leader.PointedAt);
             records.Frame();
+            talks.Frame();
             leader.Frame();
             scenes.Frame();
             ChooseView();
@@ -352,6 +356,7 @@ namespace Overdue.Play
                 parts.Console.Run();
                 people.Enter(made);
                 leader.Enter(made, people);
+                talks.Enter(made, leader);
                 animating = animations.Enter(made);
                 sounds.Enter(made, animating);
                 particles.Enter(made);

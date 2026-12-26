@@ -13,7 +13,10 @@ namespace Overdue.Levels
         /// <summary>Whether the talk goes on. Then he stands, whatever else he has to do.</summary>
         public bool IsTalking { get; set; }
 
-        /// <summary>Whether he is still turning to the other one. Once he faces him he keeps that way.</summary>
+        /// <summary>
+        /// Whether he is still turning to the other one. Once he faces him he keeps that way. What is left of it after a
+        /// talk is not in a save.
+        /// </summary>
         public bool Turns { get; set; }
 
         /// <summary>Whether he was told in this talk to stay as he is. That says what he does after it.</summary>

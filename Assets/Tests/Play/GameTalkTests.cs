@@ -8,6 +8,7 @@ using Overdue.Collision;
 using Overdue.Holding;
 using Overdue.Levels;
 using Overdue.Play;
+using Overdue.Showing;
 using Overdue.Stories;
 
 namespace Overdue.Tests
@@ -32,7 +33,9 @@ namespace Overdue.Tests
         {
             var files = new MadeUpFiles();
             files.All["gameflow/room.ape"] = new DialogFile()
-                .Window("1:5", Record.Talk(string.Empty, string.Empty, "_click_", "PlayerChar0", 1, 1))
+                .Window(
+                    "1:5", Record.Talk(string.Empty, string.Empty, "_click_", "PlayerChar0", 1, 1),
+                    Record.View(string.Empty, string.Empty, string.Empty))
                 .Switch("1:1", Command.Set("begun", 1))
                 .Switch("1:2", Command.Goto("1:5"))
                 .Bytes();
@@ -76,6 +79,32 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void TheTalkIsSeenFromBehindTheOneWhoListensUntilTheLeaderWalksOn()
+        {
+            Eye before = game.Shown.Eye;
+            Click(clerk.Place + new Vector3(0f, 0f, 50f));
+            Pass(0.2f);
+            Assert.That(game.Holds.Of(Things.View), Is.EqualTo(Holder.Talk));
+            Assert.That(Vector3.Distance(game.Shown.Eye.Place, before.Place), Is.LessThan(60f), "It glides there.");
+
+            Pass(8f);
+            Eye there = game.Shown.Eye;
+            Vector3 way = clerk.Place - there.Place;
+            Assert.That(Vector3.Distance(there.Place, before.Place), Is.GreaterThan(20f));
+            Assert.That(MathF.Atan2(way.Y, way.X) * 180f / MathF.PI, Is.EqualTo(there.Angles.Y).Within(2f));
+
+            game.Frame(new FrameInput(FRAME, pointerPlace: INSIDE, mouseButtons: 1));
+            game.Frame(new FrameInput(FRAME, pointerPlace: INSIDE));
+            Pass(1f);
+            Assert.That(game.Holds.Of(Things.View), Is.EqualTo(Holder.Talk), "The window has not asked to give it back.");
+
+            parts.Keys.Bind("w", "+forward");
+            game.Frame(new FrameInput(FRAME, new[] { new KeyChange("w", true) }));
+            Pass(1f);
+            Assert.That(game.Holds.Of(Things.View), Is.EqualTo(Holder.Walking));
+        }
+
+        [Test]
         public void WhoLeavesTheLevelInATalkIsFreeInTheNextOne()
         {
             Click(clerk.Place + new Vector3(0f, 0f, 50f));
@@ -86,6 +115,7 @@ namespace Overdue.Tests
             Pass(0.5f);
 
             Assert.That(game.Holds.Of(Things.Leader), Is.EqualTo(Holder.Walking));
+            Assert.That(game.Holds.Of(Things.View), Is.EqualTo(Holder.Walking));
             Assert.That(clerk.Talk, Is.Null);
         }
 

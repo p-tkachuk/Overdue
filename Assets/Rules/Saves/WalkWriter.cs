@@ -11,8 +11,7 @@ namespace Overdue.Saves
     {
         // All bits that are written anew. Nobody knows what the others say.
         private const int KNOWN_BITS = WalkPlaces.WAITS | WalkPlaces.RUNS | WalkPlaces.IS_SENT
-            | WalkPlaces.TURNS_WHILE_WAITING | WalkPlaces.STOPS_AT_END | WalkPlaces.TURNS_AT_END | WalkPlaces.GOES_AFTER
-            | WalkPlaces.HAS_WAY;
+            | WalkPlaces.STOPS_AT_END | WalkPlaces.TURNS_AT_END | WalkPlaces.GOES_AFTER | WalkPlaces.HAS_WAY;
 
         // The same direction as 0, which would say nothing.
         private const float WHOLE_TURN = 360f;
@@ -34,8 +33,7 @@ namespace Overdue.Saves
         {
             WalkState now = change.Now.Walk;
             WalkState was = change.Was.Walk;
-            bool hasBlock = change.Saved.Walk is SavedWalk saved && saved.IsUsed;
-            if (hasBlock && now != null && was != null && (isNewLeader || !IsSame(now, was)))
+            if (change.Saved.Walk != null && now != null && was != null && (isNewLeader || !IsSame(now, was)))
             {
                 Write(change, now);
             }
@@ -65,19 +63,26 @@ namespace Overdue.Saves
             }
 
             float? yaw = YawAtEnd(change.Now, errand, corner != null, bits);
+            bool turns = false;
             if (Waits(now))
             {
                 bits |= WalkPlaces.WAITS;
                 row.Number(WalkPlaces.UNTIL, SavedTime.Of(now.StandsUntil));
                 if (yaw == null && now.TurnsTo is float turnsTo)
                 {
-                    bits |= WalkPlaces.TURNS_WHILE_WAITING;
+                    turns = true;
                     yaw = turnsTo == 0f ? WHOLE_TURN : turnsTo;
                 }
             }
 
             row.Bits(WalkPlaces.BITS, KNOWN_BITS, false);
             row.Bits(WalkPlaces.BITS, bits, true);
+            if (change.Now.Talk?.IsTalking != true)
+            {
+                // While he talks this one is about that, see the TalkWriter.
+                row.Bits(WalkPlaces.BITS, WalkPlaces.TURNS, turns);
+            }
+
             row.Whole(WalkPlaces.DOES, FollowsLeader(now) ? WalkPlaces.FOLLOWS_LEADER
                 : corner != null ? WalkPlaces.FOLLOWS_PATH : WalkPlaces.GOES_BY_ITSELF);
 
@@ -142,8 +147,10 @@ namespace Overdue.Saves
                 && now.IsRunning == was.IsRunning && now.IsThere == was.IsThere;
         }
 
-        // A wait that is over is none.
-        private bool Waits(WalkState walk) => walk.StandsUntil > level.Ticks;
+        /// <summary>Whether somebody has a wait that is not over yet.</summary>
+        public static bool Waits(WalkState walk, Level level) => walk.StandsUntil > level.Ticks;
+
+        private bool Waits(WalkState walk) => Waits(walk, level);
 
         /// <summary>Whether somebody follows the leader of his level, and not anybody else.</summary>
         public static bool FollowsLeader(WalkState walk, Level level) =>

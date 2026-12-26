@@ -49,13 +49,22 @@ namespace Overdue.Saves
         public const int PLACE = 93 * Piece.NUMBER_SIZE;
         public const int UNTIL = 105 * Piece.NUMBER_SIZE;
 
+        /// <summary>Until when he looks after the one with whom he has talked, in seconds of the level.</summary>
+        public const int WATCHES_UNTIL = 106 * Piece.NUMBER_SIZE;
+
         /// <summary>The yaw to which he always comes back, a whole number.</summary>
         public const int YAW_AT_HOME = 107 * Piece.NUMBER_SIZE;
+
+        /// <summary>The number of the one with whom he talks or has talked, or <see cref="NOBODY"/>.</summary>
+        public const int WITH = 108 * Piece.NUMBER_SIZE;
 
         // For DOES.
         public const int GOES_BY_ITSELF = 0;
         public const int FOLLOWS_PATH = 1;
         public const int FOLLOWS_LEADER = 2;
+
+        // For WITH.
+        public const int NOBODY = 0;
 
         // For BITS.
         public const int WAITS = 0x4;
@@ -65,13 +74,26 @@ namespace Overdue.Saves
         public const int IS_PLAYED = 0x40;
 
         public const int IS_SENT = 0x100;
-        public const int TURNS_WHILE_WAITING = 0x800;
+        public const int TALKS = 0x200;
+
+        /// <summary>He was told in a talk to stay as he is.</summary>
+        public const int STAYS = 0x400;
+
+        /// <summary>He turns: to the other one while he talks, and else to a yaw while he waits.</summary>
+        public const int TURNS = 0x800;
+
+        /// <summary>He turns back after a talk.</summary>
+        public const int TURNS_BACK = 0x1000;
 
         /// <summary>He will stop where he goes: at a corner that has a wait, or at the end of an errand.</summary>
         public const int STOPS_AT_END = 0x2000;
 
         public const int TURNS_AT_END = 0x8000;
         public const int GOES_AFTER = 0x10000;
+
+        /// <summary>He looks after the one with whom he has talked.</summary>
+        public const int WATCHES = 0x200000;
+
         public const int HAS_WAY = 0x400000;
     }
 }

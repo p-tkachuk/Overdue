@@ -10,7 +10,7 @@ namespace Overdue.Tests
         public const uint GAME = 1, DIALOGS = 1253;
         public const int WINDOWS = 40, LONG_ARRAYS = 40000, SHORT_ARRAYS = 5632;
 
-        /// <summary>Those that every save has, when nothing has happened yet.</summary>
+        /// <summary>Those of the dialogs that every save has, when nothing has happened yet.</summary>
         public static (uint Module, uint Kind, byte[] Bytes)[] OfNothing() => new[]
         {
             Numbers(), LongArrays(), ShortArrays(), Scenes(), Windows(), Opened(), Entered(0),
@@ -18,6 +18,19 @@ namespace Overdue.Tests
 
         /// <summary>One about what is gone.</summary>
         public static (uint, uint, byte[]) Gone(string row) => (GAME, 7, Latin(row + "\0"));
+
+        /// <summary>
+        /// Two classes and an entry for each pair: one block that counts them, and one with three rows of ten names. The second
+        /// is there only when there are some.
+        /// </summary>
+        public static (uint, uint, byte[])[] Pairs(params (string First, string Second, string Entry)[] pairs)
+        {
+            var count = (GAME, 8u, BitConverter.GetBytes(pairs.Length));
+            string Row(Func<(string First, string Second, string Entry), string> one) =>
+                string.Concat(pairs.Select(pair => one(pair).PadRight(40, '\0'))).PadRight(400, '\0');
+            return pairs.Length == 0 ? new[] { count }
+                : new[] { count, (GAME, 9u, Latin(Row(one => one.First) + Row(one => one.Second) + Row(one => one.Entry))) };
+        }
 
         /// <summary>The numbers, in the order that is given.</summary>
         public static (uint, uint, byte[]) Numbers(params (string Name, float Number)[] rows) =>

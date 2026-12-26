@@ -81,7 +81,8 @@ namespace Overdue.Levels
 
         /// <summary>
         /// How fast it goes by itself, in units a second, without what carries it: for one who walks by frames, from
-        /// one frame to the next. Written by who drives it.
+        /// one frame to the next. Written by who drives it. A save has it for the leader and for a flyer alone, and for
+        /// the flyer only what a flight has given him: the last step of one who walks is not kept.
         /// </summary>
         public Vector3 Velocity { get; set; }
 

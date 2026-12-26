@@ -27,6 +27,10 @@ namespace Overdue.Saves
         public const int CAN_BE_TAKEN = 0x2000;
         public const int IS_MEMBER = 0x10000;
         public const int CAN_FLY = 0x1;
+
+        /// <summary>For the leader: the player does not move him, as while he talks. Others can have it too.</summary>
+        public const int IS_HELD = 0x8000;
+
         public const int IS_NOT_FIRST_OF_TEAM = 0x400;
 
         // In KIND_BITS. The first one goes with every kind but the nests.

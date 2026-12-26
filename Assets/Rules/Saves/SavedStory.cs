@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Overdue.Basics;
 using Overdue.Stories;
 
 namespace Overdue.Saves
@@ -25,6 +26,10 @@ namespace Overdue.Saves
                     found.Add((part.Kind, part.Read(contents)));
                 }
             }
+
+            FormatGuard.Require(
+                !PairCountPart.IsAnyIn(blocks) || blocks.Any(block => block.Is(BlockKinds.NAMES_OF_PAIRS)),
+                "The save counts pairs of classes and does not name them.");
         }
 
         /// <summary>Puts all that the blocks say into the records of a new story.</summary>

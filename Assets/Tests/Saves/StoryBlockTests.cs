@@ -19,11 +19,12 @@ namespace Overdue.Tests
             StoryBlocks.Windows((0, 120100)), StoryBlocks.Opened((0, 1000)), StoryBlocks.Entered(500), StoryBlocks.Scenes("rain"),
             PartyBlocks.Box(5), PartyBlocks.PartyOf(new[] { PartyBlocks.Member("Bo") }, new byte[0][], "Bo"),
             PartyBlocks.Shops(1, 0, "Chandler", (byte)0, 0), PartyBlocks.Waiting((byte)1, (byte)1, "2 Anna 1 2 3", "Anna"),
+            StoryBlocks.Pairs(("crab", "gull", "1:2"))[0], StoryBlocks.Pairs(("crab", "gull", "1:2"))[1],
         };
 
         private static readonly (uint, uint, byte[])[] KEPT =
         {
-            (GAME, 8, new byte[] { 1, 0, 0, 0 }), (GAME, 9, new byte[] { 9 }), (PARTY, 654322, new byte[] { 1, 2 }),
+            (PARTY, 654322, new byte[] { 1, 2 }),
             (PARTY, 99, new byte[] { 3 }), (DIALOGS, 99, new byte[] { 5 }), (1500798241, 1, new byte[] { 4 }),
         };
 

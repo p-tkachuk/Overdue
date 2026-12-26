@@ -19,7 +19,7 @@ namespace Overdue.Dialogs
         /// <param name="talk">Null when nobody talks in it.</param>
         void Look(int window, WindowTalk talk, WindowView view);
 
-        /// <summary>The window closes, and gives the view back. Asked after <see cref="End"/>.</summary>
+        /// <summary>A window closes that wanted one. Asked after <see cref="End"/>.</summary>
         void LookBack(int window, WindowView view);
     }
 
@@ -72,13 +72,13 @@ namespace Overdue.Dialogs
         /// <summary>How far from the one it is seen from.</summary>
         public int? Distance { get; set; }
 
-        /// <summary>How near to that one it may be.</summary>
+        /// <summary>How near to that one it may be. The game keeps it, and nothing goes by it.</summary>
         public int? Nearest { get; set; }
 
         /// <summary>How far ahead of the leader it looks when it looks at nobody.</summary>
         public int? Ahead { get; set; }
 
-        /// <summary>Its highest speed: units in each second.</summary>
+        /// <summary>Its highest speed: how many units it goes in 20 frames, however long they are.</summary>
         public int? Speed { get; set; }
 
         /// <summary>Units from the one that is looked at up to where it looks.</summary>
@@ -87,13 +87,16 @@ namespace Overdue.Dialogs
         /// <summary>How closely it follows: the more, the less it stays behind.</summary>
         public int? Lag { get; set; }
 
-        /// <summary>1 if it has to go round what stands in between.</summary>
+        /// <summary>
+        /// 0 if people and things keep it from a place where they stand in between. With anything else, and when it is
+        /// left out, only what is solid of the map does, and what moves of it, such as a door.
+        /// </summary>
         public int? KeepsClear { get; set; }
 
-        /// <summary>1 if the leader's own view is there again at the window's end.</summary>
+        /// <summary>1 if the walking view is there again at once when the window closes.</summary>
         public int? Restores { get; set; }
 
-        /// <summary>1 if it does not glide to its place.</summary>
+        /// <summary>Whether it does not glide to its place: with any number it does not.</summary>
         public int? IsAtOnce { get; set; }
     }
 }

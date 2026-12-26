@@ -30,24 +30,6 @@ namespace Overdue.Tests
         }
 
         [Test]
-        public void NoKindsHaveSomethingToDoWhenTheyMeet() =>
-            Assert.That(Written(new SavedMap()).Find(GAME, 8).Bytes, Is.EqualTo(new byte[4]));
-
-        [Test]
-        public void WhatTheStoryHasOfTheirMeetingsStaysAndNothingIsAdded()
-        {
-            byte[] pairs = Enumerable.Range(1, 1200).Select(one => (byte)one).ToArray();
-            var story = new Story();
-            story.Unread.Add(WrittenSave.Block(GAME, 8, new byte[] { 2, 0, 0, 0 }));
-            story.Unread.Add(WrittenSave.Block(GAME, 9, pairs));
-
-            UnpackedSave written = Written(Enter(new SavedMap()), story, "A comment");
-
-            Assert.That(written.Blocks.Where(one => one.Module == GAME && one.Kind is 8 or 9).Select(one => one.Bytes),
-                Is.EqualTo(new[] { new byte[] { 2, 0, 0, 0 }, pairs }));
-        }
-
-        [Test]
         public void WithoutMusicThereIsNoBlockOfIt() =>
             Assert.That(Written(new SavedMap()).Blocks.Where(one => one.Module == MUSIC), Is.Empty);
 

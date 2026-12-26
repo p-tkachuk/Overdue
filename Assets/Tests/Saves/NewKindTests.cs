@@ -91,13 +91,18 @@ namespace Overdue.Tests
         [TestCase("path_corner")]
         public void WhoDoesNotWalkHasNone(string name) => Assert.That(Walk(_ => { }, "classname", name), Is.Null);
 
-        [TestCase("angle", "90.7", 90)]
-        [TestCase("angles", "1 45 2", 45)]
-        [TestCase("origin", "1 2 3", 0)]
-        [TestCase("message", "Hello", 33)]
-        public void HeComesBackToTheYawThatTheMapGaveHim(string word, string value, int yaw) => Assert.That(
-            Walk(one => one.PutAt(default, new Vector3(0f, 33.9f, 0f)), "classname", "character", word, value).Whole(107 * 4),
-            Is.EqualTo(yaw));
+        [TestCase("character")]
+        [TestCase("scavenger")]
+        public void HeComesBackToTheYawWithWhichHeCame(string name)
+        {
+            UnpackedSave.SavedNumbers walk = Walk(one =>
+            {
+                one.PutAt(default, new Vector3(0f, -33.9f, 0f));
+                one.PutAt(default, new Vector3(0f, 50f, 0f));
+            }, "classname", name, "angle", "90");
+
+            Assert.That(walk.Whole(107 * 4), Is.EqualTo(-33));
+        }
 
         [Test]
         public void WhatHeDoesIsInHisBlock()

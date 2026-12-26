@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using Overdue.Levels;
 
@@ -23,15 +24,19 @@ namespace Overdue.Saves
 
         private readonly LevelBlocks blocks;
 
+        // Null when the level has none, or he is not in the file.
         private readonly Entity leader;
 
-        /// <param name="leader">Null when the level has none, or he is not in the file.</param>
-        /// <param name="blocks">Get what is about him.</param>
-        public LeaderWriter(Entity leader, LevelBlocks blocks)
+        // Who led in the save, as far as he is still there: the first of whom it says so. Null for none.
+        private readonly Entity led;
+
+        /// <param name="blocks">Get what is about the leader.</param>
+        public LeaderWriter(Level level, LevelBlocks blocks)
         {
             this.blocks = blocks;
-            this.leader = leader;
-            IsAnother = leader != null && (leader.Unread == null || !Led(SavedEntity.Of(leader.Unread)));
+            leader = EntitiesInFile.Has(level.Leader) ? level.Leader : null;
+            led = level.Entities.FirstOrDefault(entity => entity.Number != SaveContents.WORLD && Led(entity));
+            IsAnother = leader != null && !Led(leader);
         }
 
         /// <summary>
@@ -42,30 +47,45 @@ namespace Overdue.Saves
         /// <param name="change">Of anybody but the world.</param>
         public void Write(EntityChange change)
         {
-            if (IsAnother)
+            bool leads = change.Now == leader;
+            bool isOther = IsAnother && (leads || Led(change.Saved));
+            if (isOther)
             {
-                WriteLead(change);
+                // Only one can have the lead. Who had it may be gone from the level.
+                change.Numbers.Whole(EntityPlaces.LEADS, leads ? 1 : 0);
             }
 
-            if (change.Now == leader && blocks.Has(BlockKinds.LEADER))
+            if (change.Saved.Walk != null)
+            {
+                WriteWhoMovesHim(change, isOther);
+            }
+
+            if (leads && blocks.Has(BlockKinds.LEADER))
             {
                 WriteBlock(change.Saved);
             }
         }
 
+        private static bool Led(Entity entity) => entity.Unread != null && Led(SavedEntity.Of(entity.Unread));
+
         private static bool Led(in SavedEntity saved) => saved.Numbers.Whole(EntityPlaces.LEADS) != 0;
 
-        // Only one can have the lead. Who had it may be gone from the level.
-        private void WriteLead(EntityChange change)
+        private static bool Talks(Entity entity) => entity.Talk != null && entity.Talk.IsTalking;
+
+        // The player moves who leads, but not while he talks: then he is held.
+        private void WriteWhoMovesHim(EntityChange change, bool isOther)
         {
             bool leads = change.Now == leader;
-            if (leads || Led(change.Saved))
+            bool isHeld = leads && Talks(change.Now);
+            bool wasHeld = change.Now == led && Talks(change.Was);
+            if (isHeld != wasHeld)
             {
-                change.Numbers.Whole(EntityPlaces.LEADS, leads ? 1 : 0);
-                if (change.Saved.Walk is SavedWalk walk && walk.IsUsed)
-                {
-                    change.Walk.Bits(WalkPlaces.BITS, WalkPlaces.IS_PLAYED, leads);
-                }
+                change.Numbers.Bits(EntityPlaces.STATE_BITS, EntityBits.IS_HELD, isHeld);
+            }
+
+            if (isHeld != wasHeld || isOther)
+            {
+                change.Walk.Bits(WalkPlaces.BITS, WalkPlaces.IS_PLAYED, leads && !isHeld);
             }
         }
 

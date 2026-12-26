@@ -85,6 +85,16 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void TheLeaderCanTalkAsTheLevelIsSaved()
+        {
+            UnpackedSave written = Written(new SavedMap().With("classname", "character"),
+                level => level.Leader.Talk = new TalkState { IsTalking = true, Turns = true, With = level.Find(2) });
+
+            Assert.That((written.Walk(1).Whole(8), written.Walk(1).Whole(108 * 4), written.Entity(1).Whole(208)),
+                Is.EqualTo((0xA00, 2, 0x18000)));
+        }
+
+        [Test]
         public void WhenAnotherLeadsTheFirstIsStillTheFirst()
         {
             UnpackedSave written = Written(new SavedMap().With("classname", "member"), level => level.Leader = level.Find(2));

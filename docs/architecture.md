@@ -662,6 +662,7 @@ public void Frame(FrameInput input)
     }
 
     dialog.Frame();                // clicks in windows, answers, entries
+    talks.Frame();                 // where a talk is seen from; the leader goes on from there as it ends
     leader.Frame(input);           // the player's own move, unless somebody has the leader
     scenes.Frame();                // where a scene looks from
     battle.Frame();

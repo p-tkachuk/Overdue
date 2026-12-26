@@ -11,6 +11,7 @@ namespace Overdue.Saves
         private readonly EntityMaker entities;
         private readonly MoverMaker movers;
         private readonly WalkMaker walkers;
+        private readonly TalkReader talkers;
 
         // Entities are only made in a level. Nobody else ever sees this one.
         private readonly Level before;
@@ -21,13 +22,14 @@ namespace Overdue.Saves
             this.entities = entities;
             movers = new MoverMaker(level, trainCorners);
             walkers = new WalkMaker(level, corners);
+            talkers = new TalkReader(level);
             before = new Level(level.Map) { Ticks = level.Ticks, Lamp = level.Lamp };
         }
 
         /// <summary>To be asked for one after the other, by their numbers.</summary>
         /// <returns>
         /// It has the words and the kind that the entity has now. How fast it goes is there for all, and not only for
-        /// the leader.
+        /// the leader and for who flies.
         /// </returns>
         public Entity Read(Entity now, in SavedEntity saved)
         {
@@ -36,6 +38,7 @@ namespace Overdue.Saves
             was.Velocity = saved.Three(EntityPlaces.VELOCITY);
             was.Mover = movers.Make(now, saved);
             was.Walk = walkers.Make(now, saved.Walk);
+            talkers.Read(was, saved.Walk);
             return was;
         }
     }

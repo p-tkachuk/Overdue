@@ -31,7 +31,7 @@ namespace Overdue.Saves
             }
 
             var walk = new WalkState();
-            if (!(saved is SavedWalk from) || !from.IsUsed)
+            if (!(saved is SavedWalk from))
             {
                 return walk;
             }

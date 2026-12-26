@@ -21,15 +21,37 @@ namespace Overdue.Saves
                 WriteModel(change, lampOfWorld);
             }
 
-            if (isLeader && change.Now.Velocity != change.Was.Velocity)
+            if (isLeader || change.Now.Kind?.Nature == Nature.Flyer)
             {
-                change.Numbers.Three(EntityPlaces.VELOCITY, change.Now.Velocity);
+                WriteVelocity(change, isLeader);
             }
 
             if (change.Now.IsEmpty != change.Was.IsEmpty)
             {
                 change.Numbers.Bits(EntityPlaces.STATE_BITS, EntityBits.IS_EMPTY, change.Now.IsEmpty);
                 change.Numbers.Bits(EntityPlaces.STATE_BITS, EntityBits.IS_FULL, !change.Now.IsEmpty);
+            }
+        }
+
+        // Who flies because of what he does now goes on with that, and so does one of whom nobody has done anything
+        // since he was read. Any other flyer would fly off with what is left of his last step.
+        private static void WriteVelocity(EntityChange change, bool isLeader)
+        {
+            Vector3 now = change.Now.Velocity;
+            Vector3 was = change.Was.Velocity;
+            bool goesOn = isLeader || change.Now.Driver switch
+            {
+                Driver.Flight => true,
+                Driver.Talk => true,
+                Driver.Battle => true,
+                Driver.Scene => true,
+                Driver.Nobody => now == was,
+                _ => false,
+            };
+            Vector3 counts = goesOn ? now : Vector3.Zero;
+            if (counts != was)
+            {
+                change.Numbers.Three(EntityPlaces.VELOCITY, counts);
             }
         }
 

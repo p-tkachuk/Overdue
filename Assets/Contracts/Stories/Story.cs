@@ -48,7 +48,7 @@ namespace Overdue.Stories
         /// <summary>
         /// The classes for whose meeting a dialog has named an entry, in the order in which they were named, the same
         /// two more than once if they were. Written by the part Orders, and by Saves for those of a save, which has
-        /// room for nine.
+        /// room for nine, and for 39 letters of each text.
         /// </summary>
         public IList<ClassPair> Pairs { get; } = new List<ClassPair>();
 

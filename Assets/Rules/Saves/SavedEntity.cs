@@ -42,14 +42,22 @@ namespace Overdue.Saves
         /// <summary>When it does by itself what comes next, as a tick; 0 for never.</summary>
         public long Next => SavedTime.TickOf(Numbers.Number(EntityPlaces.NEXT));
 
-        /// <summary>How it walks; null when the save says nothing about that.</summary>
+        /// <summary>
+        /// How it walks; null when the save says nothing about that, as when there is a block for it which is not in
+        /// use.
+        /// </summary>
         public SavedWalk? Walk
         {
             get
             {
                 Piece rest = whole.From(Block.HEAD_SIZE + EntityPlaces.SIZE);
-                return rest.Length >= Block.HEAD_SIZE + WalkPlaces.SIZE
-                    ? new SavedWalk(rest.From(Block.HEAD_SIZE)) : (SavedWalk?)null;
+                if (rest.Length < Block.HEAD_SIZE + WalkPlaces.SIZE)
+                {
+                    return null;
+                }
+
+                Piece row = rest.From(Block.HEAD_SIZE);
+                return row.Whole(WalkPlaces.IS_USED) != 0 ? new SavedWalk(row) : (SavedWalk?)null;
             }
         }
 

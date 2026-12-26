@@ -13,10 +13,6 @@ namespace Overdue.Saves
         public const uint PARTY = 1242942782;
         public const uint DIALOGS = 1253;
 
-        // What is gone from a map, and what happens when two meet.
-        private const uint FIRST_OF_STORY = 7;
-        private const uint LAST_OF_STORY = 9;
-
         /// <summary>The name of the map, its sounds and how its lamps shine, see <see cref="SavedTexts"/>.</summary>
         public static readonly (uint, uint) TEXTS = (ENGINE, 0);
 
@@ -47,8 +43,12 @@ namespace Overdue.Saves
         /// <summary>What does not come back when its map is entered again, see <see cref="GonePart"/>.</summary>
         public static readonly (uint, uint) GONE = (GAME, 7);
 
-        /// <summary>What happens when two meet. A level that was just entered has nothing there.</summary>
-        public static readonly (uint, uint) MEETINGS = (GAME, 8);
+        /// <summary>
+        /// The pairs of classes for whose meeting a dialog has named an entry: how many there are, see
+        /// <see cref="PairCountPart"/>, and their names, see <see cref="PairNamesPart"/>.
+        /// </summary>
+        public static readonly (uint, uint) PAIRS = (GAME, 8);
+        public static readonly (uint, uint) NAMES_OF_PAIRS = (GAME, 9);
 
         /// <summary>What streams out of entities, such as smoke, see <see cref="SavedPlumes"/>.</summary>
         public static readonly (uint, uint) PLUMES = (GAME, 10);
@@ -114,7 +114,7 @@ namespace Overdue.Saves
         /// </summary>
         public static bool IsOfLevel(in Block block) => block.Module switch
         {
-            GAME => block.Kind < FIRST_OF_STORY || block.Kind > LAST_OF_STORY,
+            GAME => true,
             ENGINE => true,
             WALKS => true,
             MUSICS => true,

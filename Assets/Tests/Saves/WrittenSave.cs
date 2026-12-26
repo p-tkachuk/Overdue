@@ -56,6 +56,9 @@ namespace Overdue.Tests
 
         public List<(uint Module, uint Kind, byte[] Bytes)> Between { get; } = new List<(uint, uint, byte[])>();
 
+        /// <summary>Those that stand right behind the time of the level.</summary>
+        public List<(uint Module, uint Kind, byte[] Bytes)> Pairs { get; } = new List<(uint, uint, byte[])>();
+
         public List<(uint Module, uint Kind, byte[] Bytes)> Behind { get; } = new List<(uint, uint, byte[])>();
 
         public WrittenSave With(params WrittenEntity[] entities)
@@ -119,6 +122,11 @@ namespace Overdue.Tests
             BitConverter.GetBytes(Ticks).CopyTo(level, 0);
             BitConverter.GetBytes((float)(Ticks * 0.1)).CopyTo(level, 4);
             yield return Block(GAME, 3, level);
+            foreach ((uint module, uint kind, byte[] bytes) in Pairs)
+            {
+                yield return Block(module, kind, bytes);
+            }
+
             if (Music != null)
             {
                 yield return Block(MUSIC, 0, Text(Music));

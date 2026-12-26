@@ -52,7 +52,7 @@ namespace Overdue.Leading
         /// <summary>
         /// One frame, of the clock's length: turns by the mouse, and writes into <see cref="Views"/>, for
         /// <see cref="Holder.Walking"/>, where he is seen from. Asked once a frame, after the leader's walk, also while
-        /// somebody else has the view.
+        /// somebody else has the view; and once more by the view of a talk that gives it back while he is free.
         /// </summary>
         /// <param name="isLed">What the walk says of this frame: whether he goes by the keys.</param>
         void Frame(bool isLed);

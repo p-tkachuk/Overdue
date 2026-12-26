@@ -18,6 +18,8 @@ namespace Overdue.Saves
             parts = new IStoryPart[]
             {
                 new GonePart(),
+                new PairCountPart(),
+                new PairNamesPart(),
                 new BugsPart(bugs),
                 new PartyPart(),
                 new ShopsPart(),

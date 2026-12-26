@@ -40,7 +40,7 @@ namespace Overdue.Saves
             row.Number(WalkPlaces.WIDTH, WIDTH);
             row.Number(WalkPlaces.WIDTH_AGAIN, WIDTH);
             row.Number(WalkPlaces.SHARE, SHARE);
-            row.Whole(WalkPlaces.YAW_AT_HOME, Words.CutOff(YawAtHome(entity)));
+            row.Whole(WalkPlaces.YAW_AT_HOME, Words.CutOff(entity.HomeYaw));
             if (entity.Kind.Nature == Nature.Scavenger)
             {
                 row.Whole(WalkPlaces.DOES, LOOKS_FOR_LITTER);
@@ -62,18 +62,6 @@ namespace Overdue.Saves
             row.Number(WalkPlaces.EASED_SPEED_IN_PARTS, (float)(EASED_PARTS * eased));
             row.Number(WalkPlaces.SPEED, (float)speed);
             row.Number(WalkPlaces.HALF_SPEED, (float)(speed / 2));
-        }
-
-        // The yaw that the map has given him. Who was made since has the one with which he stands there.
-        private static double YawAtHome(Entity entity)
-        {
-            if (entity.Words.Find(WordKeys.ANGLES).Length > 0)
-            {
-                return entity.Words.Three(WordKeys.ANGLES).Y;
-            }
-
-            return entity.Words.Find(WordKeys.ANGLE).Length > 0 || entity.Words.Find(WordKeys.PLACE).Length > 0
-                ? entity.Words.Number(WordKeys.ANGLE) : entity.Angles.Y;
         }
     }
 }

@@ -2,6 +2,7 @@
     "name": "Overdue.Talks",
     "rootNamespace": "Overdue.Talks",
     "references": [
+        "Overdue.Basics",
         "Overdue.Contracts"
     ],
     "autoReferenced": false,

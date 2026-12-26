@@ -37,11 +37,12 @@ namespace Overdue.Saves
             var hums = new HumWriter(sounds);
             var movers = new MoverWriter(level, deeds, trainCorners);
             var walkers = new WalkWriter(level, corners);
-            var leaders = new LeaderWriter(IsInFile(level.Leader) ? level.Leader : null, blocks);
+            var talkers = new TalkWriter(level);
+            var leaders = new LeaderWriter(level, blocks);
             var written = new SortedDictionary<int, byte[]>();
             foreach (Entity entity in level.Entities)
             {
-                if (!IsInFile(entity))
+                if (!EntitiesInFile.Has(entity))
                 {
                     continue;
                 }
@@ -64,10 +65,12 @@ namespace Overdue.Saves
                 if (!isNew)
                 {
                     WordWriter.Write(change);
+                    TalkWriter.WriteYawAtHome(change);
                 }
 
                 acts.Write(change);
                 movers.Write(change);
+                talkers.Write(change);
                 walkers.Write(change, isLeader && leaders.IsAnother);
                 leaders.Write(change);
                 if (!MoverWriter.IsHeardOnWay(change.Class))
@@ -101,8 +104,5 @@ namespace Overdue.Saves
 
             return blocks;
         }
-
-        private static bool IsInFile(Entity entity) =>
-            entity != null && (entity.Unread != null || NewEntityMaker.CanMake(entity));
     }
 }

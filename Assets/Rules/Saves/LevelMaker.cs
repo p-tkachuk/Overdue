@@ -62,11 +62,13 @@ namespace Overdue.Saves
         {
             var movers = new MoverMaker(level, new TrainCorners(level));
             var walkers = new WalkMaker(level, save.Corners);
+            var talkers = new TalkReader(level);
             foreach (SavedEntity saved in save.Entities)
             {
                 Entity entity = level.Find(saved.Number);
                 entity.Mover = movers.Make(entity, saved);
                 entity.Walk = walkers.Make(entity, saved.Walk);
+                talkers.Read(entity, saved.Walk);
             }
         }
 
@@ -90,8 +92,12 @@ namespace Overdue.Saves
                 Entity entity = entities.Make(level, saved, words);
                 if (saved.Number == save.Leader)
                 {
-                    // He alone goes on as fast as he went. Who moves the others works it out again.
                     level.Leader = entity;
+                }
+
+                // These go on as fast as they went. Who moves the others works it out again.
+                if (entity == level.Leader || entity.Kind?.Nature == Nature.Flyer)
+                {
                     entity.Velocity = saved.Three(EntityPlaces.VELOCITY);
                 }
             }

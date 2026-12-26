@@ -2,19 +2,16 @@ using System.Numerics;
 
 namespace Overdue.Saves
 {
-    /// <summary>What a save says of how somebody walks.</summary>
+    /// <summary>What a save says of how somebody walks, and of his talk.</summary>
     internal readonly struct SavedWalk
     {
         private readonly Piece row;
 
-        /// <param name="row">Of <see cref="WalkPlaces.SIZE"/> at least.</param>
+        /// <param name="row">Of <see cref="WalkPlaces.SIZE"/> at least, and in use.</param>
         public SavedWalk(Piece row)
         {
             this.row = row;
         }
-
-        /// <summary>Whether all else means anything.</summary>
-        public bool IsUsed => row.Whole(WalkPlaces.IS_USED) != 0;
 
         public bool FollowsPath => row.Whole(WalkPlaces.DOES) == WalkPlaces.FOLLOWS_PATH;
 
@@ -30,7 +27,8 @@ namespace Overdue.Saves
         /// <summary>When the wait is over, as a tick; 0 when that is not known.</summary>
         public long Until => SavedTime.TickOf(row.Number(WalkPlaces.UNTIL));
 
-        public bool TurnsWhileWaiting => Has(WalkPlaces.TURNS_WHILE_WAITING);
+        /// <summary>While he talks he turns to the other one alone.</summary>
+        public bool TurnsWhileWaiting => Has(WalkPlaces.TURNS) && !IsTalking;
 
         /// <summary>To where one turns who turns.</summary>
         public float Yaw => row.Number(WalkPlaces.YAW);
@@ -54,6 +52,26 @@ namespace Overdue.Saves
 
         /// <summary>Where the corner is to which they go.</summary>
         public Vector3 PlaceOfCorner => row.Three(WalkPlaces.PLACE_OF_CORNER);
+
+        public bool IsTalking => Has(WalkPlaces.TALKS);
+
+        public bool TurnsInTalk => Has(WalkPlaces.TURNS) && IsTalking;
+
+        public bool Stays => Has(WalkPlaces.STAYS);
+
+        /// <summary>Whether he turns back after a talk, to <see cref="YawAtHome"/>.</summary>
+        public bool TurnsBack => Has(WalkPlaces.TURNS_BACK);
+
+        /// <summary>Whether he looks after the other one, until <see cref="WatchesUntil"/>.</summary>
+        public bool Watches => Has(WalkPlaces.WATCHES);
+
+        /// <summary>A tick; 0 when that is not known.</summary>
+        public long WatchesUntil => SavedTime.TickOf(row.Number(WalkPlaces.WATCHES_UNTIL));
+
+        public int YawAtHome => row.Whole(WalkPlaces.YAW_AT_HOME);
+
+        /// <summary>The number of the other one, or <see cref="WalkPlaces.NOBODY"/>.</summary>
+        public int With => row.Whole(WalkPlaces.WITH);
 
         private bool Has(int bit) => (row.Whole(WalkPlaces.BITS) & bit) != 0;
     }

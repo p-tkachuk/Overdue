@@ -23,6 +23,15 @@ namespace Overdue.Saves
         /// <exception cref="InvalidDataException">It has no such length, or ends before.</exception>
         public string Text() => Take(Whole()).Text();
 
+        /// <summary>A text with its length before it and a 0 behind it, which is counted too, up to its end.</summary>
+        /// <exception cref="InvalidDataException">Its length is not that of all that is left.</exception>
+        public string LastEndedText()
+        {
+            Piece text = Take(Whole());
+            FormatGuard.Require(IsAtEnd, "A text in the save is not as long as it says.");
+            return text.EndedText();
+        }
+
         /// <summary>The next bytes.</summary>
         /// <exception cref="InvalidDataException">There are not so many, or the count is below 0.</exception>
         public Piece Take(int count)

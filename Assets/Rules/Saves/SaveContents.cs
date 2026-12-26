@@ -37,6 +37,8 @@ namespace Overdue.Saves
             time = Need(BlockKinds.TIME, "time", TIME_SIZE);
             mapNumber = Need(BlockKinds.MAP_NUMBER, "number of the map", Piece.NUMBER_SIZE);
             Music = SavedMusic.Read(Blocks.Find(BlockKinds.MUSIC));
+            Scenes = SavedScenes.Read(Blocks.WithRecord);
+            Story = new SavedStory(Blocks.WithRecord);
             Entities = InOrder(Blocks.Entities);
             Leader = FindLeader(Entities);
         }
@@ -63,6 +65,11 @@ namespace Overdue.Saves
 
         /// <summary>Null when none played.</summary>
         public string Music { get; }
+
+        /// <summary>The scenes that play beside the game, the newest first.</summary>
+        public IReadOnlyList<string> Scenes { get; }
+
+        public SavedStory Story { get; }
 
         private static IReadOnlyList<SavedEntity> InOrder(IEnumerable<SavedEntity> entities)
         {

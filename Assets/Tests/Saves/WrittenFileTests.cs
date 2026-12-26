@@ -114,6 +114,7 @@ namespace Overdue.Tests
             Assert.That(Written(map, save, _ => { }).Blocks.Select(one => (one.Module, one.Kind)), Is.EqualTo(new (uint, uint)[]
             {
                 (0, 0), (0, 1), (1, 6), (1, 1), (1, 1), (1, 3), (1, 98), (1, 99), (1228461089, 0), (772845304, 0), (772845304, 1),
+                (WINDOWS, 1), (WINDOWS, 9), (WINDOWS, 10), (WINDOWS, 5), (WINDOWS, 7), (WINDOWS, 12), (WINDOWS, 11),
                 (NOBODYS, 2), (NOBODYS, 1),
             }.Where(one => one != (0u, 1u))));
         }
@@ -149,14 +150,14 @@ namespace Overdue.Tests
         {
             var map = new SavedMap();
             var save = new WrittenSave(map);
-            save.Behind.Add((WINDOWS, 5, new byte[] { 1 }));
+            save.Behind.Add((RULES, 654321, new byte[] { 1 }));
             ISaves saves = SavesUnderTest.Create(Parts);
             var story = new Story();
-            story.Unread.Add(WrittenSave.Block(WINDOWS, 5, new byte[] { 8 }));
+            story.Unread.Add(WrittenSave.Block(RULES, 654321, new byte[] { 8 }));
 
             var written = new UnpackedSave(saves.Write(story, saves.Read(save.File()).Level(map), "Other"));
 
-            Assert.That(written.Find(WINDOWS, 5).Bytes, Is.EqualTo(new byte[] { 8 }));
+            Assert.That(written.Find(RULES, 654321).Bytes, Is.EqualTo(new byte[] { 8 }));
         }
 
         [Test]
@@ -185,12 +186,17 @@ namespace Overdue.Tests
         {
             var save = new WrittenSave(map);
             save.Before.Add((0, 1, new byte[4 * 256 + 4]));
-            save.Before.Add((1, 7, new byte[] { 65, 0 }));
+            save.Before.Add(StoryBlocks.Gone("8c5f77a \"!\" \"!\" 12 -340 5"));
             save.Between.Add((1, 11, new byte[] { 0, 0, 0, 0 }));
             save.Between.Add((1, 2, Enumerable.Range(0, 724).Select(one => (byte)one).ToArray()));
             save.Between.Add((1, 0, new byte[] { 200, 0, 0, 0 }));
             save.Behind.Add((RULES, 654324, new byte[] { 1, 2, 3 }));
-            save.Behind.Add((WINDOWS, 3, new byte[0]));
+            save.Behind.AddRange(new[]
+            {
+                StoryBlocks.File("harbour"), StoryBlocks.Numbers(("mill", 2f), ("quay21", 1f), ("quay1p", 0.1f)),
+                StoryBlocks.LongArrays((7, 1f)), StoryBlocks.ShortArrays((8, 2f)), StoryBlocks.Text("Bay$", "Caf\u00e9"),
+                StoryBlocks.Scenes("rain"), StoryBlocks.Windows((1, 90007)), StoryBlocks.Opened((1, 1000)), StoryBlocks.Entered(500),
+            });
             save.Behind.Add((VIEW, 0, new byte[] { 9 }));
             save.Behind.Add((NOBODYS, 0, new byte[] { 7, 7 }));
             return save;
@@ -201,6 +207,15 @@ namespace Overdue.Tests
             (0, 1) => new byte[4 * 256 + 4],
             (1, 2) => new byte[724],
             (1, 10) => new byte[0],
+            (1, 7) => StoryBlocks.Gone("0 \"!\" \"!\" 1 2 3").Item3,
+            (WINDOWS, 1) => StoryBlocks.Numbers(("mill", 2f)).Item3,
+            (WINDOWS, 3) => StoryBlocks.Text("Bay$", "x").Item3,
+            (WINDOWS, 5) => new byte[0],
+            (WINDOWS, 7) => new byte[160],
+            (WINDOWS, 9) => new byte[160000],
+            (WINDOWS, 10) => new byte[22528],
+            (WINDOWS, 12) => new byte[160],
+            (WINDOWS, 13) => StoryBlocks.File("harbour").Item3,
             _ => new byte[4],
         };
     }

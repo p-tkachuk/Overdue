@@ -17,7 +17,7 @@ namespace Overdue.Saves
             (BlockKinds.WALKS, new uint[] { 0 }),
             (BlockKinds.PARTY, new uint[] { 654324, 654321, 654323, 654325, 654326 }),
             (BlockKinds.SCENES, new uint[] { 0 }),
-            (BlockKinds.WINDOWS, new uint[] { 13, 1, 9, 10, 3, 5, 7, 12, 11 }),
+            (BlockKinds.DIALOGS, new uint[] { 13, 1, 9, 10, 3, 5, 7, 12, 11 }),
             (BlockKinds.VIEW, new uint[] { 0, 1 }),
         };
 

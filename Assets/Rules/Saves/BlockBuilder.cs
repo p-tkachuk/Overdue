@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using Overdue.Basics;
 
@@ -32,7 +33,26 @@ namespace Overdue.Saves
         }
 
         /// <summary>A text with its length before it.</summary>
-        public BlockBuilder Text(string text) => Whole(text.Length).Bytes(GameText.ENCODING.GetBytes(text));
+        public BlockBuilder Text(string text)
+        {
+            // Two that stand for one letter can become one byte, so it is these that are counted.
+            byte[] letters = GameText.ENCODING.GetBytes(text);
+            return Whole(letters.Length).Bytes(letters);
+        }
+
+        /// <summary>A text with a 0 behind it and no length.</summary>
+        /// <param name="text">Null is as good as an empty one.</param>
+        public BlockBuilder Ended(string text) => Bytes(GameText.ENCODING.GetBytes(text ?? string.Empty)).Byte(0);
+
+        /// <summary>A text with a 0 behind it, which its length counts too.</summary>
+        /// <param name="text">Null is as good as an empty one.</param>
+        public BlockBuilder EndedText(string text)
+        {
+            byte[] letters = new BlockBuilder().Ended(text).ToArray();
+            return Whole(letters.Length).Bytes(letters);
+        }
+
+        public BlockBuilder Number(float number) => Whole(BitConverter.SingleToInt32Bits(number));
 
         public BlockBuilder Bytes(byte[] bytes)
         {

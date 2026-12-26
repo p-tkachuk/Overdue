@@ -23,7 +23,7 @@ namespace Overdue.Saves
         {
             comment ??= string.Empty;
             Comment = comment.Substring(0, Math.Min(comment.Length, MOST_OF_COMMENT));
-            Played = (int)Math.Min(played, int.MaxValue);
+            Played = SavedTime.OfPlayed(played);
         }
 
         private SaveHeader(PieceReader reader)
@@ -60,7 +60,7 @@ namespace Overdue.Saves
                 header.Whole(mark);
             }
 
-            return header.Whole(SIZE_WITHOUT_TEXTS + Comment.Length + USER.Length)
+            return header.Whole(SIZE_WITHOUT_TEXTS + GameText.ENCODING.GetByteCount(Comment) + USER.Length)
                 .Text(Comment).Text(USER).Whole(Played).Text(string.Empty).ToArray();
         }
     }

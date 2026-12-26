@@ -31,8 +31,12 @@ namespace Overdue.Saves
             var texts = new SavedTexts(blocks.Find(BlockKinds.TEXTS).Value);
             IReadOnlyDictionary<int, byte[]> written = entities.Write(level, texts, blocks, camera);
             levels.Write(level, texts, blocks, new HashSet<int>(written.Keys));
+
+            // What has a record goes by that alone.
+            IEnumerable<byte[]> ofStory = story.Unread
+                .Where(block => !SavedBlocks.HasRecord(new Block(block))).Concat(SavedStory.Write(story));
             return Packing.Pack(
-                BlockOrder.Of(story.Unread.Concat(blocks.All), written.Values)
+                BlockOrder.Of(ofStory.Concat(blocks.All), written.Values)
                     .Prepend(new SaveHeader(comment, story.Played).Write()));
         }
     }

@@ -12,6 +12,8 @@ namespace Overdue.Tests
     /// <summary>The blocks of a level that comes from no save, but for those of its entities.</summary>
     internal sealed class EnteredLevelTests : EnteredTestBase
     {
+        private const uint PARTY = 1242942782;
+
         [Test]
         public void AllBlocksOfALevelAreMadeInTheirOrder()
         {
@@ -20,7 +22,8 @@ namespace Overdue.Tests
             Assert.That(written.Blocks.Select(one => (one.Module, one.Kind)), Is.EqualTo(new (uint, uint)[]
             {
                 (ENGINE, 0), (ENGINE, 1), (GAME, 6), (GAME, 11), (GAME, 2), (GAME, 0), (GAME, 1), (GAME, 1), (WALKS, 1), (GAME, 1),
-                (GAME, 1), (GAME, 1), (GAME, 1), (GAME, 3), (GAME, 8), (GAME, 10), (MUSIC, 0), (WALKS, 0), (VIEW, 0), (VIEW, 1),
+                (GAME, 1), (GAME, 1), (GAME, 1), (GAME, 3), (GAME, 8), (GAME, 10), (MUSIC, 0), (WALKS, 0),
+                (WINDOWS, 1), (WINDOWS, 9), (WINDOWS, 10), (WINDOWS, 5), (WINDOWS, 7), (WINDOWS, 12), (WINDOWS, 11), (VIEW, 0), (VIEW, 1),
             }));
         }
 
@@ -50,11 +53,12 @@ namespace Overdue.Tests
         public void TheStorysBlocksAreThere()
         {
             var story = new Story { Played = 77 };
-            story.Unread.Add(WrittenSave.Block(WINDOWS, 5, new byte[] { 8 }));
+            story.Unread.Add(WrittenSave.Block(PARTY, 654321, new byte[] { 8 }));
 
             UnpackedSave written = Written(Enter(new SavedMap()), story, "A comment");
 
-            Assert.That((written.Played, written.Comment, (int)written.Find(WINDOWS, 5).Bytes.Single()), Is.EqualTo((77, "A comment", 8)));
+            Assert.That((written.Played, written.Comment), Is.EqualTo((77, "A comment")));
+            Assert.That(written.Find(PARTY, 654321).Bytes, Is.EqualTo(new byte[] { 8 }));
         }
 
         [Test]
@@ -146,6 +150,11 @@ namespace Overdue.Tests
             Assert.That(Enumerable.Range(70, 11).Select(at => (int)block.Short(at * 2)),
                 Is.EqualTo(new[] { 4, 800, 1600, 2400, 64, 0, -8, 800, 0, 16384, 0 }));
         }
+
+        [Test]
+        public void TheScenesOfAnEnteredLevelAreWritten() =>
+            Assert.That(Written(new SavedMap(), level => level.AmbientScenes.Add("rain")).Find(WINDOWS, 5).Bytes,
+                Is.EqualTo(StoryBlocks.Scenes("rain").Item3));
 
         [Test]
         public void WhatTheKeysDoIsWritten()

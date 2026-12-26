@@ -20,8 +20,8 @@ namespace Overdue.Tests
             var save = new WrittenSave(map);
             var ofStory = new (uint, uint)[]
             {
-                (WrittenSave.GAME, 7), (WrittenSave.GAME, 7), (WrittenSave.GAME, 8), (WrittenSave.GAME, 9),
-                (PARTY, 654324), (DIALOGS, 13), (DIALOGS, 1), (123456, 0), (4000000000, 1),
+                (WrittenSave.GAME, 8), (WrittenSave.GAME, 9), (PARTY, 654326), (PARTY, 654326), (PARTY, 654324), (DIALOGS, 99),
+                (123456, 0), (4000000000, 1),
             };
             var ofLevel = new (uint, uint)[]
             {
@@ -51,9 +51,9 @@ namespace Overdue.Tests
             var map = new SavedMap().With("classname", "character");
             WrittenSave save = new WrittenSave(map).WithCorners(9).With(
                 new WrittenEntity(2, "character").Walks((2, 4)), new WrittenEntity(5, "crate"));
-            save.Before.Add((WrittenSave.GAME, 7, new byte[] { 1, 2, 3 }));
+            save.Before.Add((WrittenSave.GAME, 9, new byte[] { 1, 2, 3 }));
             save.Before.Add((WrittenSave.ENGINE, 1, new byte[40]));
-            save.Behind.Add((DIALOGS, 9, new byte[0]));
+            save.Behind.Add((PARTY, 654323, new byte[0]));
 
             ISave read = Read(save);
             Level level = read.Level(map);
@@ -93,7 +93,7 @@ namespace Overdue.Tests
         {
             var map = new SavedMap("rgb", "1 1 1").With("classname", "crate");
             var written = new WrittenSave(map).With(new WrittenEntity(2, "crate").At(1f, 2f, 3f));
-            written.Behind.Add((WrittenSave.GAME, 7, new byte[] { 1 }));
+            written.Behind.Add((WrittenSave.GAME, 9, new byte[] { 1 }));
             ISave save = Read(written);
             Story story = save.Story();
             Level level = save.Level(map);

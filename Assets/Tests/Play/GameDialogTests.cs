@@ -101,6 +101,35 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void TheOpenWindowOfASaveGoesOn()
+        {
+            var save = new WrittenSave(new SavedMap()) { MapName = "room" };
+            save.Behind.AddRange(new[]
+            {
+                StoryBlocks.File("cellar"), StoryBlocks.File("room"), StoryBlocks.Numbers(("crabs", 3f)),
+                StoryBlocks.Windows((2, 10005)), StoryBlocks.Opened((2, 1000)),
+            });
+            save.Checksum = WrittenSave.ChecksumOf(parts.Maps.Read("room").ThingsText);
+            game.Continue(game.Saves.Read(save.File()));
+            WaitForLevel();
+            game.Frame(new FrameInput(0.01f));
+            game.Frame(new FrameInput(0.01f));
+
+            Assert.That(Variables.Number("crabs"), Is.EqualTo(3));
+            Assert.That(Variables.Number("begun"), Is.Zero);
+            Assert.That(game.Shown.Cutouts, Is.Not.Empty);
+            Assert.That(game.Holds.Of(Things.Pointer), Is.EqualTo(Holder.Talk));
+
+            var inside = new Vector2(320f, 80f);
+            game.Frame(new FrameInput(0.01f, pointerPlace: inside, mouseButtons: 1));
+            game.Frame(new FrameInput(0.01f, pointerPlace: inside));
+            game.Frame(new FrameInput(0.01f, pointerPlace: inside));
+
+            Assert.That(game.Story.Open.Find(10005), Is.Negative);
+            Assert.That(Variables.Number("sent"), Is.EqualTo(5), "What comes after the window runs.");
+        }
+
+        [Test]
         public void ASaveGoesOnWithoutTheEntryOfItsLevel()
         {
             WrittenSave save = new WrittenSave(new SavedMap()) { MapName = "room" }.With(

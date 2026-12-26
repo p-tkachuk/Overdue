@@ -40,6 +40,11 @@ namespace Overdue.Saves
                 level.Unread.Add(block.Copy());
             }
 
+            foreach (string scene in save.Scenes)
+            {
+                level.AmbientScenes.Add(scene);
+            }
+
             AddEntities(level, save);
             SavedPlumes.Read(level, save.Blocks.Find(BlockKinds.PLUMES));
             SetGoing(level, save);

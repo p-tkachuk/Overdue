@@ -11,7 +11,7 @@ namespace Overdue.Saves
         public const uint SCENES = 92939792;
         public const uint VIEW = 73834835;
         public const uint PARTY = 1242942782;
-        public const uint WINDOWS = 1253;
+        public const uint DIALOGS = 1253;
 
         // What is gone from a map, and what happens when two meet.
         private const uint FIRST_OF_STORY = 7;
@@ -44,6 +44,9 @@ namespace Overdue.Saves
         /// <summary>The number that stands for what the map writes, see <see cref="MapNumber"/>.</summary>
         public static readonly (uint, uint) MAP_NUMBER = (GAME, 6);
 
+        /// <summary>What does not come back when its map is entered again, see <see cref="GonePart"/>.</summary>
+        public static readonly (uint, uint) GONE = (GAME, 7);
+
         /// <summary>What happens when two meet. A level that was just entered has nothing there.</summary>
         public static readonly (uint, uint) MEETINGS = (GAME, 8);
 
@@ -59,13 +62,36 @@ namespace Overdue.Saves
         /// <summary>The text that names the music that plays, see <see cref="SavedMusic"/>.</summary>
         public static readonly (uint, uint) MUSIC = (MUSICS, 0);
 
+        /// <summary>The numbers in which the dialogs remember the story, see <see cref="NumbersPart"/>.</summary>
+        public static readonly (uint, uint) NUMBERS = (DIALOGS, 1);
+
+        /// <summary>One of their texts, see <see cref="TextsPart"/>.</summary>
+        public static readonly (uint, uint) TEXT_OF_DIALOGS = (DIALOGS, 3);
+
+        /// <summary>Their arrays, the four long ones and the others, see <see cref="ArraysPart"/>.</summary>
+        public static readonly (uint, uint) LONG_ARRAYS = (DIALOGS, 9);
+        public static readonly (uint, uint) SHORT_ARRAYS = (DIALOGS, 10);
+
+        /// <summary>The open windows, see <see cref="WindowsPart"/>, and when, see <see cref="OpenedPart"/>.</summary>
+        public static readonly (uint, uint) WINDOWS = (DIALOGS, 7);
+        public static readonly (uint, uint) WINDOWS_OPENED = (DIALOGS, 12);
+
+        /// <summary>When the level was entered, see <see cref="LevelEnteredPart"/>.</summary>
+        public static readonly (uint, uint) LEVEL_ENTERED = (DIALOGS, 11);
+
+        /// <summary>A file of dialogs that is open, see <see cref="FilesPart"/>.</summary>
+        public static readonly (uint, uint) FILE_OF_DIALOGS = (DIALOGS, 13);
+
+        /// <summary>The scenes that play beside the game, see <see cref="SavedScenes"/>.</summary>
+        public static readonly (uint, uint) AMBIENT_SCENES = (DIALOGS, 5);
+
         /// <summary>How the camera looks, see <see cref="EnteredCamera"/>, and another one that says nothing.</summary>
         public static readonly (uint, uint) CAMERA = (VIEW, 0);
         public static readonly (uint, uint) BEHIND_CAMERA = (VIEW, 1);
 
         /// <summary>
-        /// Whether a block that is no entity's is about the level, and not about the story. Of what nobody knows it is
-        /// taken that it is about the story.
+        /// Whether a block that is no entity's and has no record is about the level, and not about the story. Of what
+        /// nobody knows it is taken that it is about the story.
         /// </summary>
         public static bool IsOfLevel(in Block block) => block.Module switch
         {

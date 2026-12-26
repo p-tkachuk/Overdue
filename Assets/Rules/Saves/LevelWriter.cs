@@ -7,8 +7,8 @@ using Overdue.Settings;
 namespace Overdue.Saves
 {
     /// <summary>
-    /// Writes what the blocks of a level say of it as a whole: its time, its lamps, its music, the keys, and what
-    /// streams out of its entities.
+    /// Writes what the blocks of a level say of it as a whole: its time, its lamps, its music, the scenes beside the
+    /// game, the keys, and what streams out of its entities.
     /// </summary>
     internal sealed class LevelWriter
     {
@@ -33,6 +33,7 @@ namespace Overdue.Saves
             WriteTime(level, texts, blocks);
             WriteLamps(level, texts, blocks);
             WriteMusic(level, blocks);
+            blocks.Put(BlockKinds.AMBIENT_SCENES, SavedScenes.Write(level.AmbientScenes));
             if (blocks.Has(BlockKinds.KEYS))
             {
                 blocks.Put(BlockKinds.KEYS, SavedKeys.Write(keys));

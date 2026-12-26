@@ -55,6 +55,9 @@ namespace Overdue.Saves
         /// <summary>The text in a field of a fixed size; empty when nothing is in it.</summary>
         public string Field(int at, int size) => GameText.ReadFixed(data, start + at, size);
 
+        /// <summary>All of it as a text that ends with the first 0.</summary>
+        public string EndedText() => Field(0, Length);
+
         /// <summary>All of it as a text.</summary>
         public string Text() => GameText.ENCODING.GetString(data, start, Length);
 

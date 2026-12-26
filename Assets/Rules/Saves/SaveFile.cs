@@ -28,6 +28,7 @@ namespace Overdue.Saves
                 story.Unread.Add(block.Copy());
             }
 
+            contents.Story.PutInto(story);
             return story;
         }
 

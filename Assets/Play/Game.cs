@@ -2,12 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Overdue.Animations;
+using Overdue.Cutscenes;
 using Overdue.Holding;
 using Overdue.Leading;
 using Overdue.Levels;
 using Overdue.Movers;
 using Overdue.Particles;
 using Overdue.Saves;
+using Overdue.Scenes;
 using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Sounds;
@@ -33,6 +35,7 @@ namespace Overdue.Play
         private readonly DialogTurn dialogs;
         private readonly IWalks walks;
         private readonly IParticles particles;
+        private readonly IScenes scenes;
 
         // What lies over the level in this frame.
         private readonly List<Cutout> cutouts = new List<Cutout>();
@@ -72,9 +75,10 @@ namespace Overdue.Play
             dialogs = new DialogTurn(parts, Clock, Holds, Pointer, choices);
             movers = new MoverSystem(requests, new Machine(sounds.Sounds), choices);
             walks = new Walkers(parts.Dice, requests, Holds);
+            var leaderView = new LeaderView(Clock, Holds, Views, Pointer, parts.Settings, parts.ConsoleCommands);
             leader = new LeaderTurn(
                 new LeaderWalk(Clock, Holds, parts.Keys, parts.Settings, parts.ConsoleCommands, () => Level),
-                new LeaderView(Clock, Holds, Views, Pointer, parts.Settings, parts.ConsoleCommands),
+                leaderView,
                 new LeaderAhead(
                     Clock, Holds, Views, Pointer, FloatingPointer, parts.Keys, parts.Settings, parts.ConsoleCommands,
                     requests));
@@ -82,6 +86,9 @@ namespace Overdue.Play
                 parts.Models, parts.ModelFiles, parts.Texts, Clock, choices);
             particles = new ParticleMaker(
                 parts.Files, parts.Texts, parts.Models, parts.ModelFiles, parts.Pictures, Clock, parts.Dice, parts.Log);
+            scenes = new ScenePlayer(
+                new CutsceneSystem(), parts.Files, parts.Levels, animations, Clock, Holds, Views, leaderView.Lens, requests,
+                parts.ConsoleCommands, parts.DialogCommands, parts.Log);
             Saves = new SaveFiles(
                 parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, animations, parts.Keys,
                 parts.Texts);
@@ -180,6 +187,7 @@ namespace Overdue.Play
 
             // First, as a window that closes can still ask for something in the level.
             dialogs.Leave();
+            scenes.Leave();
             Level = null;
             loading = null;
             nextMap = null;
@@ -249,9 +257,10 @@ namespace Overdue.Play
                 Tick();
             }
 
-            // What goes by frames follows here: dialog, leader, battle, the choice of the view, animations, effects.
+            // What goes by frames follows here: dialog, leader, scenes, battle, the choice of the view, animations, effects.
             dialogs.Frame(leader.PointedAt);
             leader.Frame();
+            scenes.Frame();
             ChooseView();
             animating.Frame();
             sounds.MoveFaces(HaltOfSounds());
@@ -288,7 +297,7 @@ namespace Overdue.Play
             Shown.Unseen = isLeaders ? leader.Unseen : null;
         }
 
-        // One tick: the scenes first, then all that moves in one loop over the entities, each by the one who drives it.
+        // One tick: all that moves in one loop over the entities, each by the one who drives it, and then the scenes.
         private void Tick()
         {
             Level.Ticks++;
@@ -305,6 +314,8 @@ namespace Overdue.Play
                         break;
                 }
             }
+
+            scenes.Tick();
         }
 
         private void Load()
@@ -340,6 +351,7 @@ namespace Overdue.Play
                 animating = animations.Enter(made);
                 sounds.Enter(made, animating);
                 particles.Enter(made);
+                scenes.Enter(made, moving, leader.View);
                 if (firstEntry != null)
                 {
                     dialogs.Run(firstEntry);

@@ -1,0 +1,105 @@
+using System;
+using Overdue.Cutscenes;
+using Overdue.Leading;
+using Overdue.Levels;
+using Overdue.Movers;
+
+namespace Overdue.Scenes
+{
+    /// <summary>
+    /// The scenes of the game: scripts that move who is in the level, and the view, and have commands carried out.
+    /// Kept by the part Scenes, one for the program; asked by Play, by whoever lets a scene be skipped, by battles, and
+    /// by a tool that lists the scripts. Dialogs and the console ask for scenes by commands, which this part adds to
+    /// their tables. All is asked from the thread that the level runs on.
+    /// </summary>
+    public interface IScenes
+    {
+        /// <summary>
+        /// Told of each script that is played as a scene, with the name of its file as it was asked for, when it is
+        /// sure to begin, and before anything of it is done: what a save says in that moment is from before the scene.
+        /// Not told of one that takes over from another. Null when nobody wants to know.
+        /// </summary>
+        Action<ICutscene, string> Beginning { get; set; }
+
+        /// <summary>
+        /// Whether <see cref="Skip"/> would do anything now. The player's wish, and whether he may
+        /// (<see cref="Settings.Choices.CanSkipScenes"/>), are for others to look after.
+        /// </summary>
+        bool CanSkip { get; }
+
+        /// <summary>
+        /// Takes up a level, one just made or one of a save, whose <see cref="Level.AmbientScenes"/> then begin again.
+        /// </summary>
+        /// <param name="movers">For the things that a script uses by their name.</param>
+        /// <param name="view">The view to which one glides back after a scene.</param>
+        void Enter(Level level, IMoversRun movers, ILeaderViewRun view);
+
+        /// <summary>The level is left: all that plays is gone, and nothing is run or given back.</summary>
+        void Leave();
+
+        /// <summary>Begins to play a script.</summary>
+        /// <returns>Null when it is not played; <see cref="SceneOrder.Then"/> has run already in that case.</returns>
+        IScene Play(SceneOrder order);
+
+        /// <summary>
+        /// One tick, after <see cref="Level.Ticks"/> has gone up and after all else that goes by ticks has moved.
+        /// </summary>
+        void Tick();
+
+        /// <summary>
+        /// One frame, of the clock's length: writes into <see cref="Showing.Views"/>, for
+        /// <see cref="Holding.Holder.Scene"/>, where a scene looks from. After the tick of this frame and after the
+        /// leader's own view, and before anybody chooses whose view is shown.
+        /// </summary>
+        void Frame();
+
+        /// <summary>Plays the scenes that <see cref="CanSkip"/> means to their end at once.</summary>
+        void Skip();
+    }
+
+    /// <summary>One playing of a script, for who has asked for it.</summary>
+    public interface IScene
+    {
+        /// <summary>
+        /// False once it has ended, was stopped, or has handed over to the next script, and when the level was left.
+        /// </summary>
+        bool IsPlaying { get; }
+
+        /// <summary>Ends it here and now, without <see cref="SceneOrder.Then"/>.</summary>
+        void Stop();
+    }
+
+    /// <summary>How a script is to be played.</summary>
+    public sealed class SceneOrder
+    {
+        public SceneOrder(string script)
+        {
+            Script = script;
+        }
+
+        /// <summary>The name of the script, as the game's data writes it.</summary>
+        public string Script { get; }
+
+        /// <summary>
+        /// Whether it plays beside the game, without the view and without holding the player. Otherwise it is a scene.
+        /// </summary>
+        public bool IsAmbient { get; set; }
+
+        /// <summary>Whether it goes round and round until it is stopped.</summary>
+        public bool Loops { get; set; }
+
+        /// <summary>Whether a scene that is over takes the view back to the player's bit by bit.</summary>
+        public bool GlidesBack { get; set; }
+
+        /// <summary>Is run at every end of it, also of each round, and at once if it cannot be played.</summary>
+        public Action Then { get; set; }
+
+        /// <summary>
+        /// The two between whom it is played: some of its places may be written as seen from them, for which only both
+        /// together count. Null for a script that is played where it was written.
+        /// </summary>
+        public Entity Source { get; set; }
+
+        public Entity Target { get; set; }
+    }
+}

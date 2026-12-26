@@ -6,6 +6,7 @@
         "Overdue.Basics",
         "Overdue.Collision",
         "Overdue.Contracts",
+        "Overdue.Cutscenes",
         "Overdue.Dialogs",
         "Overdue.Files",
         "Overdue.Leading",
@@ -16,6 +17,7 @@
         "Overdue.Particles",
         "Overdue.Pictures",
         "Overdue.Saves",
+        "Overdue.Scenes",
         "Overdue.Settings",
         "Overdue.Sounds",
         "Overdue.Walks"

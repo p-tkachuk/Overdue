@@ -44,8 +44,9 @@ Basics  <-  Contracts  <-  Rules/<Part>   <-  Play  <-  App  <-  Tools
 ```
 
 - **Everything up to and with `Play` is plain .NET** (C# 9, .NET Standard 2.1, `noEngineReferences`), so that it is
-  built and tested without Unity. Its tests still run in Unity before a part is in, as Unity's Mono is not .NET: a method
-  that takes two `Vector4` by value and hands one of them on hands on four wrong numbers there. Use `in` for it.
+  built and tested without Unity. Its tests still run in Unity before a part is in, as Unity's Mono is not .NET: a
+  method that takes two `Vector4` by value and hands one of them on hands on four wrong numbers there. Use `in` for it.
+  And `IndexOf` of an array that is taken as an `IList` fails there when a place in it is empty.
 - **An assembly for each part,** although a folder would do for the eye: to the compiler a folder is only a name. An
   assembly that refers to `Basics` and `Contracts` alone cannot lean on another part, and it is what a writer builds.
 - **`Contracts` holds the shapes, not the game.** Its interfaces are for what one part does and others ask for. Its
@@ -660,8 +661,9 @@ public void Frame(FrameInput input)
         Tick();
     }
 
-    dialog.Frame();                // windows, answers, entries
+    dialog.Frame();                // clicks in windows, answers, entries
     leader.Frame(input);           // the player's own move, unless somebody has the leader
+    scenes.Frame();                // where a scene looks from
     battle.Frame();
     ChooseView();                  // from the slot of the one who has it, shaken if something shakes it
     animation.Frame();             // which frame everybody shows
@@ -673,11 +675,12 @@ public void Frame(FrameInput input)
 private void Tick()
 {
     level.Ticks++;
-    scenes.Tick();                 // where scripts put those they drive, and their commands
     foreach (Entity entity in level.Entities)
     {
         DriverOf(entity).Tick(entity);   // movers, walks, the talk or the battle, by entity.Driver
     }
+
+    scenes.Tick();                 // where scripts put those they drive, and their commands
 }
 ```
 

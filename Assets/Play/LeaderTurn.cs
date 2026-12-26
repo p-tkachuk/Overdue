@@ -40,6 +40,9 @@ namespace Overdue.Play
         /// <summary>What the player pointed at last; null for nothing.</summary>
         public Entity PointedAt => pointing?.PointedAt;
 
+        /// <summary>Where he is seen from in this level; null while there is none.</summary>
+        public ILeaderViewRun View => seeing;
+
         /// <summary>Who is too near to the view of him.</summary>
         public IReadOnlyList<Entity> Near => seeing?.Near ?? Array.Empty<Entity>();
 

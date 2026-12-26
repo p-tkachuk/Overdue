@@ -13,6 +13,8 @@ namespace Overdue.Levels
     /// </summary>
     public sealed class Level
     {
+        private const int COMPANIONS = 2;
+
         private readonly EntityList entities = new EntityList();
         private Entity leader;
 
@@ -77,6 +79,18 @@ namespace Overdue.Levels
         }
 
         /// <summary>
+        /// The two others of the party who are in the level, in the order in which they joined
+        /// (Party.At): always two places, null where nobody is. Written by who brings them in.
+        /// </summary>
+        public IList<Entity> Companions { get; } = new Entity[COMPANIONS];
+
+        /// <summary>
+        /// The scripts that play beside the game, by the names they were asked for with, the newest first. Kept by the
+        /// part Scenes; a level that is made with some, as from a save, begins with them.
+        /// </summary>
+        public IList<string> AmbientScenes { get; } = new List<string>();
+
+        /// <summary>
         /// The name of the music that plays, also while it pauses; null for none. Written by the part Sounds. A level
         /// that is made with one, as from a save, begins with it from its beginning; one that has none when it is
         /// entered keeps what plays.
@@ -112,6 +126,14 @@ namespace Overdue.Levels
             if (entity == leader)
             {
                 leader = null;
+            }
+
+            for (int place = 0; place < Companions.Count; place++)
+            {
+                if (Companions[place] == entity)
+                {
+                    Companions[place] = null;
+                }
             }
         }
     }

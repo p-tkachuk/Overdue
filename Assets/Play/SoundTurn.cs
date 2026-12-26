@@ -14,10 +14,7 @@ namespace Overdue.Play
     /// </summary>
     internal sealed class SoundTurn
     {
-        private readonly IMusic music;
         private readonly IMusic battleMusic;
-        private readonly IVoices voices;
-        private readonly IFaces faces;
         private readonly SoundCommands commands;
         private readonly Heard heard;
         private readonly ISoundOutput output;
@@ -29,27 +26,34 @@ namespace Overdue.Play
             this.heard = heard;
             this.output = output;
             Sounds = new SoundSystem(parts.Sounds, parts.Files, parts.Settings, clock, parts.Dice, heard);
-            music = new MusicPlace(Sounds, clock);
+            Music = new MusicPlace(Sounds, clock);
             battleMusic = new MusicPlace(Sounds, clock);
-            faces = new FaceSystem(clock);
-            voices = new VoiceSystem(parts.Files, Sounds, faces, parts.Settings, clock);
-            commands = new SoundCommands(Sounds, music, heard, clock, level);
+            Faces = new FaceSystem(clock);
+            Voices = new VoiceSystem(parts.Files, Sounds, Faces, parts.Settings, clock);
+            commands = new SoundCommands(Sounds, Music, heard, clock, level);
             commands.Add(parts.DialogCommands, parts.ConsoleCommands);
         }
 
         public ISounds Sounds { get; }
 
+        /// <summary>The place that plays the music of the levels.</summary>
+        public IMusic Music { get; }
+
+        public IVoices Voices { get; }
+
+        public IFaces Faces { get; }
+
         public void Enter(Level level, IAnimationsRun animations)
         {
             Sounds.Enter(level, animations);
-            music.Enter(level);
+            Music.Enter(level);
         }
 
         public void Leave()
         {
-            voices.Leave();
-            faces.Leave();
-            music.Leave();
+            Voices.Leave();
+            Faces.Leave();
+            Music.Leave();
             Sounds.Leave();
             output?.Drop();
         }
@@ -57,14 +61,14 @@ namespace Overdue.Play
         /// <summary>What is seen of it. To be asked before the level is drawn.</summary>
         public void MoveFaces(Halt halt)
         {
-            voices.Frame(halt);
-            faces.Frame(halt);
+            Voices.Frame(halt);
+            Faces.Frame(halt);
         }
 
         /// <summary>What is heard. Asked last, as it is heard from where the picture is seen from.</summary>
         public void Frame(in Eye ear, Halt halt)
         {
-            music.Frame(halt);
+            Music.Frame(halt);
             battleMusic.Frame(halt);
             commands.Frame();
             Sounds.Frame(ear, halt);

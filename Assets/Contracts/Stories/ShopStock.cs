@@ -6,7 +6,7 @@ namespace Overdue.Stories
 {
     /// <summary>
     /// The shops that dialogs have made. One goes when it is left. Written by the parts Shops and Saves, and by
-    /// Dialogs, which give a shop its picture and its slogan; read by everybody.
+    /// Orders, which give a shop its picture and its slogan; read by everybody.
     /// </summary>
     public sealed class ShopStock
     {

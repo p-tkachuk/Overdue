@@ -19,6 +19,7 @@ namespace Overdue.Scenes
             Order = order;
             Playback = playback;
             camera = order.IsAmbient ? null : new CameraWay(playback);
+            Once = order.IsAmbient || order.Loops ? null : new OnceHeard();
         }
 
         public SceneOrder Order { get; }
@@ -41,6 +42,12 @@ namespace Overdue.Scenes
         /// <summary>Whether it is played to its end at once now. Its way back is not shown then.</summary>
         public bool IsSkipped { get; set; }
 
+        /// <summary>
+        /// What it has begun, and the scripts from which it has taken over, that a skip ends; null for one that cannot
+        /// be skipped.
+        /// </summary>
+        public OnceHeard Once { get; private set; }
+
         /// <summary>Whether its view is there to be seen, if no scene began after it.</summary>
         public bool IsShown => !Order.IsAmbient && !(IsGliding && IsSkipped);
 
@@ -48,8 +55,9 @@ namespace Overdue.Scenes
 
         public bool IsBetweenTwo => Order.Source != null && Order.Target != null;
 
-        /// <summary>One of the same level.</summary>
-        public ScriptRun Another(SceneOrder order, IPlayback playback) => new ScriptRun(scenes, order, playback);
+        /// <summary>One that takes over. When this one is skipped it is too, from its first command.</summary>
+        public ScriptRun Next(SceneOrder order, IPlayback playback) =>
+            new ScriptRun(scenes, order, playback) { Once = Once, IsSkipped = IsSkipped };
 
         public bool IsNamed(string name) => Finder.IsSame(Name, name);
 

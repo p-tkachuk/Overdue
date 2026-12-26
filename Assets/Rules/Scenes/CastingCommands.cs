@@ -22,12 +22,14 @@ namespace Overdue.Scenes
         private const string SOURCE = "source";
         private const string TARGET = "target";
 
+        private readonly Level level;
         private readonly Casting casting;
         private readonly Finder finder;
         private readonly Surroundings around;
 
-        public CastingCommands(Casting casting, Finder finder, Surroundings around)
+        public CastingCommands(Level level, Casting casting, Finder finder, Surroundings around)
         {
+            this.level = level;
             this.casting = casting;
             this.finder = finder;
             this.around = around;
@@ -76,7 +78,7 @@ namespace Overdue.Scenes
             string which = command.Text(0);
             Entity found = Finder.IsSame(which, SOURCE) ? run.Order.Source
                 : Finder.IsSame(which, TARGET) ? run.Order.Target : null;
-            Link(run, command, casting.IsInLevel(found) ? found : null, Way.Pair);
+            Link(run, command, level.Has(found) ? found : null, Way.Pair);
         }
 
         private void Link(ScriptRun run, ICutsceneCommand command, Entity found, Way way)
@@ -121,8 +123,7 @@ namespace Overdue.Scenes
 
         private void MakeAnother(ScriptRun run, ICutsceneCommand command)
         {
-            int other = command.Whole(0) - 1;
-            Grip grip = Cast.IsActor(other) ? casting.GripOf(run.Cast[other]) : null;
+            Grip grip = casting.GripOf(run.Cast, command.Whole(0) - 1);
             if (grip == null)
             {
                 around.Log.Say($"{run.Name}: actor {command.Text(0)} has nobody of whom there could be another one.");

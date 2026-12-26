@@ -1,5 +1,4 @@
 using System;
-using System.Numerics;
 using Overdue.Cutscenes;
 using Overdue.Levels;
 
@@ -14,12 +13,10 @@ namespace Overdue.Scenes
 
         private static readonly string[] ANIMATIONS = { "animonce", "animloop", "animhold", "animframe", "animclear" };
 
-        private readonly Casting casting;
         private readonly Surroundings around;
 
-        public ActorCommands(Casting casting, Surroundings around)
+        public ActorCommands(Surroundings around)
         {
-            this.casting = casting;
             this.around = around;
         }
 
@@ -27,34 +24,21 @@ namespace Overdue.Scenes
         {
             AddForRole(book, "floor", (role, command) => role.IsOnFloor = command.Whole(0) != 0);
             AddForRole(book, "antiroll", (role, command) => role.IsRollTurned = command.Whole(0) != 0);
-            AddForRole(book, "rotv", (role, command) => role.Spin.SetSpeed(AnglesIn(command)));
-            AddForRole(book, "rota", (role, command) => role.Spin.SetChange(AnglesIn(command)));
+            AddForRole(book, "rotv", (role, command) => role.Spin.SetSpeed(command.Three(0)));
+            AddForRole(book, "rota", (role, command) => role.Spin.SetChange(command.Three(0)));
             AddForRole(book, "rotclear", (role, command) => role.Spin.Clear());
 
-            AddForSomebody(book, "hidden", (grip, command) => Hide(grip.Entity, command.Whole(0) != 0));
-            AddForSomebody(book, "swapmdl", SwapModel);
-            AddForSomebody(book, "markmonster", (grip, command) => grip.Stays = true);
+            book.AddForSomebody("hidden", (run, grip, command) => Hide(grip.Entity, command.Whole(0) != 0));
+            book.AddForSomebody("swapmdl", (run, grip, command) => SwapModel(grip, command));
+            book.AddForSomebody("markmonster", (run, grip, command) => grip.Stays = true);
             foreach (string name in ANIMATIONS)
             {
-                AddForSomebody(book, name, (grip, command) => Animate(grip.Entity.Animation, command));
+                book.AddForSomebody(name, (run, grip, command) => Animate(grip.Entity.Animation, command));
             }
         }
 
         private static void AddForRole(CommandBook book, string name, Action<Role, ICutsceneCommand> command) =>
             book.Add(name, (run, asked) => command(run.Cast[asked.Actor], asked));
-
-        // It does nothing while the actor has nobody.
-        private void AddForSomebody(CommandBook book, string name, Action<Grip, ICutsceneCommand> command) =>
-            book.Add(name, (run, asked) =>
-            {
-                if (casting.GripOf(run.Cast[asked.Actor]) is Grip grip)
-                {
-                    command(grip, asked);
-                }
-            });
-
-        private static Vector3 AnglesIn(ICutsceneCommand command) =>
-            new Vector3(command.Real(0), command.Real(1), command.Real(2));
 
         private static void Hide(Entity entity, bool isHidden)
         {

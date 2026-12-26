@@ -18,9 +18,11 @@ namespace Overdue.Tests
     {
         public static IScenes Create(
             IGameFiles files, ILevels levels, IAnimations animations, Clock clock, Holds holds, Views views,
-            ILens lens, IRequests requests, ICommands console, ICommands dialogs, Action<string> log) =>
+            ILens lens, IRequests requests, ICommands console, ICommands dialogs, EffectParts effects,
+            Action<string> log) =>
             new ScenePlayer(
-                Cutscenes(), files, levels, animations, clock, holds, views, lens, requests, console, dialogs, log);
+                Cutscenes(), files, levels, animations, clock, holds, views, lens, requests, console, dialogs,
+                effects, log);
 
         public static ICutscenes Cutscenes() => new CutsceneSystem();
 

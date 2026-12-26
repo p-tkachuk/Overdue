@@ -17,10 +17,11 @@ namespace Overdue.Scenes
         private readonly ViewBeside viewBeside;
         private readonly Casting casting;
         private readonly Chains chains;
+        private readonly LevelEffects effects;
 
         public Endings(
             Surroundings around, Level level, ILeaderViewRun leaderView, PlayingScripts playing, ViewBeside viewBeside,
-            Casting casting, Chains chains)
+            Casting casting, Chains chains, LevelEffects effects)
         {
             this.around = around;
             this.level = level;
@@ -29,6 +30,7 @@ namespace Overdue.Scenes
             this.viewBeside = viewBeside;
             this.casting = casting;
             this.chains = chains;
+            this.effects = effects;
         }
 
         /// <summary>
@@ -38,6 +40,7 @@ namespace Overdue.Scenes
         {
             if (run.Order.Loops)
             {
+                effects.EndSmoke(run.Cast, casting);
                 run.Order.Then?.Invoke();
                 if (run.IsPlaying)
                 {
@@ -82,6 +85,7 @@ namespace Overdue.Scenes
             casting.LetGoOfAll(run.Cast);
             run.End();
             playing.Remove(run);
+            effects.ScriptEnded();
             if (!run.Order.IsAmbient)
             {
                 viewBeside.SceneEnded();
@@ -98,7 +102,8 @@ namespace Overdue.Scenes
                 Source = run.Order.Source,
                 Target = run.Order.Target,
             };
-            ScriptRun next = run.Another(order, script.Play());
+            effects.ReadAhead(script);
+            ScriptRun next = run.Next(order, script.Play());
             next.Playback.StartAfter(run.Playback);
             IReadOnlyList<Role> others = next.Cast.TakeOver(run.Cast, next.Playback.IsUsed);
             run.End(next);

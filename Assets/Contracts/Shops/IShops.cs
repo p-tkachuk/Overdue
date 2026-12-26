@@ -5,8 +5,8 @@ namespace Overdue.Shops
 {
     /// <summary>
     /// The rules of shops. A dialog makes a shop, says what it sells, and opens it; when the player leaves, it is gone.
-    /// The facts are in the story's records, which these methods change. Kept by the part Shops; asked by Dialogs and
-    /// by the screen of a shop.
+    /// The facts are in the story's records, which these methods change. Kept by the part Shops; asked by Orders and by
+    /// the screen of a shop.
     /// </summary>
     public interface IShops
     {

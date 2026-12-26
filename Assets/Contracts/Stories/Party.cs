@@ -7,8 +7,8 @@ namespace Overdue.Stories
 {
     /// <summary>
     /// Who is in the party and who has been, and what they own together. Written by the parts Parties and Shops, by
-    /// Dialogs and Battles, which give and take money, by Orders where the party splits, and by Saves; read by
-    /// everybody. New, it is that of a new game: nobody, no money and no things.
+    /// Orders and Battles, which give and take money, and by Saves; read by everybody. New, it
+    /// is that of a new game: nobody, no money and no things.
     /// </summary>
     public sealed class Party
     {

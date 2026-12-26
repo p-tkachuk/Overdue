@@ -1,4 +1,5 @@
 using Overdue.Levels;
+using Overdue.Models;
 
 namespace Overdue.Scenes
 {
@@ -16,7 +17,13 @@ namespace Overdue.Scenes
             isHidden = entity.Look.IsHidden;
             stops = entity.Stops;
             own = entity.Animation.Own;
+            Lighting = entity.Look.Lighting;
         }
+
+        /// <summary>
+        /// How he was lit. <see cref="Lamps"/> gives that back, as the level's lamp can be another one by then.
+        /// </summary>
+        public Lighting Lighting { get; }
 
         public static Kept Of(Entity entity) => new Kept(entity);
 

@@ -18,31 +18,33 @@ namespace Overdue.Scenes
         private readonly Level level;
         private readonly PlayingScripts playing;
         private readonly ILevels levels;
+        private readonly LevelEffects effects;
         private readonly LogOnce log;
 
-        public Casting(Level level, PlayingScripts playing, ILevels levels, LogOnce log)
+        public Casting(Level level, PlayingScripts playing, ILevels levels, LevelEffects effects, LogOnce log)
         {
             this.level = level;
             this.playing = playing;
             this.levels = levels;
+            this.effects = effects;
             this.log = log;
         }
-
-        /// <param name="entity">Null for nobody, who is not there either.</param>
-        public bool IsInLevel(Entity entity) => entity != null && level.Find(entity.Number) == entity;
 
         /// <summary>
         /// Whom an actor has; null for nobody. One who has been removed from the level is with nobody.
         /// </summary>
         public Grip GripOf(Role role)
         {
-            if (role.Grip != null && !IsInLevel(role.Grip.Entity))
+            if (role.Grip != null && !level.Has(role.Grip.Entity))
             {
                 role.Grip = null;
             }
 
             return role.Grip;
         }
+
+        /// <param name="actor">Any number. One that is no actor has nobody.</param>
+        public Grip GripOf(Cast cast, int actor) => Cast.IsActor(actor) ? GripOf(cast[actor]) : null;
 
         /// <summary>
         /// Gives an actor somebody who is in the level, for whom he lets go of the one he had. He gets nobody when
@@ -108,7 +110,7 @@ namespace Overdue.Scenes
 
         /// <summary>
         /// An actor has nobody any more. Whoever he had stays where he is and gets back what he had before, or is
-        /// removed if he was made for the script.
+        /// removed if he was made for the script. A thing in somebody's hand is where its script had it.
         /// </summary>
         public void LetGo(Role role)
         {
@@ -120,6 +122,7 @@ namespace Overdue.Scenes
             }
 
             Entity entity = grip.Entity;
+            effects.Hands.LetGo(grip);
             if (grip.IsMade && !grip.Stays)
             {
                 level.Remove(entity);
@@ -130,6 +133,7 @@ namespace Overdue.Scenes
             {
                 entity.MoveTo(entity.Place, new Vector3(0f, entity.Angles.Y, 0f));
                 grip.Kept.GiveBack(entity, !grip.KeepsModel);
+                effects.Lamps.GiveBack(entity, grip.Kept.Lighting);
             }
 
             if (!playing.Has(entity))

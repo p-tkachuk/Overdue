@@ -6,7 +6,7 @@ namespace Overdue.Shops
     /// <summary>
     /// The rules of quests, and of what experience is worth in the part of the story that is played. The facts are in
     /// the story's records, <see cref="Quests"/> and <see cref="LevelWorth"/>, which these methods change. Kept by the
-    /// part Shops; asked by Dialogs, Play and Screens.
+    /// part Shops; asked by Orders and Screens.
     /// </summary>
     public interface IQuests
     {

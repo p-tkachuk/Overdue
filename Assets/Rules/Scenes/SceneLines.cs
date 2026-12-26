@@ -5,9 +5,7 @@ using Overdue.Levels;
 
 namespace Overdue.Scenes
 {
-    /// <summary>
-    /// The commands by which dialogs and the console ask for scripts. Without a level they do nothing.
-    /// </summary>
+    /// <summary>The commands by which dialogs and the console ask for scripts.</summary>
     internal sealed class SceneLines
     {
         // Where the words of an order stand.
@@ -29,42 +27,31 @@ namespace Overdue.Scenes
         // How many words of a chain are read.
         private const int MOST_CHAINED = 8;
 
-        private readonly Func<LevelScenes> played;
         private readonly IRequests requests;
 
-        /// <param name="played">Gives the scripts of the level; null while there is none.</param>
-        public SceneLines(Func<LevelScenes> played, IRequests requests)
+        public SceneLines(IRequests requests)
         {
-            this.played = played;
             this.requests = requests;
         }
 
-        public void AddToDialogs(ICommands dialogs)
+        public void AddToDialogs(LevelTable dialogs)
         {
-            Add(dialogs, "playscene", (scenes, call) => scenes.Play(OrderIn(scenes, call, false, false)));
-            Add(dialogs, "loopscene", (scenes, call) => scenes.Play(OrderIn(scenes, call, false, true)));
-            Add(dialogs, "playambient", (scenes, call) => scenes.Play(OrderIn(scenes, call, true, false)));
-            Add(dialogs, "loopambient", (scenes, call) => scenes.Play(OrderIn(scenes, call, true, true)));
-            Add(dialogs, "stopscene", (scenes, call) => Stop(scenes, call.Text(0), false));
-            Add(dialogs, "stopambient", (scenes, call) => Stop(scenes, call.Text(0), true));
-            Add(dialogs, "chainscripts", Chain);
-            Add(dialogs, "UnlinkEntity", Unlink);
+            dialogs.Add("playscene", (scenes, call) => scenes.Play(OrderIn(scenes, call, false, false)));
+            dialogs.Add("loopscene", (scenes, call) => scenes.Play(OrderIn(scenes, call, false, true)));
+            dialogs.Add("playambient", (scenes, call) => scenes.Play(OrderIn(scenes, call, true, false)));
+            dialogs.Add("loopambient", (scenes, call) => scenes.Play(OrderIn(scenes, call, true, true)));
+            dialogs.Add("stopscene", (scenes, call) => Stop(scenes, call.Text(0), false));
+            dialogs.Add("stopambient", (scenes, call) => Stop(scenes, call.Text(0), true));
+            dialogs.Add("chainscripts", Chain);
+            dialogs.Add("UnlinkEntity", Unlink);
         }
 
-        public void AddToConsole(ICommands console)
+        public void AddToConsole(LevelTable console)
         {
-            Add(console, "ui_playscene",
+            console.Add("ui_playscene",
                 (scenes, call) => scenes.Play(new SceneOrder(call.Text(SCRIPT)) { GlidesBack = true }));
-            Add(console, "ui_chainscripts", Chain);
+            console.Add("ui_chainscripts", Chain);
         }
-
-        private void Add(ICommands table, string name, Action<LevelScenes, ICall> command) => table.Add(name, call =>
-        {
-            if (played() is LevelScenes scenes)
-            {
-                command(scenes, call);
-            }
-        });
 
         private SceneOrder OrderIn(LevelScenes scenes, ICall call, bool isAmbient, bool loops)
         {

@@ -1,5 +1,4 @@
 using System;
-using System.Numerics;
 using Overdue.Cutscenes;
 using Overdue.Showing;
 
@@ -11,8 +10,6 @@ namespace Overdue.Scenes
     /// </summary>
     internal sealed class CameraWay
     {
-        private const float FULL_TURN = 360f;
-
         private readonly IPlayback playback;
         private Eye[] before = new Eye[CutsceneLimits.ACTORS];
         private Eye[] now = new Eye[CutsceneLimits.ACTORS];
@@ -62,16 +59,9 @@ namespace Overdue.Scenes
             Eye from = before[camera];
             Eye to = now[camera];
             return new Eye(
-                from.Place + (to.Place - from.Place) * share,
-                new Vector3(
-                    Turn(from.Angles.X, to.Angles.X, share), Turn(from.Angles.Y, to.Angles.Y, share),
-                    Turn(from.Angles.Z, to.Angles.Z, share)),
-                from.FieldOfView + (to.FieldOfView - from.FieldOfView) * share);
+                Between.Places(from.Place, to.Place, share), Between.Angles(from.Angles, to.Angles, share),
+                Between.Numbers(from.FieldOfView, to.FieldOfView, share));
         }
-
-        // The shorter way round.
-        private static float Turn(float from, float to, float share) =>
-            from + (float)Math.IEEERemainder(to - from, FULL_TURN) * share;
 
         private void Read()
         {

@@ -7,7 +7,7 @@ namespace Overdue.Parties
     /// <summary>
     /// The rules of things: carrying, wearing and using them. The facts are in the records, <see cref="Party"/>,
     /// <see cref="Member"/> and <see cref="Thing"/>, which these methods change. Kept by the part Parties; asked by
-    /// Dialogs, Shops, Battles, MysTech, Screens and Skills.
+    /// Orders, Shops, Battles, MysTech, Screens and Skills.
     /// </summary>
     public interface IThings
     {

@@ -38,6 +38,7 @@ namespace Overdue.Play
         private readonly IParticles particles;
         private readonly IScenes scenes;
         private readonly IOrders orders;
+        private readonly StoryTurn records;
 
         // What lies over the level in this frame.
         private readonly List<Cutout> cutouts = new List<Cutout>();
@@ -93,10 +94,12 @@ namespace Overdue.Play
                 parts.Files, parts.Texts, parts.Models, parts.ModelFiles, parts.Pictures, Clock, parts.Dice, parts.Log);
             scenes = new ScenePlayer(
                 new CutsceneSystem(), parts.Files, parts.Levels, animations, Clock, Holds, Views, leaderView.Lens, requests,
-                parts.ConsoleCommands, parts.DialogCommands, parts.Log);
+                parts.ConsoleCommands, parts.DialogCommands, SceneEffects.Of(parts, sounds, particles),
+                parts.Log);
             orders = new OrderSystem(
                 parts.Levels, parts.ModelLights, Holds, requests, parts.DialogCommands, parts.ConsoleCommands,
                 parts.Log);
+            records = new StoryTurn(parts, requests, () => Level);
             Saves = new SaveFiles(
                 parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, animations, parts.Keys, parts.Texts,
                 parts.Party.Records, parts.Magic.Bugs, parts.Magic.Devices);
@@ -140,6 +143,7 @@ namespace Overdue.Play
         {
             Leave();
             Story = story;
+            records.Begin(story);
             dialogs.Begin(story);
         }
 
@@ -154,6 +158,7 @@ namespace Overdue.Play
                 parts.Party.Members.WorkOut(member);
             }
 
+            records.Begin(Story);
             dialogs.TakeUp(Story);
             leaderClass = null;
             Enter(() => Entering.Make(parts, save));
@@ -211,6 +216,9 @@ namespace Overdue.Play
             sounds.Leave();
             particles.Leave();
             Shown.Patches.Clear();
+            Shown.Veil = default;
+            Shown.IsVeilAdded = false;
+            Shown.WaterSwell = 0f;
             cutouts.Clear();
             moving = null;
             walking = null;
@@ -278,12 +286,14 @@ namespace Overdue.Play
             // effects.
             ordering.Frame();
             dialogs.Frame(leader.PointedAt);
+            records.Frame();
             leader.Frame();
             scenes.Frame();
             ChooseView();
             animating.Frame();
             sounds.MoveFaces(HaltOfSounds());
             Shown.Patches.Clear();
+            scenes.Show(Shown);
             particles.Frame(Shown.Eye, Shown.Patches);
             if (Level.Weather != null)
             {

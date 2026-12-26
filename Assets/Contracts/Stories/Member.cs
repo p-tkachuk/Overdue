@@ -7,7 +7,7 @@ namespace Overdue.Stories
 {
     /// <summary>
     /// A character's record: figures, gear and skills. The figures are numbers as they were last worked out, and a save
-    /// has them as they are. Written by the parts Parties, Dialogs, Battles and Saves; read by everybody.
+    /// has them as they are. Written by the parts Parties, Orders, Battles and Saves; read by everybody.
     /// </summary>
     public sealed class Member
     {

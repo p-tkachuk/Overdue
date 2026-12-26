@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Overdue.Cutscenes;
 using Overdue.Holding;
@@ -28,9 +27,10 @@ namespace Overdue.Scenes
         private readonly Endings endings;
         private readonly CommandBook commands;
 
+        /// <param name="veil">What is over the view, in each level the same one.</param>
         /// <param name="beginning">Told of each scene before it begins.</param>
         public LevelScenes(
-            Surroundings around, Level level, IMoversRun movers, ILeaderViewRun leaderView,
+            Surroundings around, Level level, IMoversRun movers, ILeaderViewRun leaderView, Veil veil,
             Action<ICutscene, string> beginning)
         {
             this.around = around;
@@ -39,25 +39,31 @@ namespace Overdue.Scenes
             var hold = new SceneHold(around.Holds);
             playing = new PlayingScripts(level, hold);
             viewBeside = new ViewBeside(around.Views, hold, level, leaderView);
-            casting = new Casting(level, playing, around.Levels, around.Log);
+            Effects = new LevelEffects(around, level, veil);
+            casting = new Casting(level, playing, around.Levels, Effects, around.Log);
             placer = new Placer(level, casting);
-            endings = new Endings(around, level, leaderView, playing, viewBeside, casting, Chains);
+            endings = new Endings(around, level, leaderView, playing, viewBeside, casting, Chains, Effects);
             Finder = new Finder(level, playing);
-            commands = new CommandBook(around.Log);
-            new CastingCommands(casting, Finder, around).AddTo(commands);
-            new ActorCommands(casting, around).AddTo(commands);
+            commands = new CommandBook(casting, around.Log);
+            new CastingCommands(level, casting, Finder, around).AddTo(commands);
+            new ActorCommands(around).AddTo(commands);
             new WorldCommands(level, movers, around).AddTo(commands);
+            Effects.AddTo(commands, casting, Finder);
         }
 
         public Finder Finder { get; }
 
         public Chains Chains { get; } = new Chains();
 
+        /// <summary>What is heard and seen for a moment.</summary>
+        public LevelEffects Effects { get; }
+
         public bool CanSkip => playing.CanSkip;
 
-        /// <summary>Begins again what played beside the game when the level's record was made.</summary>
-        public void BeginAmbient()
+        /// <summary>Takes up the level. What played beside the game when its record was made begins again.</summary>
+        public void Begin()
         {
+            Effects.Begin();
             string[] names = level.AmbientScenes.ToArray();
             level.AmbientScenes.Clear();
             foreach (string name in names.Reverse())
@@ -95,6 +101,8 @@ namespace Overdue.Scenes
 
         public void Tick()
         {
+            Effects.Settle();
+
             // What begins meanwhile, and who takes over, waits for the next one.
             foreach (ScriptRun run in playing.Now())
             {
@@ -129,7 +137,13 @@ namespace Overdue.Scenes
         /// <summary>Plays the scenes that can be skipped to their end at once.</summary>
         public void Skip()
         {
-            foreach (ScriptRun run in playing.Now())
+            ScriptRun[] skipped = playing.Now().Where(run => run.CanBeSkipped).ToArray();
+            if (skipped.Length > 0)
+            {
+                Effects.BeginSkip(skipped.Select(run => run.Once));
+            }
+
+            foreach (ScriptRun run in skipped)
             {
                 Skip(run);
             }
@@ -179,9 +193,12 @@ namespace Overdue.Scenes
 
         private ScriptRun Begin(SceneOrder order, ICutscene script)
         {
+            Effects.Settle();
+            Effects.ReadAhead(script);
             if (!order.IsAmbient)
             {
                 beginning(script, order.Script);
+                Effects.ShowParty();
             }
 
             if (order.Source != null && order.Target != null)

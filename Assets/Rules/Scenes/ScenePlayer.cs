@@ -19,6 +19,7 @@ namespace Overdue.Scenes
     public sealed class ScenePlayer : IScenes
     {
         private readonly Surroundings around;
+        private readonly Veil veil;
 
         // Null while there is no level.
         private LevelScenes scenes;
@@ -26,10 +27,12 @@ namespace Overdue.Scenes
         /// <summary>Adds the commands of this part to both tables.</summary>
         /// <param name="console">The commands of the console.</param>
         /// <param name="dialogs">The commands of dialogs.</param>
+        /// <param name="effects">The parts that are asked for what one hears and sees for a moment.</param>
         /// <param name="log">Gets a line for each trouble, and not the same one twice.</param>
         public ScenePlayer(
             ICutscenes cutscenes, IGameFiles files, ILevels levels, IAnimations animations, Clock clock, Holds holds,
-            Views views, ILens lens, IRequests requests, ICommands console, ICommands dialogs, Action<string> log)
+            Views views, ILens lens, IRequests requests, ICommands console, ICommands dialogs, EffectParts effects,
+            Action<string> log)
         {
             var logOnce = new LogOnce(log);
             around = new Surroundings
@@ -43,12 +46,16 @@ namespace Overdue.Scenes
                 Views = views,
                 Lens = lens,
                 Requests = requests,
+                Effects = effects,
                 Console = console,
                 Log = logOnce,
             };
-            var lines = new SceneLines(() => scenes, requests);
-            lines.AddToDialogs(dialogs);
-            lines.AddToConsole(console);
+            veil = new Veil(clock);
+            var lines = new SceneLines(requests);
+            var ofDialogs = new LevelTable(dialogs, () => scenes);
+            lines.AddToDialogs(ofDialogs);
+            lines.AddToConsole(new LevelTable(console, () => scenes));
+            new EffectLines(cutscenes).AddTo(ofDialogs);
         }
 
         public Action<ICutscene, string> Beginning { get; set; }
@@ -59,8 +66,8 @@ namespace Overdue.Scenes
         {
             Leave();
             scenes = new LevelScenes(
-                around, level, movers, view, (script, name) => Beginning?.Invoke(script, name));
-            scenes.BeginAmbient();
+                around, level, movers, view, veil, (script, name) => Beginning?.Invoke(script, name));
+            scenes.Begin();
         }
 
         public void Leave()
@@ -74,6 +81,8 @@ namespace Overdue.Scenes
         public void Tick() => scenes?.Tick();
 
         public void Frame() => scenes?.Frame();
+
+        public void Show(Shown shown) => scenes?.Effects.Show(shown);
 
         public void Skip() => scenes?.Skip();
     }

@@ -30,6 +30,9 @@ namespace Overdue.Scenes
 
         public IRequests Requests { get; set; }
 
+        /// <summary>The parts that are asked for what one hears and sees for a moment.</summary>
+        public EffectParts Effects { get; set; }
+
         /// <summary>The commands of the console.</summary>
         public ICommands Console { get; set; }
 

@@ -49,7 +49,7 @@ namespace Overdue.Tests
             Views[Holder.Walking] = ATFIRST;
             var makers = new SceneMakers();
             Scenes = ScenesUnderTest.Create(
-                Files, makers, makers, Clock, Holds, Views, Lens, Requests, Console, Dialogs, Log.Add);
+                Files, makers, makers, Clock, Holds, Views, Lens, Requests, Console, Dialogs, Kit.Parts, Log.Add);
         }
 
         public Level Level { get; private set; }
@@ -80,6 +80,12 @@ namespace Overdue.Tests
         public SceneMovers Movers { get; }
 
         public SceneView View { get; }
+
+        /// <summary>The parts that one hears with, and what else is made up for what is seen for a moment.</summary>
+        public EffectKit Kit { get; } = new EffectKit();
+
+        /// <summary>What the last frame showed.</summary>
+        public Shown Shown { get; } = new Shown();
 
         public IScenes Scenes { get; }
 
@@ -170,6 +176,9 @@ namespace Overdue.Tests
             }
 
             Scenes.Frame();
+            Shown.Eye = Views[Holds.Of(Things.View)];
+            Shown.Patches.Clear();
+            Scenes.Show(Shown);
         }
 
         /// <summary>What was said, and none of it any more.</summary>

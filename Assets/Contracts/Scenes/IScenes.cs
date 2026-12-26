@@ -3,6 +3,7 @@ using Overdue.Cutscenes;
 using Overdue.Leading;
 using Overdue.Levels;
 using Overdue.Movers;
+using Overdue.Showing;
 
 namespace Overdue.Scenes
 {
@@ -52,6 +53,16 @@ namespace Overdue.Scenes
         /// leader's own view, and before anybody chooses whose view is shown.
         /// </summary>
         void Frame();
+
+        /// <summary>
+        /// One frame, of the clock's length, of what scenes and dialogs let one see for a moment: writes
+        /// <see cref="Shown.Veil"/>, <see cref="Shown.IsVeilAdded"/> and <see cref="Shown.WaterSwell"/>, has
+        /// <see cref="Shown.Eye"/> shake, adds beams to <see cref="Shown.Patches"/>, and writes into the
+        /// <see cref="Look"/> of entities. Asked after <see cref="Frame"/>, when all have moved and show what they show
+        /// (<see cref="Look.Moment"/>), the view of this frame is in <see cref="Shown.Eye"/>, and the patches of the
+        /// frame before are gone; and before the part Particles.
+        /// </summary>
+        void Show(Shown shown);
 
         /// <summary>Plays the scenes that <see cref="CanSkip"/> means to their end at once.</summary>
         void Skip();

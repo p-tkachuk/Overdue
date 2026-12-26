@@ -24,7 +24,12 @@ namespace Overdue.Tests
                 && path.IndexOf('/', folder.Length + 1) < 0)
             .OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToList();
 
-        public IReadOnlyList<string> Folders(string folder) => throw new NotSupportedException();
+        public IReadOnlyList<string> Folders(string folder) => All.Keys
+            .Where(path => path.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase))
+            .Select(path => path.Substring(folder.Length + 1).Split('/'))
+            .Where(parts => parts.Length > 1)
+            .Select(parts => folder + "/" + parts[0])
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     /// <summary>Tables and texts by their names. A text here has no places for values.</summary>

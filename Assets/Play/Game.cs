@@ -153,6 +153,7 @@ namespace Overdue.Play
         /// <param name="start">The name of the start where he comes in; null for the map's usual one.</param>
         public void EnterMap(string mapName, string leader = null, string start = null)
         {
+            dialogs.GiveUpSavedLevel();
             leaderClass = leader;
             var arrival = new Arrival
             {

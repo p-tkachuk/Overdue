@@ -65,6 +65,26 @@ namespace Overdue.Play
             isTakenUp = true;
         }
 
+        /// <summary>
+        /// Another level comes than the one that the save was in. What the save has of that one is dropped, if nobody
+        /// has entered it.
+        /// </summary>
+        public void GiveUpSavedLevel()
+        {
+            if (!isTakenUp)
+            {
+                return;
+            }
+
+            isTakenUp = false;
+            story.Variables.ForgetLevel();
+            story.Open.Files.Clear();
+            for (int place = 0; place < OpenDialogs.PLACES; place++)
+            {
+                story.Open.Put(place, default);
+            }
+        }
+
         /// <summary>The number of a variable; 0 before the first story.</summary>
         public float Number(string name) => (float)(running?.Number(name) ?? 0);
 

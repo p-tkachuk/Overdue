@@ -14,7 +14,8 @@ namespace Overdue.Tests
     public sealed class ContinueTests
     {
         private const string THINGS =
-            "{ \"classname\" \"worldspawn\" }{ \"classname\" \"path_corner\" \"origin\" \"8 16 24\" }";
+            "{ \"classname\" \"worldspawn\" \"sequence\" \"1:1\" }"
+            + "{ \"classname\" \"path_corner\" \"origin\" \"8 16 24\" }";
 
         private Parts parts;
         private Game game;
@@ -25,6 +26,7 @@ namespace Overdue.Tests
             var files = new MadeUpFiles();
             var map = new MadeUpMap { Things = THINGS };
             files.All["maps/room.bsp"] = map.ToFile();
+            files.All["gameflow/room.ape"] = new DialogFile().Switch("1:1", Command.Set("begun", 1)).Bytes();
             parts = MadeUpParts.Of(files, _ => { });
             game = new Game(parts, null);
             game.Begin(new Story());
@@ -58,6 +60,33 @@ namespace Overdue.Tests
             Assert.That(game.Level, Is.Not.Null);
         }
 
+        [Test]
+        public void AMapBeginsAnewAfterASaveWhoseLevelNeverCame()
+        {
+            ISave save = Save(1);
+            Assert.That(() => Continue(save), Throws.TypeOf<InvalidDataException>());
+            game.Story.Open.Files.Add("harbour");
+            game.Story.Open.Put(3, new OpenWindow(10005, 7));
+            game.Story.Variables.Set("@guests", 2);
+            game.Story.Variables.Set("crabs", 2);
+
+            game.EnterMap("room");
+            Wait();
+
+            Assert.That(game.Story.Variables.Number("begun"), Is.EqualTo(1));
+            Assert.That(game.Story.Open.Files, Is.EqualTo(new[] { "room" }));
+            Assert.That(game.Story.Open.Find(10005), Is.Negative);
+            Assert.That(game.Story.Variables.Number("@guests"), Is.Zero);
+            Assert.That(game.Story.Variables.Number("crabs"), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void TheLevelOfASaveDoesNotBeginAnew()
+        {
+            Continue(Save(0));
+            Assert.That(game.Story.Variables.Number("begun"), Is.Zero);
+        }
+
         /// <param name="wrong">How much the number of its map is wrong.</param>
         private ISave Save(int wrong)
         {
@@ -70,6 +99,11 @@ namespace Overdue.Tests
         private void Continue(ISave save)
         {
             game.Continue(save);
+            Wait();
+        }
+
+        private void Wait()
+        {
             Stopwatch waited = Stopwatch.StartNew();
             while (game.IsLoading)
             {

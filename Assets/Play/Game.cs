@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Overdue.Animations;
 using Overdue.Holding;
@@ -32,6 +33,9 @@ namespace Overdue.Play
         private readonly DialogTurn dialogs;
         private readonly IWalks walks;
         private readonly IParticles particles;
+
+        // What lies over the level in this frame.
+        private readonly List<Cutout> cutouts = new List<Cutout>();
 
         // What moves by itself; null while there is no level.
         private IMoversRun moving;
@@ -82,6 +86,7 @@ namespace Overdue.Play
                 parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, animations, parts.Keys,
                 parts.Texts);
             WeatherLines.Add(parts.ConsoleCommands, parts.Weathers, () => Level);
+            Shown.Cutouts = cutouts;
         }
 
         public Clock Clock { get; } = new Clock();
@@ -182,6 +187,7 @@ namespace Overdue.Play
             sounds.Leave();
             particles.Leave();
             Shown.Patches.Clear();
+            cutouts.Clear();
             moving = null;
             walking = null;
             animating = null;
@@ -197,6 +203,7 @@ namespace Overdue.Play
             Pointer.Place = input.PointerPlace;
             Pointer.Step = input.MouseStep;
             Pointer.Buttons = input.MouseButtons;
+            dialogs.Point();
             bool wasLoading = IsLoading;
             if (wasLoading)
             {
@@ -256,6 +263,8 @@ namespace Overdue.Play
             }
 
             Shown.Pointer = FloatingPointer;
+            cutouts.Clear();
+            dialogs.Paint(cutouts);
         }
 
         // Whoever asks is in the middle of his work in the level, so it is left at the end of the frame. The first of a

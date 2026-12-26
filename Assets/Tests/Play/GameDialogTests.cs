@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Numerics;
 using System.Threading;
 using NUnit.Framework;
 using Overdue.Collision;
@@ -17,6 +18,9 @@ namespace Overdue.Tests
     {
         private const string ROOM =
             "{ \"classname\" \"worldspawn\" \"sequence\" \"1:1\" }{ \"classname\" \"path_corner\" \"origin\" \"8 16 24\" }";
+
+        // How wide and high the picture of a font is.
+        private const int SHEET = 256;
 
         private MadeUpFiles files;
         private Parts parts;
@@ -35,6 +39,8 @@ namespace Overdue.Tests
                 .Switch("1:1", Command.Set("cellar", 1), Command.Goto("1:5"))
                 .Switch("1:6", Command.Console("gamevar sent 5"), Command.Console("invoke 1:9"))
                 .Bytes();
+            files.All["graphics/fonts/prochars.pcx"] =
+                MadeUpPictures.Pcx(SHEET, SHEET, new byte[SHEET * SHEET], new byte[768]);
             files.All["gameflow/attic.ape"] = new DialogFile()
                 .Switch("1:1", Command.Set("found", new Sum("sent", "+", "called")))
                 .Switch("1:9", Command.Set("called", 20))
@@ -61,13 +67,25 @@ namespace Overdue.Tests
         }
 
         [Test]
-        public void AWindowThatNobodyDrawsHoldsNobody()
+        public void AWindowIsSeenAndHoldsTheLeaderUntilItIsClickedAway()
         {
             Enter("cellar");
             game.Frame(new FrameInput(0.01f));
+            game.Frame(new FrameInput(0.01f));
 
-            Assert.That(game.Story.Open.Find(10005), Is.Not.Negative);
+            Assert.That(game.Shown.Cutouts, Is.Not.Empty);
+            Assert.That(game.Holds.Of(Things.Leader), Is.EqualTo(Holder.Talk));
+            Assert.That(game.Holds.Of(Things.Pointer), Is.EqualTo(Holder.Talk));
+
+            var inside = new Vector2(320f, 80f);
+            game.Frame(new FrameInput(0.01f, pointerPlace: inside, mouseButtons: 1));
+            game.Frame(new FrameInput(0.01f, pointerPlace: inside));
+            game.Frame(new FrameInput(0.01f, pointerPlace: inside));
+
+            Assert.That(game.Story.Open.Find(10005), Is.Negative);
+            Assert.That(game.Shown.Cutouts, Is.Empty);
             Assert.That(game.Holds.Of(Things.Leader), Is.EqualTo(Holder.Walking));
+            Assert.That(game.Holds.Of(Things.Pointer), Is.EqualTo(Holder.Walking));
         }
 
         [Test]

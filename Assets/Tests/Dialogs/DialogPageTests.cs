@@ -70,6 +70,7 @@ namespace Overdue.Tests
             Assert.That(page.Choices.Count + page.Pictures.Count + page.Prints.Count, Is.EqualTo(0));
             Assert.That(page.Left ?? page.Top ?? page.Width ?? page.Height, Is.Null);
             Assert.That(page.Colors, Is.Null);
+            Assert.That(page.HasChoices, Is.False);
         }
 
         [Test]
@@ -144,6 +145,18 @@ namespace Overdue.Tests
 
             Assert.That(stage.Taken(), Is.EqualTo(new[] { "last", "no" }));
             Assert.That(stage.Open, Is.Empty);
+        }
+
+        [Test]
+        public void AWindowHasChoicesAlsoWhenItOffersNone()
+        {
+            stage.Level.Window("1:1", Record.Choice("Not now", "1:3", 0)).Window("1:2", Record.Choice("Yes", "1:3"));
+            stage.Enter().Do("1:1");
+            stage.Do("1:2");
+
+            Assert.That(stage.Page("1:1").Choices, Is.Empty);
+            Assert.That(stage.Page("1:1").HasChoices, Is.True);
+            Assert.That(stage.Page("1:2").HasChoices, Is.True);
         }
 
         [Test]

@@ -26,6 +26,9 @@ namespace Overdue.Dialogs
         /// <summary>What the player can choose, in the order of the file.</summary>
         public IReadOnlyList<PageChoice> Choices { get; set; } = Array.Empty<PageChoice>();
 
+        /// <summary>Whether it has choices in the file, also when it offers none of them now.</summary>
+        public bool HasChoices { get; set; }
+
         public IReadOnlyList<PagePicture> Pictures { get; set; } = Array.Empty<PagePicture>();
 
         /// <summary>Lines of text at places of their own.</summary>
@@ -47,8 +50,8 @@ namespace Overdue.Dialogs
         public int? Height { get; set; }
 
         /// <summary>
-        /// The colours of the four corners of its box, in the order of the file and as the file has them: red in the lowest byte, then green, blue
-        /// and how opaque it is. Null when the file has none.
+        /// The colours of the four corners of its box, in the order of the file and as the file has them: red in the
+        /// lowest byte, then green, blue and how opaque it is. Null when the file has none.
         /// </summary>
         public IReadOnlyList<uint> Colors { get; set; }
     }
@@ -61,7 +64,7 @@ namespace Overdue.Dialogs
         /// <summary>It has no box behind it.</summary>
         NoBox = 1,
 
-        /// <summary>Its text is all there at once.</summary>
+        /// <summary>Its body does not appear letter by letter.</summary>
         Whole = 2,
 
         /// <summary>It only shows while subtitles are on, and takes nothing of the player's.</summary>
@@ -70,7 +73,9 @@ namespace Overdue.Dialogs
         /// <summary>It takes nothing of the player's: he goes on as if it was not there.</summary>
         Aside = 8,
 
-        /// <summary>It leaves the leader and the front to others, and still can be pointed at.</summary>
+        /// <summary>
+        /// It leaves the leader and the front to others. It brings the flat pointer, but cannot be pointed at itself.
+        /// </summary>
         Backdrop = 16,
     }
 
@@ -111,7 +116,7 @@ namespace Overdue.Dialogs
         /// <summary>From the top of the window.</summary>
         public int Top { get; }
 
-        /// <summary>Null for the picture's own.</summary>
+        /// <summary>Both this and the height are null when it is as large as its file.</summary>
         public int? Width { get; }
 
         public int? Height { get; }
@@ -120,7 +125,7 @@ namespace Overdue.Dialogs
         public bool IsBehind { get; }
     }
 
-    /// <summary>A line of text at a place of its own.</summary>
+    /// <summary>Text in a single line that the file puts anywhere in the window.</summary>
     public readonly struct PagePrint
     {
         public PagePrint(string text, int left, int top, float red, float green, float blue, float alpha, string font)

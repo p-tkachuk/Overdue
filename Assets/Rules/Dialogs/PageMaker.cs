@@ -24,6 +24,7 @@ namespace Overdue.Dialogs
             Title = Together(window.Titles, names),
             Body = Together(window.Bodies, names),
             Choices = ChoicesOf(window, names),
+            HasChoices = window.Choices.Count > 0,
             Pictures = window.Pictures.Where(one => IsShown(one.Condition, names)).Select(one => PictureOf(one, names))
                 .ToArray(),
             Prints = window.Prints.Where(one => IsShown(one.Text.Condition, names)).Select(one => PrintOf(one, names))

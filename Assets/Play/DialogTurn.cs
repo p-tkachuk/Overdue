@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using Overdue.Dialogs;
 using Overdue.Holding;
 using Overdue.Levels;
+using Overdue.Painting;
 using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Stories;
@@ -9,8 +11,8 @@ using Overdue.Timing;
 namespace Overdue.Play
 {
     /// <summary>
-    /// The share of a frame that is about the dialogs: their entries run, and their windows go on. As nobody draws the
-    /// windows yet, nobody could close one either, so none of them holds the leader.
+    /// The share of a frame that is about the dialogs: the player clicks in their windows, their entries run, and what
+    /// is open is painted.
     /// </summary>
     internal sealed class DialogTurn
     {
@@ -19,6 +21,8 @@ namespace Overdue.Play
         private const int MILLISECONDS = 1000;
 
         private readonly IDialogs dialogs;
+        private readonly IPainter painter;
+        private readonly IDialogWindows windows;
         private readonly Clock clock;
         private readonly Holds holds;
 
@@ -39,6 +43,8 @@ namespace Overdue.Play
             dialogs = new DialogSystem(
                 parts.Files, parts.Settings, parts.Console, parts.DialogCommands, parts.ConsoleCommands,
                 new NobodyActs(), parts.Dice, clock, holds, pointer, choices, parts.Log);
+            painter = new Painter(parts.Pictures, parts.Dice);
+            windows = new DialogWindows(painter, parts.Settings, holds, pointer);
         }
 
         /// <summary>A new game begins.</summary>
@@ -54,6 +60,7 @@ namespace Overdue.Play
         {
             story = savedStory;
             running = dialogs.Begin(savedStory);
+            windows.Begin(savedStory, running);
             rest = 0;
             isTakenUp = true;
         }
@@ -90,6 +97,15 @@ namespace Overdue.Play
             return world?.Words != null && world.Words.TryGetValue(FIRST_ENTRY, out string entry) ? entry : null;
         }
 
+        /// <summary>
+        /// The player points and clicks in the windows. Asked first in every frame, also without a level.
+        /// </summary>
+        public void Point()
+        {
+            painter.Advance(clock.Seconds);
+            windows.Frame();
+        }
+
         /// <summary>One frame of a level.</summary>
         /// <param name="pointedAt">What the player pointed at last; null for nothing.</param>
         public void Frame(Entity pointedAt)
@@ -108,8 +124,15 @@ namespace Overdue.Play
             {
                 running.Frame();
             }
+        }
 
-            holds.LetGo(Holder.Talk, Things.Leader);
+        /// <summary>
+        /// Adds the open windows, and over them the pointer while they have it. Asked last in a frame of a level.
+        /// </summary>
+        public void Paint(List<Cutout> to)
+        {
+            windows.Paint(to);
+            windows.PaintPointer(to);
         }
 
         // Until the part Talks is there.

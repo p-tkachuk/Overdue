@@ -36,6 +36,9 @@ namespace Overdue.Stories
         /// <summary>The shops that dialogs have made and that nobody has left yet.</summary>
         public ShopStock Shops { get; } = new ShopStock();
 
+        /// <summary>The bugs for its MysTech devices. What is inside a device is with the device's thing.</summary>
+        public BugBox Bugs { get; } = new BugBox();
+
         /// <summary>What does not come back when its map is entered again.</summary>
         public Gone Gone { get; } = new Gone();
 

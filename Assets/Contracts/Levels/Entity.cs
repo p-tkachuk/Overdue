@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 
@@ -21,6 +22,9 @@ namespace Overdue.Levels
         // One bit for each driver that has taken it.
         private int takenBy;
 
+        // Its own words, once one of them was changed. Until then it has those of who made it, whose they are.
+        private Dictionary<string, string> ownWords;
+
         internal Entity(Level level, int number, IReadOnlyDictionary<string, string> words, EntityKind kind)
         {
             this.level = level;
@@ -42,8 +46,11 @@ namespace Overdue.Levels
         /// </summary>
         public EntityKind Kind { get; set; }
 
-        /// <summary>What the map writes about it, by keys in any case, and what its kind adds to that.</summary>
-        public IReadOnlyDictionary<string, string> Words { get; }
+        /// <summary>
+        /// What the map writes about it, by keys in any case, and what its kind adds to that. A dialog can change it
+        /// while the level runs, so who goes by a word reads it here when he needs it.
+        /// </summary>
+        public IReadOnlyDictionary<string, string> Words { get; private set; }
 
         public Vector3 Place { get; private set; }
 
@@ -119,6 +126,30 @@ namespace Overdue.Levels
         /// Null for what was made since. Only the part Saves looks into it.
         /// </summary>
         public byte[] Unread { get; set; }
+
+        /// <summary>
+        /// Writes a word anew, or one that was not there. That alone changes nothing of what was made of the words
+        /// before, such as its look: who asks for it does that.
+        /// </summary>
+        /// <param name="key">In any case.</param>
+        public void SetWord(string key, string value)
+        {
+            if (ownWords == null)
+            {
+                ownWords = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                if (Words != null)
+                {
+                    foreach (KeyValuePair<string, string> word in Words)
+                    {
+                        ownWords[word.Key] = word.Value;
+                    }
+                }
+
+                Words = ownWords;
+            }
+
+            ownWords[key] = value;
+        }
 
         /// <summary>Moves it. It is drawn going there until the next tick.</summary>
         public void MoveTo(Vector3 place, Vector3 angles)

@@ -18,7 +18,7 @@ namespace Overdue.Tests
     public sealed class LargeLevelTests
     {
         private const int MOVES = 1000;
-        private const int ROUNDS = 5;
+        private const int ROUNDS = 20;
 
         // Of one of each question: what section 7 asks for, together.
         private const double MOST_MICROSECONDS = 240;

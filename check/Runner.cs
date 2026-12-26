@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using NUnit.Framework.Interfaces;
 
 namespace Overdue.Check
 {
@@ -37,6 +38,9 @@ namespace Overdue.Check
                 {
                     if (filter != null && (type.Name + "." + method.Name).IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0)
                         continue;
+                    if (IsUnknown(method))
+                        failures.Add($"{type.Name}.{method.Name}: its attributes are unknown here, so it would be passed over. "
+                            + "Write it with [Test] or [TestCase]");
                     foreach (TestCaseAttribute testCase in method.GetCustomAttributes<TestCaseAttribute>())
                         cases.Add((method, testCase.Arguments, testCase.HasExpectedResult, testCase.ExpectedResult));
                     if (method.GetCustomAttribute<TestAttribute>() != null
@@ -109,6 +113,15 @@ namespace Overdue.Check
             }
             return failures.Count == 0 ? 0 : 1;
         }
+
+        /// <summary>
+        /// Whether NUnit would make tests of the method in a way that is not known here, such as [TestCaseSource].
+        /// </summary>
+        private static bool IsUnknown(MethodInfo method) =>
+            method.GetCustomAttributes().Any(one => (one is ITestBuilder || one is ISimpleTestBuilder)
+                && !(one is TestAttribute) && !(one is TestCaseAttribute))
+            || method.GetCustomAttribute<TestAttribute>() != null && !method.GetCustomAttributes<TestCaseAttribute>().Any()
+                && method.GetParameters().Length > 0;
 
         /// <summary>Calls the fixture's methods that carry the attribute, a base class's first.</summary>
         private static void Call<T>(Type type, object fixture) where T : Attribute

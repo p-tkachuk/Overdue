@@ -7,6 +7,7 @@ using Overdue.Holding;
 using Overdue.Leading;
 using Overdue.Levels;
 using Overdue.Movers;
+using Overdue.Orders;
 using Overdue.Particles;
 using Overdue.Saves;
 using Overdue.Scenes;
@@ -36,6 +37,7 @@ namespace Overdue.Play
         private readonly IWalks walks;
         private readonly IParticles particles;
         private readonly IScenes scenes;
+        private readonly IOrders orders;
 
         // What lies over the level in this frame.
         private readonly List<Cutout> cutouts = new List<Cutout>();
@@ -48,6 +50,9 @@ namespace Overdue.Play
 
         // Which frame everybody shows; null while there is no level.
         private IAnimationsRun animating;
+
+        // What the dialogs have told somebody to do; null while there is no level.
+        private IOrdersRun ordering;
 
         // Where somebody in the level has asked to go in this frame, and to which start there; null for nowhere.
         private string nextMap, nextStart;
@@ -89,6 +94,9 @@ namespace Overdue.Play
             scenes = new ScenePlayer(
                 new CutsceneSystem(), parts.Files, parts.Levels, animations, Clock, Holds, Views, leaderView.Lens, requests,
                 parts.ConsoleCommands, parts.DialogCommands, parts.Log);
+            orders = new OrderSystem(
+                parts.Levels, parts.ModelLights, Holds, requests, parts.DialogCommands, parts.ConsoleCommands,
+                parts.Log);
             Saves = new SaveFiles(
                 parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, animations, parts.Keys,
                 parts.Texts);
@@ -188,6 +196,7 @@ namespace Overdue.Play
 
             // First, as a window that closes can still ask for something in the level.
             dialogs.Leave();
+            orders.Leave();
             scenes.Leave();
             Level = null;
             loading = null;
@@ -200,6 +209,7 @@ namespace Overdue.Play
             moving = null;
             walking = null;
             animating = null;
+            ordering = null;
             Holds.Clear();
             picture.Leave();
             parts.EndLevel();
@@ -258,7 +268,9 @@ namespace Overdue.Play
                 Tick();
             }
 
-            // What goes by frames follows here: dialog, leader, scenes, battle, the choice of the view, animations, effects.
+            // What goes by frames follows here: orders, dialog, leader, scenes, battle, the choice of the view, animations,
+            // effects.
+            ordering.Frame();
             dialogs.Frame(leader.PointedAt);
             leader.Frame();
             scenes.Frame();
@@ -353,6 +365,7 @@ namespace Overdue.Play
                 sounds.Enter(made, animating);
                 particles.Enter(made);
                 scenes.Enter(made, moving, leader.View);
+                ordering = orders.Enter(made, moving, walking, leader.View);
                 if (firstEntry != null)
                 {
                     dialogs.Run(firstEntry);

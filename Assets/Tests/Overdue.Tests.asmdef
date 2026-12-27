@@ -4,6 +4,7 @@
     "references": [
         "Overdue.Animations",
         "Overdue.Basics",
+        "Overdue.Battles",
         "Overdue.Collision",
         "Overdue.Contracts",
         "Overdue.Cutscenes",

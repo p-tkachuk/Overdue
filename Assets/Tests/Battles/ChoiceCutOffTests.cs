@@ -103,13 +103,15 @@ namespace Overdue.Tests
         {
             stage.Order(1);
             stage.EndAndBegin();
-            stage.Press("2");
+            stage.Press("TAB TAB 2");
             Assert.That(stage.Aim, Is.EqualTo("Open spot 6"), "the first aim does not ask for it");
             stage.Press("TAB");
             stage.Order(2);
             stage.Point(50, 370);
             Assert.That(stage.Aim, Is.EqualTo("Refused Vex"));
             Assert.That(stage.Choice.Help, Is.EqualTo("CantAttackWith, Oda, Vex, Stick"));
+            stage.Press("8");
+            Assert.That(stage.Aim, Is.EqualTo("Nowhere"));
             stage.Hold(50, 370);
             Assert.That(stage.Asked, Does.EndWith("for Oda"));
             stage.Release();
@@ -206,6 +208,26 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void ADeviceJudgesWhenNothingElseIsLeft()
+        {
+            stage.Data.SpellPowers[0] = new[] { ChoiceData.Power(1, 5) };
+            stage.Begin();
+            stage.Press("4 1");
+            stage.EndAndBegin();
+            stage.Order(2);
+            stage.Point(50, 370);
+            Assert.That(stage.Aim, Is.EqualTo("Open kindly Vex"));
+            Assert.That(stage.Choice.Help, Is.EqualTo("UseMystechDeviceOnFriend, Oda, the Charm, Vex"));
+            Assert.That(stage.Viewed, Does.EndWith("at 2"));
+            stage.EndAndBegin();
+            stage.Order(1);
+            stage.EndAndBegin();
+            stage.Order(2);
+            stage.Point(50, 370);
+            Assert.That(stage.Choice.Help, Is.EqualTo("CantAttackWith, Oda, Vex, Stick"), "a weapon comes before it");
+        }
+
+        [Test]
         public void AWholeSideStaysMarkedUntilTheNextAim()
         {
             stage.SetBouge(60f);
@@ -213,15 +235,40 @@ namespace Overdue.Tests
             stage.ClickRow(3, 3);
             stage.Point(51, 370);
             stage.PointAway();
+            stage.Battle.Phase = Phase.Closing;
+            stage.Frame();
+            Assert.That(stage.Aim + stage.Choice.IsWholeSide, Is.EqualTo("NowhereFalse"));
             stage.EndAndBegin();
             Assert.That(stage.Aim, Is.EqualTo("Nowhere Gnaw Nib"));
             Assert.That(stage.Mark, Is.EqualTo("no icon, no face, all"));
             stage.Press("1");
             Assert.That(stage.Aim, Is.EqualTo("Open Gnaw Nib"), "the first aim leaves it");
             Assert.That(stage.Mark, Is.EqualTo("icon 0, no face, all"));
-            stage.Press("TAB");
+            stage.Press("ENTER");
+            Assert.That(stage.Asked, Does.EndWith("Attack Oda Gnaw"));
+            Assert.That(stage.Mark, Is.EqualTo("no icon, no face, all"), "and so does the strike");
+            stage.Press("1 TAB");
             Assert.That(stage.Aim, Is.EqualTo("Nowhere"));
             Assert.That(stage.Mark, Is.EqualTo("no icon, no face"));
+        }
+
+        [Test]
+        public void PointingAtAPlaceEndsAWholeSideAndTheFirstAimDoesNot()
+        {
+            stage.SetBouge(60f);
+            stage.Press("5 3");
+            stage.Point(51, 370);
+            stage.PointAway();
+            stage.EndAndBegin();
+            stage.SetBouge(15f);
+            stage.Press("5 3");
+            stage.EndAndBegin();
+            Assert.That(stage.Choice.IsWholeSide, Is.True, "a skill that he cannot pay is none");
+            stage.Press("2");
+            Assert.That(stage.Choice.IsWholeSide, Is.True);
+            stage.Point(18, 370);
+            Assert.That(stage.Choice.IsWholeSide, Is.False);
+            Assert.That(stage.Aim, Is.EqualTo("Open spot 7"));
         }
 
         [Test]

@@ -95,6 +95,10 @@ namespace Overdue.Tests
             stage.Oda.Member.Bouge = 18f;
             stage.Frame(seconds: 0.1f);
             Assert.That(stage.Choice.ShownBouge[0], Is.EqualTo(18f));
+            stage.Oda.Member.MostBouge = 50f;
+            stage.Oda.Member.Bouge = 50f;
+            stage.Frame(seconds: 0.1f);
+            Assert.That(stage.Choice.ShownBouge[0], Is.EqualTo(19.5f).Within(0.001f), "by what he can have at most");
         }
 
         [Test]

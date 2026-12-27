@@ -125,6 +125,8 @@ namespace Overdue.Tests
             Assert.That(stage.Choice.IsAiming, Is.True);
             Assert.That(stage.Choice.Asked, Is.EqualTo(stage.Oda));
             Assert.That(stage.Asked + stage.News, Is.EqualTo(FAILED));
+            stage.Press("1");
+            Assert.That(stage.Aim, Is.EqualTo("Open Gnaw"), "the device is still taken");
         }
 
         private void Look()

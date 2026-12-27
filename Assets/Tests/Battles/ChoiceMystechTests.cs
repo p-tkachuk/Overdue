@@ -113,6 +113,30 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void TheNumberOfARowSaysNothing()
+        {
+            stage.Order(4);
+            Assert.That(stage.Choice.Help, Is.Empty);
+            stage.Press("2");
+            Assert.That(stage.Shown, Is.EqualTo(POWERS));
+            Assert.That(stage.Choice.Help, Is.Empty, "as the click on the command has left it");
+            stage.Press("3");
+            Assert.That(stage.Choice.Help, Is.EqualTo("UseMystechDeviceOnEnemy, Oda, the Charm, Gnaw"));
+        }
+
+        [Test]
+        public void ARowThatIsStillAskedForGivesPowersInTheNextBattle()
+        {
+            stage.EndAndBegin();
+            stage.Press("4");
+            Assert.That(stage.Shown, Is.EqualTo("MystechLevelList 10,367 200x36|x8|x6"));
+            stage.Press("TAB");
+            stage.EndAndBegin();
+            stage.Press("4");
+            Assert.That(stage.Shown, Is.EqualTo(ROWS));
+        }
+
+        [Test]
         public void TheCostOfAPowerStaysWhileARowIsAskedFor()
         {
             stage.Order(4);
@@ -129,6 +153,21 @@ namespace Overdue.Tests
             stage.PointAway();
             Assert.That(stage.Choice.Help, Is.EqualTo("SelectMystechFunction, Oda"));
             Assert.That(stage.Cost, Is.EqualTo("0 5 20"));
+        }
+
+        [Test]
+        public void NothingIsSaidWhenThePowerUnderThePointerIsNoMore()
+        {
+            stage.Order(4);
+            stage.ClickRow(2, 3);
+            stage.PointAtRow(3, 3);
+            stage.Data.SpellPowers[1] = new[] { ChoiceData.Power(4, 20) };
+            stage.Frame();
+            Assert.That(stage.Choice.Help, Is.EqualTo("ClickToUseMystechDevice, Oda, the Charm"));
+            Assert.That(stage.Cost, Is.EqualTo("0 5 20"));
+            stage.PointAtRow(2, 3);
+            Assert.That(stage.Choice.Help, Is.EqualTo("SelectMystechLevel, Oda"));
+            Assert.That(stage.Cost, Is.EqualTo("0 0 0"));
         }
 
         [TestCase(false)]

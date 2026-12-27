@@ -106,6 +106,22 @@ namespace Overdue.Tests
             Assert.That(stage.Viewed, Is.EqualTo("from 1, at 4, let go"));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TheAimedSpotGoesWithTheChoice(bool isBegunAnew)
+        {
+            stage.Press("2");
+            Assert.That(stage.Aim, Is.EqualTo("Open spot 6"));
+            stage.Battle.Choosing = null;
+            if (isBegunAnew)
+            {
+                stage.Begin();
+            }
+
+            stage.Frame();
+            Assert.That(stage.Aim, Is.EqualTo("Nowhere"));
+        }
+
         [Test]
         public void AfterATurnIsChosenNobodyIsAskedUntilTheNextFrame()
         {
@@ -126,6 +142,8 @@ namespace Overdue.Tests
             Assert.That(stage.Choice.Help, Is.Not.Empty);
             stage.Battle.Phase = phase;
             stage.Frame();
+            Assert.That(stage.Viewed, Does.EndWith("let go"));
+            Assert.That(stage.Asked, Is.EqualTo("for Oda"), "the course does not hear of it");
             Assert.That(Asked, Is.EqualTo("nobody"));
             Assert.That(stage.Shown, Is.Empty);
             Assert.That(stage.Aim, Is.EqualTo("Nowhere"));

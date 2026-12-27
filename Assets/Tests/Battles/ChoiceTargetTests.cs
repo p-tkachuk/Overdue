@@ -205,6 +205,18 @@ namespace Overdue.Tests
             Assert.That(stage.Mark, Is.EqualTo("icon 1, no face, all"));
             stage.Point(230, 400);
             Assert.That(stage.Mark, Is.EqualTo("no icon, face 1, all"));
+            stage.Hold(51, 370);
+            Assert.That(stage.Asked, Does.EndWith("Skill Oda Nib Storm"));
+            Assert.That(stage.Mark, Is.EqualTo("no icon, no face"), "it ends with the skill");
+        }
+
+        [Test]
+        public void MystechReachesHimselfAlsoWhenHeIsHidden()
+        {
+            stage = new ChoiceStage(spots: "1 nontarget");
+            stage.Press("4 1");
+            stage.Point(20, 400);
+            Assert.That(stage.Aim, Is.EqualTo("Open kindly Oda"));
         }
 
         [TestCase("", 18, 370, "Open Gnaw", "UseMystechDeviceOnEnemy, Oda, the Charm, Gnaw")]

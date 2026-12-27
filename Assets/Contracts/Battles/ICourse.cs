@@ -9,14 +9,23 @@ namespace Overdue.Battles
     /// </summary>
     public interface ICourse
     {
-        /// <summary>Whether the player can choose for somebody now.</summary>
+        /// <summary>
+        /// Whether the player can choose for one of the party: he lives, and his gauge is full. Nothing else counts. So
+        /// it is yes for one without a will of his own too, while the player chooses, and while a turn goes on.
+        /// </summary>
         bool CanChoose(Fighter who);
 
         /// <summary>The player begins to choose for one of the party, which stops the battle's time.</summary>
-        /// <param name="who">Null when he gives it up.</param>
+        /// <param name="who">
+        /// Null when he gives it up or it could not be done; it can be that nobody is chosen for by then. Nothing is
+        /// said of it here: <see cref="IPlayersChoice"/> adds the news.
+        /// </param>
         void ChooseFor(Fighter who);
 
-        /// <summary>The player has chosen: the turn waits for its time, and nobody is chosen for any more.</summary>
+        /// <summary>
+        /// The player has chosen: the turn waits for its time, and nobody is chosen for any more. It can come without
+        /// <see cref="ChooseFor"/>, for another one than that, and for one who is dead.
+        /// </summary>
         void Choose(Turn turn);
 
         /// <summary>What comes before the battle has been shown, and everybody goes to his spot.</summary>

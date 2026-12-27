@@ -62,8 +62,8 @@ namespace Overdue.Battles
         public Spot AimedSpot { get; set; }
 
         /// <summary>
-        /// How often scripts and dialogs have stopped the battle's time and not let it go on yet. Written by who runs
-        /// them.
+        /// How often the battle's time was stopped and not let go on yet: by scripts, by dialogs, and by each effect
+        /// that is being shown. Written by who runs or shows them.
         /// </summary>
         public int Stops { get; set; }
 
@@ -103,8 +103,8 @@ namespace Overdue.Battles
         public IList<Rising> Rising { get; } = new List<Rising>();
 
         /// <summary>
-        /// What the line of help is still to say about what happened, the oldest first. Added by the running battle and
-        /// by the deeds; taken by the screen.
+        /// What the line of help is still to say about what happened, the oldest first. Added by the running battle,
+        /// by the deeds, by the spells and by the player's choice; taken by the screen.
         /// </summary>
         public Queue<string> News { get; } = new Queue<string>();
 

@@ -817,3 +817,6 @@ text LeftOfHealth nox A4C9B
 text TransferCancelled nox A4F18
 text Scanned nox A91E8
 text ScannedWithEffects nox A91C4
+text UndefinedHotButton nox A69C4
+text SelectLocation nox A6654
+text ClickToDoOnNumbered nox A92DC

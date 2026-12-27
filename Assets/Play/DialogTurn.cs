@@ -28,6 +28,7 @@ namespace Overdue.Play
         private readonly IControlBoard board;
         private readonly IDialogWindows windows;
         private readonly IDialogControls controls;
+        private readonly DrawingWatch drawing;
         private readonly Clock clock;
         private readonly Holds holds;
 
@@ -53,7 +54,8 @@ namespace Overdue.Play
             painter = new Painter(parts.Pictures, parts.Dice);
             board = new ControlBoard(painter, pointer, clock, machine.MovePointer);
             windows = new DialogWindows(painter, parts.Settings, holds, pointer, board);
-            controls = new DialogControls(parts.DialogCommands, board, windows, painter, parts.Files, clock);
+            drawing = new DrawingWatch(parts.DialogCommands);
+            controls = new DialogControls(drawing, board, windows, painter, parts.Files, clock);
         }
 
         /// <summary>Paints all that is painted over a level, so that all of it has the same letters.</summary>
@@ -104,6 +106,9 @@ namespace Overdue.Play
         /// <summary>Whether a window is open that takes something of the player's.</summary>
         public bool IsAnswerWanted() =>
             running != null && running.Pages().Any(page => (page.Traits & TAKES_NOTHING) == 0);
+
+        /// <summary>Whether the dialogs drew pictures by themselves in the frame before, as small games do.</summary>
+        public bool HasDrawn => drawing.HasDrawn;
 
         /// <summary>The number of a variable; 0 before the first story.</summary>
         public float Number(string name) => (float)(running?.Number(name) ?? 0);
@@ -192,6 +197,7 @@ namespace Overdue.Play
             rest -= whole;
             story.Played += whole;
             running.PointedAt = pointedAt?.Number ?? 0;
+            drawing.Frame();
             if (holds.Of(Things.Keys) < Holder.Menu)
             {
                 running.Frame();

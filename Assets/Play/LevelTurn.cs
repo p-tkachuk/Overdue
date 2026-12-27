@@ -29,6 +29,7 @@ namespace Overdue.Play
         private readonly SkillTurn skills;
         private readonly IParticles particles;
         private readonly IScenes scenes;
+        private readonly SceneSkip skip;
         private readonly StoryTurn records;
 
         // Which frame everybody shows; null while there is no level.
@@ -71,6 +72,8 @@ namespace Overdue.Play
             {
                 Beginning = (script, name) => game.Flow.Note(script.Id, script.Title, name),
             };
+            skip = new SceneSkip(
+                scenes, choices, game.Holds, parts.Keys, dialogs.Painter, () => dialogs.HasDrawn);
             records = new StoryTurn(parts, Requests, () => game.Level);
         }
 
@@ -171,6 +174,11 @@ namespace Overdue.Play
         /// <returns>Whether it is for nobody else.</returns>
         public bool Press(string key) => dialogs.Press(key);
 
+        /// <summary>
+        /// The player holds the key that skips a scene, or not. Asked before the lines of the console run.
+        /// </summary>
+        public void Skip(bool isHeld, float seconds) => skip.Frame(isHeld, seconds);
+
         /// <summary>What the pointer is on. Asked at the beginning of each frame, also without a level.</summary>
         public void Point() => dialogs.Point();
 
@@ -215,6 +223,7 @@ namespace Overdue.Play
         {
             dialogs.Paint(to);
             skills.Paint(to);
+            skip.Paint(to);
         }
 
         /// <summary>

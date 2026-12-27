@@ -23,6 +23,8 @@ namespace Overdue.Play
         // What went up while a level was loading.
         private readonly List<string> late = new List<string>();
 
+        private readonly HashSet<string> down = new HashSet<string>();
+
         private HeldKeys held;
 
         /// <param name="takes">
@@ -36,6 +38,9 @@ namespace Overdue.Play
             this.takes = takes;
             this.screen = screen;
         }
+
+        /// <summary>Whether the player holds a key down, whoever gets it.</summary>
+        public bool IsDown(string key) => down.Contains(key);
 
         /// <summary>
         /// Who gets a key is looked up for each of them, as the one before can change it. A tool reads the keys itself
@@ -105,6 +110,15 @@ namespace Overdue.Play
 
         private void Hold(in KeyChange change)
         {
+            if (change.IsDown)
+            {
+                down.Add(change.Key);
+            }
+            else
+            {
+                down.Remove(change.Key);
+            }
+
             HeldKeys one = change.Key switch
             {
                 SHIFT => HeldKeys.Shift,

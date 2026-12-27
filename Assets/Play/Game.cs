@@ -252,6 +252,7 @@ namespace Overdue.Play
         private void GoOn(FrameInput input)
         {
             keys.Pass(input);
+            turn.Skip(keys.IsDown(SceneSkip.KEY), input.Seconds);
             parts.Console.Run();
             screens.Frame();
             if (Travel() || Level == null)

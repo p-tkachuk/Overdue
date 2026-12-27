@@ -1,0 +1,167 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Overdue.Asking;
+using Overdue.Files;
+using Overdue.Holding;
+using Overdue.Levels;
+using Overdue.Maps;
+using Overdue.Saves;
+using Overdue.Settings;
+using Overdue.Showing;
+using Overdue.Stories;
+using Overdue.Timing;
+
+namespace Overdue.Flow
+{
+    /// <summary>Which level is played and with which story.</summary>
+    public sealed class FlowSystem : IFlow
+    {
+        // Its dialogs show the menu.
+        private const string FIRST_MAP = "black";
+
+        // The state from which every game begins, and the entry that makes a game of it, by the difficulty.
+        private const int NEW_GAME = 999;
+        private const string NEW_GAME_ENTRY = "4:{0:0000}";
+
+        // The entry of the dialogs with this number forgets the title of the last map; those of the maps set theirs.
+        private const string TITLE_ENTRY = "900:{0}";
+        private const int NO_TITLE = 0;
+
+        private readonly IRequests requests;
+        private readonly NextJourney next;
+        private readonly MapNumbers mapNumbers;
+        private readonly SaveReader saveReader;
+        private readonly SaveWriter saveWriter;
+        private readonly SaveRule saveRule;
+        private readonly StoryKeys storyKeys;
+        private readonly SeenList seenList;
+        private readonly SceneWatch watch;
+
+        // Those that the player is in; null between two levels.
+        private Story story;
+        private Level level;
+
+        /// <param name="files">Asked for the saves that came with the game, or were made with it.</param>
+        /// <param name="texts">Asked for the table of the maps that the dialogs know a name for.</param>
+        /// <param name="maps">Asked which maps there are.</param>
+        /// <param name="saves">Reads and writes what is in a save file.</param>
+        /// <param name="settings">Asked for the user, and where he may save.</param>
+        /// <param name="keys">Get what a save says of them.</param>
+        /// <param name="console">Asked to keep back the lines behind a change of the level.</param>
+        /// <param name="commands">The console's, to which this part adds its own.</param>
+        /// <param name="requests">Asked to run entries of the dialogs.</param>
+        /// <param name="machine">Asked to end the program.</param>
+        /// <param name="holds">Asked who has the leader.</param>
+        /// <param name="folder">Where the program writes. It need not be there yet.</param>
+        /// <param name="log">Takes a line for whoever looks for a mistake.</param>
+        public FlowSystem(
+            IGameFiles files, IGameTexts texts, IMaps maps, ISaves saves, ISettings settings, IKeys keys,
+            IConsole console, ICommands commands, IRequests requests, IMachine machine, Holds holds, Clock clock,
+            string folder, Action<string> log)
+        {
+            this.requests = requests;
+            var ownFiles = new OwnFiles(folder, log);
+            next = new NextJourney(maps, log);
+            mapNumbers = new MapNumbers(texts);
+            saveReader = new SaveReader(files, ownFiles, saves, settings, log);
+            saveWriter = new SaveWriter(ownFiles, saves, settings, log);
+            saveRule = new SaveRule(settings, holds);
+            storyKeys = new StoryKeys(keys);
+            seenList = new SeenList(files, ownFiles, log);
+            watch = new SceneWatch(console, holds, clock);
+            new FlowLines(this, next, console, machine, log).AddTo(commands);
+        }
+
+        public void Start() => next.AskForMap(FIRST_MAP, null, false);
+
+        public void Go(string mapName, string start) => next.AskForMap(mapName, start, false);
+
+        public bool BeginNewGame(Difficulty difficulty) => Load(
+            SavePath.NameOf(SavePath.GAMES_OWN, NEW_GAME),
+            string.Format(CultureInfo.InvariantCulture, NEW_GAME_ENTRY, (int)difficulty));
+
+        public bool Load(string save, string entry = null) => AskForSave(save, entry, null);
+
+        public IReadOnlyList<SeenScene> SeenScenes() => seenList.Read();
+
+        public bool Watch(SeenScene scene) =>
+            AskForSave(SavePath.NameOf(SavePath.GAMES_OWN, scene.Number), null, scene);
+
+        public Journey Take()
+        {
+            Journey journey = next.Take(out SeenScene watched);
+            if (journey == null)
+            {
+                return null;
+            }
+
+            if (journey.Save != null)
+            {
+                storyKeys.TakeFrom(journey.Save);
+            }
+
+            watch.Travel(journey, watched);
+            return journey;
+        }
+
+        public void Announce(string mapName)
+        {
+            RunTitleEntry(NO_TITLE);
+            if (mapNumbers.TryFind(mapName, out int number))
+            {
+                RunTitleEntry(number);
+            }
+        }
+
+        public void Enter(Story story, Level level)
+        {
+            this.story = story;
+            this.level = level;
+            watch.Enter(story);
+        }
+
+        public void Frame()
+        {
+            if (level != null && watch.Frame(story, next.IsAsked))
+            {
+                next.AskForMap(FIRST_MAP, null, true);
+            }
+        }
+
+        public void Leave()
+        {
+            story = null;
+            level = null;
+        }
+
+        public void Note(int number, string title, string script)
+        {
+            if (level != null && !watch.IsOn && SeenList.CanHave(number)
+                && saveWriter.WriteScene(story, level, number, title, script))
+            {
+                seenList.Add(new SeenScene(number, title, script));
+            }
+        }
+
+        public SaveHindrance WhyNotSave() => level == null ? SaveHindrance.NoGame : saveRule.WhyNot(story.Variables);
+
+        public bool Save(int slot, byte[] picture = null) => saveWriter.Write(story, level, slot, picture);
+
+        /// <param name="watched">The scene for which it is loaded; null for a game that goes on.</param>
+        private bool AskForSave(string name, string entry, SeenScene watched)
+        {
+            ISave save = saveReader.Read(name);
+            if (save == null)
+            {
+                return false;
+            }
+
+            next.AskForSave(save, entry, watched);
+            return true;
+        }
+
+        private void RunTitleEntry(int number) =>
+            requests.RunEntry(string.Format(CultureInfo.InvariantCulture, TITLE_ENTRY, number));
+    }
+}

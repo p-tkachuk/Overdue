@@ -113,9 +113,15 @@ namespace Overdue.Play
         /// <summary>
         /// Closes the windows, which can still ask for something in the level, and forgets what is only the level's.
         /// </summary>
-        public void Leave()
+        /// <param name="isStoryOver">
+        /// Whether another story follows. Then the windows ask for nothing any more, as it would come into that one.
+        /// </param>
+        public void Leave(bool isStoryOver)
         {
-            running?.Leave();
+            if (!isStoryOver)
+            {
+                running?.Leave();
+            }
 
             // Last, as what runs while a window closes can still make some.
             controls.Leave();

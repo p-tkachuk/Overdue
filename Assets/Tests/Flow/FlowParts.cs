@@ -1,0 +1,217 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Numerics;
+using Overdue.Asking;
+using Overdue.Basics;
+using Overdue.Levels;
+using Overdue.Maps;
+using Overdue.Saves;
+using Overdue.Settings;
+using Overdue.Showing;
+using Overdue.Stories;
+
+namespace Overdue.Tests
+{
+    /// <summary>Notes what is asked for.</summary>
+    internal sealed class FlowRequests : IRequests, IMachine
+    {
+        public List<string> Entries { get; } = new List<string>();
+
+        public int Quits { get; private set; }
+
+        public void RunEntry(string entry) => Entries.Add(entry);
+
+        public void Quit() => Quits++;
+
+        public void RunLine(string line) => throw new NotSupportedException();
+
+        public void Go(string mapName, string start) => throw new NotSupportedException();
+
+        public void Fight(string battle) => throw new NotSupportedException();
+
+        public void Talk(Entity with, string entry) => throw new NotSupportedException();
+
+        public void PickUp(Entity thing) => throw new NotSupportedException();
+
+        public void Say(string message) => throw new NotSupportedException();
+
+        public void Throw(Vector3 speed) => throw new NotSupportedException();
+
+        public void Play(SoundCue cue) => throw new NotSupportedException();
+
+        public void Hush(Entity source) => throw new NotSupportedException();
+
+        public void MovePointer(Vector2 place) => throw new NotSupportedException();
+    }
+
+    internal sealed class FlowMaps : IMaps
+    {
+        public FlowMaps(params string[] names)
+        {
+            Names = names;
+        }
+
+        public IReadOnlyList<string> Names { get; }
+
+        public IMap Read(string name) => throw new NotSupportedException("Play reads the maps.");
+    }
+
+    /// <summary>Knows a user, and the variables that a test has.</summary>
+    internal sealed class FlowSettings : ISettings
+    {
+        private readonly Dictionary<string, string> all;
+        private readonly Func<string> user;
+
+        public FlowSettings(Dictionary<string, string> all, Func<string> user)
+        {
+            this.all = all;
+            this.user = user;
+        }
+
+        public int Changes => 0;
+
+        public string User => user();
+
+        public string Text(string name) => all.TryGetValue(name, out string text) ? text : string.Empty;
+
+        public float Number(string name) => (float)LeadingNumber.Of(Text(name));
+
+        public void Add(string name, string start) => throw new NotSupportedException();
+
+        public void Set(string name, string value) => throw new NotSupportedException();
+
+        public void Set(string name, float value) => throw new NotSupportedException();
+
+        public float Start(string setting) => throw new NotSupportedException();
+
+        public bool TryRange(string setting, out float lowest, out float highest) => throw new NotSupportedException();
+
+        public void Apply(SettingsFor use) => throw new NotSupportedException();
+
+        public IReadOnlyList<string> Users() => throw new NotSupportedException();
+
+        public bool IsUserName(string name) => throw new NotSupportedException();
+
+        public void Load(string user) => throw new NotSupportedException();
+
+        public void Save() => throw new NotSupportedException();
+    }
+
+    /// <summary>
+    /// The keys 0 to 3. Each has a line of the player's to begin with: 0 and 1 for what he chooses keys for.
+    /// </summary>
+    internal sealed class FlowKeys : IKeys
+    {
+        public const int COUNT = 4;
+
+        public FlowKeys()
+        {
+            Restore();
+            Restores = 0;
+        }
+
+        /// <summary>The lines by set and key.</summary>
+        public List<string[]> Sets { get; } = new List<string[]>();
+
+        public int Restores { get; private set; }
+
+        public int InUse => Sets.Count - 1;
+
+        public IReadOnlyList<string> Choosable { get; } = new[] { "+walk", "+turn", "+hide" };
+
+        public string Line(int set, int key) =>
+            set >= 0 && set < Sets.Count && key >= 0 && key < COUNT ? Sets[set][key] : string.Empty;
+
+        public void Bind(int key, string line)
+        {
+            if (key < COUNT)
+            {
+                Sets[InUse][key] = line;
+            }
+        }
+
+        public bool Push()
+        {
+            Sets.Add(Sets[InUse].ToArray());
+            return true;
+        }
+
+        public void Restore()
+        {
+            Restores++;
+            Sets.Clear();
+            Sets.Add(new[] { "+walk", "+turn", "menu", "map" });
+        }
+
+        public void Bind(string key, string line) => throw new NotSupportedException();
+
+        public void Remove(int set) => throw new NotSupportedException();
+
+        public void Press(string key) => throw new NotSupportedException();
+
+        public void Release(string key) => throw new NotSupportedException();
+
+        public ButtonState Button(string name) => throw new NotSupportedException();
+
+        public IReadOnlyList<string> KeysOf(string line) => throw new NotSupportedException();
+
+        public IReadOnlyList<string> FirstKeysOf(string line) => throw new NotSupportedException();
+
+        public void Choose(string line, IReadOnlyList<string> keys) => throw new NotSupportedException();
+    }
+
+    /// <summary>
+    /// Saves of a made-up kind: lines of text with the name of the map, the story's number "mark" and the comment.
+    /// </summary>
+    internal sealed class FlowSaves : ISaves
+    {
+        private const string FIRST = "a save";
+
+        /// <summary>The keys that every save has that is read.</summary>
+        public IReadOnlyList<IReadOnlyList<string>> Keys { get; set; } = new IReadOnlyList<string>[0];
+
+        public static byte[] FileOf(string mapName, string comment, double mark = 0) =>
+            GameText.ENCODING.GetBytes($"{FIRST}\n{mapName}\n{mark:0}\n{comment}");
+
+        public ISave Read(byte[] file)
+        {
+            string[] lines = GameText.ENCODING.GetString(file).Split(new[] { '\n' }, 4);
+            return lines.Length == 4 && lines[0] == FIRST
+                ? new FlowSave(lines[1], lines[3], double.Parse(lines[2]), Keys)
+                : throw new InvalidDataException("It is no save.");
+        }
+
+        public byte[] Write(Story story, Level level, string comment) =>
+            FileOf(level.Map.Name, comment, story.Variables.Number("mark"));
+    }
+
+    internal sealed class FlowSave : ISave
+    {
+        private readonly double mark;
+
+        public FlowSave(string mapName, string comment, double mark, IReadOnlyList<IReadOnlyList<string>> keys)
+        {
+            MapName = mapName;
+            Comment = comment;
+            this.mark = mark;
+            Keys = keys;
+        }
+
+        public string MapName { get; }
+
+        public string Comment { get; }
+
+        public IReadOnlyList<IReadOnlyList<string>> Keys { get; }
+
+        public Story Story()
+        {
+            var story = new Story();
+            story.Variables.Set("mark", mark);
+            return story;
+        }
+
+        public Level Level(IMap map) => throw new NotSupportedException("Play asks for it.");
+    }
+}

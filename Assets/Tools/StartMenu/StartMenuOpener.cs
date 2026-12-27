@@ -17,7 +17,7 @@ namespace Overdue.Tools.StartMenu
             StartScreen.Create(transform, program.Folder, program.Choices, program.KeepChoices, Begin);
         }
 
-        // As long as there is no new game to begin, the list of maps is all there is.
+        // As long as the game's own menu is not there, a list of maps is, from which a new game can begin too.
         private void Begin()
         {
             program.Open();

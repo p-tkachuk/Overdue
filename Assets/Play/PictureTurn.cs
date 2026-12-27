@@ -42,8 +42,17 @@ namespace Overdue.Play
             over?.Show(shown);
         }
 
-        /// <summary>Asked as a level is left. What lies over it stays.</summary>
-        public void Leave() => level?.Drop();
+        /// <summary>
+        /// Asked as a level is left. What the parts have put over it goes; the windows see to their own.
+        /// </summary>
+        public void Leave()
+        {
+            shown.Patches.Clear();
+            shown.Veil = default;
+            shown.IsVeilAdded = false;
+            shown.WaterSwell = 0f;
+            level?.Drop();
+        }
 
         // What the slider cannot be moved to is no brightness to play with, such as 0 for one that is no number.
         private float Brightness()

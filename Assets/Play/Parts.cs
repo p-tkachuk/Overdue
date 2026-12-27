@@ -38,6 +38,7 @@ namespace Overdue.Play
         public Parts(IGameFiles files, IGameTexts texts, string ownFolder, Action<string> log)
         {
             Log = log;
+            OwnFolder = ownFolder;
             Files = files;
             Texts = texts;
             PictureFiles = new PictureFiles(files, texts);
@@ -116,6 +117,9 @@ namespace Overdue.Play
 
         /// <summary>Takes a line for the log, on any thread.</summary>
         internal Action<string> Log { get; }
+
+        /// <summary>Where the program writes.</summary>
+        internal string OwnFolder { get; }
 
         /// <summary>Whether all that was asked for ahead has been read.</summary>
         internal bool IsReady => pictures.IsReady && models.IsReady && sounds.IsReady;

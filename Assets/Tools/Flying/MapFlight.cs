@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Overdue.App;
+using Overdue.Flow;
 using Overdue.Holding;
 using Overdue.Levels;
 using UnityEngine;
@@ -19,9 +20,12 @@ namespace Overdue.Tools.Flying
     public sealed class MapFlight : MonoBehaviour
     {
         private const string HINT =
-            "Choose a map, or one of your saves behind them. You walk with the game's own keys. F10 flies instead, and walks again from where you are: " +
+            "Begin a new game, or choose a map or one of your saves behind them. You walk with the game's own keys. F10 flies instead, and walks again from where you are: " +
             "then W A S D move, E and Q go up and down, Shift goes faster, the wheel changes the speed. " +
             "Escape comes back to this list.";
+
+        // The first of the list. The game has a menu of its own for it, which is still to come.
+        private const string NEW_GAME = "New game";
 
         // Who leads through a map that is entered from the list.
         private const string LEADER = "character_boots";
@@ -62,7 +66,8 @@ namespace Overdue.Tools.Flying
             list?.Discard();
             flight = null;
             FindSaves();
-            list = MapMenuView.Create(transform, program.Parts.Maps.Names.Concat(saves.Keys).ToList(), Choose);
+            IEnumerable<string> names = program.Parts.Maps.Names.Prepend(NEW_GAME).Concat(saves.Keys);
+            list = MapMenuView.Create(transform, names.ToList(), Choose);
             list.SetStatus(HINT);
             ShowList(true);
         }
@@ -86,6 +91,12 @@ namespace Overdue.Tools.Flying
             flight = null;
             focus = new GameViewFocus();
             list.SetStatus($"{name} is being read...");
+            if (name == NEW_GAME)
+            {
+                BeginNewGame();
+                return;
+            }
+
             if (!saves.TryGetValue(name, out string file))
             {
                 program.Game.EnterMap(name, LEADER);
@@ -105,6 +116,16 @@ namespace Overdue.Tools.Flying
             {
                 chosen = null;
                 list.SetStatus($"{name} is no save that can be read: {error.Message} {HINT}");
+            }
+        }
+
+        // Its level is on its way at once, as with all that is chosen here, and not only after the next frame.
+        private void BeginNewGame()
+        {
+            IFlow flow = program.Game.Flow;
+            if (flow.BeginNewGame(Difficulty.Normal) && flow.Take() is Journey journey)
+            {
+                program.Game.Continue(journey.Save, journey.Entry);
             }
         }
 

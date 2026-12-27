@@ -33,7 +33,9 @@ namespace Overdue.Tests
         public void MakeGame()
         {
             logged.Clear();
-            parts = MadeUpParts.Of(new MadeUpFiles(), logged.Add);
+            var files = new MadeUpFiles();
+            files.All["maps/nowhere.bsp"] = new byte[0];
+            parts = MadeUpParts.Of(files, logged.Add);
             game = new Game(parts, null);
             parts.Keys.Bind(KEY, "+forward");
         }

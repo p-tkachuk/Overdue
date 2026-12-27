@@ -1,0 +1,10 @@
+{
+    "name": "Overdue.Flow",
+    "rootNamespace": "Overdue.Flow",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

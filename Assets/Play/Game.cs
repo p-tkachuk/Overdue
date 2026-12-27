@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using Overdue.Animations;
 using Overdue.Cutscenes;
+using Overdue.Flow;
 using Overdue.Holding;
 using Overdue.Leading;
 using Overdue.Levels;
@@ -42,17 +42,11 @@ namespace Overdue.Play
         // Which frame everybody shows; null while there is no level.
         private IAnimationsRun animating;
 
-        // Where somebody in the level has asked to go in this frame, and to which start there; null for nowhere.
-        private string nextMap, nextStart;
-
         // The class of the one who is walked through the levels as long as the story has nobody in its party.
         private string leaderClass;
 
-        // Whether the level, or the one on its way, was just made from its map. False for one of a save.
-        private bool isNew;
-
         // The level on its way; null when none is.
-        private Task<Level> loading;
+        private ComingLevel coming;
 
         /// <param name="view">Null as long as nothing draws a level.</param>
         /// <param name="choices">The player's; null for those at the start.</param>
@@ -66,13 +60,14 @@ namespace Overdue.Play
             keys = new KeyDesk(parts.Keys, key => dialogs.Press(key));
             choices ??= new Choices();
             var requests = new Requests(
-                parts.Console, parts.Log, Go, speed => leader.Throw(speed), entry => dialogs.Run(entry),
-                (with, entry) => dialogs.Talk(with, entry));
+                parts.Console, parts.Log, (map, start) => Flow.Go(map, start), speed => leader.Throw(speed),
+                entry => dialogs.Run(entry), (with, entry) => dialogs.Talk(with, entry));
             sounds = new SoundTurn(parts, Clock, Heard, () => Level, output);
+            var machine = new Machine(sounds.Sounds);
             particles = new ParticleMaker(
                 parts.Files, parts.Texts, parts.Models, parts.ModelFiles, parts.Pictures, Clock, parts.Dice, parts.Log);
             people = new PeopleTurn(
-                parts, requests, new Machine(sounds.Sounds), particles, Shown, Clock, Holds, choices);
+                parts, requests, machine, particles, Shown, Clock, Holds, choices);
             var leaderView = new LeaderView(Clock, Holds, Views, Pointer, parts.Settings, parts.ConsoleCommands);
             talks = new TalkTurn(parts, people.Talks, Clock, Holds, Views, Pointer, leaderView.Lens);
             dialogs = new DialogTurn(parts, Clock, Holds, Pointer, choices, talks);
@@ -92,6 +87,10 @@ namespace Overdue.Play
             Saves = new SaveFiles(
                 parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, animations, parts.Keys, parts.Texts,
                 parts.Party.Records, parts.Magic.Bugs, parts.Magic.Devices);
+            Flow = new FlowSystem(
+                parts.Files, parts.Texts, parts.Maps, Saves, parts.Settings, parts.Keys, parts.Console,
+                parts.ConsoleCommands, requests, machine, Holds, Clock, parts.OwnFolder, parts.Log);
+            scenes.Beginning = (script, name) => Flow.Note(script.Id, script.Title, name);
             WeatherLines.Add(parts.ConsoleCommands, parts.Weathers, () => Level);
             Shown.Cutouts = cutouts;
         }
@@ -116,13 +115,16 @@ namespace Overdue.Play
         /// <summary>The game's save files.</summary>
         public ISaves Saves { get; }
 
+        /// <summary>Which level is played with which story: new games, saved ones, and ways between maps.</summary>
+        public IFlow Flow { get; }
+
         /// <summary>What lasts from level to level; null before one begins.</summary>
         public Story Story { get; private set; }
 
         /// <summary>The level being played; null when none is, or while one is being loaded.</summary>
         public Level Level { get; private set; }
 
-        public bool IsLoading => loading != null;
+        public bool IsLoading => coming != null;
 
         /// <summary>Whether there is no pointer now, as the mouse only turns the view of the leader.</summary>
         public bool IsPointerAway => Holds.Of(Things.Pointer) == Holder.Walking && leader.TurnsWithTheMouse;
@@ -130,16 +132,17 @@ namespace Overdue.Play
         /// <summary>Begins a new game with a story just made. What was played before is dropped.</summary>
         public void Begin(Story story)
         {
-            Leave();
+            Leave(isStoryOver: true);
             Story = story;
             records.Begin(story);
             dialogs.Begin(story);
         }
 
         /// <summary>Goes on with a save. What was played before is dropped. Its level is there some frames later.</summary>
-        public void Continue(ISave save)
+        /// <param name="entry">The entry of the dialogs that runs when it is there; null for none.</param>
+        public void Continue(ISave save, string entry = null)
         {
-            Leave();
+            Leave(isStoryOver: true);
             Story = save.Story();
             foreach (Member member in Story.Party.Everybody)
             {
@@ -150,7 +153,7 @@ namespace Overdue.Play
             records.Begin(Story);
             dialogs.TakeUp(Story);
             leaderClass = null;
-            Enter(() => Entering.Make(parts, save), isNew: false);
+            Enter(() => Entering.Make(parts, save), isNew: false, entry);
         }
 
         /// <summary>
@@ -166,6 +169,11 @@ namespace Overdue.Play
             // First, as only then the story has its one party again.
             Leave();
             dialogs.GiveUpSavedLevel();
+            if (Story != null)
+            {
+                Flow.Announce(mapName);
+            }
+
             leaderClass = Story?.Party.Leader is Member leads ? "character_" + leads.Name.ToLowerInvariant() : leader;
             var arrival = new Arrival
             {
@@ -179,21 +187,25 @@ namespace Overdue.Play
         /// Makes the level's record, on another thread. Nothing else runs meanwhile, so it can read the story.
         /// </param>
         /// <param name="isNew">Whether nobody has been in it yet. False for one of a save.</param>
-        public void Enter(Func<Level> make, bool isNew = true)
+        /// <param name="entry">The entry of the dialogs that runs last, when it is there; null for the map's.</param>
+        public void Enter(Func<Level> make, bool isNew = true, string entry = null)
         {
             Leave();
-            this.isNew = isNew;
-            loading = Task.Run(() =>
-            {
-                Level level = make();
-                sounds.Sounds.Ahead(level);
-                particles.Ahead(level);
-                return level;
-            });
+            coming = new ComingLevel(
+                () =>
+                {
+                    Level level = make();
+                    sounds.Sounds.Ahead(level);
+                    particles.Ahead(level);
+                    return level;
+                },
+                isNew, entry);
         }
 
         /// <summary>Leaves the level, or the one on its way. All that was kept about it is dropped at once.</summary>
-        public void Leave()
+        public void Leave() => Leave(isStoryOver: false);
+
+        private void Leave(bool isStoryOver)
         {
             if (Level == null && !IsLoading)
             {
@@ -201,20 +213,16 @@ namespace Overdue.Play
             }
 
             // First, as a window that closes can still ask for something in the level.
-            dialogs.Leave();
+            dialogs.Leave(isStoryOver);
             talks.Leave();
             people.Leave();
             scenes.Leave();
             Level = null;
-            loading = null;
-            nextMap = null;
+            coming = null;
+            Flow.Leave();
             leader.Leave();
             sounds.Leave();
             particles.Leave();
-            Shown.Patches.Clear();
-            Shown.Veil = default;
-            Shown.IsVeilAdded = false;
-            Shown.WaterSwell = 0f;
             cutouts.Clear();
             animating = null;
             Holds.Clear();
@@ -247,11 +255,6 @@ namespace Overdue.Play
                 picture.Show(Clock.Share);
             }
 
-            if (nextMap != null && !IsLoading)
-            {
-                EnterMap(nextMap, leaderClass, string.IsNullOrEmpty(nextStart) ? null : nextStart);
-            }
-
             // Last, as it is heard from where the picture is seen from. Music goes on without a level too.
             sounds.Frame(Shown.Eye, HaltOfSounds());
         }
@@ -265,7 +268,7 @@ namespace Overdue.Play
             // A menu and a tool read the keys themselves while they have them.
             keys.Pass(input.Keys, areTheGames: Holds.Of(Things.Keys) < Holder.Menu);
             parts.Console.Run();
-            if (Level == null)
+            if (Travel() || Level == null)
             {
                 return;
             }
@@ -283,6 +286,7 @@ namespace Overdue.Play
             talks.Frame();
             leader.Frame();
             scenes.Frame();
+            Flow.Frame();
             ChooseView();
             animating.Frame();
             sounds.MoveFaces(HaltOfSounds());
@@ -294,20 +298,36 @@ namespace Overdue.Play
                 parts.Weathers.Advance(Level.Weather, Clock.Seconds);
             }
 
+            if (Travel())
+            {
+                return;
+            }
+
             Shown.Pointer = FloatingPointer;
             cutouts.Clear();
             dialogs.Paint(cutouts);
         }
 
-        // Whoever asks is in the middle of his work in the level, so it is left at the end of the frame. The first of a
-        // frame counts.
-        private void Go(string mapName, string start)
+        // Goes where somebody has asked to go. Whoever asks is in the middle of his work in the level, so it is left only
+        // when nobody is at work any more.
+        private bool Travel()
         {
-            if (nextMap == null)
+            Journey journey = Flow.Take();
+            if (journey == null)
             {
-                nextMap = mapName;
-                nextStart = start;
+                return false;
             }
+
+            if (journey.Save != null)
+            {
+                Continue(journey.Save, journey.Entry);
+            }
+            else
+            {
+                EnterMap(journey.MapName, leaderClass, journey.Start);
+            }
+
+            return true;
         }
 
         // Who fills the picture or is not in it goes only for the leader's own view.
@@ -331,23 +351,22 @@ namespace Overdue.Play
 
         private void Load()
         {
-            if (!loading.IsCompleted)
+            if (!coming.IsDone)
             {
                 return;
             }
 
-            if (!loading.IsCompletedSuccessfully)
+            ComingLevel done = coming;
+            if (done.HasFailed)
             {
-                Task<Level> failed = loading;
                 Leave();
-                // Throws what went wrong. There is no level then, and the program goes on.
-                failed.GetAwaiter().GetResult();
             }
 
-            Level made = loading.Result;
+            // Throws what went wrong. There is no level then, and the program goes on.
+            Level made = done.Level;
             if (parts.IsReady && picture.Prepare(made))
             {
-                loading = null;
+                coming = null;
                 Level = made;
                 // What the level before has left for the console is done before the parts enter this one, which they do
                 // here, in the order of the design's table, but after its dialogs are there. Its own first entry comes
@@ -361,7 +380,13 @@ namespace Overdue.Play
                 sounds.Enter(made, animating);
                 particles.Enter(made);
                 scenes.Enter(made, people.Moving, leader.View);
-                people.BringIn(Story, isNew, leader);
+                people.BringIn(Story, done.IsNew, leader);
+                if (Story != null)
+                {
+                    Flow.Enter(Story, made);
+                }
+
+                firstEntry ??= done.Entry;
                 if (firstEntry != null)
                 {
                     dialogs.Run(firstEntry);

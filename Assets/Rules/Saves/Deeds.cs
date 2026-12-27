@@ -31,6 +31,10 @@ namespace Overdue.Saves
         /// <summary>A zone with a line for the console can go off again.</summary>
         public const int LINE_IS_READY = 67;
 
+        // For what was harvested and rests. An older save has neither.
+        public const int NEST_WAKES_UP = 78;
+        public const int FLOWER_WAKES_UP = 80;
+
         // When it is used.
         public const int DOOR_IS_USED = 17;
         public const int BUTTON_IS_USED = 8;

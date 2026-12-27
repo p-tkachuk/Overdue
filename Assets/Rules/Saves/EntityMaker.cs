@@ -7,7 +7,7 @@ using Overdue.Models;
 
 namespace Overdue.Saves
 {
-    /// <summary>Makes an entity of a level as a save has it, but for what it goes on with by itself.</summary>
+    /// <summary>Makes an entity of a level as a save has it, but for how it moves, walks and talks.</summary>
     internal sealed class EntityMaker
     {
         private readonly IKinds kinds;
@@ -37,6 +37,7 @@ namespace Overdue.Saves
             entity.Highest = saved.Three(EntityPlaces.HIGHEST);
             entity.Stops = StopsOf(entity, saved);
             entity.IsEmpty = saved.Has(EntityPlaces.STATE_BITS, EntityBits.IS_EMPTY);
+            entity.RestsUntil = SavedRest.Of(saved);
             entity.Hum = HumOf(entity, saved);
             SetLook(entity, saved, level);
             acts.Read(saved, entity.Animation);

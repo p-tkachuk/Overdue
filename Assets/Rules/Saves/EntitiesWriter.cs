@@ -69,6 +69,7 @@ namespace Overdue.Saves
                 }
 
                 acts.Write(change);
+                SavedRest.Write(change);
                 movers.Write(change);
                 talkers.Write(change);
                 walkers.Write(change, isLeader && leaders.IsAnother);

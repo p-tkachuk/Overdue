@@ -33,6 +33,8 @@ namespace Overdue.Tests
 
         public void Bind(string key, string line) => throw new NotSupportedException();
 
+        public void Bind(int key, string line) => throw new NotSupportedException();
+
         public bool Push() => throw new NotSupportedException();
 
         public void Remove(int set) => throw new NotSupportedException();

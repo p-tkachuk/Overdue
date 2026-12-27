@@ -25,7 +25,7 @@ namespace Overdue.Tests
             };
             var ofLevel = new (uint, uint)[]
             {
-                (WrittenSave.ENGINE, 1), (WrittenSave.GAME, 0), (WrittenSave.GAME, 2), (WrittenSave.GAME, 10),
+                (WrittenSave.ENGINE, 9), (WrittenSave.GAME, 0), (WrittenSave.GAME, 2), (WrittenSave.GAME, 10),
                 (WrittenSave.GAME, 11), (WrittenSave.GAME, 5), (WrittenSave.MUSIC, 4), (SCENES, 0), (VIEW, 0), (VIEW, 1),
             };
             byte content = 0;
@@ -52,7 +52,7 @@ namespace Overdue.Tests
             WrittenSave save = new WrittenSave(map).WithCorners(9).With(
                 new WrittenEntity(2, "character").Walks((2, 4)), new WrittenEntity(5, "crate"));
             save.Before.Add((PARTY, 99, new byte[] { 1, 2, 3 }));
-            save.Before.Add((WrittenSave.ENGINE, 1, new byte[40]));
+            save.Before.Add((WrittenSave.ENGINE, 9, new byte[40]));
             save.Behind.Add((PARTY, 654322, new byte[0]));
 
             ISave read = Read(save);

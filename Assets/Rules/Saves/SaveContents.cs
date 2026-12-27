@@ -37,6 +37,7 @@ namespace Overdue.Saves
             Corners = new SavedCorners(Need(BlockKinds.CORNERS, "table of corners"));
             time = Need(BlockKinds.TIME, "time", TIME_SIZE);
             mapNumber = Need(BlockKinds.MAP_NUMBER, "number of the map", Piece.NUMBER_SIZE);
+            Keys = SavedKeys.Read(Blocks.Find(BlockKinds.KEYS));
             Music = SavedMusic.Read(Blocks.Find(BlockKinds.MUSIC));
             Scenes = SavedScenes.Read(Blocks.WithRecord);
             Story = new SavedStory(parts, Blocks.WithRecord);
@@ -63,6 +64,9 @@ namespace Overdue.Saves
 
         /// <summary>What <see cref="Saves.MapNumber.Of"/> gives for the map that the save was made in.</summary>
         public int MapNumber => mapNumber.Whole(0);
+
+        /// <summary>See <see cref="ISave.Keys"/>.</summary>
+        public IReadOnlyList<IReadOnlyList<string>> Keys { get; }
 
         /// <summary>Null when none played.</summary>
         public string Music { get; }

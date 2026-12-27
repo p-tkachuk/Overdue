@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Overdue.Settings
 {
-    /// <summary>The keys as the other parts know them: by their names.</summary>
+    /// <summary>The keys as the other parts know them: by their names, and those of a save by their numbers.</summary>
     internal sealed class GameKeys : IKeys
     {
         private readonly KeySets sets;
@@ -49,6 +49,8 @@ namespace Overdue.Settings
                 sets.Bind(number, line);
             }
         }
+
+        public void Bind(int key, string line) => sets.Bind(key, line);
 
         public bool Push() => sets.Push();
 

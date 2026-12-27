@@ -35,6 +35,11 @@ namespace Overdue.Settings
         /// <summary>Binds a key in the set in use; an empty line takes its line away. The player's keys stay.</summary>
         void Bind(string key, string line);
 
+        /// <summary>
+        /// The same by the number of the key, for the lines of a save. A number below 0 or above 255 does nothing.
+        /// </summary>
+        void Bind(int key, string line);
+
         /// <summary>Puts a new set over the one in use, at first with the same lines.</summary>
         /// <returns>False when there are four already.</returns>
         bool Push();

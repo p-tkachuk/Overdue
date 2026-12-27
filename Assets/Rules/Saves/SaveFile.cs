@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Stories;
@@ -19,6 +20,8 @@ namespace Overdue.Saves
         public string MapName => contents.Texts.MapName;
 
         public string Comment => contents.Header.Comment;
+
+        public IReadOnlyList<IReadOnlyList<string>> Keys => contents.Keys;
 
         public Story Story()
         {

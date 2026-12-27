@@ -19,9 +19,16 @@ namespace Overdue.Settings
 
         /// <summary>A key's line in a set; empty when there is no such line, key or set.</summary>
         public string Line(int set, int key) =>
-            set >= 0 && set < sets.Count && key >= 0 && key < KeyNames.COUNT ? sets[set][key] : string.Empty;
+            set >= 0 && set < sets.Count && IsKey(key) ? sets[set][key] : string.Empty;
 
-        public void Bind(int key, string line) => sets[InUse][key] = line;
+        /// <summary>Gives a key a line in the set in use; a number that no key can have does nothing.</summary>
+        public void Bind(int key, string line)
+        {
+            if (IsKey(key))
+            {
+                sets[InUse][key] = line;
+            }
+        }
 
         public void UnbindAll() => sets[InUse].Clear();
 
@@ -55,5 +62,7 @@ namespace Overdue.Settings
 
         /// <summary>Takes all sets but the first away.</summary>
         public void RemoveOthers() => sets.RemoveRange(1, InUse);
+
+        private static bool IsKey(int number) => number >= 0 && number < KeyNames.COUNT;
     }
 }

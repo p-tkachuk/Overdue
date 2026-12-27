@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using Overdue.Levels;
 using Overdue.Maps;
@@ -34,6 +35,13 @@ namespace Overdue.Saves
 
         /// <summary>What the list of saves shows for it: a line, and mostly a second one behind a line feed.</summary>
         string Comment { get; }
+
+        /// <summary>
+        /// What each key did: the lines by the number of their set and then by that of the key, as
+        /// <see cref="Settings.IKeys.Line"/> gives them, empty for none. The last set is the one that was in use, so
+        /// there is always one. No set at all when the save does not say it.
+        /// </summary>
+        IReadOnlyList<IReadOnlyList<string>> Keys { get; }
 
         /// <summary>
         /// The story as it was. It is new each time, and nothing in it is that of the level's: both can be asked for alone.

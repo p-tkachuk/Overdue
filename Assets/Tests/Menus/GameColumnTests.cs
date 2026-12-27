@@ -233,6 +233,21 @@ namespace Overdue.Tests
             Assert.That(stage.Under(stage.Page)[1], Is.EqualTo("column 208,30 size 120,220 no picture"));
         }
 
+        [TestCase(1f, 0f)]
+        [TestCase(0f, 1f)]
+        public void SlotsAndDifficultiesHaveABackWithTheFancyPicturesOnly(float first, float then)
+        {
+            stage.Settings.Set("u_usefancy2dgraphics", first);
+            stage.Page.Open(stage.Desk);
+            stage.Page.Show(0);
+            Assert.That(Backs(), Is.EqualTo(first * 12f), "as the page is shown");
+
+            stage.Settings.Set("u_usefancy2dgraphics", then);
+            stage.Frame();
+
+            Assert.That(Backs(), Is.EqualTo(then * 12f), "as the setting changes");
+        }
+
         [TestCase(0)]
         [TestCase(1)]
         [TestCase(2)]
@@ -252,5 +267,8 @@ namespace Overdue.Tests
         }
 
         private string[] Names() => stage.Over(stage.Page);
+
+        private int Backs() => new[] { "ReallyEasy", "NormalDifficulty", "WayTooHard" }.Select(stage.Button)
+            .Concat(stage.Slots()).Count(one => one.HasBack);
     }
 }

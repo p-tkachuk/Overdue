@@ -237,6 +237,53 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void WhileTheUserIsFixedOnlyQuitCanBeUsed()
+        {
+            stage.OpenUsers();
+            Type("zoe");
+
+            stage.Desk.IsUserFixed = true;
+            stage.Users.Frame();
+            Assert.That(NotDim(), Is.EqualTo("Quit"));
+            Assert.That((Name(stage.Users.First), Name(stage.Users.Last)), Is.EqualTo(("Quit", "Quit")));
+            stage.Desk.IsUserFixed = false;
+            stage.Users.Frame();
+
+            Assert.That(NotDim(), Is.EqualTo("Quit field LogIn list"), "as before");
+            Assert.That((Name(stage.Users.Last), stage.Field.Text, stage.Taken()), Is.EqualTo(("field", "zoe", "")));
+        }
+
+        [Test]
+        public void InAGameTheTwoButtonsStayDimBehindIt()
+        {
+            stage.Desk.WhyNotSave = SaveHindrance.None;
+            stage.OpenUsers();
+            Assert.That(NotDim(), Is.EqualTo("Quit field NewUser LogIn list"));
+
+            stage.Desk.IsUserFixed = true;
+            stage.Users.Frame();
+            stage.Desk.IsUserFixed = false;
+            stage.Users.Frame();
+
+            Assert.That(NotDim(), Is.EqualTo("Quit field list"));
+        }
+
+        [Test]
+        public void ANewMenuBeginsWithAllThatCanBeUsed()
+        {
+            stage.OpenUsers();
+            stage.Desk.IsUserFixed = true;
+            stage.Users.Frame();
+            stage.Users.Hide();
+
+            stage.Desk.IsUserFixed = false;
+            stage.Users.Open(stage.Desk);
+            stage.Users.Show(0);
+
+            Assert.That(NotDim(), Is.EqualTo("Quit field list"));
+        }
+
+        [Test]
         public void ThePanelIsPaintedUnderItsControls()
         {
             stage.OpenUsers();
@@ -289,6 +336,11 @@ namespace Overdue.Tests
 
         private string Usable() => string.Join(" ", new[] { "NewUser", "LogIn" }
             .Where(name => !stage.Button(name).IsDim).DefaultIfEmpty("none"));
+
+        private string NotDim() => string.Join(" ", new Control[]
+        {
+            stage.Button("Quit"), stage.Field, stage.Button("NewUser"), stage.Button("LogIn"), stage.List,
+        }.Where(one => !one.IsDim).Select(Name));
 
         private void Type(string text)
         {

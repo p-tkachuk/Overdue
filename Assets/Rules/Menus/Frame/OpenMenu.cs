@@ -64,6 +64,8 @@ namespace Overdue.Menus
 
         public IControlBoard Board => tools.Board;
 
+        public bool IsUserFixed { get; set; }
+
         /// <summary>Tells the pages that it opens, and has the bar of the first one ride out.</summary>
         /// <param name="page">Its number, from 0.</param>
         /// <param name="item">Which of its parts is wanted; 0 for none in particular.</param>

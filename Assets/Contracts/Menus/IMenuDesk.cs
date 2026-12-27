@@ -45,6 +45,17 @@ namespace Overdue.Menus
         void Catch(Action<string> caught);
 
         /// <summary>
+        /// Whether the user who plays has to stay the one he is, as the page holds changes to what is his that are not
+        /// accepted yet. Set by the page, which takes it back itself, at the latest as it is hidden. Read by the panel
+        /// of the users: all its controls are dim meanwhile, but for the button that ends the program.
+        /// </summary>
+        bool IsUserFixed
+        {
+            get => false;
+            set { }
+        }
+
+        /// <summary>
         /// Closes the menu, without asking the page. The page is hidden at once, and the menu is gone when the bar of
         /// the page has ridden back.
         /// </summary>

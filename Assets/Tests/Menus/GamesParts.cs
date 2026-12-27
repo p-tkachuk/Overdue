@@ -32,6 +32,8 @@ namespace Overdue.Tests
 
         public IControlBoard Board { get; }
 
+        public bool IsUserFixed { get; set; }
+
         /// <summary>What is asked just now; null for nothing.</summary>
         public Question Question { get; private set; }
 

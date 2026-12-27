@@ -62,6 +62,8 @@ namespace Overdue.Menus
 
         public Control Last => columns.Last;
 
+        private bool IsFancy => settings.Number(FANCY) != 0f;
+
         public void Open(IMenuDesk desk)
         {
             visit = new GamesVisit(desk, machine);
@@ -73,6 +75,7 @@ namespace Overdue.Menus
         {
             wanted = item;
             ReadGames();
+            SetBacks();
             columns.Show(visit.Desk.Board);
         }
 
@@ -89,6 +92,7 @@ namespace Overdue.Menus
             wanted = 0;
             GoToWanted(item);
             columns.Frame();
+            SetBacks();
         }
 
         public bool Press(string key, HeldKeys held) => columns.Press(key, held);
@@ -98,12 +102,18 @@ namespace Overdue.Menus
         public void PaintUnder(List<Cutout> to)
         {
             sheet.PaintPanel(to);
-            bool isFancy = settings.Number(FANCY) != 0f;
+            bool isFancy = IsFancy;
             Array.ForEach(painted, column => column.PaintFrame(to, isFancy));
             columns.Chosen?.PaintSheet(to, isFancy);
         }
 
         public void PaintOver(List<Cutout> to) => Array.ForEach(painted, column => column.PaintName(to));
+
+        private void SetBacks()
+        {
+            bool isFancy = IsFancy;
+            Array.ForEach(painted, column => column.SetBacks(isFancy));
+        }
 
         private void GoToWanted(int item)
         {

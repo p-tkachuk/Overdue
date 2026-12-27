@@ -180,6 +180,22 @@ namespace Overdue.Tests
             Assert.That(stage.Main[3].Desk.Story, Is.SameAs(stage.Story));
         }
 
+        [Test]
+        public void ThatTheUserIsFixedIsKeptUntilTheMenuCloses()
+        {
+            MenuStage stage = MenuStage.Shown();
+            Assert.That(stage.Users.Desk.IsUserFixed, Is.False);
+
+            stage.Main[0].Desk.IsUserFixed = true;
+            stage.Frames(1);
+            Assert.That(stage.Users.Desk.IsUserFixed);
+            stage.Main[0].Desk.Close(null);
+            stage.Arrive();
+            stage.Line("mainmenu");
+
+            Assert.That(stage.Users.Desk.IsUserFixed, Is.False);
+        }
+
         [TestCase("mainmenu", "Fatima", "SwitchToFatima", "ExitMenu")]
         [TestCase("fatstat", "Menu", "SwitchToTheMainMenu", "Exit")]
         public void TheBarsSayWhereTheyLead(string line, string other, string help, string exit)

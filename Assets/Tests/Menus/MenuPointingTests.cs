@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Numerics;
 using NUnit.Framework;
 using Overdue.Painting;
 
@@ -73,6 +74,50 @@ namespace Overdue.Tests
             stage.Frames(3);
 
             Assert.That(stage.Board.WithKeys, Is.SameAs(field));
+        }
+
+        [Test]
+        public void WhatNeverHasTheKeysLeavesThemWhereTheyAre()
+        {
+            var stage = new MenuStage();
+            var cover = new PushButton(300, 100) { Width = 50, Height = 20, NeverHasKeys = true, Help = "a cover" };
+            stage.Main[0].First = cover;
+            stage.Line("mainmenu");
+            stage.Arrive();
+            stage.Point(stage.Bar("two"));
+            stage.Log.Clear();
+
+            stage.Point(cover);
+            stage.Frames(2);
+
+            Assert.That(stage.Board.WithKeys, Is.SameAs(stage.Bar("two")));
+            Assert.That(stage.Log, Is.EqualTo(new[] { "sound movesel3" }));
+            Assert.That(stage.Help, Is.EqualTo("a cover"));
+            stage.PointAway();
+            stage.Frames(1);
+            Assert.That(stage.Board.WithKeys, Is.Null, "but nothing takes them");
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AClickInTheFrameInWhichHeComesMayGiveTheKeysAway(bool isDim)
+        {
+            var stage = new MenuStage();
+            var button = new PushButton(300, 100) { Width = 50, Height = 20 };
+            stage.Main[0].First = button;
+            stage.Line("mainmenu");
+            stage.Arrive();
+            button.Clicked = () =>
+            {
+                (button.IsDim, button.IsHidden) = (isDim, !isDim);
+                stage.Board.WithKeys = stage.Bar("two");
+            };
+
+            stage.Pointer.Place = new Vector2(305f, 105f);
+            stage.Pointer.Buttons = 1;
+            stage.Frames(1);
+
+            Assert.That(stage.Board.WithKeys, Is.SameAs(stage.Bar("two")));
         }
 
         [Test]

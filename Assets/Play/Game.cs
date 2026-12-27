@@ -48,7 +48,8 @@ namespace Overdue.Play
             Parts parts, ILevelView view, Choices choices = null, IInterfaceView over = null, ISoundOutput output = null)
         {
             this.parts = parts;
-            picture = new PictureTurn(Shown, parts.Settings, view, over);
+            picture = new PictureTurn(
+                Shown, new Brightness(parts.Settings, parts.ConsoleCommands), view, over);
             turn = new LevelTurn(this, parts, choices ?? new Choices(), output);
             pause = new PauseTurn(
                 new Pause(turn.Painter, parts.ConsoleCommands, () => screens.HasMenu, turn.Machine.Quit), Holds,

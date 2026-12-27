@@ -1,7 +1,6 @@
 using System;
 using Overdue.Holding;
 using Overdue.Levels;
-using Overdue.Settings;
 using Overdue.Showing;
 
 namespace Overdue.Play
@@ -12,21 +11,18 @@ namespace Overdue.Play
         // How long Unity's side may work on a level in one frame, so that the picture of the wait still moves.
         private const float PREPARE_MILLISECONDS = 8f;
 
-        // The player's setting for how bright the picture is.
-        private const string BRIGHTNESS = "u_gl_gamma";
-
         private readonly Shown shown;
-        private readonly ISettings settings;
+        private readonly Brightness brightness;
         private readonly ILevelView level;
         private readonly IInterfaceView over;
 
         /// <param name="shown">What is to be seen. The parts write it; here only the brightness is added.</param>
         /// <param name="level">Null as long as nothing draws a level.</param>
         /// <param name="over">Null as long as nothing draws what lies over it.</param>
-        public PictureTurn(Shown shown, ISettings settings, ILevelView level, IInterfaceView over)
+        public PictureTurn(Shown shown, Brightness brightness, ILevelView level, IInterfaceView over)
         {
             this.shown = shown;
-            this.settings = settings;
+            this.brightness = brightness;
             this.level = level;
             this.over = over;
         }
@@ -50,7 +46,7 @@ namespace Overdue.Play
         /// <param name="share">How far the time is from the last tick to the next, from 0 to 1.</param>
         public void Show(float share)
         {
-            shown.Gamma = Brightness();
+            shown.Gamma = brightness.Value;
             level?.Show(shown, share);
             over?.Show(shown);
         }
@@ -80,15 +76,6 @@ namespace Overdue.Play
             shown.IsVeilAdded = false;
             shown.WaterSwell = 0f;
             level?.Drop();
-        }
-
-        // What the slider cannot be moved to is no brightness to play with, such as 0 for one that is no number.
-        private float Brightness()
-        {
-            float chosen = settings.Number(BRIGHTNESS);
-            bool isInRange = !settings.TryRange(BRIGHTNESS, out float lowest, out float highest)
-                || (chosen >= lowest && chosen <= highest);
-            return isInRange ? chosen : settings.Start(BRIGHTNESS);
         }
     }
 }

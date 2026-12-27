@@ -37,6 +37,9 @@ namespace Overdue.Menus
         private IMenuDesk desk;
         private bool isInGame;
 
+        // Whether the one who plays had to stay as this was looked up last. Only the program can be ended then.
+        private bool isFixed;
+
         // The last name that was one, and those of the users as they were asked for last.
         private string name;
         private IReadOnlyList<string> users = Array.Empty<string>();
@@ -59,13 +62,14 @@ namespace Overdue.Menus
 
         public Control First => controls.Quit;
 
-        public Control Last => controls.Field;
+        public Control Last => controls.Field.IsDim ? (Control)controls.Quit : controls.Field;
 
         public void Open(IMenuDesk desk)
         {
             this.desk = desk;
             isInGame = desk.WhyNotSave != SaveHindrance.NoGame;
             controls.SetHelp(isInGame);
+            LookWhetherFixed();
             Begin();
         }
 
@@ -75,6 +79,11 @@ namespace Overdue.Menus
 
         public void Frame()
         {
+            if (desk.IsUserFixed != isFixed)
+            {
+                LookWhetherFixed();
+                SetButtons();
+            }
         }
 
         public bool Press(string key, HeldKeys held) => false;
@@ -98,6 +107,12 @@ namespace Overdue.Menus
         private static bool IsSame(string one, string other) =>
             string.Equals(one, other, StringComparison.OrdinalIgnoreCase);
 
+        private void LookWhetherFixed()
+        {
+            isFixed = desk.IsUserFixed;
+            controls.Field.IsDim = controls.List.IsDim = isFixed;
+        }
+
         // Shows who plays, as the menu opens and after somebody has logged in.
         private void Begin()
         {
@@ -110,7 +125,7 @@ namespace Overdue.Menus
             {
                 controls.Fill(new[] { name }, -1);
                 controls.Write(string.Empty);
-                controls.NewUser.IsDim = controls.LogIn.IsDim = false;
+                controls.NewUser.IsDim = controls.LogIn.IsDim = isFixed;
                 controls.LeadBy(null);
             }
             else
@@ -152,8 +167,8 @@ namespace Overdue.Menus
             bool isKnown = users.Any(user => IsSame(user, name));
             bool isNew = !isInGame && !isKnown;
             bool isAnother = !isInGame && isKnown && !IsSame(settings.User, name);
-            controls.NewUser.IsDim = !isNew;
-            controls.LogIn.IsDim = !isAnother;
+            controls.NewUser.IsDim = isFixed || !isNew;
+            controls.LogIn.IsDim = isFixed || !isAnother;
             controls.LeadBy(isNew ? controls.NewUser : isAnother ? controls.LogIn : null);
         }
 

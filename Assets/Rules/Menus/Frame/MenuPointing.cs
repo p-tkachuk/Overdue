@@ -54,7 +54,7 @@ namespace Overdue.Menus
             if (now != box.Itself)
             {
                 lastControl = now;
-                if (isNew)
+                if (isNew && CanHaveKeys(now))
                 {
                     (box.HasAnswers ? tools.QuestionBoard : tools.Board).WithKeys = now;
                 }
@@ -66,6 +66,10 @@ namespace Overdue.Menus
                 tools.Play(ANOTHER);
             }
         }
+
+        // Whoever has them keeps them otherwise: a click may just have made it dim and given them to another one.
+        private static bool CanHaveKeys(Control control) =>
+            !control.NeverHasKeys && !control.IsDim && !control.IsHidden;
 
         // From a field that he pointed at he may go on typing.
         private void TakeKeys()

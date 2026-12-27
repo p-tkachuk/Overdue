@@ -83,6 +83,15 @@ namespace Overdue.Menus
             }
         }
 
+        /// <summary>Has its buttons show the shade under their texts, or the texts alone.</summary>
+        public void SetBacks(bool haveBack)
+        {
+            foreach (PushButton button in Controls.OfType<PushButton>())
+            {
+                button.HasBack = haveBack;
+            }
+        }
+
         public bool Has(Control control) => control != null && Controls.Contains(control);
 
         public void PaintFrame(List<Cutout> to, bool hasPicture)

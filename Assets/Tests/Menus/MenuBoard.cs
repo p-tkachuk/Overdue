@@ -71,7 +71,7 @@ namespace Overdue.Tests
             Frames.Add(isPointers);
             bool isClick = pointer.Buttons != 0 && !wasDown;
             wasDown = pointer.Buttons != 0;
-            PointedAt = isPointers ? Controls.FirstOrDefault(control => !control.IsDim && Has(control)) : null;
+            PointedAt = isPointers ? Controls.FirstOrDefault(CanBePointedAt) : null;
             if (isPointers && isClick)
             {
                 WithKeys = PointedAt;
@@ -143,10 +143,13 @@ namespace Overdue.Tests
             _ => null,
         };
 
+        private bool CanBePointedAt(Control control) => !control.IsDim && !control.IsHidden && Has(control);
+
         private bool Has(Control control) =>
             pointer.Place.X >= control.X && pointer.Place.X < control.X + control.Width
             && pointer.Place.Y >= control.Y && pointer.Place.Y < control.Y + control.Height;
 
-        private bool CanHaveKeys(Control control) => control != null && Controls.Contains(control);
+        private bool CanHaveKeys(Control control) =>
+            control != null && Controls.Contains(control) && !control.NeverHasKeys;
     }
 }

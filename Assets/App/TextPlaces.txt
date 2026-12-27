@@ -814,3 +814,6 @@ text ApeArcadeInLines nox B15E8
 text NoneSelected nox B1594
 text Miss nox A4C8C
 text LeftOfHealth nox A4C9B
+text TransferCancelled nox A4F18
+text Scanned nox A91E8
+text ScannedWithEffects nox A91C4

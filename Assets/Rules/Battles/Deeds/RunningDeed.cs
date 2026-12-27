@@ -23,6 +23,12 @@ namespace Overdue.Battles
         /// <summary>Whether the moment to show its numbers has come already.</summary>
         public bool HasShownNumbers { get; set; }
 
+        /// <summary>
+        /// Whom a ring that spreads from who strikes has still to come to, in the order in which they were struck.
+        /// Empty when it shows nobody, and null for a deed that is no blow, from which nothing spreads.
+        /// </summary>
+        public IList<RingStop> RingStops { get; set; }
+
         /// <summary>The one whom it brings into the battle; null for nobody.</summary>
         public Fighter Newcomer { get; set; }
 

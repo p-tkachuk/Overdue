@@ -54,6 +54,7 @@ namespace Overdue.Tests
 
             Assert.That(blow.IsPlaying, Is.False);
             Assert.That(death.IsPlaying, Is.True, "who is falling falls");
+            Assert.That(stage.Battle.Busy, Is.Empty);
             Assert.That(stage.Noted("stop all"), Has.Length.EqualTo(1));
 
             death.End();

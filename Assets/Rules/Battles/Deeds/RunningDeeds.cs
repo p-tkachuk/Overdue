@@ -66,13 +66,19 @@ namespace Overdue.Battles
         /// <summary>Somebody else tells of its end, so that this is nobody's business any more.</summary>
         public void HandOver(RunningDeed deed) => all.Remove(deed);
 
+        /// <summary>Nothing more comes of it, and nobody is told.</summary>
+        public void CallOff(RunningDeed deed)
+        {
+            all.Remove(deed);
+            Release(deed);
+        }
+
         /// <summary>No scene goes on. The deeds that were shown by one are called off with it.</summary>
         public void StopScenes()
         {
             foreach (RunningDeed deed in all.Where(one => one.HasScene).ToArray())
             {
-                all.Remove(deed);
-                Release(deed);
+                CallOff(deed);
             }
 
             scenes.StopAll();

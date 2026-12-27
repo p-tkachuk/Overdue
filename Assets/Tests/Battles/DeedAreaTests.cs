@@ -48,6 +48,20 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void SomeStrikeTheWholePartyWhereverItStands()
+        {
+            DeedStage stage = Stage("party=1");
+            Fighter pim = stage.Add("Pim", Side.Party, "character_pim", 5);
+            stage.Ground.Around.AddRange(new[] { stage.Vex, pim });
+            stage.Do(stage.Gnaw, MoveKind.Beat, 1, "Roar");
+
+            Assert.That(stage.Noted("reach", "hurt"), Is.EqualTo(new[]
+            {
+                "hurt Vex 5", "reach 0 around nothing", "hurt Vex 5", "hurt Pim 5",
+            }));
+        }
+
+        [Test]
         public void WhenTheFirstIsMissedNobodyElseIsStruck()
         {
             DeedStage stage = Stage("sphere=200");

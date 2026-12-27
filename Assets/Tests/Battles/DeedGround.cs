@@ -48,14 +48,16 @@ namespace Overdue.Tests
         {
             float around = effects.FirstOrDefault(one => one.Name == "sphere").Amount;
             float self = effects.FirstOrDefault(one => one.Name == "radial").Amount;
-            return self > 0f ? new Reach(ReachKind.AroundSelf, self, false, false)
+            return effects.Any(one => one.Name == "party") ? new Reach(ReachKind.Party, 0f, false, false)
+                : self > 0f ? new Reach(ReachKind.AroundSelf, self, false, false)
                 : around > 0f ? new Reach(ReachKind.AroundTarget, around, false, false)
                 : new Reach(ReachKind.One, 0f, false, false);
         }
 
         public IReadOnlyList<Fighter> ReachedBy(Battle battle, Reach reach, Spot around, bool isTurned = false)
         {
-            diary.Add($"reach {reach.Distance} around {around.Block.Number}{(isTurned ? " turned" : string.Empty)}");
+            string middle = around == null ? "nothing" : around.Block.Number.ToString();
+            diary.Add($"reach {reach.Distance} around {middle}{(isTurned ? " turned" : string.Empty)}");
             return Around.Where(one => !one.IsDead).ToArray();
         }
 
@@ -114,7 +116,7 @@ namespace Overdue.Tests
 
         public bool LeaveDead(Fighter who) => throw new NotSupportedException();
 
-        public void Raise(Fighter who) => throw new NotSupportedException();
+        public void Raise(Fighter who) => diary.Add($"raise {who.Member.Name}");
 
         public void Remove(Fighter who) => throw new NotSupportedException();
 

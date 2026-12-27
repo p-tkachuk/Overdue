@@ -48,7 +48,8 @@ namespace Overdue.Tests
 
             Dice = new Dice(seed);
             Deeds = DeedsUnderTest.Make(
-                Scenes, Ground, Ground, Blows, Blows, Ground, Ground, Data, Data, Data, Dice, line => Log.Add(line));
+                Scenes, Ground, Ground, Blows, Blows, Ground, Ground, Data, Data, Data, new SoundsNoted(Diary), Dice,
+                line => Log.Add(line));
             Deeds.Begin(new Story(), Battle, Course, Course);
             Vex = Add("Vex", Side.Party, "character_vex", 1);
             Gnaw = Add("Gnaw", Side.Enemy, "monster_rat", 2);
@@ -86,9 +87,8 @@ namespace Overdue.Tests
         /// <summary>How many deeds were said to be over.</summary>
         public int Ended { get; private set; }
 
-        /// <summary>The numbers that rise, and in brackets those that are good.</summary>
-        public string Rising => string.Join(
-            " ", Battle.Rising.Select(one => one.IsGood ? $"({Shown(one)})" : Shown(one)));
+        /// <summary>The numbers that rise: harm as it is, help in brackets, all else with its kind.</summary>
+        public string Rising => string.Join(" ", Battle.Rising.Select(Shown));
 
         public Spot Spot(int number) => Battle.SpotOf(number);
 
@@ -129,11 +129,34 @@ namespace Overdue.Tests
         public void Do(Fighter who, MoveKind kind, params string[] words) =>
             Deeds.Do(who, new Move(kind, 0, new Aim(AimKind.Nobody), words), End);
 
+        /// <summary>Vex uses a thing of the party, or what is no thing any more.</summary>
+        public void Use(string item, Fighter at) => Deeds.Do(Turn.Item(Vex, at, Data.Find(item)), End);
+
+        /// <summary>Vex uses a battle skill.</summary>
+        public void Skill(string skill, Fighter at) => Skill(Vex, skill, at);
+
+        public void Skill(Fighter who, string skill, Fighter at) =>
+            Deeds.Do(Turn.Skill(who, at, Data.Find(skill)), End);
+
+        /// <summary>The battle goes on for so many ticks.</summary>
+        public void Tick(int times = 1)
+        {
+            for (; times > 0; times--)
+            {
+                Deeds.Tick();
+            }
+        }
+
         /// <summary>What the diary has of these beginnings, in its order.</summary>
         public string[] Noted(params string[] beginnings) =>
             Diary.Where(line => beginnings.Any(one => line.StartsWith(one, StringComparison.Ordinal))).ToArray();
 
-        private static string Shown(Rising one) => $"{one.Over.Member.Name}:{one.Text}";
+        private static string Shown(Rising one)
+        {
+            string text = $"{one.Over.Member.Name}:{one.Text}";
+            return one.Kind == RisingKind.Harm ? text
+                : one.Kind == RisingKind.Help ? $"({text})" : $"{one.Kind}({text})";
+        }
 
         private static Block SpotBlock(int number, params Way[] ways) => new Block(
             BlockKind.Spot, number, new Vector3(number * 100f, 0f, 0f), Vector3.Zero, new string[0], ways,

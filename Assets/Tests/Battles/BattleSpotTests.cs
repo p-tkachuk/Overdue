@@ -30,21 +30,21 @@ namespace Overdue.Tests
         }
 
         /// <summary>Harm counts up and healing down, and each time a whole number is made of it.</summary>
-        [TestCase("hp=1000", "1000", false)]
-        [TestCase("add_hp=400", "400", true)]
-        [TestCase("hp=30;burn=5;add_hp=10;hp=4", "24", false)]
-        [TestCase("hp=1.7;hp=1.7;hp=1.7", "3", false)]
-        [TestCase("add_hp=1.7;add_hp=1.7", "2", true)]
-        public void TheNumberRisesThatTheEffectsMake(string effects, string number, bool isGood)
+        [TestCase("hp=1000", "1000", RisingKind.Harm)]
+        [TestCase("add_hp=400", "400", RisingKind.Help)]
+        [TestCase("hp=30;burn=5;add_hp=10;hp=4", "24", RisingKind.Harm)]
+        [TestCase("hp=1.7;hp=1.7;hp=1.7", "3", RisingKind.Harm)]
+        [TestCase("add_hp=1.7;add_hp=1.7", "2", RisingKind.Help)]
+        public void TheNumberRisesThatTheEffectsMake(string effects, string number, RisingKind kind)
         {
             var stage = new BattleCommandStage();
-            var older = new Rising(stage.Hero, "7", true);
+            var older = new Rising(stage.Hero, "7", RisingKind.Help);
             stage.Battle.Rising.Add(older);
             stage.Say("battle_affectnodeoccupant 12 " + effects);
             Assert.That(stage.Battle.Rising, Has.Count.EqualTo(2));
             Assert.That(stage.Battle.Rising[0], Is.SameAs(older));
             Rising risen = stage.Battle.Rising[1];
-            Assert.That((risen.Over, risen.Text, risen.IsGood), Is.EqualTo((stage.Guard, number, isGood)));
+            Assert.That((risen.Over, risen.Text, risen.Kind), Is.EqualTo((stage.Guard, number, kind)));
         }
 
         [TestCase("invulnerable=1")]

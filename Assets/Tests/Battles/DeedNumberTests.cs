@@ -54,7 +54,7 @@ namespace Overdue.Tests
         {
             var stage = new DeedStage();
             stage.Strike(stage.Gnaw);
-            stage.Battle.ToRise.Add(new Rising(stage.Nib, "3", true));
+            stage.Battle.ToRise.Add(new Rising(stage.Nib, "3", RisingKind.Help));
             stage.Scenes.Fight.ShowDamage();
             stage.Scenes.Fight.ShowDamage();
 
@@ -68,7 +68,7 @@ namespace Overdue.Tests
             stage.Strike(stage.Gnaw);
             stage.Scenes.Last.End();
             stage.Battle.Rising.Clear();
-            stage.Battle.ToRise.Add(new Rising(stage.Nib, "3", true));
+            stage.Battle.ToRise.Add(new Rising(stage.Nib, "3", RisingKind.Help));
             stage.Scenes.Fight.ShowDamage();
             stage.Scenes.Fight.ShowDamage();
 

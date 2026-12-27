@@ -4,6 +4,7 @@ using Overdue.Dialogs;
 using Overdue.Files;
 using Overdue.Parties;
 using Overdue.Scenes;
+using Overdue.Sounds;
 using Overdue.Stories;
 
 namespace Overdue.Battles
@@ -24,20 +25,28 @@ namespace Overdue.Battles
         private readonly IThings things;
         private readonly IGameRecords records;
         private readonly IGameTexts texts;
+        private readonly ISounds sounds;
         private readonly Dice dice;
         private readonly Action<string> log;
 
         // Of the battle that goes on. Null before the first one.
         private RunningDeeds deeds;
+        private BlowRing ring;
+        private BlowPlans plans;
         private BlowDeeds blowDeeds;
         private StepDeeds stepDeeds;
         private MoveDeeds moveDeeds;
+        private ItemDeeds itemDeeds;
+        private SkillDeeds skillDeeds;
+        private LookDeeds lookDeeds;
+        private SpotDeeds spotDeeds;
         private EntranceDeeds entranceDeeds;
 
         /// <param name="log">Gets a line for each record that tactics name and the data does not have.</param>
         public BattleDeeds(
             IScenes scenes, IStage stage, IField field, IBlows blows, IFighterEffects effects, ITactician tactician,
-            IBattleView view, IThings things, IGameRecords records, IGameTexts texts, Dice dice, Action<string> log)
+            IBattleView view, IThings things, IGameRecords records, IGameTexts texts, ISounds sounds, Dice dice,
+            Action<string> log)
         {
             this.scenes = scenes;
             this.stage = stage;
@@ -49,6 +58,7 @@ namespace Overdue.Battles
             this.things = things;
             this.records = records;
             this.texts = texts;
+            this.sounds = sounds;
             this.dice = dice;
             this.log = log;
         }
@@ -59,15 +69,26 @@ namespace Overdue.Battles
             deeds = new RunningDeeds(battle, scenes);
             var numbers = new DeedNumbers(battle, texts, deeds);
             var scripts = new DeedScripts(scenes, deeds);
+            var end = new DeedEnd(battle, deeds);
+            var entries = new ShotEntries(course);
+            ring = new BlowRing(deeds, numbers, sounds);
+            plans = new BlowPlans(things, new DeedWeapons(things, records));
             blowDeeds = new BlowDeeds(
-                battle, course, deeds, new BlowWork(story, battle, field, blows, effects, things), numbers,
-                new BlowScript(things, records), scripts, new DeedEnd(battle, deeds, numbers), view, texts);
+                battle, deeds, new BlowWork(story, battle, field, blows, effects), numbers, scripts,
+                new BlowEnd(battle, deeds, numbers, ring, entries, scripts, end, texts), view);
             stepDeeds = new StepDeeds(battle, course, dialogs, deeds, field, stage, view);
             moveDeeds = new MoveDeeds(
-                battle, course, dialogs, deeds, blowDeeds, stepDeeds,
+                battle, course, dialogs, deeds, plans, blowDeeds, stepDeeds,
                 new EffectDeeds(battle, things, effects, numbers), field, tactician, records, dice, log);
+            itemDeeds = new ItemDeeds(
+                story.Party, battle, things, effects, stage, view, deeds, numbers, scripts, entries, end);
+            lookDeeds = new LookDeeds(battle, deeds, things, effects, scripts, end, texts);
+            skillDeeds = new SkillDeeds(
+                battle, deeds, plans, blowDeeds,
+                new GiftDeeds(battle, deeds, things, effects, scripts, end, texts), lookDeeds);
+            spotDeeds = new SpotDeeds(course, dialogs, deeds);
             entranceDeeds = new EntranceDeeds(deeds, scripts);
-            scenes.Fight = new DeedsForScripts(battle, deeds, numbers);
+            scenes.Fight = new DeedsForScripts(battle, deeds, numbers, ring);
         }
 
         public void Do(Turn turn, Action then)
@@ -77,10 +98,19 @@ namespace Overdue.Battles
             {
                 case Deed.Attack:
                     Spot spot = turn.At.Spot;
-                    blowDeeds.Strike(deed, new BlowPlan(turn.Who, spot, field.CanStrike(turn.Who.Spot, spot), null));
+                    blowDeeds.Strike(deed, plans.Plain(turn.Who, spot, field.CanStrike(turn.Who.Spot, spot)));
                     break;
                 case Deed.Move:
                     stepDeeds.Step(deed, turn.Who, turn.To);
+                    break;
+                case Deed.Item:
+                    itemDeeds.Use(deed, turn.Who, turn.At, turn.Record);
+                    break;
+                case Deed.Skill:
+                    skillDeeds.Use(deed, turn);
+                    break;
+                case Deed.Use:
+                    spotDeeds.Use(deed, turn.Who, turn.To);
                     break;
                 default:
                     deeds.End(deed);
@@ -97,12 +127,15 @@ namespace Overdue.Battles
 
         public void Tick()
         {
-            // Only skills spread.
+            ring?.Tick();
+            lookDeeds?.Tick();
         }
 
-        public bool EndLook() => false;
-
-        public void Stop() => deeds?.Stop();
+        public void Stop()
+        {
+            lookDeeds?.Stop();
+            deeds?.Stop();
+        }
 
         public void End() => scenes.Fight = null;
     }

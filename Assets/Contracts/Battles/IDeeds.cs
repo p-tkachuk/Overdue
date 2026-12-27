@@ -48,15 +48,10 @@ namespace Overdue.Battles
         void Bring(Fighter who, string script, Action then);
 
         /// <summary>
-        /// One tick, in which what spreads goes on and shows the numbers of those whom it has come to.
+        /// One tick, in which what spreads goes on and shows the numbers of those whom it has come to, and the look at
+        /// somebody whom a skill has laid open goes on and ends.
         /// </summary>
         void Tick();
-
-        /// <summary>
-        /// The player does not want to look at somebody any longer whom a skill has laid open. That skill is over then.
-        /// </summary>
-        /// <returns>False when nobody is looked at, and nothing happens.</returns>
-        bool EndLook();
 
         /// <summary>
         /// The battle is decided: the scenes that still play stop, and what plays beside the game goes on to its end.

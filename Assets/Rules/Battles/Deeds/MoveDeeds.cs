@@ -19,6 +19,7 @@ namespace Overdue.Battles
         private readonly ICourse course;
         private readonly IDialogsRun dialogs;
         private readonly RunningDeeds deeds;
+        private readonly BlowPlans plans;
         private readonly BlowDeeds blows;
         private readonly StepDeeds steps;
         private readonly EffectDeeds effects;
@@ -29,14 +30,15 @@ namespace Overdue.Battles
         private readonly Action<string> log;
 
         public MoveDeeds(
-            Battle battle, ICourse course, IDialogsRun dialogs, RunningDeeds deeds, BlowDeeds blows, StepDeeds steps,
-            EffectDeeds effects, IField field, ITactician tactician, IGameRecords records, Dice dice,
+            Battle battle, ICourse course, IDialogsRun dialogs, RunningDeeds deeds, BlowPlans plans, BlowDeeds blows,
+            StepDeeds steps, EffectDeeds effects, IField field, ITactician tactician, IGameRecords records, Dice dice,
             Action<string> log)
         {
             this.battle = battle;
             this.course = course;
             this.dialogs = dialogs;
             this.deeds = deeds;
+            this.plans = plans;
             this.blows = blows;
             this.steps = steps;
             this.effects = effects;
@@ -94,11 +96,11 @@ namespace Overdue.Battles
             }
             else if (CanBeat(who, move, aim))
             {
-                blows.Strike(deed, new BlowPlan(who, aim, true, RecordOf(who, move)));
+                blows.Strike(deed, PlanOf(who, move, aim, true));
             }
             else if (CanShoot(who, move, aim))
             {
-                blows.Strike(deed, new BlowPlan(who, aim, false, RecordOf(who, move)));
+                blows.Strike(deed, PlanOf(who, move, aim, false));
             }
             else
             {
@@ -122,6 +124,12 @@ namespace Overdue.Battles
 
             return field.CanShoot(battle, who.Spot, aim) || who.Record.Has(NO_MOVE)
                 || (move.Kind == MoveKind.Shoot && records.Find(Word(move, 0))?.Number(IGNORES_SIGHT) == 1f);
+        }
+
+        private BlowPlan PlanOf(Fighter who, Move move, Spot aim, bool isBeat)
+        {
+            GameRecord record = RecordOf(who, move);
+            return record == null ? plans.Plain(who, aim, isBeat) : plans.Special(who, aim, isBeat, record);
         }
 
         // Null for his plain blow.

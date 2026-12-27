@@ -13,12 +13,14 @@ namespace Overdue.Battles
         private readonly Battle battle;
         private readonly RunningDeeds deeds;
         private readonly DeedNumbers numbers;
+        private readonly BlowRing ring;
 
-        public DeedsForScripts(Battle battle, RunningDeeds deeds, DeedNumbers numbers)
+        public DeedsForScripts(Battle battle, RunningDeeds deeds, DeedNumbers numbers, BlowRing ring)
         {
             this.battle = battle;
             this.deeds = deeds;
             this.numbers = numbers;
+            this.ring = ring;
         }
 
         public Entity Find(int number, bool isWhoIsThere)
@@ -33,12 +35,16 @@ namespace Overdue.Battles
             return isWhoIsThere ? who?.Spot?.Entity : who?.Body;
         }
 
-        public void ShowDamage() => numbers.Show();
-
-        public void Spread(float speed)
+        public void ShowDamage()
         {
-            // Only skills spread.
+            // The numbers have waited for the ring, and this moment is only its end.
+            if (!ring.PutOff())
+            {
+                numbers.Show();
+            }
         }
+
+        public void Spread(float speed) => ring.Spread(speed);
 
         public void Mark(Entity made)
         {

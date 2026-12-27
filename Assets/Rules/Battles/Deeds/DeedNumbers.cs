@@ -30,18 +30,20 @@ namespace Overdue.Battles
         /// What rises after strikes waits from now on for its moment. Asked when all of them are worked out, as it can
         /// say what health is left.
         /// </summary>
-        public void Await(RunningDeed deed, IEnumerable<StrikeResult> strikes)
+        /// <returns>The number of each strike, in their order; null for one of which nothing rises.</returns>
+        public IReadOnlyList<Rising> Await(RunningDeed deed, IReadOnlyList<StrikeResult> strikes)
         {
-            deed.Numbers = strikes.Where(one => !one.HasLanded || one.Damage != 0)
-                .Select(one => new Rising(one.At, Said(one), isGood: false)).ToArray();
+            Rising[] all = strikes.Select(NumberOf).ToArray();
+            deed.Numbers = all.Where(one => one != null).ToArray();
             foreach (Rising number in deed.Numbers)
             {
                 battle.ToRise.Add(number);
             }
+
+            return all;
         }
 
         /// <summary>How a number is written that rises from somebody.</summary>
-        /// <param name="number">Above 0.</param>
         public string Harm(Fighter over, int number)
         {
             string written = number.ToString(CultureInfo.InvariantCulture);
@@ -78,11 +80,23 @@ namespace Overdue.Battles
             deeds.NoteShownNumbers();
         }
 
+        /// <summary>The same number rises once more, as a new one with an age of its own.</summary>
+        public void RiseAnew(Rising number) =>
+            battle.Rising.Add(new Rising(number.Over, number.Text, number.Kind));
+
         private static bool SeesHealth(Fighter one) =>
             one.Side == Side.Party && one.Effects.Any(effect => effect.Name == SEES_HEALTH);
 
-        private string Said(StrikeResult strike) =>
-            strike.HasLanded ? Harm(strike.At, strike.Damage) : texts.Text(MISS_TEXT);
+        private Rising NumberOf(StrikeResult strike)
+        {
+            if (strike.HasLanded && strike.Damage == 0)
+            {
+                return null;
+            }
+
+            string said = strike.HasLanded ? Harm(strike.At, strike.Damage) : texts.Text(MISS_TEXT);
+            return new Rising(strike.At, said, RisingKind.Harm);
+        }
 
         private void RiseAgain(RunningDeed deed)
         {
@@ -93,7 +107,7 @@ namespace Overdue.Battles
 
             foreach (Rising number in deed.Numbers)
             {
-                battle.Rising.Add(new Rising(number.Over, number.Text, number.IsGood));
+                RiseAnew(number);
             }
         }
     }

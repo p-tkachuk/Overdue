@@ -36,7 +36,8 @@ namespace Overdue.Battles
             if (harm != 0)
             {
                 // Before they work: what it says of his health is from before, too.
-                battle.Rising.Add(new Rising(on, numbers.Harm(on, Math.Abs(harm)), harm < 0));
+                RisingKind kind = harm < 0 ? RisingKind.Help : RisingKind.Harm;
+                battle.Rising.Add(new Rising(on, numbers.Harm(on, Math.Abs(harm)), kind));
             }
 
             effects.Put(on, all, lasts: false);

@@ -82,7 +82,9 @@ namespace Overdue.Battles
 
         /// <summary>
         /// Whether the battle has taken note of his death: his turns are gone, and it is shown or was. Written by the
-        /// running battle; whoever brings him back to life takes it back.
+        /// running battle. An item that brings him back to life takes it back, and nothing else does: with a battle
+        /// skill he is alive again and still has it. Then he counts as dead when it is asked whether the party has
+        /// lost, and when he dies again nobody takes note of it.
         /// </summary>
         public bool HasFallen { get; set; }
 

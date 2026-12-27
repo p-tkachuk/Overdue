@@ -23,13 +23,19 @@ namespace Overdue.Tests
         /// <summary>What <see cref="IBlows.Damage"/> gives next; 10 without one.</summary>
         public Queue<float> Draws { get; } = new Queue<float>();
 
+        /// <summary>The effects that do not count as done when they are put on somebody.</summary>
+        public HashSet<string> InVain { get; } = new HashSet<string>();
+
         /// <summary>How a list of effects reads: "hp=5 burn=0.5".</summary>
         public static string Read(IEnumerable<Effect> effects) =>
             string.Join(" ", effects.Select(one => $"{one.Name}={one.Amount.ToString(CultureInfo.InvariantCulture)}"));
 
         public BlowResult Strike(Story story, Fighter by, Fighter at, Blow blow)
         {
-            diary.Add($"strike {at.Member.Name} with [{Read(blow.Effects)}]");
+            bool isPlain = blow.ChanceFactor == 1f && blow.DamageFactor == 1f;
+            string factors = isPlain ? string.Empty : FormattableString.Invariant(
+                $" chance x{blow.ChanceFactor} harm x{blow.DamageFactor}");
+            diary.Add($"strike {at.Member.Name} with [{Read(blow.Effects)}]{factors}");
             return Results.Count > 0 ? Results.Dequeue() : new BlowResult(true, 5);
         }
 
@@ -48,12 +54,17 @@ namespace Overdue.Tests
         public IReadOnlyList<Effect> Put(Fighter on, IReadOnlyList<Effect> effects, bool lasts)
         {
             diary.Add($"put on {on.Member.Name} {Read(effects)}{(lasts ? " for good" : string.Empty)}");
-            foreach (Effect effect in effects.Where(one => one.Name == "add_hp"))
+            if (on.IsDead && effects.Any(one => one.Name == "resurrect"))
+            {
+                on.Member.Health = 1f;
+            }
+
+            foreach (Effect effect in effects.Where(one => one.Name == "add_hp" && !on.IsDead))
             {
                 on.Member.Health += effect.Amount;
             }
 
-            return effects;
+            return effects.Where(one => !InVain.Contains(one.Name)).ToArray();
         }
 
         public void GoAgain(Fighter fighter) => diary.Add($"again {fighter.Member.Name}");
@@ -75,6 +86,6 @@ namespace Overdue.Tests
         public void Advance(Battle battle, float seconds, IList<EffectTick> ticks) =>
             throw new NotSupportedException();
 
-        public void MakeReady(Fighter fighter) => throw new NotSupportedException();
+        public void MakeReady(Fighter fighter) => diary.Add($"ready {fighter.Member.Name}");
     }
 }

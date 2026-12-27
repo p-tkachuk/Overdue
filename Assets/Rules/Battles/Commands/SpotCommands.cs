@@ -51,7 +51,7 @@ namespace Overdue.Battles
             if (harm != 0.0)
             {
                 string number = Math.Abs(harm).ToString("0", CultureInfo.InvariantCulture);
-                battle.Record.Rising.Add(new Rising(who, number, harm < 0.0));
+                battle.Record.Rising.Add(new Rising(who, number, harm < 0.0 ? RisingKind.Help : RisingKind.Harm));
             }
 
             effects.Put(who, all, false);

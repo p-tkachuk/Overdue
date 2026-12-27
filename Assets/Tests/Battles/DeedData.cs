@@ -17,6 +17,9 @@ namespace Overdue.Tests
 
         public IReadOnlyCollection<GameRecord> All => throw new NotSupportedException();
 
+        /// <summary>What the party carries, one of each.</summary>
+        public HashSet<string> Carried { get; } = new HashSet<string>();
+
         public IReadOnlyList<string> Differing => throw new NotSupportedException();
 
         /// <param name="pairs">Keys and values in turn.</param>
@@ -57,7 +60,8 @@ namespace Overdue.Tests
 
         public bool Give(Party party, string name, int count = 1) => throw new NotSupportedException();
 
-        public int Take(Party party, string name, int count = 1) => throw new NotSupportedException();
+        /// <summary>One of each name that is here, which is gone then.</summary>
+        public int Take(Party party, string name, int count = 1) => count == 1 && Carried.Remove(name) ? 1 : 0;
 
         public void Sort(Party party) => throw new NotSupportedException();
 

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Overdue.Parties;
@@ -9,28 +8,19 @@ namespace Overdue.Battles
     /// <summary>Works out what comes of a blow. All of it has happened then, though nothing is shown yet.</summary>
     internal sealed class BlowWork
     {
-        private const string BEAT_EFFECTS = "beateffect", SHOT_EFFECTS = "rangeeffect";
-
-        // The effects that a strike does not bring itself.
-        private static readonly IReadOnlyList<string> STATUSES =
-            new[] { "slow", "poison", "freeze", "burn", "bane", "winky", "nuts", "psyslave" };
-
         private readonly Story story;
         private readonly Battle battle;
         private readonly IField field;
         private readonly IBlows blows;
         private readonly IFighterEffects effects;
-        private readonly IThings things;
 
-        public BlowWork(
-            Story story, Battle battle, IField field, IBlows blows, IFighterEffects effects, IThings things)
+        public BlowWork(Story story, Battle battle, IField field, IBlows blows, IFighterEffects effects)
         {
             this.story = story;
             this.battle = battle;
             this.field = field;
             this.blows = blows;
             this.effects = effects;
-            this.things = things;
         }
 
         /// <param name="struck">Who is alive on the spot that is struck; null when the blow goes into the void.</param>
@@ -39,7 +29,7 @@ namespace Overdue.Battles
         /// </returns>
         public IReadOnlyList<StrikeResult> Strike(BlowPlan plan, Fighter struck)
         {
-            var blow = new Blow(Carried(plan));
+            Blow blow = plan.Blow;
             Reach reach = field.ReachOf(blow.Effects);
             var strikes = new List<StrikeResult>();
             if (struck != null)
@@ -80,10 +70,6 @@ namespace Overdue.Battles
             _ => null,
         };
 
-        private IReadOnlyList<Effect> Carried(BlowPlan plan) => plan.Record == null
-            ? Array.Empty<Effect>()
-            : things.Effects(plan.Record.Text(plan.IsBeat ? BEAT_EFFECTS : SHOT_EFFECTS));
-
         private StrikeResult StrikeOne(Fighter by, Fighter at, Blow blow, bool hurts)
         {
             BlowResult result = blows.Strike(story, by, at, blow);
@@ -103,7 +89,7 @@ namespace Overdue.Battles
                 return;
             }
 
-            foreach (Effect effect in blow.Effects.Where(one => STATUSES.Contains(one.Name)))
+            foreach (Effect effect in blow.Effects.Where(one => BlowStatuses.IsOne(one.Name)))
             {
                 float amount = blows.Damage(story, by, on, blow) * effect.Amount;
                 effects.Put(on, new[] { new Effect(effect.Name, amount) }, lasts: false);

@@ -43,5 +43,15 @@ namespace Overdue.Battles
                 },
             });
         }
+
+        /// <summary>Plays a script beside the game that belongs to no deed. Nobody waits for it or stops it.</summary>
+        /// <param name="on">On whom it is played.</param>
+        public void PlayApart(string name, Entity on) =>
+            scenes.Play(new SceneOrder(name) { IsAmbient = true, Source = on, Target = on });
+
+        /// <summary>Plays a script with the view whose end is nothing to anybody.</summary>
+        /// <param name="between">As for a deed.</param>
+        public void PlayWithView(string name, (Entity Source, Entity Target) between) => scenes.Play(
+            new SceneOrder(name) { GlidesBack = true, Source = between.Source, Target = between.Target });
     }
 }

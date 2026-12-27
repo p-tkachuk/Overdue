@@ -170,22 +170,40 @@ namespace Overdue.Battles
         public IEnumerable<DroppedThings> Things => Drops.SelectMany(one => one.Things);
     }
 
+    /// <summary>What a <see cref="Rising"/> tells of. Its colour goes by that.</summary>
+    public enum RisingKind
+    {
+        /// <summary>What he has lost by harm, and a word of a strike like "Miss".</summary>
+        Harm,
+
+        /// <summary>What helps him: health or NRG that somebody gives him, but for <see cref="NrgGiven"/>.</summary>
+        Help,
+
+        /// <summary>NRG that he gets by a battle skill for that, out of what another has.</summary>
+        NrgGiven,
+
+        /// <summary>NRG that a battle skill takes from him.</summary>
+        NrgTaken,
+
+        /// <summary>A word that says that nothing came of it.</summary>
+        Nothing,
+    }
+
     /// <summary>A number or a word that rises from somebody and fades.</summary>
     public sealed class Rising
     {
-        public Rising(Fighter over, string text, bool isGood)
+        public Rising(Fighter over, string text, RisingKind kind)
         {
             Over = over;
             Text = text;
-            IsGood = isGood;
+            Kind = kind;
         }
 
         public Fighter Over { get; }
 
         public string Text { get; }
 
-        /// <summary>Whether it says what was given and not what was taken; its colour goes by that.</summary>
-        public bool IsGood { get; }
+        public RisingKind Kind { get; }
 
         /// <summary>Seconds since it began.</summary>
         public float Age { get; set; }

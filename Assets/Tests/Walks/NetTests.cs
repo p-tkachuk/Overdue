@@ -270,6 +270,25 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void WhoIsSentStraightTakesNoWayThroughIt()
+        {
+            Street street = Room();
+            Entity who = street.AddSomebody(null, HERE);
+            Errand errand = To(THERE, 90f);
+            errand.IsStraight = true;
+            errand.Reach = 16f;
+            street.Run.Send(who, errand);
+            street.Pass();
+            Assert.That(who.Walk.IsOnWay, Is.False);
+
+            List<Vector3> places = Watch(street, who, 60);
+
+            Assert.That(places.Select(place => place.Y), Is.All.InRange(15f, 21f), "He goes through the wall.");
+            Assert.That(Street.Between(who.Place, THERE), Is.LessThan(0.01f), "He is put on the place itself.");
+            Assert.That(Street.Apart(who.Angles.Y, 90f), Is.LessThan(0.01f));
+        }
+
+        [Test]
         public void WithoutAWayHeGoesStraightThere()
         {
             Street street = Room(gapTo: 500f);

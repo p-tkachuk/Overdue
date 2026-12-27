@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Numerics;
 using System.Threading;
 using NUnit.Framework;
 using Overdue.Collision;
@@ -18,6 +19,9 @@ namespace Overdue.Tests
     {
         private const string FORWARD = "W";
         private const float FRAME = 1f / 64f;
+
+        // Inside the button for the subtitles on the page of the options.
+        private static readonly Vector2 SUBTITLES = new Vector2(263f, 235f);
 
         private OneView view;
         private Parts parts;
@@ -96,6 +100,20 @@ namespace Overdue.Tests
             Assert.That(at, Is.GreaterThan(0));
             Assert.That(view.Notes.LastIndexOf("photograph 256 256"), Is.EqualTo(at));
             Assert.That(view.Notes[at - 1], Is.EqualTo("show"));
+        }
+
+        [Test]
+        public void TheOptionsHaveTheirPageAndAClickSetsOne()
+        {
+            parts.Console.Add("mainmenu options");
+            Run(64);
+            parts.Settings.Set("u_subtitles", 0f);
+
+            game.Frame(new FrameInput(FRAME, null, SUBTITLES));
+            game.Frame(new FrameInput(FRAME, new[] { Down("MOUSE1") }, SUBTITLES, mouseButtons: 1));
+            game.Frame(new FrameInput(FRAME, new[] { Up("MOUSE1") }, SUBTITLES));
+
+            Assert.That(parts.Settings.Number("u_subtitles"), Is.Not.Zero);
         }
 
         [Test]

@@ -59,7 +59,7 @@ namespace Overdue.Walks
 
             if (!way.IsOver)
             {
-                wayWalking.Go(who, way, who.Walk.IsRunning, true);
+                wayWalking.Go(who, way, who.Walk.IsRunning);
             }
 
             if (way.IsOver && ways.IsOn(who, way)

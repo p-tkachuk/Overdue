@@ -8,7 +8,7 @@ namespace Overdue.Scenes
 {
     /// <summary>
     /// The things that are stuck to a spot of somebody. They are there only to be seen: before scripts move anybody,
-    /// each thing is back where its script has it, and in each frame it is put to the spot again.
+    /// each thing is back where it would be without that, and in each frame it is put to the spot again.
     /// </summary>
     internal sealed class Hands
     {
@@ -27,20 +27,23 @@ namespace Overdue.Scenes
         /// <summary>Sticks a thing to somebody. It is let go of where it was stuck before.</summary>
         /// <param name="grip">How the thing's actor has it.</param>
         /// <param name="name">By which the holder can let go of it.</param>
-        public void Stick(Grip grip, string ownSpot, Entity holder, string spot, string name)
-        {
-            LetGo(one => one.Thing == grip.Entity);
-            all.Add(new HeldThing(grip, ownSpot, holder, spot, name));
-            grip.Entity.Look.SeenWith = holder;
-        }
+        public void Stick(Grip grip, string ownSpot, Entity holder, string spot, string name) =>
+            Stick(new HeldThing(grip, ownSpot, holder, spot, name));
 
-        /// <summary>A holder lets go of what he has by this name.</summary>
-        public void LetGo(Entity holder, string name) => LetGo(one => one.Holder == holder && one.Name == name);
+        /// <summary>
+        /// The same for a thing that no script has. No script lets go of it, but one that gets it can stick it anew.
+        /// </summary>
+        public void Hold(Entity thing, string ownSpot, Entity holder, string spot) =>
+            Stick(new HeldThing(thing, ownSpot, holder, spot));
+
+        /// <summary>A holder's script lets go of what he has by this name.</summary>
+        public void LetGo(Entity holder, string name) =>
+            LetGo(one => one.Grip != null && one.Holder == holder && one.Name == name);
 
         /// <summary>The actor who has a thing lets go of it, and so it is in nobody's hand any more.</summary>
         public void LetGo(Grip grip) => LetGo(one => one.Grip == grip);
 
-        /// <summary>Everything is where its script has it.</summary>
+        /// <summary>Everything is where it would be if it were in nobody's hand.</summary>
         public void TakeOut()
         {
             foreach (HeldThing held in all)
@@ -65,6 +68,17 @@ namespace Overdue.Scenes
             foreach (HeldThing held in all)
             {
                 Put(held);
+            }
+        }
+
+        // Nothing can be stuck to itself.
+        private void Stick(HeldThing held)
+        {
+            if (held.Thing != held.Holder)
+            {
+                LetGo(one => one.Thing == held.Thing);
+                all.Add(held);
+                held.Thing.Look.SeenWith = held.Holder;
             }
         }
 

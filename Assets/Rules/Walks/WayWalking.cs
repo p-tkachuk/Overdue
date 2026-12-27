@@ -24,8 +24,7 @@ namespace Overdue.Walks
         }
 
         /// <summary>His step in this tick. Anything can have happened to him after that.</summary>
-        /// <param name="usesDoors">Whether a door that opens for him and is shut holds him up.</param>
-        public void Go(Entity who, Way way, bool isRunning, bool usesDoors)
+        public void Go(Entity who, Way way, bool isRunning)
         {
             float longest = Pace.Of(who, isRunning).Longest;
             Vector3 before = who.Place;
@@ -33,7 +32,7 @@ namespace Overdue.Walks
             Entity door = null;
             if (!way.IsOver && Over(who.Place, to) > longest * NEAR)
             {
-                door = Step(who, to, longest, usesDoors);
+                door = Step(who, to, longest);
             }
 
             who.Walk.Refused = 0;
@@ -76,12 +75,12 @@ namespace Overdue.Walks
         }
 
         // Goes on along the line, on the ground if there is any. Gives the door that holds him up; null for none.
-        private Entity Step(Entity who, Vector3 to, float longest, bool usesDoors)
+        private Entity Step(Entity who, Vector3 to, float longest)
         {
             Vector3 place = who.Place + Vector3.Normalize(to - who.Place) * longest;
             Vector3 angles = Facing(who, Yaws.Between(who.Place, to));
             Foothold hold = footing.FindAt(who, place, Barriers.ForWay(who));
-            if (usesDoors && hold.Door != null && Barriers.IsDoorForAll(hold.Door) && !Barriers.IsOpenDoor(hold.Door))
+            if (hold.Door != null && Barriers.IsDoorForAll(hold.Door) && !Barriers.IsOpenDoor(hold.Door))
             {
                 who.MoveTo(who.Place, angles);
                 return hold.Door;

@@ -83,7 +83,8 @@ namespace Overdue.Play
                 new GamesPage(
                     turn.Painter, panels, parts.Texts, turn.Machine, parts.Settings, game.Flow, game.SavedGames,
                     parts.PictureFiles),
-                new ComingPage("Options"), new ComingPage("Mods"),
+                new OptionsPage(turn.Painter, panels, parts.Texts, turn.Machine, parts.Settings, parts.Keys),
+                new ComingPage("Mods"),
                 new CreditsPage(parts.Files, parts.Texts, turn.Painter, game.Clock),
             };
             var ofParty = new IMenuPage[]

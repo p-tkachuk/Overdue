@@ -143,7 +143,7 @@ namespace Overdue.Walks
         // The end of the way is as good as the place itself.
         private void GoAlong(Entity who, Way way, Errand errand)
         {
-            wayWalking.Go(who, way, errand.IsRunning, !errand.IsStraight);
+            wayWalking.Go(who, way, errand.IsRunning);
             if (way.IsOver && ways.IsOn(who, way))
             {
                 ways.Leave(who);

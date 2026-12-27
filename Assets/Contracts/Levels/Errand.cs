@@ -26,7 +26,7 @@ namespace Overdue.Levels
         public bool IsRunning { get; set; }
 
         /// <summary>
-        /// Whether nothing makes him stop or step aside, as in a battle, where everybody has his place.
+        /// Whether nothing makes him stop, step aside or go round, as in a battle, where everybody has his place.
         /// </summary>
         public bool IsStraight { get; set; }
 

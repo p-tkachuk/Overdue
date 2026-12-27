@@ -20,17 +20,14 @@ namespace Overdue.Walks
             nets = new Nets(level);
         }
 
-        /// <summary>Looks for a way to the place of his errand, and has him on it if there is one.</summary>
+        /// <summary>
+        /// Looks for a way to the place of his errand, and has him on it if there is one. Who is sent straight takes
+        /// none.
+        /// </summary>
         public void SetOut(Entity who)
         {
             Errand errand = who.Walk.Errand;
-            Way way = nets.Find(who.Place, errand.Place, 0f);
-            if (way == null && who == level.Leader && !errand.IsStraight)
-            {
-                way = nets.FindThroughNew(who, errand.Place);
-            }
-
-            Take(who, way);
+            Take(who, errand.IsStraight ? null : FindTo(who, errand.Place));
         }
 
         /// <summary>
@@ -78,6 +75,13 @@ namespace Overdue.Walks
 
         /// <summary>He is on none any more.</summary>
         public void Leave(Entity who) => Take(who, null);
+
+        // The leader finds one also where no net is, as the player looks at him.
+        private Way FindTo(Entity who, Vector3 place)
+        {
+            Way way = nets.Find(who.Place, place, 0f);
+            return way == null && who == level.Leader ? nets.FindThroughNew(who, place) : way;
+        }
 
         private Way FindAlong(Entity who, Vector3 from) => nets.Find(from, who.Walk.Corner.Place, Nets.WidthOf(who));
 

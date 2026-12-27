@@ -4,26 +4,35 @@ using Overdue.Models;
 
 namespace Overdue.Scenes
 {
-    /// <summary>A thing that is stuck by one of its spots to a spot of somebody.</summary>
+    /// <summary>
+    /// A thing that is stuck by one of its spots to a spot of somebody: by a script, or without one.
+    /// </summary>
     internal sealed class HeldThing
     {
-        // Where its script has it, while it is somewhere else.
+        // Where it would be if it were not stuck, while it is somewhere else.
         private Whereabouts own;
         private bool isAway;
 
-        public HeldThing(Grip grip, string ownSpot, Entity holder, string spot, string name)
+        /// <summary>One that no script has.</summary>
+        public HeldThing(Entity thing, string ownSpot, Entity holder, string spot)
         {
-            Grip = grip;
+            Thing = thing;
             OwnSpot = ownSpot;
             Holder = holder;
             Spot = spot;
+        }
+
+        public HeldThing(Grip grip, string ownSpot, Entity holder, string spot, string name)
+            : this(grip.Entity, ownSpot, holder, spot)
+        {
+            Grip = grip;
             Name = name;
         }
 
-        /// <summary>How the thing's actor has it.</summary>
-        public Grip Grip { get; }
+        public Entity Thing { get; }
 
-        public Entity Thing => Grip.Entity;
+        /// <summary>How the thing's actor has it; null when no script has stuck it.</summary>
+        public Grip Grip { get; }
 
         public string OwnSpot { get; }
 
@@ -32,12 +41,13 @@ namespace Overdue.Scenes
         /// <summary>The spot of the holder.</summary>
         public string Spot { get; }
 
+        /// <summary>By which the holder's script lets go of it; null when no script has stuck it.</summary>
         public string Name { get; }
 
         /// <summary>Whether it has had its turn since it was taken out.</summary>
         public bool IsPut { get; set; }
 
-        /// <summary>Puts it back where its script has it.</summary>
+        /// <summary>Puts it back where it would be if it were not stuck.</summary>
         public void TakeOut(long tick)
         {
             IsPut = false;
@@ -48,7 +58,7 @@ namespace Overdue.Scenes
             }
         }
 
-        /// <summary>Puts it so that its spot lies on another one, and notes where its script has it.</summary>
+        /// <summary>Puts it so that its spot lies on another one, and notes where it was.</summary>
         public void PutTo(in SpotOnModel spot, in Spot place, long tick)
         {
             own = Whereabouts.Of(Thing, tick);

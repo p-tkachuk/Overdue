@@ -13,10 +13,10 @@ using Overdue.Timing;
 namespace Overdue.Scenes
 {
     /// <summary>
-    /// Plays the game's scripts. All that belongs to a level is in <see cref="LevelScenes"/>; this has the one that is
-    /// played, and hands on what is asked.
+    /// Plays the game's scripts, and shows what somebody has in his hand. All that belongs to a level is in
+    /// <see cref="LevelScenes"/>; this has the one that is played, and hands on what is asked.
     /// </summary>
-    public sealed class ScenePlayer : IScenes
+    public sealed class ScenePlayer : IScenes, IHands
     {
         private readonly Surroundings around;
         private readonly Veil veil;
@@ -85,5 +85,8 @@ namespace Overdue.Scenes
         public void Show(Shown shown) => scenes?.Effects.Show(shown);
 
         public void Skip() => scenes?.Skip();
+
+        public void Hold(Entity thing, string ownSpot, Entity holder, string spot) =>
+            scenes?.Effects.Hands.Hold(thing, ownSpot, holder, spot);
     }
 }

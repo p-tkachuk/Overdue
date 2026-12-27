@@ -3,6 +3,7 @@ using System.Numerics;
 using NUnit.Framework;
 using Overdue.Levels;
 using Overdue.Models;
+using Overdue.Scenes;
 
 namespace Overdue.Tests
 {
@@ -216,6 +217,55 @@ namespace Overdue.Tests
             stage.Play().Tick(2);
             Assert.That(stage.Clerk.Look.SeenWith, Is.Null);
             SceneStage.AreNear(stage.Clerk.Place, EffectStage.HERE);
+        }
+
+        /// <summary>The guard's script ends while he has the thing, and puts another one into his other hand.</summary>
+        [Test]
+        public void WhatNoScriptGaveHimIsInHisHandWhateverScriptsDo()
+        {
+            var stage = new EffectStage().Say("stickto=a,grip,2,hand_l", 0.1f).SayOfGuard("unstick=a;unstick", 0.5f);
+            Entity axe = stage.Stage.Add("9:4", "axe", EffectStage.NOWHERE);
+            foreach (Entity thing in new[] { axe, stage.Clerk })
+            {
+                stage.GiveModel(thing, "stick.md2").With(GRIP, Vector3.UnitX, Vector3.UnitZ, Vector3.UnitY);
+            }
+
+            stage.GiveModel(stage.Guard, "guard.md2")
+                .With(HAND, new Vector3(5f, -8f, 40f), new Vector3(9f, -6f, 41f), new Vector3(5f, -7f, 48f))
+                .With("hand_l", new Vector3(5f, 8f, 40f), new Vector3(9f, 6f, 41f), new Vector3(5f, 7f, 48f));
+            stage.Play();
+
+            ((IHands)stage.Stage.Scenes).Hold(axe, GRIP, stage.Guard, HAND);
+            stage.Stage.Frame(0f);
+            Lies(stage, axe, GRIP, stage.Guard, HAND);
+            foreach (int ticks in new[] { 3, 6, 100 })
+            {
+                stage.Tick(ticks);
+                stage.Guard.PutAt(EffectStage.NOWHERE, new Vector3(0f, ticks, 0f));
+                stage.Stage.Frame(0f);
+                Lies(stage, axe, GRIP, stage.Guard, HAND);
+                Assert.That(axe.Look.SeenWith, Is.SameAs(stage.Guard));
+            }
+
+            Assert.That(stage.Scene.IsPlaying, Is.False);
+        }
+
+        [Test]
+        public void ItEndsWhenOneOfTheTwoIsNotInTheLevelAnyMore()
+        {
+            var stage = new EffectStage();
+            GiveModels(stage);
+            stage.Stage.Enter();
+            var hands = (IHands)stage.Stage.Scenes;
+            hands.Hold(stage.Clerk, GRIP, stage.Guard, HAND);
+            stage.Stage.Frame(0f);
+            stage.Stage.Level.Remove(stage.Guard);
+            stage.Stage.Frame(0f);
+            Assert.That(stage.Clerk.Look.SeenWith, Is.Null);
+
+            hands.Hold(stage.Clerk, GRIP, stage.Stage.Leader, HAND);
+            stage.Stage.Level.Remove(stage.Clerk);
+            Assert.DoesNotThrow(() => stage.Tick(2));
         }
 
         [Test]

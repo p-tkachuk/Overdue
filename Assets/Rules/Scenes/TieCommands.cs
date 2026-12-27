@@ -42,7 +42,7 @@ namespace Overdue.Scenes
         private void Stick(ScriptRun run, Grip grip, ICutsceneCommand command)
         {
             Entity holder = casting.GripOf(run.Cast, command.Whole(HOLDER) - 1)?.Entity;
-            if (holder != null && holder != grip.Entity)
+            if (holder != null)
             {
                 hands.Stick(grip, command.Text(OWN_SPOT), holder, command.Text(SPOT), command.Text(0));
             }

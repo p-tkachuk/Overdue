@@ -105,6 +105,11 @@ namespace Overdue.App
             }
 
             Game.Frame(controls.Read(Time.unscaledDeltaTime));
+            if (Game.TakePointerMove() is System.Numerics.Vector2 place)
+            {
+                controls.MovePointer(place);
+            }
+
             if (Game.Holds.Of(Things.Pointer) == Holder.Tool)
             {
                 controls.LeavePointer();

@@ -20,6 +20,11 @@ namespace Overdue.Levels
         /// </summary>
         Flight,
 
+        /// <summary>
+        /// Nothing. The part Skills has him stay where he is, also in the air: he neither walks nor falls.
+        /// </summary>
+        Still,
+
         Talk,
         Battle,
         Scene,

@@ -107,6 +107,12 @@ namespace Overdue.Levels
         /// </summary>
         public bool IsEmpty { get; set; }
 
+        /// <summary>
+        /// The tick of the level (<see cref="Level.Ticks"/>) from which it can be harvested again, for a nest or a
+        /// flower that rests; 0 for anything else. Written by the part Skills, and by Saves for one of a save.
+        /// </summary>
+        public long RestsUntil { get; set; }
+
         public Look Look { get; } = new Look();
 
         /// <summary>

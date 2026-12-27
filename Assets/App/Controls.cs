@@ -28,6 +28,9 @@ namespace Overdue.App
 
         private MapVector2 pointer = new MapVector2(WIDTH / 2f, HEIGHT / 2f);
 
+        // Where in the window the mouse was as the game moved it, until it is anywhere else; null when it is not moved.
+        private Vector2? movedFrom;
+
         // Where in the window the pointer was as it was put away.
         private Vector2 leftAt;
         private bool isAway;
@@ -56,6 +59,30 @@ namespace Overdue.App
             isAway = isWanted;
         }
 
+        /// <summary>
+        /// Brings the pointer to a place on the game's screen. One that is put away is there when it is seen again.
+        /// </summary>
+        public void MovePointer(MapVector2 place)
+        {
+            Mouse mouse = Mouse.current;
+            if (mouse == null)
+            {
+                return;
+            }
+
+            pointer = place;
+            Vector2 inWindow = ToWindow(place, Screen.width, Screen.height);
+            if (isAway)
+            {
+                leftAt = inWindow;
+                return;
+            }
+
+            // The mouse says where it is now only some time later.
+            movedFrom = mouse.position.ReadValue();
+            mouse.WarpCursorPosition(inWindow);
+        }
+
         /// <summary>From now on somebody else shows the pointer or not, and it is not moved here.</summary>
         public void LeavePointer() => isAway = false;
 
@@ -71,9 +98,11 @@ namespace Overdue.App
             }
 
             ReadButtons(mouse);
-            if (!isAway)
+            Vector2 place = mouse.position.ReadValue();
+            if (!isAway && place != movedFrom)
             {
-                pointer = ToScreen(mouse.position.ReadValue(), Screen.width, Screen.height);
+                movedFrom = null;
+                pointer = ToScreen(place, Screen.width, Screen.height);
             }
 
             Vector2 step = mouse.delta.ReadValue();
@@ -85,6 +114,13 @@ namespace Overdue.App
         {
             float scale = HEIGHT / height;
             return new MapVector2(((place.x - (width / 2f)) * scale) + (WIDTH / 2f), (height - place.y) * scale);
+        }
+
+        /// <summary>The other way round.</summary>
+        public static Vector2 ToWindow(MapVector2 place, float width, float height)
+        {
+            float scale = height / HEIGHT;
+            return new Vector2(((place.X - (WIDTH / 2f)) * scale) + (width / 2f), height - (place.Y * scale));
         }
 
         private static int ButtonsOf(Mouse mouse) =>

@@ -10,6 +10,7 @@ using Overdue.Mystech;
 using Overdue.Parties;
 using Overdue.Pictures;
 using Overdue.Settings;
+using Overdue.Skills;
 using Overdue.Sounds;
 
 namespace Overdue.Play
@@ -53,6 +54,7 @@ namespace Overdue.Play
             Spaces = new Spaces();
             Levels = new LevelMaker(Kinds, ModelLights, Weathers, Spaces);
             Party = new PartySystem(files, texts);
+            Drops = new DropTable(Party.Records, Party.Things, Dice);
             Magic = new MystechSystem(texts, Party.Records, Party.Things, Dice);
             ConsoleCommands = new Commands(log);
             DialogCommands = new Commands(log);
@@ -99,6 +101,9 @@ namespace Overdue.Play
 
         /// <summary>The rules of the party.</summary>
         public PartySystem Party { get; }
+
+        /// <summary>What chests hold and monsters leave behind.</summary>
+        public IDrops Drops { get; }
 
         /// <summary>The rules of the devices and petals.</summary>
         public MystechSystem Magic { get; }

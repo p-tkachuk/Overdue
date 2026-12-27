@@ -52,6 +52,12 @@ namespace Overdue.Play
             controls = new DialogControls(parts.DialogCommands, board, windows, painter, parts.Files, clock);
         }
 
+        /// <summary>Paints all that is painted over a level, so that all of it has the same letters.</summary>
+        public IPainter Painter => painter;
+
+        /// <summary>The dialogs of the story; null before the first one.</summary>
+        public IDialogsRun Running => running;
+
         /// <summary>A new game begins.</summary>
         public void Begin(Story newStory)
         {

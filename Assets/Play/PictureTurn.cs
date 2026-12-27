@@ -1,3 +1,5 @@
+using System;
+using Overdue.Holding;
 using Overdue.Levels;
 using Overdue.Settings;
 using Overdue.Showing;
@@ -32,6 +34,17 @@ namespace Overdue.Play
         /// <summary>Makes the picture of a level ready, for a part of a frame. Asked again until it is.</summary>
         /// <returns>Whether it is.</returns>
         public bool Prepare(Level next) => level == null || level.Prepare(next, PREPARE_MILLISECONDS);
+
+        /// <summary>
+        /// Takes the view of who has it now. Who fills the picture or is not in it goes only for the leader's own.
+        /// </summary>
+        public void Choose(Holder holder, Views views, LeaderTurn leader)
+        {
+            bool isLeaders = holder == Holder.Walking;
+            shown.Eye = views[holder];
+            shown.Near = isLeaders ? leader.Near : Array.Empty<Entity>();
+            shown.Unseen = isLeaders ? leader.Unseen : null;
+        }
 
         /// <summary>Asked once in a frame, without a level too.</summary>
         /// <param name="share">How far the time is from the last tick to the next, from 0 to 1.</param>

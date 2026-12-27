@@ -1,6 +1,7 @@
 using System;
 using Overdue.Animations;
 using Overdue.Asking;
+using Overdue.Holding;
 using Overdue.Levels;
 using Overdue.Showing;
 using Overdue.Sounds;
@@ -14,6 +15,7 @@ namespace Overdue.Play
     /// </summary>
     internal sealed class SoundTurn
     {
+        private readonly Holds holds;
         private readonly IMusic battleMusic;
         private readonly SoundCommands commands;
         private readonly Heard heard;
@@ -21,8 +23,10 @@ namespace Overdue.Play
 
         /// <param name="level">Gives the one being played; null for none.</param>
         /// <param name="output">Null as long as nobody listens.</param>
-        public SoundTurn(Parts parts, Clock clock, Heard heard, Func<Level> level, ISoundOutput output)
+        public SoundTurn(
+            Parts parts, Clock clock, Holds holds, Heard heard, Func<Level> level, ISoundOutput output)
         {
+            this.holds = holds;
             this.heard = heard;
             this.output = output;
             Sounds = new SoundSystem(parts.Sounds, parts.Files, parts.Settings, clock, parts.Dice, heard);
@@ -43,6 +47,9 @@ namespace Overdue.Play
 
         public IFaces Faces { get; }
 
+        // A menu and a tool stop the game, and what is heard of it.
+        private Halt Halt => holds.Of(Things.Time) >= Holder.Menu ? Halt.Game : Halt.Nothing;
+
         public void Enter(Level level, IAnimationsRun animations)
         {
             Sounds.Enter(level, animations);
@@ -59,15 +66,16 @@ namespace Overdue.Play
         }
 
         /// <summary>What is seen of it. To be asked before the level is drawn.</summary>
-        public void MoveFaces(Halt halt)
+        public void MoveFaces()
         {
-            Voices.Frame(halt);
-            Faces.Frame(halt);
+            Voices.Frame(Halt);
+            Faces.Frame(Halt);
         }
 
         /// <summary>What is heard. Asked last, as it is heard from where the picture is seen from.</summary>
-        public void Frame(in Eye ear, Halt halt)
+        public void Frame(in Eye ear)
         {
+            Halt halt = Halt;
             Music.Frame(halt);
             battleMusic.Frame(halt);
             commands.Frame();

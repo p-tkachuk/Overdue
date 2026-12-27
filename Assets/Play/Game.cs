@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using Overdue.Animations;
 using Overdue.Cutscenes;
 using Overdue.Flow;
@@ -32,9 +33,11 @@ namespace Overdue.Play
         private readonly DialogTurn dialogs;
         private readonly PeopleTurn people;
         private readonly TalkTurn talks;
+        private readonly SkillTurn skills;
         private readonly IParticles particles;
         private readonly IScenes scenes;
         private readonly StoryTurn records;
+        private readonly Machine machine;
 
         // What lies over the level in this frame.
         private readonly List<Cutout> cutouts = new List<Cutout>();
@@ -61,9 +64,10 @@ namespace Overdue.Play
             choices ??= new Choices();
             var requests = new Requests(
                 parts.Console, parts.Log, (map, start) => Flow.Go(map, start), speed => leader.Throw(speed),
-                entry => dialogs.Run(entry), (with, entry) => dialogs.Talk(with, entry));
-            sounds = new SoundTurn(parts, Clock, Heard, () => Level, output);
-            var machine = new Machine(sounds.Sounds);
+                entry => dialogs.Run(entry), (with, entry) => dialogs.Talk(with, entry),
+                thing => skills.PickUp(thing));
+            sounds = new SoundTurn(parts, Clock, Holds, Heard, () => Level, output);
+            machine = new Machine(sounds.Sounds, Pointer);
             particles = new ParticleMaker(
                 parts.Files, parts.Texts, parts.Models, parts.ModelFiles, parts.Pictures, Clock, parts.Dice, parts.Log);
             people = new PeopleTurn(
@@ -71,6 +75,7 @@ namespace Overdue.Play
             var leaderView = new LeaderView(Clock, Holds, Views, Pointer, parts.Settings, parts.ConsoleCommands);
             talks = new TalkTurn(parts, people.Talks, Clock, Holds, Views, Pointer, leaderView.Lens);
             dialogs = new DialogTurn(parts, Clock, Holds, Pointer, choices, talks);
+            skills = new SkillTurn(parts, dialogs, machine, Clock, Holds);
             leader = new LeaderTurn(
                 new LeaderWalk(Clock, Holds, parts.Keys, parts.Settings, parts.ConsoleCommands, () => Level),
                 leaderView,
@@ -128,6 +133,11 @@ namespace Overdue.Play
 
         /// <summary>Whether there is no pointer now, as the mouse only turns the view of the leader.</summary>
         public bool IsPointerAway => Holds.Of(Things.Pointer) == Holder.Walking && leader.TurnsWithTheMouse;
+
+        /// <summary>
+        /// Where the game wants the pointer, on the screen of 640 by 480; null when it stays. App asks after each frame.
+        /// </summary>
+        public Vector2? TakePointerMove() => machine.TakePointerMove();
 
         /// <summary>Begins a new game with a story just made. What was played before is dropped.</summary>
         public void Begin(Story story)
@@ -214,6 +224,7 @@ namespace Overdue.Play
 
             // First, as a window that closes can still ask for something in the level.
             dialogs.Leave(isStoryOver);
+            skills.Leave();
             talks.Leave();
             people.Leave();
             scenes.Leave();
@@ -256,11 +267,8 @@ namespace Overdue.Play
             }
 
             // Last, as it is heard from where the picture is seen from. Music goes on without a level too.
-            sounds.Frame(Shown.Eye, HaltOfSounds());
+            sounds.Frame(Shown.Eye);
         }
-
-        // A menu and a tool stop the game, and what is heard of it.
-        private Halt HaltOfSounds() => Holds.Of(Things.Time) >= Holder.Menu ? Halt.Game : Halt.Nothing;
 
         // One frame while nothing is being loaded.
         private void GoOn(FrameInput input)
@@ -284,12 +292,13 @@ namespace Overdue.Play
             dialogs.Frame(leader.PointedAt);
             records.Frame();
             talks.Frame();
+            skills.Frame();
             leader.Frame();
             scenes.Frame();
             Flow.Frame();
-            ChooseView();
+            picture.Choose(Holds.Of(Things.View), Views, leader);
             animating.Frame();
-            sounds.MoveFaces(HaltOfSounds());
+            sounds.MoveFaces();
             Shown.Patches.Clear();
             scenes.Show(Shown);
             particles.Frame(Shown.Eye, Shown.Patches);
@@ -306,6 +315,7 @@ namespace Overdue.Play
             Shown.Pointer = FloatingPointer;
             cutouts.Clear();
             dialogs.Paint(cutouts);
+            skills.Paint(cutouts);
         }
 
         // Goes where somebody has asked to go. Whoever asks is in the middle of his work in the level, so it is left only
@@ -330,22 +340,13 @@ namespace Overdue.Play
             return true;
         }
 
-        // Who fills the picture or is not in it goes only for the leader's own view.
-        private void ChooseView()
-        {
-            Holder holder = Holds.Of(Things.View);
-            bool isLeaders = holder == Holder.Walking;
-            Shown.Eye = Views[holder];
-            Shown.Near = isLeaders ? leader.Near : Array.Empty<Entity>();
-            Shown.Unseen = isLeaders ? leader.Unseen : null;
-        }
-
         // One tick: all that moves in the level, and then the scenes.
         private void Tick()
         {
             Level.Ticks++;
             Level.Lights.Step = Level.Ticks;
             people.Tick();
+            skills.Tick();
             scenes.Tick();
         }
 
@@ -381,6 +382,7 @@ namespace Overdue.Play
                 particles.Enter(made);
                 scenes.Enter(made, people.Moving, leader.View);
                 people.BringIn(Story, done.IsNew, leader);
+                skills.Enter(made, Story, people, leader);
                 if (Story != null)
                 {
                     Flow.Enter(Story, made);

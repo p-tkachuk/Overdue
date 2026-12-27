@@ -42,6 +42,10 @@ namespace Overdue.Tests
 
             Assert.That(place.X, Is.EqualTo(across).Within(0.01f));
             Assert.That(place.Y, Is.EqualTo(down).Within(0.01f));
+
+            Vector2 back = Controls.ToWindow(place, 1920f, 1080f);
+            Assert.That(back.x, Is.EqualTo(x).Within(0.01f));
+            Assert.That(back.y, Is.EqualTo(y).Within(0.01f));
         }
 
         private sealed class NoFiles : IGameFiles

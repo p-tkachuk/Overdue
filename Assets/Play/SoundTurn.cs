@@ -16,6 +16,7 @@ namespace Overdue.Play
     internal sealed class SoundTurn
     {
         private readonly Holds holds;
+        private readonly Func<bool> isStill;
         private readonly IMusic battleMusic;
         private readonly SoundCommands commands;
         private readonly Heard heard;
@@ -23,10 +24,13 @@ namespace Overdue.Play
 
         /// <param name="level">Gives the one being played; null for none.</param>
         /// <param name="output">Null as long as nobody listens.</param>
+        /// <param name="isStill">Whether there is a pause.</param>
         public SoundTurn(
-            Parts parts, Clock clock, Holds holds, Heard heard, Func<Level> level, ISoundOutput output)
+            Parts parts, Clock clock, Holds holds, Heard heard, Func<Level> level, ISoundOutput output,
+            Func<bool> isStill)
         {
             this.holds = holds;
+            this.isStill = isStill;
             this.heard = heard;
             this.output = output;
             Sounds = new SoundSystem(parts.Sounds, parts.Files, parts.Settings, clock, parts.Dice, heard);
@@ -47,8 +51,9 @@ namespace Overdue.Play
 
         public IFaces Faces { get; }
 
-        // A menu and a tool stop the game, and what is heard of it.
-        private Halt Halt => holds.Of(Things.Time) >= Holder.Menu ? Halt.Game : Halt.Nothing;
+        // A menu and a tool stop the game, and what is heard of it; a pause stops everything.
+        private Halt Halt =>
+            isStill() ? Halt.All : holds.Of(Things.Time) >= Holder.Menu ? Halt.Game : Halt.Nothing;
 
         public void Enter(Level level, IAnimationsRun animations)
         {

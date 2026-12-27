@@ -1,0 +1,10 @@
+{
+    "name": "Overdue.Screens",
+    "rootNamespace": "Overdue.Screens",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

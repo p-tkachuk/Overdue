@@ -23,12 +23,16 @@ namespace Overdue.Play
         private readonly KeyDesk keys;
         private readonly LevelTurn turn;
         private readonly ScreenTurn screens;
+        private readonly PauseTurn pause;
 
         // What is seen while a level is on its way.
         private readonly IWaitPicture wait;
 
-        // What lies over the level in this frame.
+        // What lies over the picture in this frame.
         private readonly List<Cutout> cutouts = new List<Cutout>();
+
+        // What lay over the level as it went on last. It stays in a pause.
+        private readonly List<Cutout> overLevel = new List<Cutout>();
 
         // The class of the one who is walked through the levels as long as the story has nobody in its party.
         private string leaderClass;
@@ -46,7 +50,10 @@ namespace Overdue.Play
             this.parts = parts;
             picture = new PictureTurn(Shown, parts.Settings, view, over);
             turn = new LevelTurn(this, parts, choices ?? new Choices(), output);
-            keys = new KeyDesk(parts.Keys, Holds, turn.Press, () => screens.Open);
+            pause = new PauseTurn(
+                new Pause(turn.Painter, parts.ConsoleCommands, () => screens.HasMenu, turn.Machine.Quit), Holds,
+                () => screens.HasMenu);
+            keys = new KeyDesk(parts.Keys, Holds, turn.Press, () => screens.Open, pause);
             Saves = new SaveFiles(
                 parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, turn.Animations, parts.Keys, parts.Texts,
                 parts.Party.Records, parts.Magic.Bugs, parts.Magic.Devices);
@@ -94,6 +101,9 @@ namespace Overdue.Play
         public Level Level { get; private set; }
 
         public bool IsLoading => coming != null;
+
+        /// <summary>Whether all stands still for a pause: what moves, what is heard, and what can be clicked.</summary>
+        public bool IsStill => pause.IsStill;
 
         /// <summary>
         /// Whether there is no pointer now: the mouse only turns the view of the leader, or a level is on its way.
@@ -197,6 +207,7 @@ namespace Overdue.Play
 
         private void Leave(bool isStoryOver)
         {
+            pause.End();
             if (Level == null && !IsLoading)
             {
                 return;
@@ -208,6 +219,7 @@ namespace Overdue.Play
             Flow.Leave();
             turn.Leave();
             cutouts.Clear();
+            overLevel.Clear();
             Holds.Clear();
             picture.Leave();
             parts.EndLevel();
@@ -216,11 +228,15 @@ namespace Overdue.Play
         /// <summary>One frame.</summary>
         public void Frame(FrameInput input)
         {
-            Clock.Advance(input.Seconds, Holds.Of(Things.Time) != Holder.Walking, isBattleStill: false);
+            Clock.Advance(input.Seconds, IsStill || Holds.Of(Things.Time) != Holder.Walking, isBattleStill: false);
             Pointer.Place = input.PointerPlace;
             Pointer.Step = input.MouseStep;
-            Pointer.Buttons = input.MouseButtons;
-            turn.Point();
+            Pointer.Buttons = pause.Left(input.MouseButtons);
+            if (!IsStill)
+            {
+                turn.Point();
+            }
+
             bool wasLoading = IsLoading;
             if (wasLoading)
             {
@@ -252,25 +268,15 @@ namespace Overdue.Play
         private void GoOn(FrameInput input)
         {
             keys.Pass(input);
-            turn.Skip(keys.IsDown(SceneSkip.KEY), input.Seconds);
+            Pointer.Buttons = pause.Left(input.MouseButtons);
+            if (!IsStill)
+            {
+                turn.Skip(keys.IsDown(SceneSkip.KEY), input.Seconds);
+            }
+
             parts.Console.Run();
-            screens.Frame();
-            if (Travel() || Level == null)
-            {
-                return;
-            }
-
-            if (Clock.IsTick)
-            {
-                Level.Ticks++;
-                Level.Lights.Step = Level.Ticks;
-                turn.Tick();
-            }
-
-            turn.Frame();
-            Flow.Frame();
-            turn.Look(picture);
-            if (Travel())
+            screens.Frame(IsStill);
+            if (Travel() || Level == null || (!IsStill && !PlayOn()))
             {
                 return;
             }
@@ -283,8 +289,37 @@ namespace Overdue.Play
             }
             else
             {
-                turn.Paint(cutouts);
+                cutouts.AddRange(overLevel);
             }
+
+            pause.Paint(cutouts);
+        }
+
+        // One frame of the level. Says whether it is still there afterwards.
+        private bool PlayOn()
+        {
+            if (Clock.IsTick)
+            {
+                Level.Ticks++;
+                Level.Lights.Step = Level.Ticks;
+                turn.Tick();
+            }
+
+            turn.Frame();
+            Flow.Frame();
+            turn.Look(picture);
+            if (Travel())
+            {
+                return false;
+            }
+
+            if (screens.Open == null)
+            {
+                overLevel.Clear();
+                turn.Paint(overLevel);
+            }
+
+            return true;
         }
 
         // Goes where somebody has asked to go. Whoever asks is in the middle of his work in the level, so it is left only

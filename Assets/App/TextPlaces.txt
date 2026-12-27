@@ -792,3 +792,4 @@ text NoComment nox B3590 6
 text EmptySlot nox B35AC
 text NothingInSlot nox B3D20
 text NormalDifficulty nox B3DFC
+text ItemColumn nox B7924

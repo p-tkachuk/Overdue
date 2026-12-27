@@ -8,8 +8,8 @@ using Overdue.Settings;
 namespace Overdue.Play
 {
     /// <summary>
-    /// Passes the keys of each frame on to who takes them: an open screen, a control of the dialogs, or what they are
-    /// bound to.
+    /// Passes the keys of each frame on to who takes them: the pause, an open screen, a control of the dialogs, or what
+    /// they are bound to.
     /// </summary>
     internal sealed class KeyDesk
     {
@@ -19,6 +19,7 @@ namespace Overdue.Play
         private readonly Holds holds;
         private readonly Func<string, bool> takes;
         private readonly Func<IScreen> screen;
+        private readonly PauseTurn pause;
 
         // What went up while a level was loading.
         private readonly List<string> late = new List<string>();
@@ -31,12 +32,14 @@ namespace Overdue.Play
         /// Gets each key that goes down while the game has the keys, and says whether it is for nobody else.
         /// </param>
         /// <param name="screen">Says which screen is open; null for none.</param>
-        public KeyDesk(IKeys keys, Holds holds, Func<string, bool> takes, Func<IScreen> screen)
+        /// <param name="pause">Gets each key that goes down before anybody else.</param>
+        public KeyDesk(IKeys keys, Holds holds, Func<string, bool> takes, Func<IScreen> screen, PauseTurn pause)
         {
             this.keys = keys;
             this.holds = holds;
             this.takes = takes;
             this.screen = screen;
+            this.pause = pause;
         }
 
         /// <summary>Whether the player holds a key down, whoever gets it.</summary>
@@ -92,6 +95,11 @@ namespace Overdue.Play
 
         private void Press(string key)
         {
+            if (pause.Press(key, held))
+            {
+                return;
+            }
+
             if (HasScreen(out IScreen open))
             {
                 open.Press(key, held);

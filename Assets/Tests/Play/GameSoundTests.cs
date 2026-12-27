@@ -62,6 +62,25 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void InAPauseAllSoundStandsStillWithTheMusicToo()
+        {
+            Enter(SONG);
+            Run(0.5f);
+            game.Frame(new FrameInput(FRAME, new[] { new KeyChange("F10", true) }));
+            Assert.That(game.Heard.Sounds, Has.Count.EqualTo(2));
+            game.Frame(new FrameInput(FRAME));
+            float[] before = game.Heard.Sounds.Select(one => one.At).ToArray();
+            Run(0.5f);
+            Assert.That(game.Heard.Sounds.Select(one => one.At), Is.EqualTo(before));
+            Assert.That(game.Heard.Sounds.All(one => one.Rate == 0f));
+
+            game.Frame(new FrameInput(FRAME, new[] { new KeyChange("F10", false), new KeyChange("F10", true) }));
+            Run(0.5f);
+            Assert.That(game.Heard.Sounds.All(one => one.Rate > 0f));
+            Assert.That(game.Heard.Sounds[0].At, Is.EqualTo(before[0] + 0.5f).Within(3f * FRAME));
+        }
+
+        [Test]
         public void WhatIsHeardIsPlayedInEveryFrame()
         {
             game.Frame(new FrameInput(FRAME));

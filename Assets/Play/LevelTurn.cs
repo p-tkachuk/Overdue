@@ -4,6 +4,7 @@ using Overdue.Cutscenes;
 using Overdue.Holding;
 using Overdue.Leading;
 using Overdue.Levels;
+using Overdue.Orders;
 using Overdue.Painting;
 using Overdue.Particles;
 using Overdue.Scenes;
@@ -44,7 +45,8 @@ namespace Overdue.Play
             Requests = new Requests(
                 parts.Console, parts.Log, (map, start) => game.Flow.Go(map, start), speed => leader.Throw(speed),
                 entry => dialogs.Run(entry), (with, entry) => dialogs.Talk(with, entry), thing => skills.PickUp(thing));
-            sounds = new SoundTurn(parts, game.Clock, game.Holds, game.Heard, () => game.Level, output);
+            sounds = new SoundTurn(parts, game.Clock, game.Holds, game.Heard, () => game.Level, output,
+                () => game.IsStill);
             Machine = new Machine(sounds.Sounds, game.Pointer);
             particles = new ParticleMaker(
                 parts.Files, parts.Texts, parts.Models, parts.ModelFiles, parts.Pictures, game.Clock, parts.Dice,
@@ -89,8 +91,11 @@ namespace Overdue.Play
         /// <summary>Whether the mouse only turns the view of the leader while he walks.</summary>
         public bool IsMouseTurning => leader.TurnsWithTheMouse;
 
-        /// <summary>Whether a dialog waits for the player.</summary>
-        public bool IsAnswerWanted() => dialogs.IsAnswerWanted();
+        /// <summary>Has the shop in which the player is.</summary>
+        public IStoryOrders Orders => records.Orders;
+
+        /// <summary>Whether a dialog waits for the player. One that has opened a shop does.</summary>
+        public bool IsAnswerWanted() => dialogs.IsAnswerWanted() || Orders.Shop != null;
 
         /// <summary>A new story begins. No level is there.</summary>
         public void Begin(Story story)
@@ -195,7 +200,6 @@ namespace Overdue.Play
         {
             people.Frame();
             dialogs.Frame(leader.PointedAt);
-            records.Frame();
             talks.Frame();
             skills.Frame();
             leader.Frame();

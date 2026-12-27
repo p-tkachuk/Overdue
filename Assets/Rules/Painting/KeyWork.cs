@@ -9,19 +9,22 @@ namespace Overdue.Painting
         private readonly List<Control> controls;
         private readonly KeyHolder keys;
         private readonly PressedButton pressed;
+        private readonly SliderWork sliders;
 
         /// <param name="controls">Those of the board, in the order in which they were added.</param>
-        public KeyWork(IPainter painter, List<Control> controls, KeyHolder keys, PressedButton pressed)
+        public KeyWork(
+            IPainter painter, List<Control> controls, KeyHolder keys, PressedButton pressed, SliderWork sliders)
         {
             this.painter = painter;
             this.controls = controls;
             this.keys = keys;
             this.pressed = pressed;
+            this.sliders = sliders;
         }
 
         /// <summary>A key goes down. What is asked then can change everything.</summary>
         /// <returns>Whether a control has the keys.</returns>
-        public bool Press(string key)
+        public bool Press(string key, HeldKeys held)
         {
             Control control = keys.Current;
             if (control == null)
@@ -39,11 +42,19 @@ namespace Overdue.Painting
                     PassOn(control);
                     break;
                 default:
-                    Work(control, key);
+                    Work(control, key, held);
                     break;
             }
 
             return true;
+        }
+
+        /// <summary>The same when the kind of the control goes by the key. Else nothing happens.</summary>
+        /// <returns>Whether it does.</returns>
+        public bool Offer(string key, HeldKeys held)
+        {
+            Control control = keys.Current;
+            return control != null && OfferedKeys.GoesBy(control, key, held) && Press(key, held);
         }
 
         /// <summary>The player types a letter.</summary>
@@ -79,7 +90,7 @@ namespace Overdue.Painting
         }
 
         // What a key does that means something else to each kind of controls.
-        private void Work(Control control, string key)
+        private void Work(Control control, string key, HeldKeys held)
         {
             if (control is PushButton button)
             {
@@ -91,6 +102,10 @@ namespace Overdue.Painting
             else if (control is EditField field)
             {
                 EditorOf(field).Press(key);
+            }
+            else if (control is NumberSlider slider)
+            {
+                sliders.Press(slider, key, held);
             }
             else if (ScrolledRows.TryOf(control, painter, out ScrolledRows rows))
             {

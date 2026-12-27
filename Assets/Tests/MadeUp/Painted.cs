@@ -21,6 +21,10 @@ namespace Overdue.Tests
 
         public List<Cutout> Cutouts { get; } = new List<Cutout>();
 
+        /// <summary>The pictures that are no letters, each with its place and what it is multiplied by.</summary>
+        public string[] Pictures => Cutouts.Where(one => one.Picture != null && !IsLetter(one))
+            .Select(one => $"{NameOf(one)} {Place(one)}: {ColorOf(one.First)}").ToArray();
+
         /// <summary>
         /// All that is no letter, in its order: "box 10 20 30 40" or "wood.pcx 10 20 30 40", with the places of its
         /// corners from left, top, right to bottom.

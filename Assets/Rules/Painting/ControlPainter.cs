@@ -11,6 +11,7 @@ namespace Overdue.Painting
         private readonly BoxPainter boxes;
         private readonly ListPainter lists;
         private readonly FieldPainter fields;
+        private readonly FigureBarPainter figureBars;
 
         public ControlPainter(IPainter painter)
         {
@@ -20,6 +21,7 @@ namespace Overdue.Painting
             boxes = new BoxPainter(painter, scrollBars);
             lists = new ListPainter(painter, scrollBars);
             fields = new FieldPainter(painter);
+            figureBars = new FigureBarPainter(painter);
         }
 
         /// <param name="barLook">What a scroll bar looks like; null for the usual look.</param>
@@ -41,6 +43,10 @@ namespace Overdue.Painting
                     break;
                 case EditField field:
                     fields.Paint(to, field, use.HasKeys);
+                    break;
+                case NumberSlider slider:
+                    slider.Bar.IsLit = use.HasKeys;
+                    figureBars.Paint(to, slider.BarLeft(), slider.BarTop(), slider.Bar);
                     break;
             }
         }

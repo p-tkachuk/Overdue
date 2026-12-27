@@ -52,13 +52,39 @@ namespace Overdue.Painting
         void Frame(bool isPointers);
 
         /// <summary>
-        /// A key goes down, by its name as <c>IKeys</c> has it.
+        /// A key goes down, by its name as <c>IKeys</c> has it. For screens that leave all keys to the control that has
+        /// them, as windows do.
         /// </summary>
         /// <returns>
         /// Whether a control has the keys. Then the key is for nobody else, whether the control does something with it
         /// or not.
         /// </returns>
-        bool Press(string key);
+        bool Press(string key, HeldKeys held = HeldKeys.None);
+
+        /// <summary>
+        /// The same for a screen that has other uses for keys: the control that has the keys gets this one only if its
+        /// kind goes by it. A button goes by Enter alone.
+        /// </summary>
+        /// <returns>
+        /// Whether it does, also when nothing came of it. If not, nothing has happened and the key is free.
+        /// </returns>
+        bool Offer(string key, HeldKeys held);
+
+        /// <summary>
+        /// Goes from the control that has the keys along its <see cref="Control.Ways"/>, as with <see cref="GoTo"/>.
+        /// An arrow key then works in the new control too: a box scrolls, a list chooses.
+        /// </summary>
+        /// <returns>
+        /// False, and nothing done, when the key is none of Tab and the four arrow keys, when no control has the keys,
+        /// and when the way leads nowhere.
+        /// </returns>
+        bool Walk(string key, HeldKeys held);
+
+        /// <summary>
+        /// Gives a control the keys and puts the pointer on it, just inside its upper left corner. What
+        /// <see cref="WithKeys"/> takes for null does nothing here.
+        /// </summary>
+        void GoTo(Control control);
 
         /// <summary>
         /// The player types a letter. What is no letter, such as going back, comes only by <see cref="Press"/>. The

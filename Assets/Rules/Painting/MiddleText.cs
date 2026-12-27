@@ -4,10 +4,13 @@ using Overdue.Showing;
 
 namespace Overdue.Painting
 {
-    /// <summary>A text that is broken into lines between its words, each of which stands in the middle of a width.</summary>
+    /// <summary>
+    /// A text that is broken into lines between its words and at line feeds. Each line stands in the middle of a width.
+    /// </summary>
     internal readonly struct MiddleText
     {
         private const char SPACE = ' ';
+        private const char LINE_FEED = '\n';
 
         private readonly FontSheet sheet;
         private readonly string text;
@@ -61,6 +64,11 @@ namespace Overdue.Painting
             int at = start;
             for (; at < text.Length; at++)
             {
+                if (text[at] == LINE_FEED)
+                {
+                    return (at, at + 1, reach);
+                }
+
                 if (text[at] == SPACE)
                 {
                     (space, widthToSpace) = (at, reach);

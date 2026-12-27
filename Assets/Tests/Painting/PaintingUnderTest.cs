@@ -1,3 +1,5 @@
+using System;
+using System.Numerics;
 using Overdue.Chance;
 using Overdue.Files;
 using Overdue.Painting;
@@ -12,7 +14,10 @@ namespace Overdue.Tests
     {
         public static IPainter Painter(IKept<Picture> pictures, Dice dice) => new Painter(pictures, dice);
 
-        public static IControlBoard Board(IPainter painter, Pointer pointer, Clock clock) =>
-            new ControlBoard(painter, pointer, clock);
+        public static IControlBoard Board(
+            IPainter painter, Pointer pointer, Clock clock, Action<Vector2> movePointer) =>
+            new ControlBoard(painter, pointer, clock, movePointer);
+
+        public static IPanels Panels(IPainter painter, Clock clock) => new Panels(painter, clock);
     }
 }

@@ -39,7 +39,8 @@ namespace Overdue.Play
         private bool isTakenUp;
 
         /// <param name="acting">Those who talk in the windows.</param>
-        public DialogTurn(Parts parts, Clock clock, Holds holds, Pointer pointer, Choices choices, IActing acting)
+        public DialogTurn(
+            Parts parts, IMachine machine, Clock clock, Holds holds, Pointer pointer, Choices choices, IActing acting)
         {
             this.clock = clock;
             this.holds = holds;
@@ -47,7 +48,7 @@ namespace Overdue.Play
                 parts.Files, parts.Settings, parts.Console, parts.DialogCommands, parts.ConsoleCommands,
                 acting, parts.Dice, clock, holds, pointer, choices, parts.Log);
             painter = new Painter(parts.Pictures, parts.Dice);
-            board = new ControlBoard(painter, pointer, clock);
+            board = new ControlBoard(painter, pointer, clock, machine.MovePointer);
             windows = new DialogWindows(painter, parts.Settings, holds, pointer, board);
             controls = new DialogControls(parts.DialogCommands, board, windows, painter, parts.Files, clock);
         }

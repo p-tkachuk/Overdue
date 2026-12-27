@@ -23,6 +23,9 @@ namespace Overdue.Timing
         /// <summary>The game's time since the program began.</summary>
         public double Now { get; private set; }
 
+        /// <summary>The seconds that really passed since the program began, for what goes to and fro in menus.</summary>
+        public double RealNow { get; private set; }
+
         /// <summary>Whether a tick is due in this frame. There is never more than one.</summary>
         public bool IsTick { get; private set; }
 
@@ -38,6 +41,7 @@ namespace Overdue.Timing
         public void Advance(float realSeconds, bool isStill, bool isBattleStill)
         {
             RealSeconds = realSeconds;
+            RealNow += realSeconds;
             Seconds = isStill ? 0f : Math.Clamp(realSeconds * Rate, 0f, TICK);
             BattleSeconds = isBattleStill ? 0f : Seconds;
             Now += Seconds;

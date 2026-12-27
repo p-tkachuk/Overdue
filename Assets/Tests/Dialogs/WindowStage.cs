@@ -35,7 +35,7 @@ namespace Overdue.Tests
             Shelf.Add($"graphics/interface/windows/{FRAME}.pcx", 64, 64);
             Shelf.Add("graphics/mouse_cursor", 32, 32);
             Painter = PaintingUnderTest.Painter(Shelf, new Dice(1));
-            Board = PaintingUnderTest.Board(Painter, Pointer, new Clock());
+            Board = PaintingUnderTest.Board(Painter, Pointer, new Clock(), place => Pointer.Place = place);
             Windows = WindowsUnderTest.Windows(Painter, this, Holds, Pointer, Board);
             Windows.Begin(Story, this);
         }

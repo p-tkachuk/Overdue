@@ -74,7 +74,7 @@ namespace Overdue.Play
                 parts, requests, machine, particles, Shown, Clock, Holds, choices);
             var leaderView = new LeaderView(Clock, Holds, Views, Pointer, parts.Settings, parts.ConsoleCommands);
             talks = new TalkTurn(parts, people.Talks, Clock, Holds, Views, Pointer, leaderView.Lens);
-            dialogs = new DialogTurn(parts, Clock, Holds, Pointer, choices, talks);
+            dialogs = new DialogTurn(parts, machine, Clock, Holds, Pointer, choices, talks);
             skills = new SkillTurn(parts, dialogs, machine, Clock, Holds);
             leader = new LeaderTurn(
                 new LeaderWalk(Clock, Holds, parts.Keys, parts.Settings, parts.ConsoleCommands, () => Level),

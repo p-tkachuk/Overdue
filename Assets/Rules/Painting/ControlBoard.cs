@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Numerics;
 using Overdue.Showing;
 using Overdue.Timing;
 
@@ -17,14 +19,18 @@ namespace Overdue.Painting
         private readonly KeyHolder keys = new KeyHolder();
         private readonly PointerWork pointerWork;
         private readonly KeyWork keyWork;
+        private readonly WayWork wayWork;
 
-        public ControlBoard(IPainter painter, Pointer pointer, Clock clock)
+        /// <param name="movePointer">Puts the pointer on a place of the screen of 640 by 480.</param>
+        public ControlBoard(IPainter painter, Pointer pointer, Clock clock, Action<Vector2> movePointer)
         {
             this.painter = painter;
             this.clock = clock;
             controlPainter = new ControlPainter(painter);
-            pointerWork = new PointerWork(painter, pointer, controls, keys, pressed);
-            keyWork = new KeyWork(painter, controls, keys, pressed);
+            var sliders = new SliderWork(controls);
+            pointerWork = new PointerWork(painter, pointer, controls, keys, pressed, sliders);
+            keyWork = new KeyWork(painter, controls, keys, pressed, sliders);
+            wayWork = new WayWork(controls, keys, keyWork, movePointer);
         }
 
         public Control PointedAt => pointerWork.PointedAt;
@@ -72,7 +78,13 @@ namespace Overdue.Painting
             pointerWork.Frame(isPointers);
         }
 
-        public bool Press(string key) => keyWork.Press(key);
+        public bool Press(string key, HeldKeys held = HeldKeys.None) => keyWork.Press(key, held);
+
+        public bool Offer(string key, HeldKeys held) => keyWork.Offer(key, held);
+
+        public bool Walk(string key, HeldKeys held) => wayWork.Walk(key, held);
+
+        public void GoTo(Control control) => wayWork.GoTo(control);
 
         public bool Type(char letter) => keyWork.Type(letter);
 

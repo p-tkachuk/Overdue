@@ -70,7 +70,8 @@ namespace Overdue.Painting
             return true;
         }
 
-        public bool Part(List<Cutout> to, string name, Vector2 from, Vector2 partFrom, Vector2 size)
+        public bool Part(
+            List<Cutout> to, string name, Vector2 from, Vector2 partFrom, Vector2 size, Vector4? color = null)
         {
             Picture picture = pictures.Get(name);
             if (picture == null)
@@ -79,7 +80,8 @@ namespace Overdue.Painting
             }
 
             to.Add(new Cutout(
-                picture, from, from + size, partFrom, partFrom + size, Vector4.One, moving.Show(picture)));
+                picture, from, from + size, partFrom, partFrom + size, color ?? Vector4.One,
+                moving.Show(picture)));
             return true;
         }
 

@@ -46,6 +46,15 @@ namespace Overdue.Painting
 
         /// <summary>Nobody can give it the keys. A click on it takes them from whoever has them all the same.</summary>
         public bool NeverHasKeys { get; set; }
+
+        /// <summary>
+        /// What a line of help says while the player points at it; null for nothing. Read by the screen that has such a
+        /// line, never by the board.
+        /// </summary>
+        public string Help { get; set; }
+
+        /// <summary>Where Tab and the arrow keys lead from it; null for nowhere.</summary>
+        public Ways Ways { get; set; }
     }
 
     /// <summary>A button.</summary>

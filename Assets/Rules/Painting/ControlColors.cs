@@ -16,7 +16,7 @@ namespace Overdue.Painting
         private const float FAINT = 0.3f;
 
         /// <summary>A colour whose parts go up to 255.</summary>
-        public static Vector4 Of(int red, int green, int blue, int alpha) =>
+        public static Vector4 Of(int red, int green, int blue, int alpha = byte.MaxValue) =>
             new Vector4(red, green, blue, alpha) / byte.MaxValue;
 
         /// <summary>The colour of a text of a control.</summary>

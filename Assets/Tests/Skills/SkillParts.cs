@@ -160,7 +160,8 @@ namespace Overdue.Tests
         public bool Picture(List<Cutout> to, string name, Vector2 from, Vector2? size, Vector4 color) =>
             throw new NotSupportedException();
 
-        public bool Part(List<Cutout> to, string name, Vector2 from, Vector2 partFrom, Vector2 size) =>
+        public bool Part(
+            List<Cutout> to, string name, Vector2 from, Vector2 partFrom, Vector2 size, Vector4? color = null) =>
             throw new NotSupportedException();
 
         public bool Frame(List<Cutout> to, string name, Vector2 from, Vector2 size) =>

@@ -43,7 +43,11 @@ namespace Overdue.Tests
             Shelf.Add("bars/frame.tga", 64, 64);
             Shelf.Add("game/frame.tga", 64, 64);
             Painter = PaintingUnderTest.Painter(Shelf, new Dice(1));
-            Board = PaintingUnderTest.Board(Painter, Pointer, Clock);
+            Board = PaintingUnderTest.Board(Painter, Pointer, Clock, place =>
+            {
+                Called.Add($"pointer to {place.X} {place.Y}");
+                Pointer.Place = place;
+            });
         }
 
         public PictureShelf Shelf { get; } = new PictureShelf();
@@ -118,6 +122,20 @@ namespace Overdue.Tests
             field.Finished = () => Called.Add($"finished {field.Text}");
             Board.Add(field);
             return field;
+        }
+
+        /// <summary>
+        /// Puts a slider on the board with its left upper corner at 100, 50, 100 wide and 24 high, with a number of 100.
+        /// It notes its calls with the number, such as "changed 50" and "settled 50".
+        /// </summary>
+        public NumberSlider Slider(float value)
+        {
+            var slider = new NumberSlider(100, 50);
+            (slider.Bar.Value, slider.Bar.Before) = (value, value);
+            slider.Changed = () => Called.Add($"changed {slider.Bar.Value}");
+            slider.Settled = () => Called.Add($"settled {slider.Bar.Value}");
+            Board.Add(slider);
+            return slider;
         }
 
         /// <summary>One frame, with the pointer and the button as they were.</summary>

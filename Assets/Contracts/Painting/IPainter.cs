@@ -28,8 +28,10 @@ namespace Overdue.Painting
         /// <param name="from">The upper left corner of the part on the screen.</param>
         /// <param name="partFrom">Its upper left corner in the picture.</param>
         /// <param name="size">Its size in both.</param>
+        /// <param name="color">What its colours and its alpha are multiplied by; null for nothing.</param>
         /// <returns>False when there is no such picture. Nothing is added then.</returns>
-        bool Part(List<Cutout> to, string name, Vector2 from, Vector2 partFrom, Vector2 size);
+        bool Part(
+            List<Cutout> to, string name, Vector2 from, Vector2 partFrom, Vector2 size, Vector4? color = null);
 
         /// <summary>
         /// Adds a frame round a box, from a picture of 64 by 64: a wreath of squares of 16 outside the box.

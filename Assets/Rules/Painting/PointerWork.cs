@@ -15,6 +15,7 @@ namespace Overdue.Painting
         private readonly List<Control> controls;
         private readonly KeyHolder keys;
         private readonly PressedButton pressed;
+        private readonly SliderWork sliders;
 
         // The pixel that the pointer was on in the last frame, and whether the button was down.
         private Vector2 pixel;
@@ -28,13 +29,15 @@ namespace Overdue.Painting
 
         /// <param name="controls">Those of the board, in the order in which they were added.</param>
         public PointerWork(
-            IPainter painter, Pointer pointer, List<Control> controls, KeyHolder keys, PressedButton pressed)
+            IPainter painter, Pointer pointer, List<Control> controls, KeyHolder keys, PressedButton pressed,
+            SliderWork sliders)
         {
             this.painter = painter;
             this.pointer = pointer;
             this.controls = controls;
             this.keys = keys;
             this.pressed = pressed;
+            this.sliders = sliders;
         }
 
         /// <summary>The control that he pointed at in the last frame; null for none.</summary>
@@ -51,6 +54,7 @@ namespace Overdue.Painting
         {
             PointedAt = PointedAt == control ? null : PointedAt;
             held = HeldOf(control) == null ? held : null;
+            sliders.Forget(control);
             if (control is ListBox list)
             {
                 list.PointedAt = ScrolledRows.NONE;
@@ -65,6 +69,9 @@ namespace Overdue.Painting
             bool isDown = (pointer.Buttons & LEFT_BUTTON) != 0;
             bool hasChanged = isDown != wasDown;
             wasDown = isDown;
+
+            // It can change what the pointer is on.
+            sliders.Follow(isPointers, isDown, pixel);
             Control target = isPointers ? FindUnderPointer() : null;
             PointedAt = target;
             FollowHeld(isPointers && isDown);
@@ -172,6 +179,10 @@ namespace Overdue.Painting
             else if (control is EditField field)
             {
                 new FieldEditor(field, painter.Font(field.Font)).Click((int)pixel.X);
+            }
+            else if (control is NumberSlider slider)
+            {
+                sliders.Click(slider, pixel);
             }
             else if (ScrolledRows.TryOf(control, painter, out ScrolledRows rows))
             {

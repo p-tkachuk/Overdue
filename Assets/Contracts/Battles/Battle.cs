@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Overdue.Levels;
+using Overdue.Parties;
 
 namespace Overdue.Battles
 {
@@ -152,16 +153,21 @@ namespace Overdue.Battles
         Ended,
     }
 
-    /// <summary>What the party gets when it wins.</summary>
+    /// <summary>What the party gets out of a battle.</summary>
     public sealed class Booty
     {
-        /// <summary>For each of the party who is alive at the end.</summary>
+        /// <summary>For each of the party, not to be shared, when they win.</summary>
         public int Experience { get; set; }
 
-        public int Money { get; set; }
+        /// <summary>What each of the beaten has left, in the order in which they fell.</summary>
+        public IList<Drop> Drops { get; } = new List<Drop>();
 
-        /// <summary>The names of the things, one for each piece, in the order in which they were left.</summary>
-        public IList<string> Things { get; } = new List<string>();
+        public int Money => Drops.Sum(one => one.Money);
+
+        /// <summary>
+        /// The things, in the order in which they were left. A name is there more than once when several had it.
+        /// </summary>
+        public IEnumerable<DroppedThings> Things => Drops.SelectMany(one => one.Things);
     }
 
     /// <summary>A number or a word that rises from somebody and fades.</summary>

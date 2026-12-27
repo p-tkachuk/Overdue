@@ -63,12 +63,17 @@ namespace Overdue.Battles
         /// </summary>
         public float Gauge { get; set; }
 
-        /// <summary>For how many seconds of the battle's time the gauge does not fill yet. Written with it.</summary>
-        public float GaugeWait { get; set; }
+        /// <summary>
+        /// For how many seconds of the battle's time he has been dead. They count for him at once when he is alive
+        /// again. Written by <see cref="IFighterEffects"/>, and put to 0 by whoever brings him back in a way by which
+        /// they do not count.
+        /// </summary>
+        public float SecondsDead { get; set; }
 
         /// <summary>
         /// The health that his bar goes to. It is his health at the time when the player was last told, as a blow does
-        /// its harm before it is seen. Written by <see cref="Battle.TellBars"/>.
+        /// its harm before it is seen. Written by <see cref="IFighters"/> as he is made, then by
+        /// <see cref="Battle.TellBars"/>.
         /// </summary>
         public float ToldHealth { get; set; }
 

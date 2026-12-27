@@ -13,6 +13,9 @@ namespace Overdue.Scenes
         /// <summary>As one of the two between whom the script is played.</summary>
         Pair,
 
+        /// <summary>By his number in a battle.</summary>
+        Number,
+
         /// <summary>He was made for the actor.</summary>
         Made,
     }

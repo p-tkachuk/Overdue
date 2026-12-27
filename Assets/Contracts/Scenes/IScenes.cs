@@ -29,6 +29,12 @@ namespace Overdue.Scenes
         bool CanSkip { get; }
 
         /// <summary>
+        /// The battle that goes on, for the commands of its scripts. Set by it as it begins, and null again when it is
+        /// over.
+        /// </summary>
+        ISceneFight Fight { get; set; }
+
+        /// <summary>
         /// Takes up a level, one just made or one of a save, whose <see cref="Level.AmbientScenes"/> then begin again.
         /// </summary>
         /// <param name="movers">For the things that a script uses by their name.</param>
@@ -41,6 +47,12 @@ namespace Overdue.Scenes
         /// <summary>Begins to play a script.</summary>
         /// <returns>Null when it is not played; <see cref="SceneOrder.Then"/> has run already in that case.</returns>
         IScene Play(SceneOrder order);
+
+        /// <summary>
+        /// Ends all scenes here and now, without <see cref="SceneOrder.Then"/>. Scripts that play beside the game go on
+        /// (<see cref="SceneOrder.IsAmbient"/>).
+        /// </summary>
+        void StopAll();
 
         /// <summary>
         /// One tick, after <see cref="Level.Ticks"/> has gone up and after all else that goes by ticks has moved.

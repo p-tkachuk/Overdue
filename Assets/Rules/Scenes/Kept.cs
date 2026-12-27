@@ -28,7 +28,8 @@ namespace Overdue.Scenes
         public static Kept Of(Entity entity) => new Kept(entity);
 
         /// <param name="withModel">False for one who keeps the model that he has now.</param>
-        public void GiveBack(Entity entity, bool withModel)
+        /// <param name="withStance">False for one who goes on standing as he does now.</param>
+        public void GiveBack(Entity entity, bool withModel, bool withStance)
         {
             // One that is given counts as another, also when it is the same.
             if (withModel && entity.Look.Model != model)
@@ -38,7 +39,10 @@ namespace Overdue.Scenes
 
             entity.Look.IsHidden = isHidden;
             entity.Stops = stops;
-            entity.Animation.Own = own;
+            if (withStance)
+            {
+                entity.Animation.Own = own;
+            }
         }
     }
 }

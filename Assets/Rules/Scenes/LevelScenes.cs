@@ -40,14 +40,15 @@ namespace Overdue.Scenes
             playing = new PlayingScripts(level, hold);
             viewBeside = new ViewBeside(around.Views, hold, level, leaderView);
             Effects = new LevelEffects(around, level, veil);
-            casting = new Casting(level, playing, around.Levels, Effects, around.Log);
-            placer = new Placer(level, casting);
+            casting = new Casting(level, playing, around, Effects);
+            placer = new Placer(level, casting, around);
             endings = new Endings(around, level, leaderView, playing, viewBeside, casting, Chains, Effects);
             Finder = new Finder(level, playing);
-            commands = new CommandBook(casting, around.Log);
+            commands = new CommandBook(casting, around);
             new CastingCommands(level, casting, Finder, around).AddTo(commands);
             new ActorCommands(around).AddTo(commands);
             new WorldCommands(level, movers, around).AddTo(commands);
+            new BattleCommands(casting).AddTo(commands);
             Effects.AddTo(commands, casting, Finder);
         }
 
@@ -184,7 +185,7 @@ namespace Overdue.Scenes
         /// <param name="isBeginning">Whether the script only begins, and this is no tick.</param>
         public void PutAll(ScriptRun run, bool isBeginning)
         {
-            placer.PutAll(run.Cast, run.Playback, isBeginning);
+            placer.PutAll(run, isBeginning);
             if (!run.Order.IsAmbient)
             {
                 around.Lens.Set(run.Playback.FieldOfView);

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Numerics;
 using Overdue.Basics;
 using Overdue.Collision;
-using Overdue.Cutscenes;
 using Overdue.Levels;
 using Overdue.Maps;
 
@@ -32,11 +31,13 @@ namespace Overdue.Scenes
 
         private readonly Level level;
         private readonly Casting casting;
+        private readonly Surroundings around;
 
-        public Placer(Level level, Casting casting)
+        public Placer(Level level, Casting casting, Surroundings around)
         {
             this.level = level;
             this.casting = casting;
+            this.around = around;
         }
 
         /// <summary>
@@ -47,11 +48,11 @@ namespace Overdue.Scenes
         /// Whether the script only begins. Nobody is drawn on a way there then. Else it is a tick, in which those who
         /// spin turn on.
         /// </param>
-        public void PutAll(Cast cast, IPlayback playback, bool isBeginning)
+        public void PutAll(ScriptRun run, bool isBeginning)
         {
-            for (int actor = 0; actor < cast.Count; actor++)
+            for (int actor = 0; actor < run.Cast.Count; actor++)
             {
-                Role role = cast[actor];
+                Role role = run.Cast[actor];
                 if (casting.GripOf(role) is Grip grip)
                 {
                     if (!isBeginning)
@@ -59,30 +60,25 @@ namespace Overdue.Scenes
                         role.Spin.Tick();
                     }
 
-                    Put(grip.Entity, role, playback, actor, isBeginning || grip.IsNew);
+                    Put(grip.Entity, role, run, actor, isBeginning || grip.IsNew);
                     grip.IsNew = false;
                 }
             }
         }
 
-        private void Put(Entity entity, Role role, IPlayback playback, int actor, bool isAtOnce)
+        private void Put(Entity entity, Role role, ScriptRun run, int actor, bool isAtOnce)
         {
-            Vector3 place = playback.PlaceOf(actor);
-            Vector3 angles = playback.AnglesOf(actor);
-            if (role.IsOnFloor)
-            {
-                place = GroundBelow(place, entity);
-                angles = new Vector3(0f, angles.Y, 0f);
-            }
-            else if (role.IsRollTurned)
-            {
-                angles.Z = 0f - angles.Z;
-            }
+            ISceneFight fight = around.Fight;
+            Vector3 place = fight == null || fight.CanMove(entity)
+                ? PlaceOf(entity, role, run.Playback.PlaceOf(actor)) : entity.Place;
 
+            // One who may not be turned is turned by a spin all the same, from where that has turned him before.
+            Vector3 angles = fight == null || entity != run.Order.Target || fight.CanTurn(entity)
+                ? AnglesOf(role, run.Playback.AnglesOf(actor)) : entity.Angles;
             angles += role.Spin.Turn;
-            if (playback.IsScaled(actor))
+            if (run.Playback.IsScaled(actor))
             {
-                entity.Look.Scale = playback.ScaleOf(actor);
+                entity.Look.Scale = run.Playback.ScaleOf(actor);
             }
 
             if (isAtOnce)
@@ -94,6 +90,13 @@ namespace Overdue.Scenes
                 entity.MoveTo(place, angles);
             }
         }
+
+        private static Vector3 AnglesOf(Role role, Vector3 angles) =>
+            role.IsOnFloor ? new Vector3(0f, angles.Y, 0f)
+                : role.IsRollTurned ? new Vector3(angles.X, angles.Y, 0f - angles.Z) : angles;
+
+        private Vector3 PlaceOf(Entity entity, Role role, Vector3 place) =>
+            role.IsOnFloor ? GroundBelow(place, entity) : place;
 
         // Where his box comes to stand when it goes down there, also when it was inside something or meets nothing.
         private Vector3 GroundBelow(Vector3 place, Entity entity)

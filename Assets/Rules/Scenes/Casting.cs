@@ -17,18 +17,19 @@ namespace Overdue.Scenes
 
         private readonly Level level;
         private readonly PlayingScripts playing;
-        private readonly ILevels levels;
+        private readonly Surroundings around;
         private readonly LevelEffects effects;
-        private readonly LogOnce log;
 
-        public Casting(Level level, PlayingScripts playing, ILevels levels, LevelEffects effects, LogOnce log)
+        public Casting(Level level, PlayingScripts playing, Surroundings around, LevelEffects effects)
         {
             this.level = level;
             this.playing = playing;
-            this.levels = levels;
+            this.around = around;
             this.effects = effects;
-            this.log = log;
         }
+
+        // How everybody stands is for the battle to say then.
+        private bool IsBattle => around.Fight != null;
 
         /// <summary>
         /// Whom an actor has; null for nobody. One who has been removed from the level is with nobody.
@@ -56,7 +57,7 @@ namespace Overdue.Scenes
             Role role = run.Cast[actor];
             if (playing.HasForItself(entity, run))
             {
-                log.Say($"{run.Name}: another script has the {Finder.ClassOf(entity)} {entity.Number}.");
+                around.Log.Say($"{run.Name}: another script has the {Finder.ClassOf(entity)} {entity.Number}.");
                 LetGo(role);
                 return false;
             }
@@ -79,7 +80,11 @@ namespace Overdue.Scenes
                 grip = Grip.On(entity, way);
             }
 
-            entity.Animation.Own = STANDING;
+            if (!IsBattle)
+            {
+                entity.Animation.Own = STANDING;
+            }
+
             entity.Take(Driver.Scene);
             role.Grip = grip;
             return true;
@@ -97,10 +102,10 @@ namespace Overdue.Scenes
             }
 
             var angles = new Vector3(0f, run.Playback.AnglesOf(actor).Y, 0f);
-            Entity made = levels.Make(level, words, run.Playback.PlaceOf(actor), angles);
+            Entity made = around.Levels.Make(level, words, run.Playback.PlaceOf(actor), angles);
             if (made == null)
             {
-                log.Say($"{run.Name}: nothing can be made of the class {name}.");
+                around.Log.Say($"{run.Name}: nothing can be made of the class {name}.");
                 return;
             }
 
@@ -132,7 +137,7 @@ namespace Overdue.Scenes
             if (!grip.IsMade)
             {
                 entity.MoveTo(entity.Place, new Vector3(0f, entity.Angles.Y, 0f));
-                grip.Kept.GiveBack(entity, !grip.KeepsModel);
+                grip.Kept.GiveBack(entity, !grip.KeepsModel, !IsBattle);
                 effects.Lamps.GiveBack(entity, grip.Kept.Lighting);
             }
 

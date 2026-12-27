@@ -812,3 +812,5 @@ text Sensitivity nox B3450
 text Mods nox B05A8
 text ApeArcadeInLines nox B15E8
 text NoneSelected nox B1594
+text Miss nox A4C8C
+text LeftOfHealth nox A4C9B

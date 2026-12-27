@@ -11,12 +11,12 @@ namespace Overdue.Scenes
             new Dictionary<string, Action<ScriptRun, ICutsceneCommand>>(StringComparer.OrdinalIgnoreCase);
 
         private readonly Casting casting;
-        private readonly LogOnce log;
+        private readonly Surroundings around;
 
-        public CommandBook(Casting casting, LogOnce log)
+        public CommandBook(Casting casting, Surroundings around)
         {
             this.casting = casting;
-            this.log = log;
+            this.around = around;
         }
 
         /// <param name="command">Gets the script that has it.</param>
@@ -33,6 +33,21 @@ namespace Overdue.Scenes
                 }
             });
 
+        /// <summary>Adds one that is as good as unknown while no battle goes on.</summary>
+        /// <param name="command">Gets the battle, and the script that has it.</param>
+        public void AddForBattle(string name, Action<ISceneFight, ScriptRun, ICutsceneCommand> command) =>
+            Add(name, (run, asked) =>
+            {
+                if (around.Fight is ISceneFight fight)
+                {
+                    command(fight, run, asked);
+                }
+                else
+                {
+                    LogUnknown(asked);
+                }
+            });
+
         /// <summary>Carries out a command. One that nobody has added is a line in the log.</summary>
         public void Run(ScriptRun run, ICutsceneCommand command)
         {
@@ -42,8 +57,11 @@ namespace Overdue.Scenes
             }
             else
             {
-                log.Say($"Nobody carries out the command {command.Name} of scripts.");
+                LogUnknown(command);
             }
         }
+
+        private void LogUnknown(ICutsceneCommand command) =>
+            around.Log.Say($"Nobody carries out the command {command.Name} of scripts.");
     }
 }

@@ -30,7 +30,7 @@ namespace Overdue.Scenes
 
             book.AddForSomebody("hidden", (run, grip, command) => Hide(grip.Entity, command.Whole(0) != 0));
             book.AddForSomebody("swapmdl", (run, grip, command) => SwapModel(grip, command));
-            book.AddForSomebody("markmonster", (run, grip, command) => grip.Stays = true);
+            book.AddForSomebody("markmonster", (run, grip, command) => Keep(grip));
             foreach (string name in ANIMATIONS)
             {
                 book.AddForSomebody(name, (run, grip, command) => Animate(grip.Entity.Animation, command));
@@ -50,6 +50,13 @@ namespace Overdue.Scenes
         {
             grip.Entity.Look.Model = command.Text(0);
             grip.KeepsModel |= Finder.IsSame(command.Text(1), FOR_GOOD);
+        }
+
+        // A battle has one more who fights then.
+        private void Keep(Grip grip)
+        {
+            grip.Stays = true;
+            around.Fight?.Mark(grip.Entity);
         }
 
         private void Animate(Animation animation, ICutsceneCommand command)

@@ -12,6 +12,10 @@ namespace Overdue.Scenes
         private const int AHEAD = 2;
         private const int DISTANCE = 3;
 
+        // By a number in a battle one more argument stands before these.
+        private const int IS_WHO_IS_THERE = 1;
+        private const int ONE_MORE = 1;
+
         // Modes of a link by an entry: whether the actor's way begins where he stands. With any other it does if the
         // actor is not past his first place.
         private const int ALWAYS = 1;
@@ -40,6 +44,7 @@ namespace Overdue.Scenes
             book.Add("linkent", LinkByEntry);
             book.Add("linkclass", LinkByClass);
             book.Add("relent", LinkOneOfTwo);
+            book.AddForBattle("linkbattle", LinkByNumber);
             book.Add("newent", (run, command) => Make(run, command.Actor, command.Text(0)));
             book.Add("dupent", MakeAnother);
             book.Add("unlink", (run, command) => casting.LetGo(run.Cast[command.Actor]));
@@ -81,20 +86,28 @@ namespace Overdue.Scenes
             Link(run, command, level.Has(found) ? found : null, Way.Pair);
         }
 
-        private void Link(ScriptRun run, ICutsceneCommand command, Entity found, Way way)
+        private void LinkByNumber(ISceneFight fight, ScriptRun run, ICutsceneCommand command)
+        {
+            Entity found = fight.Find(command.Whole(0), command.Whole(IS_WHO_IS_THERE) != 0);
+            Link(run, command, level.Has(found) ? found : null, Way.Number, ONE_MORE);
+        }
+
+        /// <param name="shift">How many arguments stand before the mode besides the first.</param>
+        private void Link(ScriptRun run, ICutsceneCommand command, Entity found, Way way, int shift = 0)
         {
             if (TryGive(run, command, found, way, out Entity entity))
             {
-                run.Playback.Anchor(command.Actor, entity.Place, command.Whole(MODE) != 0);
-                PutAhead(run, command, entity);
+                run.Playback.Anchor(command.Actor, entity.Place, command.Whole(MODE + shift) != 0);
+                PutAhead(run, command, entity, shift);
             }
         }
 
-        // Whom the actor has already, if a command like this one has found him.
+        // Whom the actor has already, if a command that looks for somebody has found him.
         private Entity FoundBefore(ScriptRun run, ICutsceneCommand command)
         {
             Grip grip = casting.GripOf(run.Cast[command.Actor]);
-            return grip != null && (grip.Way == Way.Entry || grip.Way == Way.Class) ? grip.Entity : null;
+            return grip != null && (grip.Way == Way.Entry || grip.Way == Way.Class || grip.Way == Way.Number)
+                ? grip.Entity : null;
         }
 
         private bool TryGive(ScriptRun run, ICutsceneCommand command, Entity found, Way way, out Entity entity)
@@ -110,12 +123,12 @@ namespace Overdue.Scenes
         }
 
         // Another actor, if the command names one, is put before him, the way he faces.
-        private void PutAhead(ScriptRun run, ICutsceneCommand command, Entity entity)
+        private void PutAhead(ScriptRun run, ICutsceneCommand command, Entity entity, int shift = 0)
         {
-            int actor = command.Whole(AHEAD) - 1;
+            int actor = command.Whole(AHEAD + shift) - 1;
             if (Cast.IsActor(actor))
             {
-                float distance = command.Real(DISTANCE);
+                float distance = command.Real(DISTANCE + shift);
                 Vector3 ahead = around.Cutscenes.DirectionOf(new Vector3(0f, entity.Angles.Y, 0f));
                 run.Playback.Put(actor, entity.Place + ahead * (distance > 0f ? distance : USUAL_DISTANCE));
             }

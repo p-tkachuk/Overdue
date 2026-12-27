@@ -62,6 +62,12 @@ namespace Overdue.Scenes
 
         public bool CanSkip => scenes != null && scenes.CanSkip;
 
+        public ISceneFight Fight
+        {
+            get => around.Fight;
+            set => around.Fight = value;
+        }
+
         public void Enter(Level level, IMoversRun movers, ILeaderViewRun view)
         {
             Leave();
@@ -77,6 +83,8 @@ namespace Overdue.Scenes
         }
 
         public IScene Play(SceneOrder order) => scenes?.Play(order);
+
+        public void StopAll() => scenes?.StopAll(run => !run.Order.IsAmbient);
 
         public void Tick() => scenes?.Tick();
 

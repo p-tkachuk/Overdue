@@ -37,5 +37,8 @@ namespace Overdue.Scenes
         public ICommands Console { get; set; }
 
         public LogOnce Log { get; set; }
+
+        /// <summary>The battle that goes on now, which can change in the middle of a script; null for none.</summary>
+        public ISceneFight Fight { get; set; }
     }
 }

@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using Overdue.Painting;
 using Overdue.Showing;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>Paints buttons: a picture or a box, and one line of text.</summary>
     internal sealed class ButtonPainter

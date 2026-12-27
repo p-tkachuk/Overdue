@@ -17,7 +17,7 @@ namespace Overdue.Tests
         public void SetUp()
         {
             shelf = new PictureShelf();
-            painter = WindowsUnderTest.Painter(shelf, new Dice(1));
+            painter = PaintingUnderTest.Painter(shelf, new Dice(1));
         }
 
         [Test]

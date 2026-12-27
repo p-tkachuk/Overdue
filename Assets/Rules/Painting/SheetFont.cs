@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using Overdue.Painting;
 using Overdue.Showing;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>Writes texts with the letters of a font's picture.</summary>
     internal sealed class SheetFont : IFont

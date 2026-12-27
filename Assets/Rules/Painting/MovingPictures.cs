@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using Overdue.Chance;
 using Overdue.Pictures;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>
     /// Plays the pictures that move, each once for all who show it. It keeps none alive that nobody else has any more.

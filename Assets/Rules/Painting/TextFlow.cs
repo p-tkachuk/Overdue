@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using Overdue.Painting;
 using Overdue.Showing;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>Writes one text into a room, broken into lines.</summary>
     internal sealed class TextFlow

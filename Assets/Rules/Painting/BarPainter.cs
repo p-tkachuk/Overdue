@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
-using Overdue.Painting;
 using Overdue.Showing;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>Paints bars of progress.</summary>
     internal sealed class BarPainter

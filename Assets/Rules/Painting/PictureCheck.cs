@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using Overdue.Painting;
 using Overdue.Showing;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>
     /// Knows which pictures there are. A painter tells it only of what it paints, and a picture that moves goes on when

@@ -18,7 +18,7 @@ namespace Overdue.Tests
         {
             shelf = new PictureShelf();
             shelf.AddFont("some", 5, 9);
-            font = WindowsUnderTest.Painter(shelf, new Dice(1)).Font("some");
+            font = PaintingUnderTest.Painter(shelf, new Dice(1)).Font("some");
         }
 
         [Test]

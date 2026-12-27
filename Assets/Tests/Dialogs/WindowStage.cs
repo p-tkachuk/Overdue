@@ -34,8 +34,8 @@ namespace Overdue.Tests
                 FONT, letter => letter > ' ' || letter == MARK || letter == MARK_POINTED_AT ? (5, 9) : (0, 0));
             Shelf.Add($"graphics/interface/windows/{FRAME}.pcx", 64, 64);
             Shelf.Add("graphics/mouse_cursor", 32, 32);
-            Painter = WindowsUnderTest.Painter(Shelf, new Dice(1));
-            Board = WindowsUnderTest.Board(Painter, Pointer, new Clock());
+            Painter = PaintingUnderTest.Painter(Shelf, new Dice(1));
+            Board = PaintingUnderTest.Board(Painter, Pointer, new Clock());
             Windows = WindowsUnderTest.Windows(Painter, this, Holds, Pointer, Board);
             Windows.Begin(Story, this);
         }

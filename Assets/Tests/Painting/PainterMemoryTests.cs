@@ -24,7 +24,7 @@ namespace Overdue.Tests
         public void APictureThatNobodyHasAnyMoreIsNotKept()
         {
             var shelf = new PictureShelf();
-            IPainter painter = WindowsUnderTest.Painter(shelf, new Dice(1));
+            IPainter painter = PaintingUnderTest.Painter(shelf, new Dice(1));
             List<WeakReference> all = ShowAndDrop(shelf, painter);
             painter.Advance(0.01f);
             painter.Advance(0.01f);

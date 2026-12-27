@@ -1,4 +1,4 @@
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>How a button looks. When several fit, the first of them counts.</summary>
     internal enum ButtonLook

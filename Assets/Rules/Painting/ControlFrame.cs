@@ -1,8 +1,7 @@
 using System.Collections.Generic;
-using Overdue.Painting;
 using Overdue.Showing;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>The box behind and round a bar of progress and a box of text.</summary>
     internal static class ControlFrame

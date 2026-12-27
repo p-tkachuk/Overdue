@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using Overdue.Painting;
 using Overdue.Showing;
 using Overdue.Timing;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>Paints controls, and has the player work them.</summary>
     public sealed class ControlBoard : IControlBoard

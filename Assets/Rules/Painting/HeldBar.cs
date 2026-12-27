@@ -1,7 +1,6 @@
 using System.Numerics;
-using Overdue.Painting;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>
     /// The scroll bar of a box from a click on it until the button of the mouse goes up. A slider follows the pointer

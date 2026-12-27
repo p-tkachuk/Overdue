@@ -4,7 +4,7 @@ using System.Numerics;
 using Overdue.Pictures;
 using Overdue.Showing;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>The picture of a font: a cell for each letter, and how far the letters reach in them.</summary>
     internal sealed class FontSheet

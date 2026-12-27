@@ -1,7 +1,6 @@
 using System.Collections.Generic;
-using Overdue.Painting;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>
     /// Breaks a text into the lines of a box. The rules are the game's, slips included: windows break theirs otherwise.

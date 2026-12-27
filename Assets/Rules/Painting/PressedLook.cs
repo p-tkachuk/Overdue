@@ -1,6 +1,5 @@
-using Overdue.Painting;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>
     /// Which button looks pressed: the one that was clicked last, for a moment. Another click ends it sooner.

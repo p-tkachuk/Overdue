@@ -1,8 +1,7 @@
 using System;
 using System.Numerics;
-using Overdue.Painting;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>
     /// Where everything of the scroll bar of a box stands: an arrow at its top and one at its end, and between them the

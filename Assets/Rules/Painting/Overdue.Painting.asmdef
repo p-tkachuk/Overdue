@@ -1,0 +1,10 @@
+{
+    "name": "Overdue.Painting",
+    "rootNamespace": "Overdue.Painting",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

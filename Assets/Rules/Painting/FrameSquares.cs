@@ -4,7 +4,7 @@ using System.Numerics;
 using Overdue.Pictures;
 using Overdue.Showing;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>
     /// The squares of a picture of which a frame is made: the corners, and one for each side, which comes again and

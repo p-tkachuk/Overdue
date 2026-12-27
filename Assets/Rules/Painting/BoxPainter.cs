@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using Overdue.Painting;
 using Overdue.Showing;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>Paints boxes of text and their scroll bars.</summary>
     internal sealed class BoxPainter

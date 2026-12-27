@@ -3,11 +3,10 @@ using System.Collections.Generic;
 using System.Numerics;
 using Overdue.Chance;
 using Overdue.Files;
-using Overdue.Painting;
 using Overdue.Pictures;
 using Overdue.Showing;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>
     /// Finds fonts and pictures by their names, and paints with them. It knows nothing of who asks and what for.

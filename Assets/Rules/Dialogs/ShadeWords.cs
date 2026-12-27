@@ -54,7 +54,7 @@ namespace Overdue.Dialogs
         }
 
         // Red is lowest in the number.
-        private static Vector4 ColorOf(int color, int alpha) => ControlColors.Of(
-            color & BYTE, (color >> BITS_OF_BYTE) & BYTE, (color >> (2 * BITS_OF_BYTE)) & BYTE, alpha);
+        private static Vector4 ColorOf(int color, int alpha) => new Vector4(
+            color & BYTE, (color >> BITS_OF_BYTE) & BYTE, (color >> (2 * BITS_OF_BYTE)) & BYTE, alpha) / byte.MaxValue;
     }
 }

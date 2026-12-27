@@ -1,4 +1,4 @@
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>What of a scroll bar the pointer is on.</summary>
     internal enum BarPart

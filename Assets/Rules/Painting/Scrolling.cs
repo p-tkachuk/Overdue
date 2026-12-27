@@ -1,7 +1,6 @@
 using System;
-using Overdue.Painting;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>
     /// Scrolls boxes of text: never above the first line, nor so far that there is room left below the last one.

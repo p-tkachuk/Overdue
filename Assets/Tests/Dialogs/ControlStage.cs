@@ -36,8 +36,8 @@ namespace Overdue.Tests
 
             Shelf.Add("game/moves.atd", 24, 12, true);
             Shelf.Add("graphics/" + POINTER, 32, 32);
-            Painter = WindowsUnderTest.Painter(Shelf, new Dice(1));
-            Board = WindowsUnderTest.Board(Painter, Dialogs.Pointer, Dialogs.Clock);
+            Painter = PaintingUnderTest.Painter(Shelf, new Dice(1));
+            Board = PaintingUnderTest.Board(Painter, Dialogs.Pointer, Dialogs.Clock);
             Windows = WindowsUnderTest.Windows(Painter, Dialogs, Dialogs.Holds, Dialogs.Pointer, Board);
             Controls = WindowsUnderTest.Controls(
                 Dialogs.Commands, Board, Windows, Painter, Dialogs, Dialogs.Clock);

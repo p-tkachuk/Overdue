@@ -32,8 +32,8 @@ namespace Overdue.Tests
                 Shelf.Add($"graphics/interface/generic/{name}.tga", 16, 16);
             }
 
-            Painter = WindowsUnderTest.Painter(Shelf, new Dice(1));
-            Board = WindowsUnderTest.Board(Painter, Pointer, Clock);
+            Painter = PaintingUnderTest.Painter(Shelf, new Dice(1));
+            Board = PaintingUnderTest.Board(Painter, Pointer, Clock);
         }
 
         public PictureShelf Shelf { get; } = new PictureShelf();

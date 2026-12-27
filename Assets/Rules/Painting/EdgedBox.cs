@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Overdue.Showing;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>The colours of a box with an edge, as controls have it, and how thick the edge is.</summary>
     internal readonly struct EdgedBox

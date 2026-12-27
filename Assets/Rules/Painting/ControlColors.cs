@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Overdue.Dialogs
+namespace Overdue.Painting
 {
     /// <summary>The colours of controls.</summary>
     internal static class ControlColors

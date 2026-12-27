@@ -25,8 +25,8 @@ namespace Overdue.Dialogs
         {
             var from = new Vector2(call.Held(0, 0, SCREEN_WIDTH), call.Held(1, 0, SCREEN_HEIGHT));
             var size = new Vector2(call.Held(WIDTH, 1, SCREEN_WIDTH), call.Held(HEIGHT, 1, SCREEN_HEIGHT));
-            Vector4 color = ControlColors.Of(
-                Part(call, RED), Part(call, GREEN), Part(call, BLUE), Part(call, ALPHA));
+            Vector4 color = new Vector4(
+                Part(call, RED), Part(call, GREEN), Part(call, BLUE), Part(call, ALPHA)) / byte.MaxValue;
             return new Cutout(from, from + size, color);
         }
 

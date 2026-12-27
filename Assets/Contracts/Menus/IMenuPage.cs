@@ -30,6 +30,12 @@ namespace Overdue.Menus
         bool HidesFoot => false;
 
         /// <summary>
+        /// Whether Tab leads past the page where it would come in at <see cref="IMenuPanel.First"/> or
+        /// <see cref="IMenuPanel.Last"/> and that is null. If not, it leads nowhere then.
+        /// </summary>
+        bool LetsPass => false;
+
+        /// <summary>
         /// The player wants to go away from the page while it is shown. Not asked when it asked for the way out itself,
         /// with <see cref="IMenuDesk.Close"/>.
         /// </summary>

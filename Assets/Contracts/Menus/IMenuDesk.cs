@@ -21,10 +21,28 @@ namespace Overdue.Menus
         SaveHindrance WhyNotSave { get; }
 
         /// <summary>
+        /// Whether the game has been saved since the menu opened. Then nothing is lost when the player leaves it for
+        /// another one, and nobody warns him. False when a menu opens. Set by the page that saves, read by each page
+        /// that leads out of the game.
+        /// </summary>
+        bool HasSaved
+        {
+            get => false;
+            set { }
+        }
+
+        /// <summary>
         /// Where all controls of the menu are. The frame has it work and paint, gives the keys to what the player
         /// points at, and shows its <see cref="Control.Help"/>.
         /// </summary>
         IControlBoard Board { get; }
+
+        /// <summary>
+        /// Leads from the page to the bar to which Tab with Shift leads from it, and the pointer with him. For a page
+        /// from which another key leads there too.
+        /// </summary>
+        /// <returns>Whether it did. False leaves the key to the frame.</returns>
+        bool GoToNextBar() => false;
 
         /// <summary>
         /// Says something in place of the help, for a while. With 0 seconds it takes back what was said, and the text

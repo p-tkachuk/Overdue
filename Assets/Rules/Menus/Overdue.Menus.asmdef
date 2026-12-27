@@ -1,0 +1,10 @@
+{
+    "name": "Overdue.Menus",
+    "rootNamespace": "Overdue.Menus",
+    "references": [
+        "Overdue.Basics",
+        "Overdue.Contracts"
+    ],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

@@ -1,5 +1,7 @@
+using System;
 using System.Numerics;
 using Overdue.Levels;
+using Overdue.Pictures;
 
 namespace Overdue.Showing
 {
@@ -18,6 +20,13 @@ namespace Overdue.Showing
 
         /// <summary>Puts the pointer somewhere on the screen of 640 by 480.</summary>
         void MovePointer(Vector2 place);
+
+        /// <summary>
+        /// Takes a picture of the level as the next frame shows it, without anything that lies over it: for a saved
+        /// game and for the photo camera. It has all that is seen on a screen of 640 by 480, squeezed into its size.
+        /// </summary>
+        /// <param name="taken">Gets the picture, before the frame after that one begins.</param>
+        void Photograph(int width, int height, Action<Picture> taken);
 
         /// <summary>Ends the program.</summary>
         void Quit();

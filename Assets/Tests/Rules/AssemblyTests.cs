@@ -32,7 +32,8 @@ namespace Overdue.Tests
         {
             "Overdue.Cutscenes", "Overdue.Parties", "Overdue.Shops", "Overdue.Movers", "Overdue.Walks",
             "Overdue.Leading", "Overdue.Particles", "Overdue.Scenes", "Overdue.Dialogs", "Overdue.Mystech",
-            "Overdue.Orders", "Overdue.Talks", "Overdue.Skills", "Overdue.Flow", "Overdue.Battles",
+            "Overdue.Orders", "Overdue.Talks", "Overdue.Skills", "Overdue.Flow", "Overdue.Menus",
+            "Overdue.Battles",
         };
 
         [Test]

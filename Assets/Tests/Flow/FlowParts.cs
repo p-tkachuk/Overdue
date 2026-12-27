@@ -7,6 +7,7 @@ using Overdue.Asking;
 using Overdue.Basics;
 using Overdue.Levels;
 using Overdue.Maps;
+using Overdue.Pictures;
 using Overdue.Saves;
 using Overdue.Settings;
 using Overdue.Showing;
@@ -44,6 +45,8 @@ namespace Overdue.Tests
         public void Hush(Entity source) => throw new NotSupportedException();
 
         public void MovePointer(Vector2 place) => throw new NotSupportedException();
+
+        public void Photograph(int width, int height, Action<Picture> taken) => throw new NotSupportedException();
     }
 
     internal sealed class FlowMaps : IMaps
@@ -202,6 +205,9 @@ namespace Overdue.Tests
         public string MapName { get; }
 
         public string Comment { get; }
+
+        /// <summary>A second for each that the number "mark" says.</summary>
+        public long Played => (long)mark * 1000;
 
         public IReadOnlyList<IReadOnlyList<string>> Keys { get; }
 

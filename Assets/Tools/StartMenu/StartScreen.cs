@@ -49,17 +49,21 @@ namespace Overdue.Tools.StartMenu
         private Choices choices;
         private Action keepChoices;
         private Action start;
+        private Action showMaps;
         private StartControls controls;
         private FolderBox folder;
         private Button startButton;
         private Text startLabel;
+        private Button mapsButton;
 
         /// <param name="keepChoices">Carries out and keeps the choices, asked after each change.</param>
         /// <param name="start">
         /// Starts the game, once the screen has gone; null when there is nothing to start.
         /// </param>
+        /// <param name="showMaps">Shows the list of all maps, for trying them out; null when there is none.</param>
         public static StartScreen Create(
-            Transform parent, GameFolder gameFolder, Choices choices, Action keepChoices, Action start)
+            Transform parent, GameFolder gameFolder, Choices choices, Action keepChoices, Action start,
+            Action showMaps = null)
         {
             var screenObject = new GameObject("Start Screen");
             screenObject.transform.SetParent(parent, false);
@@ -68,6 +72,7 @@ namespace Overdue.Tools.StartMenu
             screen.choices = choices;
             screen.keepChoices = keepChoices;
             screen.start = start;
+            screen.showMaps = showMaps;
             screen.Build();
             return screen;
         }
@@ -86,6 +91,7 @@ namespace Overdue.Tools.StartMenu
             order.AddRange(folder.Controls);
             order.AddRange(switches.Select(row => row.Toggle));
             order.Add(quit);
+            order.Add(mapsButton);
             order.Add(startButton);
             LinkControls();
             ShowStart();
@@ -181,17 +187,22 @@ namespace Overdue.Tools.StartMenu
             Place(Shape("Divider", controls.Card, LINE, null).rectTransform, PAD, FOOTER_TOP, WIDTH, 1f);
             Text help = controls.Label(controls.Card, string.Empty, 16, TEXT_FAINT);
             help.horizontalOverflow = HorizontalWrapMode.Wrap;
-            Place(help.rectTransform, PAD, FOOTER_TOP + 30f, 980f, 60f);
+            Place(help.rectTransform, PAD, FOOTER_TOP + 30f, 850f, 60f);
             controls.HelpLine = help;
 
             const float START_WIDTH = 230f;
             const float QUIT_WIDTH = 150f;
+            const float MAPS_WIDTH = 150f;
+            const float GAP = 14f;
             const float RIGHT = CARD_WIDTH - PAD;
             (startButton, startLabel) = controls.Primary("Start Game", RIGHT - START_WIDTH, FOOTER_TOP + 32f,
                 START_WIDTH, 56f,
                 start != null ? "Start Anachronox." : "There is nothing to start yet: the game is still being written.",
-                StartGame);
-            return controls.Secondary("Quit", RIGHT - START_WIDTH - 14f - QUIT_WIDTH, FOOTER_TOP + 32f, QUIT_WIDTH, 56f,
+                () => Leave(start));
+            float left = RIGHT - START_WIDTH - GAP - MAPS_WIDTH;
+            mapsButton = controls.Secondary("Maps", left, FOOTER_TOP + 32f, MAPS_WIDTH, 56f,
+                "Choose any map or save from a list, and walk or fly through it.", () => Leave(showMaps));
+            return controls.Secondary("Quit", left - GAP - QUIT_WIDTH, FOOTER_TOP + 32f, QUIT_WIDTH, 56f,
                 "Leave without playing.", Quit);
         }
 
@@ -238,12 +249,13 @@ namespace Overdue.Tools.StartMenu
         {
             startButton.interactable = folder.IsReady && start != null;
             startLabel.color = startButton.interactable ? PRIMARY_TEXT : TEXT_FAINT;
+            mapsButton.interactable = folder.IsReady && showMaps != null;
         }
 
-        private void StartGame()
+        private void Leave(Action then)
         {
             Destroy(gameObject);
-            start();
+            then();
         }
 
         private static void Quit()

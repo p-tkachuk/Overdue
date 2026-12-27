@@ -14,11 +14,11 @@ namespace Overdue.Tools.StartMenu
         private void Start()
         {
             UiKit.EnsureEventSystem(transform);
-            StartScreen.Create(transform, program.Folder, program.Choices, program.KeepChoices, Begin);
+            StartScreen.Create(
+                transform, program.Folder, program.Choices, program.KeepChoices, program.Play, ShowMaps);
         }
 
-        // As long as the game's own menu is not there, a list of maps is, from which a new game can begin too.
-        private void Begin()
+        private void ShowMaps()
         {
             program.Open();
             flight.Open();

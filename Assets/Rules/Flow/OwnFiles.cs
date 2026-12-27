@@ -14,30 +14,19 @@ namespace Overdue.Flow
 
         private readonly string folder;
         private readonly Action<string> log;
+        private readonly DiskFiles disk;
 
         public OwnFiles(string folder, Action<string> log)
         {
             this.folder = folder;
             this.log = log;
+            disk = new DiskFiles(log);
         }
 
         public bool Has(string path) => File.Exists(PlaceOf(path));
 
         /// <returns>False when it is not there or cannot be read, as when another program has it open.</returns>
-        public bool TryRead(string path, out byte[] file)
-        {
-            try
-            {
-                file = File.ReadAllBytes(PlaceOf(path));
-                return true;
-            }
-            catch (Exception problem) when (IsOfDisk(problem))
-            {
-                log($"{path} cannot be read: {problem.Message}");
-                file = null;
-                return false;
-            }
-        }
+        public bool TryRead(string path, out byte[] file) => disk.TryRead(PlaceOf(path), out file);
 
         /// <summary>Writes a file, or puts it in the place of an old one, which is there until then.</summary>
         /// <returns>False when it could not. Then all is as it was.</returns>
@@ -52,7 +41,7 @@ namespace Overdue.Flow
                 FileSwap.Put(unfinished, place);
                 return true;
             }
-            catch (Exception problem) when (IsOfDisk(problem))
+            catch (Exception problem) when (DiskFiles.IsOfDisk(problem))
             {
                 log($"{path} cannot be written: {problem.Message}");
                 Delete(path + UNFINISHED);
@@ -70,7 +59,7 @@ namespace Overdue.Flow
                     File.Delete(PlaceOf(path));
                 }
             }
-            catch (Exception problem) when (IsOfDisk(problem))
+            catch (Exception problem) when (DiskFiles.IsOfDisk(problem))
             {
                 log($"{path} cannot be deleted: {problem.Message}");
             }
@@ -83,9 +72,6 @@ namespace Overdue.Flow
             stream.Write(file, 0, file.Length);
             stream.Flush(true);
         }
-
-        private static bool IsOfDisk(Exception problem) =>
-            problem is IOException || problem is UnauthorizedAccessException;
 
         // Not by Path.Combine, which throws for a name with letters that no file can have.
         private string PlaceOf(string path) => folder + "/" + path;

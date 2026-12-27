@@ -775,3 +775,20 @@ text SequenceGroup65 engine 5F62C
 
 # The names of the pictures that sprays show, each ended by zeros
 table SpritePictures renderer 4DFD8 588
+
+# What the menus say
+text Exit nox AF080
+text Fatima nox B070C
+text Menu nox AF260
+text Credits nox B05EC
+text Universe nox B0548
+text GameVersion nox B0A64
+text Quit nox B0C54
+text Yes nox B0E60
+text No nox B0E7C
+text RestartToLogIn nox B0F0C
+text UserNameHelp nox B0F6C
+text NoComment nox B3590 6
+text EmptySlot nox B35AC
+text NothingInSlot nox B3D20
+text NormalDifficulty nox B3DFC

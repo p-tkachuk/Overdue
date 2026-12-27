@@ -22,6 +22,10 @@ namespace Overdue.Play
         private readonly PictureTurn picture;
         private readonly KeyDesk keys;
         private readonly LevelTurn turn;
+        private readonly ScreenTurn screens;
+
+        // What is seen while a level is on its way.
+        private readonly IWaitPicture wait;
 
         // What lies over the level in this frame.
         private readonly List<Cutout> cutouts = new List<Cutout>();
@@ -42,13 +46,17 @@ namespace Overdue.Play
             this.parts = parts;
             picture = new PictureTurn(Shown, parts.Settings, view, over);
             turn = new LevelTurn(this, parts, choices ?? new Choices(), output);
-            keys = new KeyDesk(parts.Keys, turn.Press);
+            keys = new KeyDesk(parts.Keys, Holds, turn.Press, () => screens.Open);
             Saves = new SaveFiles(
                 parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, turn.Animations, parts.Keys, parts.Texts,
                 parts.Party.Records, parts.Magic.Bugs, parts.Magic.Devices);
             Flow = new FlowSystem(
                 parts.Files, parts.Texts, parts.Maps, Saves, parts.Settings, parts.Keys, parts.Console,
                 parts.ConsoleCommands, turn.Requests, turn.Machine, Holds, Clock, parts.OwnFolder, parts.Log);
+            SavedGames = new SavedGames(
+                parts.Files, Saves, parts.PictureFiles, parts.Settings, parts.OwnFolder, parts.Log);
+            wait = new WaitPicture(turn.Painter, parts.Texts, Clock);
+            screens = new ScreenTurn(this, parts, turn);
             WeatherLines.Add(parts.ConsoleCommands, parts.Weathers, () => Level);
             Shown.Cutouts = cutouts;
         }
@@ -76,6 +84,9 @@ namespace Overdue.Play
         /// <summary>Which level is played with which story: new games, saved ones, and ways between maps.</summary>
         public IFlow Flow { get; }
 
+        /// <summary>What the user has saved, for the menu.</summary>
+        public ISavedGames SavedGames { get; }
+
         /// <summary>What lasts from level to level; null before one begins.</summary>
         public Story Story { get; private set; }
 
@@ -84,19 +95,33 @@ namespace Overdue.Play
 
         public bool IsLoading => coming != null;
 
-        /// <summary>Whether there is no pointer now, as the mouse only turns the view of the leader.</summary>
-        public bool IsPointerAway => Holds.Of(Things.Pointer) == Holder.Walking && turn.IsMouseTurning;
+        /// <summary>
+        /// Whether there is no pointer now: the mouse only turns the view of the leader, or a level is on its way.
+        /// </summary>
+        public bool IsPointerAway =>
+            IsLoading || (Holds.Of(Things.Pointer) == Holder.Walking && turn.IsMouseTurning);
 
         /// <summary>
         /// Where the game wants the pointer, on the screen of 640 by 480; null when it stays. App asks after each frame.
         /// </summary>
         public Vector2? TakePointerMove() => turn.Machine.TakePointerMove();
 
+        /// <summary>Whether the player has ended the program. App looks after each frame.</summary>
+        public bool IsOver => turn.Machine.IsOver;
+
+        /// <summary>Begins as the program does for the player: with what is shown before the menu, and then that.</summary>
+        public void Start()
+        {
+            Begin(new Story());
+            Flow.Start();
+        }
+
         /// <summary>Begins a new game with a story just made. What was played before is dropped.</summary>
         public void Begin(Story story)
         {
             Leave(isStoryOver: true);
             Story = story;
+            screens.Begin(story);
             turn.Begin(story);
         }
 
@@ -112,6 +137,7 @@ namespace Overdue.Play
                 parts.Party.Members.WorkOut(member);
             }
 
+            screens.Begin(Story);
             turn.TakeUp(Story);
             leaderClass = null;
             Enter(() => Entering.Make(parts, save), isNew: false, entry);
@@ -125,7 +151,9 @@ namespace Overdue.Play
         /// The class of the one who is walked there, when the story has nobody in its party; null for nobody.
         /// </param>
         /// <param name="start">The name of the start where he comes in; null for the map's usual one.</param>
-        public void EnterMap(string mapName, string leader = null, string start = null)
+        /// <param name="isBetweenScenes">See <see cref="Journey.IsBetweenScenes"/>.</param>
+        public void EnterMap(
+            string mapName, string leader = null, string start = null, bool isBetweenScenes = false)
         {
             // First, as only then the story has its one party again.
             Leave();
@@ -140,7 +168,7 @@ namespace Overdue.Play
             {
                 Gone = Story?.Gone, Leader = leaderClass, Entrance = start, Variable = turn.Number,
             };
-            Enter(() => Entering.Make(parts, mapName, arrival));
+            Enter(() => Entering.Make(parts, mapName, arrival), isBetweenScenes: isBetweenScenes);
         }
 
         /// <summary>Leaves the level and goes to another, which is there some frames later.</summary>
@@ -149,9 +177,11 @@ namespace Overdue.Play
         /// </param>
         /// <param name="isNew">Whether nobody has been in it yet. False for one of a save.</param>
         /// <param name="entry">The entry of the dialogs that runs last, when it is there; null for the map's.</param>
-        public void Enter(Func<Level> make, bool isNew = true, string entry = null)
+        /// <param name="isBetweenScenes">See <see cref="Journey.IsBetweenScenes"/>.</param>
+        public void Enter(Func<Level> make, bool isNew = true, string entry = null, bool isBetweenScenes = false)
         {
             Leave();
+            wait.Begin(Story, isBetweenScenes);
             coming = new ComingLevel(
                 () =>
                 {
@@ -202,10 +232,17 @@ namespace Overdue.Play
                 GoOn(input);
             }
 
+            if (IsLoading)
+            {
+                cutouts.Clear();
+                wait.Paint(cutouts);
+            }
+
             // In the frame in which a level comes in nobody has looked at it yet, so what was seen before stays.
             if (!wasLoading || IsLoading)
             {
                 picture.Show(Clock.Share);
+                picture.Develop(turn.Machine);
             }
 
             turn.Hear();
@@ -214,9 +251,9 @@ namespace Overdue.Play
         // One frame while nothing is being loaded.
         private void GoOn(FrameInput input)
         {
-            // A menu and a tool read the keys themselves while they have them.
-            keys.Pass(input.Keys, areTheGames: Holds.Of(Things.Keys) < Holder.Menu);
+            keys.Pass(input);
             parts.Console.Run();
+            screens.Frame();
             if (Travel() || Level == null)
             {
                 return;
@@ -239,7 +276,14 @@ namespace Overdue.Play
 
             Shown.Pointer = FloatingPointer;
             cutouts.Clear();
-            turn.Paint(cutouts);
+            if (screens.Open != null)
+            {
+                screens.Paint(cutouts);
+            }
+            else
+            {
+                turn.Paint(cutouts);
+            }
         }
 
         // Goes where somebody has asked to go. Whoever asks is in the middle of his work in the level, so it is left only
@@ -258,7 +302,7 @@ namespace Overdue.Play
             }
             else
             {
-                EnterMap(journey.MapName, leaderClass, journey.Start);
+                EnterMap(journey.MapName, leaderClass, journey.Start, journey.IsBetweenScenes);
             }
 
             return true;

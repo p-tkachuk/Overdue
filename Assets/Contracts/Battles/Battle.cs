@@ -32,9 +32,9 @@ namespace Overdue.Battles
         public IList<Spot> Spots { get; } = new List<Spot>();
 
         /// <summary>
-        /// Everybody who is in it: first those of the layout, in its order, then the party behind its leader, then who
-        /// came later. Whoever has left it is not here; somebody dead who still lies there is. Written by the running
-        /// battle.
+        /// Everybody who is in it: first those of the layout, in its order, then the party, by where the spots on which
+        /// they begin stand in <see cref="Spots"/>, then who came later. Whoever has left it is not here; somebody dead
+        /// who still lies there is. Whom an enemy chooses goes by this order. Written by the running battle.
         /// </summary>
         public IList<Fighter> Fighters { get; } = new List<Fighter>();
 

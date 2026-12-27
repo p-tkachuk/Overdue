@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Overdue.Pictures;
 using Overdue.Showing;
 using Overdue.Unity.Space;
 using UnityEngine;
@@ -37,6 +38,9 @@ namespace Overdue.Unity.Levels
         private readonly MapPlane[] sides = new MapPlane[SIDES];
         private readonly Plane[] unitySides = new Plane[UNITY_SIDES];
 
+        // How far the usual picture reaches to each side, one unit ahead.
+        private float usual;
+
         // What the pipeline has to know besides; null when the camera had it already.
         private readonly UniversalAdditionalCameraData added;
 
@@ -69,12 +73,20 @@ namespace Overdue.Unity.Levels
 
             // How far the picture reaches to the side and up, one unit ahead.
             float aspect = camera.aspect;
-            float usual = Mathf.Tan(eye.FieldOfView * Mathf.Deg2Rad / 2);
+            usual = Mathf.Tan(eye.FieldOfView * Mathf.Deg2Rad / 2);
             float up = aspect * USUAL_HEIGHT > USUAL_WIDTH ? usual * USUAL_HEIGHT / USUAL_WIDTH : usual / aspect;
             camera.fieldOfView = Mathf.Atan(up) * 2 * Mathf.Rad2Deg;
             FindSides(eye.Place, turn, up * aspect, up);
             GeometryUtility.CalculateFrustumPlanes(camera, unitySides);
         }
+
+        /// <summary>
+        /// Takes a picture of what the eye sees that it looked with last, without what lies over it and without gamma: as
+        /// it is on the usual picture, whatever the window's shape is, and squeezed into this size.
+        /// </summary>
+        public Picture Photograph(int width, int height) => LevelPhotograph.Take(
+            camera, Mathf.Atan(usual * USUAL_HEIGHT / USUAL_WIDTH) * 2 * Mathf.Rad2Deg, USUAL_WIDTH / USUAL_HEIGHT,
+            width, height);
 
         /// <summary>Whether something in these bounds can be in the picture. It is said of some that are not.</summary>
         public bool MaySee(in Bounds bounds) => GeometryUtility.TestPlanesAABB(unitySides, bounds);

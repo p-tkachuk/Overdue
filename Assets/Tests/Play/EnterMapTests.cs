@@ -26,7 +26,8 @@ namespace Overdue.Tests
         private Game game;
 
         // Steps are asked for in every level, and here nobody has recorded any.
-        private IEnumerable<string> LogButSteps => log.Where(line => !line.Contains("footsteps"));
+        private IEnumerable<string> LogButSteps => log.Where(
+            line => !line.Contains("footsteps") && !line.Contains("conchars"));
 
         [SetUp]
         public void MakeGame()

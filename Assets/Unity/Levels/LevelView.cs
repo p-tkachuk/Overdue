@@ -79,6 +79,10 @@ namespace Overdue.Unity.Levels
             }
         }
 
+        public Picture Photograph(int width, int height) => scene != null && steps == null
+            ? camera.Photograph(width, height)
+            : LevelPhotograph.Black(width, height);
+
         public void Drop()
         {
             steps = null;

@@ -21,6 +21,8 @@ namespace Overdue.Saves
 
         public string Comment => contents.Header.Comment;
 
+        public long Played => contents.Header.Played;
+
         public IReadOnlyList<IReadOnlyList<string>> Keys => contents.Keys;
 
         public Story Story()

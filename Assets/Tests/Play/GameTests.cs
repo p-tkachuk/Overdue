@@ -1,13 +1,14 @@
-using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System;
 using NUnit.Framework;
 using Overdue.Collision;
 using Overdue.Holding;
 using Overdue.Levels;
+using Overdue.Pictures;
 using Overdue.Play;
 using Overdue.Showing;
 using Overdue.Stories;
@@ -208,6 +209,8 @@ namespace Overdue.Tests
             }
 
             public void Show(Shown shown) => Notes.Add("show over it");
+
+            public Picture Photograph(int width, int height) => throw new NotSupportedException();
 
             public void Drop()
             {

@@ -1,12 +1,13 @@
-using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System;
 using Overdue.Leading;
 using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Mystech;
 using Overdue.Painting;
 using Overdue.Parties;
+using Overdue.Pictures;
 using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Stories;
@@ -189,6 +190,8 @@ namespace Overdue.Tests
         public void Hush(Entity source) => throw new NotSupportedException();
 
         public void Quit() => throw new NotSupportedException();
+
+        public void Photograph(int width, int height, Action<Picture> taken) => throw new NotSupportedException();
     }
 
     /// <summary>Buttons that a test holds.</summary>

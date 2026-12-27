@@ -64,10 +64,10 @@ namespace Overdue.Scenes
             new TieCommands(around.Cutscenes, casting, Beams, Hands).AddTo(book);
         }
 
-        /// <summary>The level is taken up: nothing is over the view, and all is as loud as ever.</summary>
+        /// <summary>The level is taken up: it comes out of the black, and all is as loud as ever.</summary>
         public void Begin()
         {
-            Veil.Clear();
+            Veil.ComeOutOfBlack();
             parts.Sounds.Dim(1f, 0f);
             paints.AheadForDialogs();
         }

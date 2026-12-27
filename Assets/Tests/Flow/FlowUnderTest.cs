@@ -4,6 +4,8 @@ using Overdue.Files;
 using Overdue.Flow;
 using Overdue.Holding;
 using Overdue.Maps;
+using Overdue.Painting;
+using Overdue.Pictures;
 using Overdue.Saves;
 using Overdue.Settings;
 using Overdue.Showing;
@@ -20,5 +22,13 @@ namespace Overdue.Tests
             new FlowSystem(
                 files, texts, maps, saves, settings, keys, console, commands, requests, machine, holds, clock, folder,
                 log);
+
+        public static ISavedGames CreateSavedGames(
+            IGameFiles files, ISaves saves, IPictures pictures, ISettings settings, string folder,
+            Action<string> log) =>
+            new SavedGames(files, saves, pictures, settings, folder, log);
+
+        public static IWaitPicture CreateWaitPicture(IPainter painter, IGameTexts texts, Clock clock) =>
+            new WaitPicture(painter, texts, clock);
     }
 }

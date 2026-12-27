@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Overdue.Play;
 using UnityEngine;
@@ -11,7 +12,7 @@ namespace Overdue.App
     /// The keyboard and the mouse, told in the game's terms: keys by its names, and the pointer on its screen of 640 by
     /// 480. A key counts by where it is on an American keyboard, whatever is written on it.
     /// </summary>
-    public sealed class Controls
+    public sealed class Controls : IDisposable
     {
         private const float WIDTH = 640f;
         private const float HEIGHT = 480f;
@@ -22,6 +23,8 @@ namespace Overdue.App
         private static readonly string[] MOUSE_BUTTONS = { "MOUSE1", "MOUSE2", "MOUSE3" };
 
         private readonly List<KeyChange> changes = new List<KeyChange>();
+        private readonly RepeatedKeys repeated = new RepeatedKeys();
+        private readonly TypedLetters typed = new TypedLetters();
 
         // Which keys were down in the frame before, and after them which buttons of the mouse.
         private readonly bool[] held = new bool[KeyPlaces.ALL.Length + MOUSE_BUTTONS.Length];
@@ -35,8 +38,11 @@ namespace Overdue.App
         private Vector2 leftAt;
         private bool isAway;
 
-        /// <summary>Puts the pointer away, so that the mouse only turns something, or shows it where it was.</summary>
-        public void PutPointerAway(bool isWanted)
+        /// <summary>Puts the pointer away, so that the mouse only turns something, or brings it back where it was.</summary>
+        /// <param name="isSeen">
+        /// Whether the system shows one that is not put away. The game paints its own, and there are not to be two.
+        /// </param>
+        public void PutPointerAway(bool isWanted, bool isSeen)
         {
             Mouse mouse = Mouse.current;
             if (isWanted && !isAway && mouse != null)
@@ -45,9 +51,10 @@ namespace Overdue.App
             }
 
             CursorLockMode wanted = isWanted ? CursorLockMode.Locked : CursorLockMode.None;
-            if (Cursor.lockState != wanted || Cursor.visible == isWanted)
+            bool shows = isSeen && !isWanted;
+            if (Cursor.lockState != wanted || Cursor.visible != shows)
             {
-                Cursor.visible = !isWanted;
+                Cursor.visible = shows;
                 Cursor.lockState = wanted;
             }
 
@@ -91,10 +98,12 @@ namespace Overdue.App
         {
             changes.Clear();
             ReadKeys(Keyboard.current);
+            repeated.Add(changes, seconds);
+            string letters = typed.Take(Keyboard.current, changes);
             Mouse mouse = Mouse.current;
             if (mouse == null)
             {
-                return new FrameInput(seconds, changes, pointer);
+                return new FrameInput(seconds, changes, pointer, letters: letters);
             }
 
             ReadButtons(mouse);
@@ -106,8 +115,11 @@ namespace Overdue.App
             }
 
             Vector2 step = mouse.delta.ReadValue();
-            return new FrameInput(seconds, changes, pointer, new MapVector2(step.x, -step.y), ButtonsOf(mouse));
+            return new FrameInput(
+                seconds, changes, pointer, new MapVector2(step.x, -step.y), ButtonsOf(mouse), letters);
         }
+
+        public void Dispose() => typed.Dispose();
 
         /// <summary>A place in the window, from its lower left, on the game's screen, whose middle is the window's.</summary>
         public static MapVector2 ToScreen(Vector2 place, float width, float height)

@@ -4,6 +4,7 @@ using Overdue.Cutscenes;
 using Overdue.Holding;
 using Overdue.Leading;
 using Overdue.Levels;
+using Overdue.Painting;
 using Overdue.Particles;
 using Overdue.Scenes;
 using Overdue.Settings;
@@ -79,8 +80,14 @@ namespace Overdue.Play
 
         public IAnimations Animations { get; }
 
+        /// <summary>Paints all that lies over the level.</summary>
+        public IPainter Painter => dialogs.Painter;
+
         /// <summary>Whether the mouse only turns the view of the leader while he walks.</summary>
         public bool IsMouseTurning => leader.TurnsWithTheMouse;
+
+        /// <summary>Whether a dialog waits for the player.</summary>
+        public bool IsAnswerWanted() => dialogs.IsAnswerWanted();
 
         /// <summary>A new story begins. No level is there.</summary>
         public void Begin(Story story)

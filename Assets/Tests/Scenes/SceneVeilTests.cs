@@ -104,7 +104,7 @@ namespace Overdue.Tests
             var stage = new EffectStage().SayOfTheScene("flash=000000ff,1;equake=0,2,2,2,2,2,2").Play().Tick(5);
             Assert.That(stage.Shown.WaterSwell, Is.GreaterThan(0f));
             stage.Stage.Change();
-            stage.Tick(3);
+            stage.Tick(9);
             Assert.That(stage.Shown.Veil, Is.EqualTo(Vector4.Zero));
             Assert.That((stage.Shown.WaterSwell, OffAngles(stage), OffPlace(stage)),
                 Is.EqualTo((0f, Vector3.Zero, Vector3.Zero)));

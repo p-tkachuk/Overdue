@@ -785,7 +785,7 @@ Where one step meets something that comes later, this is how it gets by:
 |---|---|---|
 | 3 | Dialogs that triggers and the player start | `IRequests` logs the entry. Lines of the console run |
 | 3 | The leader's model | The view follows a box |
-| 3 to 9 | The main menu | [The start menu](#our-own-tools) has lists of maps and saves, and from step 9 "New game" |
+| 3 to 9 | The main menu | [The start menu](#our-own-tools) has a list of maps. Since step 12 has begun it is there, but for the pages that are not written |
 | 5 | Dialogs that choose the music | A list of ours plays a map's music |
 | 7 | Dialogs that start scenes | A list of ours plays the scripts of the map |
 | 8 to 10 | Battles | `IRequests` logs that one was asked for, and it does not start ([decision 4](#decided-by-the-user)) |

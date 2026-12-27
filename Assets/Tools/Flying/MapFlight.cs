@@ -24,7 +24,7 @@ namespace Overdue.Tools.Flying
             "then W A S D move, E and Q go up and down, Shift goes faster, the wheel changes the speed. " +
             "Escape comes back to this list.";
 
-        // The first of the list. The game has a menu of its own for it, which is still to come.
+        // The first of the list. In the game its own menu has it.
         private const string NEW_GAME = "New game";
 
         // Who leads through a map that is entered from the list.

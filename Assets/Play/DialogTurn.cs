@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Overdue.Dialogs;
 using Overdue.Holding;
 using Overdue.Levels;
@@ -16,6 +17,8 @@ namespace Overdue.Play
     /// </summary>
     internal sealed class DialogTurn
     {
+        private const WindowTraits TAKES_NOTHING = WindowTraits.Aside | WindowTraits.Subtitle;
+
         // The word of a map's world that names the entry with which the map begins.
         private const string FIRST_ENTRY = "sequence";
         private const int MILLISECONDS = 1000;
@@ -98,6 +101,10 @@ namespace Overdue.Play
             }
         }
 
+        /// <summary>Whether a window is open that takes something of the player's.</summary>
+        public bool IsAnswerWanted() =>
+            running != null && running.Pages().Any(page => (page.Traits & TAKES_NOTHING) == 0);
+
         /// <summary>The number of a variable; 0 before the first story.</summary>
         public float Number(string name) => (float)(running?.Number(name) ?? 0);
 
@@ -161,7 +168,8 @@ namespace Overdue.Play
         /// </summary>
         public void Point()
         {
-            painter.Advance(clock.Seconds);
+            // A menu stops the time, but its own pictures move.
+            painter.Advance(holds.Of(Things.Time) == Holder.Menu ? clock.RealSeconds : clock.Seconds);
             controls.Frame();
             windows.Frame();
         }

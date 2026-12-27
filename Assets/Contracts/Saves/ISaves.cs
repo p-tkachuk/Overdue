@@ -36,6 +36,9 @@ namespace Overdue.Saves
         /// <summary>What the list of saves shows for it: a line, and mostly a second one behind a line feed.</summary>
         string Comment { get; }
 
+        /// <summary>How long the story had been played, in milliseconds: <see cref="Story.Played"/>.</summary>
+        long Played { get; }
+
         /// <summary>
         /// What each key did: the lines by the number of their set and then by that of the key, as
         /// <see cref="Settings.IKeys.Line"/> gives them, empty for none. The last set is the one that was in use, so

@@ -1,8 +1,9 @@
-using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System;
 using Overdue.Asking;
 using Overdue.Levels;
+using Overdue.Pictures;
 using Overdue.Showing;
 
 namespace Overdue.Tests
@@ -21,6 +22,8 @@ namespace Overdue.Tests
         public void MovePointer(Vector2 place) => throw new NotSupportedException("Nobody moves the pointer here.");
 
         public void Quit() => throw new NotSupportedException("Nobody ends the program here.");
+
+        public void Photograph(int width, int height, Action<Picture> taken) => throw new NotSupportedException();
     }
 
     /// <summary>Notes what was asked of other parts, in one list: "entry 5:10", "line fog 1", "say Hello".</summary>

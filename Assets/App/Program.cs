@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 using Overdue.Files;
 using Overdue.Holding;
 using Overdue.Play;
@@ -26,9 +25,6 @@ namespace Overdue.App
 
         // The model that the game's data has for the pointer that floats in the level.
         private const string POINTER = "models/cursor/cursor.md2";
-
-        // Whose settings are taken when nobody has any in the copy.
-        private const string FIRST_USER = "Player";
 
         [SerializeField] private TextAsset textPlaces;
         [SerializeField] private Camera levelCamera;
@@ -62,7 +58,8 @@ namespace Overdue.App
         }
 
         /// <summary>
-        /// Makes the game from the copy in the folder. What was played before is dropped. There has to be a copy.
+        /// Makes the game from the copy in the folder. What was played before is dropped. There has to be a copy. Nothing
+        /// is played yet: a tool can choose what.
         /// </summary>
         public void Open()
         {
@@ -81,7 +78,14 @@ namespace Overdue.App
             controls = new Controls();
 
             // Only now every part has added its commands, which the game's own lines call.
-            Parts.Settings.Load(Parts.Settings.Users().FirstOrDefault() ?? FIRST_USER);
+            Parts.Settings.Load(LastUser.Find(Parts.Settings, Folder.Data, Application.persistentDataPath));
+        }
+
+        /// <summary>Makes the game and begins as it does for the player: with its logos and then its menu.</summary>
+        public void Play()
+        {
+            Open();
+            Game.Start();
         }
 
         private void Awake()
@@ -105,6 +109,12 @@ namespace Overdue.App
             }
 
             Game.Frame(controls.Read(Time.unscaledDeltaTime));
+            if (Game.IsOver)
+            {
+                Quit();
+                return;
+            }
+
             if (Game.TakePointerMove() is System.Numerics.Vector2 place)
             {
                 controls.MovePointer(place);
@@ -117,7 +127,7 @@ namespace Overdue.App
             else
             {
                 // Without the focus nothing answers the mouse. A pointer shows that, and a click ends it.
-                controls.PutPointerAway(Game.IsPointerAway && Application.isFocused);
+                controls.PutPointerAway(Game.IsPointerAway && Application.isFocused, isSeen: !Application.isFocused);
             }
         }
 
@@ -125,6 +135,17 @@ namespace Overdue.App
         {
             Close();
             quality.Restore();
+        }
+
+        private void Quit()
+        {
+            Close();
+            controls.PutPointerAway(false, isSeen: true);
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         private void CarryOutChoices()
@@ -140,6 +161,7 @@ namespace Overdue.App
         {
             Game?.Leave();
             Game = null;
+            controls?.Dispose();
             soundOutput?.Dispose();
             soundOutput = null;
             interfaceView?.Dispose();

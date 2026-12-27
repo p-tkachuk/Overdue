@@ -83,6 +83,7 @@ namespace Overdue.Tests
         {
             Write(NAME);
             Stage.Enter();
+            GoOutOfTheBlack();
             Kit.Notes.Take();
             Kit.Notes.Ahead.Clear();
             Scene = Stage.Scenes.Play(new SceneOrder(NAME) { IsAmbient = !isScene, Loops = loops });
@@ -90,6 +91,17 @@ namespace Overdue.Tests
         }
 
         public IScene Scene { get; private set; }
+
+        // The black with which the level begins is gone before anything of the script is done.
+        private void GoOutOfTheBlack()
+        {
+            const int PICTURES = 10;
+            for (int picture = 0; picture < PICTURES; picture++)
+            {
+                Stage.Clock.Advance(Overdue.Timing.Clock.TICK, false, false);
+                Stage.Scenes.Show(Shown);
+            }
+        }
 
         public EffectStage Tick(int count = 1)
         {

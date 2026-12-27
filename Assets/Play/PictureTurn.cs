@@ -56,6 +56,21 @@ namespace Overdue.Play
         }
 
         /// <summary>
+        /// Takes the pictures of the level that were asked for. To be asked behind <see cref="Show"/>. As long as nothing
+        /// draws a level there are none.
+        /// </summary>
+        public void Develop(Machine machine)
+        {
+            while (machine.TryPhotograph(out Photograph wanted))
+            {
+                if (level != null)
+                {
+                    wanted.Taken(level.Photograph(wanted.Width, wanted.Height));
+                }
+            }
+        }
+
+        /// <summary>
         /// Asked as a level is left. What the parts have put over it goes; the windows see to their own.
         /// </summary>
         public void Leave()

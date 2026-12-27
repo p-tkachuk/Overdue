@@ -153,7 +153,7 @@ namespace Overdue.Menus
             Picture photograph = Visit.Photograph;
             if (flow.Save(slot, photograph == null ? null : pictures.Write(photograph)))
             {
-                Visit.HasSaved = true;
+                Visit.Desk.HasSaved = true;
                 Visit.Desk.Say(Tools.Text("GameSaved"), SAID_SECONDS);
                 saved();
                 Tools.Play(GamesTools.WORK);

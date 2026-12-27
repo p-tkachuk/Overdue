@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 
 namespace Overdue.Tests
@@ -60,6 +61,41 @@ namespace Overdue.Tests
                 "ARCADE", "name=Pinball", "script=pinball", "switch=50:1", "desc=Up!", "shot=graphics/pinball.tga",
                 "ARCADE", "name=Dice", "script=dicegame", "switch=60:2",
             }));
+        }
+
+        [Test]
+        public void ItsRecordBeginsOnALineOfItsOwn()
+        {
+            stage.WriteOwn(ZEBRA.TrimEnd());
+
+            stage.Register("Dice", "dicegame", "60:2");
+
+            Assert.That(stage.ReadOwn(), Is.EqualTo(new[]
+            {
+                "ARCADE", "name=Zebra", "script=zebra", "switch=1:1",
+                "ARCADE", "name=Dice", "script=dicegame", "switch=60:2",
+            }));
+        }
+
+        [Test]
+        public void AValueKeepsToOneLine()
+        {
+            stage.Register("Pinball", "pinball", "50:1", "Up!\nAnd down!\r\nAnd up!", "graphics/pinball.tga");
+
+            Assert.That(stage.ReadOwn().Skip(4), Is.EqualTo(new[]
+            {
+                "desc=Up! And down! And up!", "shot=graphics/pinball.tga",
+            }));
+        }
+
+        [Test]
+        public void AFileCanHaveManyRecords()
+        {
+            string[] names = { "Ball", "Cards", "Dice", "Pinball" };
+            stage.WriteGames(string.Concat(names.Select(name => $"ARCADE\nname={name}\nscript=a\nswitch=1:1\n")));
+            stage.Open();
+
+            Assert.That(stage.Games, Is.EqualTo(names));
         }
 
         [Test]

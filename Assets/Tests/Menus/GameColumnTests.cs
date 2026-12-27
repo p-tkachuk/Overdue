@@ -134,6 +134,7 @@ namespace Overdue.Tests
             Assert.That(stage.Seen, Is.Empty);
             Assert.That(Names().All(name => name.Contains(" dim")));
             Assert.That((stage.Page.First, stage.Page.Last), Is.EqualTo(((Control)null, (Control)null)));
+            Assert.That(stage.Page.LetsPass, "so Tab leads on past the page");
         }
 
         [TestCase(SaveHindrance.NoGame, "YouCannotSaveNow")]

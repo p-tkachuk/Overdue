@@ -41,6 +41,8 @@ namespace Overdue.Tests
 
         public bool HidesFoot { get; set; }
 
+        public bool LetsPass { get; set; }
+
         public Control First { get; set; }
 
         public Control Last { get; set; }

@@ -98,15 +98,18 @@ namespace Overdue.Tests
 
         [TestCase(KEYS)]
         [TestCase(EXPLORE)]
-        public void WhoGetsTheKeysAsItOpensHasHadThemEvenWhenHePointsAwayAtOnce(string name)
+        public void WhoGetsTheKeysAsItOpensLosesThemWhenHePointsAway(string name)
         {
             stage.Open();
             stage.PointAt(name);
             stage.Button(name).Clicked();
             stage.PointAtNothing();
 
-            Assert.That(stage.Press("LEFTARROW"), Is.EqualTo("nobody"), "and not out");
-            Assert.That(stage.Desk.IsUserFixed);
+            Assert.That(stage.WithKeys, Is.EqualTo("nobody"));
+            Assert.That(stage.Page.Press("LEFTARROW", HeldKeys.None), Is.False);
+            stage.Frame();
+            Assert.That(stage.WithKeys, Is.EqualTo("nobody"));
+            Assert.That(stage.Desk.IsUserFixed, "the setup is still open");
         }
 
         // Which answer, whether anything is written, and whether the setup is closed then.

@@ -44,7 +44,7 @@ namespace Overdue.Tests
                     "field 61,289 130,24 _main12: UserNameHelp",
                     "NewUser 60,323 64,16 _anoxthin: NewUserHelp",
                     "LogIn 128,323 64,16 _anoxthin: LogInHelp",
-                    "list 58,343 136,80 _anoxthin: UserListHelp",
+                    "list 58,343 136,75 _anoxthin: UserListHelp",
                 }));
             Assert.That(Pictures(stage.Button("Quit")), Is.EqualTo("fs_bar fs_barmo fs_barhi fs_bardk"));
             Assert.That(new[] { "NewUser", "LogIn" }.Select(name => Pictures(stage.Button(name))),
@@ -293,14 +293,14 @@ namespace Overdue.Tests
             {
                 "fill 56,270 196,423: 1 1 1 255",
                 "panel 56,270 size 140,153 SenderNet",
-                "panel 58,343 size 136,78",
+                "panel 58,343 size 136,75",
                 "panel 61,289 size 130,24 lit",
                 "line _anox10 59,273: KnownUserLabel (0 240 255 255)",
                 "line _thinshadow 4,448: GameVersion (128 255 204 128)",
             }));
             Assert.That(stage.Over(stage.Users), Is.Empty);
             stage.Board.WithKeys = stage.List;
-            Assert.That(stage.Under(stage.Users)[2], Is.EqualTo("panel 58,343 size 136,78 lit"));
+            Assert.That(stage.Under(stage.Users)[2], Is.EqualTo("panel 58,343 size 136,75 lit"));
         }
 
         [Test]

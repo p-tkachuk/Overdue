@@ -17,7 +17,6 @@ namespace Overdue.Menus
         private readonly OptionColumn[] all;
         private readonly OptionWays ways;
         private IControlBoard board;
-        private OptionFocus focus;
         private OptionColumn chosen;
 
         // Whether none can be chosen, as a setup is there.
@@ -42,27 +41,30 @@ namespace Overdue.Menus
         /// <summary>Has all sliders go to the settings.</summary>
         public void Read() => Array.ForEach(all, column => column.Read());
 
-        /// <summary>Puts all controls on a board, with no column chosen.</summary>
-        public void Show(IControlBoard to, OptionFocus with)
+        /// <summary>Puts all controls on a board.</summary>
+        /// <param name="column">Which column is chosen then, from 1; none for any other number.</param>
+        public void Show(IControlBoard to, int column)
         {
-            (board, focus, chosen, isLeftBackwards) = (to, with, null, false);
-            foreach (OptionColumn column in all)
+            (board, chosen, isLeftBackwards) = (to, null, false);
+            foreach (OptionColumn one in all)
             {
-                column.Choose(false);
-                column.Release();
-                column.Refresh();
+                one.Choose(false);
+                one.Release();
+                one.Refresh();
             }
 
-            foreach (Control control in all.SelectMany(column => column.Controls))
+            foreach (Control control in all.SelectMany(one => one.Controls))
             {
                 board.Add(control);
             }
 
             // They lie under the controls.
-            foreach (OptionColumn column in all)
+            foreach (OptionColumn one in all)
             {
-                board.Add(column.Cover);
+                board.Add(one.Cover);
             }
+
+            Choose(all.ElementAtOrDefault(column - 1));
         }
 
         public void Hide()
@@ -117,19 +119,20 @@ namespace Overdue.Menus
         public void GoTo(Control control)
         {
             Choose(Of(control));
-            focus.GoTo(control);
+            board.GoTo(control);
         }
 
         /// <returns>Whether the key is used up. Else it leads out of the page, or is none of its own.</returns>
         public bool Press(string key, HeldKeys held)
         {
-            if (!ways.IsWay(focus.Last, key))
+            Control from = board.WithKeys;
+            if (!ways.IsWay(from, key))
             {
                 return false;
             }
 
             bool isShift = (held & HeldKeys.Shift) != 0;
-            Control to = ways.To(focus.Last, key, isShift);
+            Control to = ways.To(from, key, isShift);
             if (to == null)
             {
                 isLeftBackwards = isShift;

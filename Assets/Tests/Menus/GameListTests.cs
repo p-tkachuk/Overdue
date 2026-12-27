@@ -33,7 +33,7 @@ namespace Overdue.Tests
                 "12:07 *Late", "0:00 *three", "100:00 *alone", "0:00 *",
             }));
             Assert.That((list.X, list.Y, list.Width, list.Height, list.Font, list.Chosen),
-                Is.EqualTo((356, 69, 110, 181, "_anox6", -1)));
+                Is.EqualTo((356, 69, 110, 168, "_anox6", -1)));
             Assert.That(list.Columns, Is.EqualTo(new[] { 105 }));
             Assert.That(list.TextColor.Value * 255f, Is.EqualTo(new System.Numerics.Vector4(0f, 240f, 255f, 255f)));
             Assert.That(list.ChosenColor * 255f, Is.EqualTo(new System.Numerics.Vector4(0f, 88f, 95f, 255f)));
@@ -130,7 +130,7 @@ namespace Overdue.Tests
             Assert.That(stage.Under(stage.Page).Skip(4), Is.EqualTo(new[]
             {
                 "picture fs_alphasquare.tga 351,30 size 120,220: 255 255 255 230",
-                "panel 356,69 size 110,169",
+                "panel 356,69 size 110,168",
                 "fill 208,255 614,279: 48 48 48 255",
                 "line _main12 367,260: RestoreSavedUniverse",
                 "line _anox10 215,284: SelectedSlot (0 240 255 255)",
@@ -156,7 +156,7 @@ namespace Overdue.Tests
             stage.Board.WithKeys = stage.List;
 
             string[] painted = stage.Under(stage.Page);
-            Assert.That(painted[4], Is.EqualTo("panel 356,69 size 110,169 lit"));
+            Assert.That(painted[4], Is.EqualTo("panel 356,69 size 110,168 lit"));
             Assert.That(painted.Skip(7), Is.EqualTo(new[]
             {
                 $"line _anox10 215,284: {title} (0 240 255 255)",

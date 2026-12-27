@@ -20,9 +20,6 @@ namespace Overdue.Menus
 
         private const int LEFT = 56, TOP = 270, WIDTH = 140, HEIGHT = 153;
 
-        // The frame round the list is not quite as high as the list.
-        private const int LIST_HEIGHT = 78;
-
         private const int LABEL_LEFT = 59, LABEL_TOP = 273, VERSION_LEFT = 4, VERSION_TOP = 448;
 
         private const string VERSION_FONT = "_thinshadow";
@@ -94,8 +91,8 @@ namespace Overdue.Menus
             var size = new Vector2(WIDTH, HEIGHT);
             to.Add(new Cutout(from, from + size, BACK));
             tools.Panels.Panel(to, from, size, tools.Text("SenderNet"));
-            PaintFrame(to, controls.List, LIST_HEIGHT);
-            PaintFrame(to, controls.Field, controls.Field.Height);
+            PaintFrame(to, controls.List);
+            PaintFrame(to, controls.Field);
             tools.Write(to, GamesTools.HEAD_FONT, label, LABEL_LEFT, LABEL_TOP, GamesTools.CYAN);
             tools.Write(to, VERSION_FONT, tools.Text("GameVersion"), VERSION_LEFT, VERSION_TOP, VERSION_COLOR);
         }
@@ -209,8 +206,8 @@ namespace Overdue.Menus
                 () => desk.Close(machine.Quit)));
         }
 
-        private void PaintFrame(List<Cutout> to, Control control, int height) => tools.Panels.Panel(
-            to, new Vector2(control.X, control.Y), new Vector2(control.Width, height), null,
+        private void PaintFrame(List<Cutout> to, Control control) => tools.Panels.Panel(
+            to, new Vector2(control.X, control.Y), new Vector2(control.Width, control.Height), null,
             desk.Board.WithKeys == control);
     }
 }

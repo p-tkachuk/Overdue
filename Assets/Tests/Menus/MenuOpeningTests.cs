@@ -181,19 +181,24 @@ namespace Overdue.Tests
         }
 
         [Test]
-        public void ThatTheUserIsFixedIsKeptUntilTheMenuCloses()
+        public void WhatPagesSetIsKeptUntilTheMenuCloses()
         {
             MenuStage stage = MenuStage.Shown();
-            Assert.That(stage.Users.Desk.IsUserFixed, Is.False);
+            Assert.That((stage.Users.Desk.IsUserFixed, stage.Main[2].Desk.HasSaved), Is.EqualTo((false, false)));
 
             stage.Main[0].Desk.IsUserFixed = true;
             stage.Frames(1);
-            Assert.That(stage.Users.Desk.IsUserFixed);
+            Assert.That((stage.Users.Desk.IsUserFixed, stage.Main[2].Desk.HasSaved), Is.EqualTo((true, false)));
+            stage.Main[0].Desk.HasSaved = true;
+            stage.Main[0].Desk.IsUserFixed = false;
+            stage.Frames(1);
+            Assert.That((stage.Users.Desk.IsUserFixed, stage.Main[2].Desk.HasSaved), Is.EqualTo((false, true)));
+            stage.Main[0].Desk.IsUserFixed = true;
             stage.Main[0].Desk.Close(null);
             stage.Arrive();
             stage.Line("mainmenu");
 
-            Assert.That(stage.Users.Desk.IsUserFixed, Is.False);
+            Assert.That((stage.Users.Desk.IsUserFixed, stage.Main[2].Desk.HasSaved), Is.EqualTo((false, false)));
         }
 
         [TestCase("mainmenu", "Fatima", "SwitchToFatima", "ExitMenu")]

@@ -125,6 +125,19 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void HeComesBackAlsoWhenAnotherGameWasRegisteredSince()
+        {
+            stage.Start("games", 0);
+            stage.Desk.BeGone();
+            stage.Register("Pinball", "pinball", "50:1");
+            stage.Asked.Clear();
+
+            stage.Tell("APE_ARCADE_ReturnFromGame");
+
+            Assert.That(stage.Taken(), Is.EqualTo("line mainmenu mods"));
+        }
+
+        [Test]
         public void FromAGameAtAMachineHeGoesNowhere()
         {
             stage.Tell("APE_ARCADE_ReturnFromGame");

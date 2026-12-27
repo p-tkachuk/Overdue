@@ -66,6 +66,8 @@ namespace Overdue.Menus
 
         public bool IsUserFixed { get; set; }
 
+        public bool HasSaved { get; set; }
+
         /// <summary>Tells the pages that it opens, and has the bar of the first one ride out.</summary>
         /// <param name="page">Its number, from 0.</param>
         /// <param name="item">Which of its parts is wanted; 0 for none in particular.</param>
@@ -96,19 +98,13 @@ namespace Overdue.Menus
             tools.QuestionBoard.Clear();
         }
 
-        public void Press(string key, HeldKeys held)
-        {
-            walk.Remember();
-            keys.Press(key, held);
-            walk.Remember();
-        }
+        public void Press(string key, HeldKeys held) => keys.Press(key, held);
 
         public void Type(char letter) => keys.Type(letter);
 
         /// <summary>One frame. It stops where the menu closes, which can happen in each of its steps.</summary>
         public void Frame()
         {
-            walk.Remember();
             foreach (Action step in steps)
             {
                 step();
@@ -116,13 +112,13 @@ namespace Overdue.Menus
                 {
                     return;
                 }
-
-                walk.Remember();
             }
 
             keys.EndFrame();
             walk.EndFrame();
         }
+
+        public bool GoToNextBar() => walk.GoToNextBar();
 
         public void Say(string text, float seconds)
         {

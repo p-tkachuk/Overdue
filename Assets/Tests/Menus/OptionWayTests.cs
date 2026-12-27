@@ -62,12 +62,21 @@ namespace Overdue.Tests
             Assert.That(stage.WithKeys, Is.EqualTo("GammaCorrection"));
         }
 
-        [Test]
-        public void HeGoesOnFromWhatHadTheKeysLast()
+        [TestCase(TAB, HeldKeys.None)]
+        [TestCase(TAB, HeldKeys.Shift)]
+        [TestCase(LEFT, HeldKeys.None)]
+        [TestCase(RIGHT, HeldKeys.None)]
+        public void WhileHePointsAtNothingTheKeysDoNothing(string key, HeldKeys held)
         {
             Enter("Windowed");
             stage.PointAtNothing();
 
+            Assert.That(stage.Page.Press(key, held), Is.False);
+            stage.Frame();
+            Assert.That(stage.WithKeys, Is.EqualTo("nobody"));
+            Assert.That(stage.Seen, Has.Length.EqualTo(4).And.Contains("Windowed"), "the column stays");
+
+            Enter("Windowed");
             Assert.That(stage.Press(TAB), Is.EqualTo("MusicVolume"));
         }
 
@@ -79,12 +88,8 @@ namespace Overdue.Tests
             stage.Board.Add(other);
             stage.Board.WithKeys = other;
             stage.Frame();
+
             Assert.That(stage.Page.Press(TAB, HeldKeys.None), Is.False);
-
-            stage.Board.WithKeys = null;
-            stage.Frame();
-
-            Assert.That(stage.Page.Press(TAB, HeldKeys.None), Is.False, "nor when that one had them last");
         }
 
         [Test]
@@ -132,20 +137,6 @@ namespace Overdue.Tests
             stage.Frame();
 
             Assert.That(stage.Seen, Has.Length.EqualTo(7));
-        }
-
-        [Test]
-        public void ANewMenuKnowsNothingOfWhoHadTheKeysInTheOneBefore()
-        {
-            Enter("ExploreMode");
-            stage.PointAtNothing();
-            Assert.That(stage.Press(TAB), Is.EqualTo("GammaCorrection"), "he goes on from there");
-
-            stage.PointAtNothing();
-            stage.Page.Hide();
-            stage.Open();
-
-            Assert.That(stage.Press(TAB), Is.EqualTo("out"));
         }
 
         private string Go(string from, string key, HeldKeys held)

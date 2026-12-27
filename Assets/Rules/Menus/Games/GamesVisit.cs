@@ -46,9 +46,6 @@ namespace Overdue.Menus
         /// <summary>The picture that goes with what is saved; null before it is taken, and outside a game.</summary>
         public Picture Photograph { get; private set; }
 
-        /// <summary>Whether the game was saved while the menu was open.</summary>
-        public bool HasSaved { get; set; }
-
         /// <summary>Whether the game can only be saved at certain places, and the player stands at none.</summary>
         public bool IsAtWrongPlace => variables.Number(DIFFICULTY) > 1.0 && !wasAtPlace;
 
@@ -57,7 +54,7 @@ namespace Overdue.Menus
         public void LeaveFor(Action game, Func<Action, Question> warning)
         {
             void Leave() => Desk.Close(game);
-            if (IsInGame && !HasSaved)
+            if (IsInGame && !Desk.HasSaved)
             {
                 Desk.Ask(warning(Leave));
             }

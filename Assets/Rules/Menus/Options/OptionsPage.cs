@@ -22,7 +22,6 @@ namespace Overdue.Menus
         private readonly OptionSetup exploreSetup;
         private readonly OptionSetup interactiveSetup;
         private IMenuDesk desk;
-        private OptionFocus focus;
 
         // The user whose settings have been read.
         private string user;
@@ -58,11 +57,10 @@ namespace Overdue.Menus
         public void Open(IMenuDesk desk)
         {
             this.desk = desk;
-            focus = new OptionFocus(desk.Board);
             Read();
         }
 
-        public void Show(int item) => columns.Show(desk.Board, focus);
+        public void Show(int item) => columns.Show(desk.Board, item);
 
         public void Hide()
         {
@@ -72,7 +70,6 @@ namespace Overdue.Menus
 
         public void Frame()
         {
-            focus.Look();
             if (numbers.User != user)
             {
                 DropSetup();
@@ -89,7 +86,6 @@ namespace Overdue.Menus
 
         public bool Press(string key, HeldKeys held)
         {
-            focus.Look();
             if (setup == null)
             {
                 return columns.Press(key, held);
@@ -102,7 +98,7 @@ namespace Overdue.Menus
             }
 
             return (OptionWays.IsSame(key, OptionWays.LEFT) || OptionWays.IsSame(key, OptionWays.RIGHT))
-                && setup.HoldsSides(focus.Last);
+                && setup.HoldsSides(desk.Board.WithKeys);
         }
 
         public bool MayLeave(bool closes, Action go)
@@ -150,7 +146,7 @@ namespace Overdue.Menus
             columns.StandBack(true);
             setup.Open(desk);
             desk.IsUserFixed = true;
-            focus.Give(setup.First);
+            desk.Board.WithKeys = setup.First;
         }
 
         private void CloseSetup()

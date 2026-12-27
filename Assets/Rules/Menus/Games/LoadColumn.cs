@@ -12,10 +12,7 @@ namespace Overdue.Menus
     {
         private const int LEFT = 351, PICTURE = 0;
 
-        private const int LIST_LEFT = 356, LIST_TOP = 69, LIST_WIDTH = 110, LIST_HEIGHT = 181, CELL_WIDTH = 105;
-
-        // The frame of the list is as high as the whole rows that go into it.
-        private const int ROW_HEIGHT = 13;
+        private const int LIST_LEFT = 356, LIST_TOP = 69, LIST_WIDTH = 110, LIST_HEIGHT = 168, CELL_WIDTH = 105;
 
         private const int LINE_WIDTH = 350;
 
@@ -70,8 +67,7 @@ namespace Overdue.Menus
             }
 
             Tools.Panels.Panel(
-                to, new Vector2(LIST_LEFT, LIST_TOP),
-                new Vector2(LIST_WIDTH, LIST_HEIGHT / ROW_HEIGHT * ROW_HEIGHT), null,
+                to, new Vector2(LIST_LEFT, LIST_TOP), new Vector2(LIST_WIDTH, LIST_HEIGHT), null,
                 Visit.Desk.Board.WithKeys == list);
             Sheet.PaintHead(to, "RestoreSavedUniverse");
             KeptGame chosen = Chosen;

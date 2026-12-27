@@ -14,7 +14,6 @@ namespace Overdue.Menus
         private readonly IMenuPanel users;
         private readonly MenuBars bars;
         private readonly MenuPages pages;
-        private Control last;
 
         /// <param name="users">Null for the menu that has none.</param>
         public MenuWalk(IControlBoard board, IMenuPanel users, MenuBars bars, MenuPages pages)
@@ -31,76 +30,70 @@ namespace Overdue.Menus
         /// </summary>
         public bool HasLedOut { get; private set; }
 
-        /// <summary>
-        /// Remembers which control has the keys now. Asked wherever somebody may have given or taken them.
-        /// </summary>
-        public void Remember() => last = board.WithKeys ?? last;
-
         /// <summary>The frame is over.</summary>
         public void EndFrame() => HasLedOut = false;
 
-        /// <summary>Goes where a key leads while a page is shown; nowhere for another key.</summary>
+        /// <summary>
+        /// Goes where a key leads while a page is shown; nowhere for another key, and while no control has the keys.
+        /// </summary>
         public void Go(string key, HeldKeys held)
         {
-            if (key != TAB && key != LEFT && key != RIGHT && key != UP && key != DOWN)
-            {
-                return;
-            }
-
-            // Without the keys it goes on from the control that had them last, which may be gone by now.
-            Control lent = null;
-            if (board.WithKeys == null)
-            {
-                board.WithKeys = last;
-                lent = board.WithKeys;
-            }
-
-            if (!board.Walk(key, held))
+            bool isWay = key == TAB || key == LEFT || key == RIGHT || key == UP || key == DOWN;
+            if (isWay && board.WithKeys != null && !board.Walk(key, held))
             {
                 LeadOut(key, held);
             }
-
-            if (lent != null && board.WithKeys == lent)
-            {
-                board.WithKeys = null;
-            }
         }
+
+        /// <summary>Goes from the page to the next bar, whoever has the keys.</summary>
+        /// <returns>False when there is none.</returns>
+        public bool GoToNextBar() => GoTo(pages.NextBar);
 
         private void LeadOut(string key, HeldKeys held)
         {
             Control from = board.WithKeys;
-            Control to = from == null ? null : key switch
+            GoTo(key switch
             {
                 TAB => (held & HeldKeys.Shift) != 0 ? Before(from) : After(from),
                 RIGHT => IsOfMainPage(from) ? After(from) : null,
                 LEFT => IsOfMainPage(from) ? Before(from) : null,
                 _ => null,
-            };
-            if (to != null)
-            {
-                HasLedOut = true;
-                board.GoTo(to);
-            }
+            });
         }
+
+        private bool GoTo(Control to)
+        {
+            if (to == null)
+            {
+                return false;
+            }
+
+            HasLedOut = true;
+            board.GoTo(to);
+            return true;
+        }
+
+        private Control AfterPage => users == null ? pages.NextBar : users.First;
 
         private Control After(Control from)
         {
             if (bars.Has(from))
             {
-                return pages.Shown.First;
+                return pages.Shown.First ?? (pages.Shown.LetsPass ? AfterPage : null);
             }
 
-            return users == null || IsOfUsers(from) ? pages.NextBar : users.First;
+            return IsOfUsers(from) ? pages.NextBar : AfterPage;
         }
 
         private Control Before(Control from)
         {
-            if (bars.Has(from))
+            bool isAtPage = users == null ? bars.Has(from) : from == users.First;
+            if (isAtPage)
             {
-                return users == null ? pages.Shown.Last : users.Last;
+                return pages.Shown.Last ?? (pages.Shown.LetsPass ? pages.NextBar : null);
             }
 
-            return users != null && from == users.First ? pages.Shown.Last : pages.NextBar;
+            return bars.Has(from) ? users.Last : pages.NextBar;
         }
 
         private bool IsOfMainPage(Control control) => users != null && !bars.Has(control) && !IsOfUsers(control);

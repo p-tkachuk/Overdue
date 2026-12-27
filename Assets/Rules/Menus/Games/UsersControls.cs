@@ -16,7 +16,7 @@ namespace Overdue.Menus
         private const int QUIT_LEFT = 105, QUIT_TOP = 210, QUIT_WIDTH = 97;
         private const int FIELD_LEFT = 61, FIELD_TOP = 289, FIELD_WIDTH = 130, FIELD_HEIGHT = 24, MOST_LETTERS = 32;
         private const int NEW_LEFT = 60, LOG_IN_LEFT = 128, BUTTON_TOP = 323, BUTTON_WIDTH = 64, BUTTON_HEIGHT = 16;
-        private const int LIST_LEFT = 58, LIST_TOP = 343, LIST_WIDTH = 136, LIST_HEIGHT = 80, CELL_WIDTH = 130;
+        private const int LIST_LEFT = 58, LIST_TOP = 343, LIST_WIDTH = 136, LIST_HEIGHT = 75, CELL_WIDTH = 130;
 
         private readonly GamesTools tools;
         private readonly Control[] all;

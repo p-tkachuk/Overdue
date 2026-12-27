@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using NUnit.Framework;
 using Overdue.Flow;
 using Overdue.Painting;
@@ -162,49 +163,90 @@ namespace Overdue.Tests
             Assert.That(stage.Board.WithKeys, Is.SameAs(stage.Bar(from)));
         }
 
-        [TestCase("DOWNARROW", "three")]
-        [TestCase("TAB", "one a")]
-        public void AWayGoesOnFromWhatHadTheKeysLast(string key, string to)
+        [TestCase("mainmenu", "two", HeldKeys.None, "users a")]
+        [TestCase("mainmenu", "users a", HeldKeys.Shift, "two")]
+        [TestCase("fatstat", "third", HeldKeys.None, "second")]
+        [TestCase("fatstat", "third", HeldKeys.Shift, "second")]
+        public void TabLeadsPastAPageThatHasNothingAndLetsItPass(string line, string from, HeldKeys held, string to)
         {
-            var stage = MenuStage.Shown();
-            stage.Point(stage.Bar("two"));
-            stage.PointAway();
-            stage.Frames(1);
+            var stage = new MenuStage();
+            foreach (MadePage page in new[] { stage.Main[0], stage.Party[0] })
+            {
+                (page.First, page.Last, page.LetsPass) = (null, null, true);
+            }
 
-            stage.Press("F9");
-            Assert.That(stage.Board.WithKeys, Is.Null);
-            stage.Press(key);
+            stage.Line(line);
+            stage.Arrive();
+            stage.Point(stage.Bar(from));
+
+            stage.Press("TAB", held);
 
             Assert.That(stage.Board.WithKeys, Is.SameAs(stage.Bar(to)));
+            Assert.That(stage.Pointer.Place.X, Is.EqualTo(stage.Bar(to).X + 5));
         }
 
         [Test]
-        public void ItLosesThemAgainWhenNoWayLeadsOn()
+        public void APageThatLetsItPassIsEnteredAllTheSameWhereItHasSomething()
         {
             var stage = MenuStage.Shown();
-            stage.Point(stage.Bar("users a"));
-            stage.Board.WithKeys = null;
-
-            stage.Press("DOWNARROW");
-
-            Assert.That(stage.Board.WithKeys, Is.Null);
-        }
-
-        [Test]
-        public void NothingHadTheKeysLastWhenAMenuOpensAgain()
-        {
-            var stage = MenuStage.Shown();
+            stage.Main[0].LetsPass = true;
             stage.Point(stage.Bar("two"));
+
+            stage.Press("TAB");
+
+            Assert.That(stage.Board.WithKeys, Is.SameAs(stage.Bar("one a")));
+        }
+
+        [TestCase("mainmenu", "two", "DOWNARROW")]
+        [TestCase("mainmenu", "two", "TAB")]
+        [TestCase("mainmenu", "one b", "RIGHTARROW")]
+        [TestCase("mainmenu", "one b", "TAB")]
+        [TestCase("mainmenu", "users a", "TAB")]
+        [TestCase("fatstat", "second", "UPARROW")]
+        public void WhileHePointsAtNothingTabAndTheArrowsDoNothing(string line, string from, string key)
+        {
+            MenuStage stage = MenuStage.Shown(line);
+            stage.Point(stage.Bar(from));
             stage.PointAway();
             stage.Frames(1);
-            stage.Press("ESCAPE");
-            stage.Arrive();
-            stage.Line("mainmenu");
-            stage.Arrive();
+            Vector2 place = stage.Pointer.Place;
 
-            stage.Press("DOWNARROW");
+            stage.Press(key);
+            Assert.That(stage.Board.WithKeys, Is.Null);
+            stage.Frames(1);
 
             Assert.That(stage.Board.WithKeys, Is.Null);
+            Assert.That(stage.Pointer.Place, Is.EqualTo(place));
+        }
+
+        [Test]
+        public void APageLeadsToTheNextBarItself()
+        {
+            var stage = MenuStage.Shown();
+            stage.Point(stage.Bar("one a"));
+
+            Assert.That(stage.Main[0].Desk.GoToNextBar());
+
+            Assert.That(stage.Board.WithKeys, Is.SameAs(stage.Bar("two")));
+            Assert.That(stage.Pointer.Place.X, Is.EqualTo(stage.Bar("two").X + 5));
+        }
+
+        [Test]
+        public void WithoutANextBarAPageLeadsNowhere()
+        {
+            var stage = new MenuStage();
+            stage.Asked.Hindrance = SaveHindrance.NoGame;
+            foreach (MadePage page in stage.Main.Skip(1))
+            {
+                page.CanOpen = false;
+            }
+
+            stage.Line("mainmenu");
+            stage.Arrive();
+            stage.Point(stage.Bar("one a"));
+
+            Assert.That(stage.Main[0].Desk.GoToNextBar(), Is.False);
+            Assert.That(stage.Board.WithKeys, Is.SameAs(stage.Bar("one a")));
         }
 
         [Test]

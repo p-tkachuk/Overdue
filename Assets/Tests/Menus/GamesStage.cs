@@ -60,6 +60,7 @@ namespace Overdue.Tests
         /// <returns>The stage itself.</returns>
         public GamesStage Open(int item = 0)
         {
+            Desk.HasSaved = false;
             Page.Open(Desk);
             Page.Show(item);
             Frame();

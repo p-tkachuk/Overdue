@@ -119,10 +119,28 @@ namespace Overdue.Tests
             Assert.That(stage.Board.Controls, Is.Empty);
 
             stage.Board.PointedAt = null;
-            stage.Page.Show(2);
+            stage.Page.Show(0);
             stage.Frame();
 
             Assert.That(stage.Seen, Is.Empty);
+        }
+
+        [TestCase(1, "ConfigureKeyboard", 5)]
+        [TestCase(2, "Windowed", 4)]
+        [TestCase(3, "MasterVolume", 7)]
+        public void AnItemChoosesItsColumn(int item, string one, int count)
+        {
+            stage.Page.Open(stage.Desk);
+            stage.Page.Show(item);
+            Assert.That(stage.Seen, Has.Length.EqualTo(count).And.Contains(one), "at once");
+            stage.Frame();
+            Assert.That(stage.Seen, Has.Length.EqualTo(count).And.Contains(one));
+            Assert.That(stage.WithKeys, Is.EqualTo("nobody"));
+
+            stage.Page.Hide();
+            stage.Page.Show(0);
+            stage.Frame();
+            Assert.That(stage.Seen, Is.Empty, "it counts once");
         }
 
         [TestCase("ConfigureKeyboard", 213, 59, 38, true, "_anox10", "ConfiguresKeyboardKeyBindings")]

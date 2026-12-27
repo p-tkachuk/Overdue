@@ -62,6 +62,9 @@ namespace Overdue.Menus
 
         public Control Last => columns.Last;
 
+        /// <summary>He is led on when no column can be used.</summary>
+        public bool LetsPass => true;
+
         private bool IsFancy => settings.Number(FANCY) != 0f;
 
         public void Open(IMenuDesk desk)

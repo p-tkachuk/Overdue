@@ -67,6 +67,7 @@ namespace Overdue.Tests
             stage.Open();
             stage.Slots()[0].Clicked();
             stage.Taken();
+            Assert.That(stage.Desk.HasSaved, "for the other pages too");
 
             stage.Button("ReallyEasy").Clicked();
             Assert.That(stage.Taken(), Is.EqualTo("sound okay.wav; close"));
@@ -76,6 +77,18 @@ namespace Overdue.Tests
             stage.Taken();
             stage.Button("ReallyEasy").Clicked();
             Assert.That(stage.Taken(), Is.EqualTo("sound okay.wav; ask NewGame"), "but in the next menu");
+        }
+
+        [Test]
+        public void WhoHasSavedIsNotAskedWhicheverPageSaysSo()
+        {
+            stage.Open();
+            stage.Desk.HasSaved = true;
+            stage.Taken();
+
+            stage.Button("ReallyEasy").Clicked();
+
+            Assert.That(stage.Taken(), Is.EqualTo("sound okay.wav; close"));
         }
 
         [Test]
@@ -89,6 +102,7 @@ namespace Overdue.Tests
             stage.Button("ReallyEasy").Clicked();
 
             Assert.That(stage.Taken(), Does.EndWith("ask NewGame"));
+            Assert.That(stage.Desk.HasSaved, Is.False);
         }
 
         [Test]

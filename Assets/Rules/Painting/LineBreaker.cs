@@ -7,12 +7,16 @@ namespace Overdue.Painting
     /// </summary>
     internal sealed class LineBreaker
     {
-        // What of a box has no room for letters: its rims and the scroll bar.
-        private const int MARGIN = 30;
-
         private const int BLANK_WIDTH = 7;
+        private const char SPACE = ' ';
+        private const char TAB = '\t';
         private const char LINE_BREAK = '\n';
         private const char CARRIAGE_RETURN = '\r';
+
+        // What lines hang under, and how far behind it they begin.
+        private const char BULLET = '|';
+        private const char OTHER_BULLET = '@';
+        private const int BEHIND_BULLET = 2;
 
         private readonly string text;
         private readonly int room;
@@ -27,58 +31,89 @@ namespace Overdue.Painting
             places = PlacesOf(text, font);
         }
 
+        /// <summary>Adds the lines of a text below those of a box.</summary>
         /// <param name="font">Null when there is none: then letters take no room.</param>
-        /// <param name="width">That of the box.</param>
-        /// <param name="to">Gets the lines.</param>
-        public static void Break(string text, IFont font, int width, List<string> to)
+        public static void Break(string text, IFont font, TextBox box)
         {
             if (!string.IsNullOrEmpty(text))
             {
-                new LineBreaker(text, font, width - MARGIN).Break(to);
+                new LineBreaker(text, font, box.Width - box.Margin).Break(box.Lines, box.HasHangingLines);
             }
         }
 
-        private void Break(List<string> to)
+        private void Break(List<string> to, bool isHanging)
         {
+            int indent = 0;
             int start = 0;
             while (start < text.Length)
             {
                 int end = text.IndexOf(LINE_BREAK, start);
-                end = end < 0 ? text.Length : end;
-                if (start == end || Fits(start, end))
-                {
-                    to.Add(Line(start, end));
-                    start = end + 1;
-                    continue;
-                }
-
-                int blank = LastBlankThatFits(start, end);
-                if (blank >= 0)
-                {
-                    to.Add(Line(start, blank));
-                    start = blank + 1;
-                }
-                else
+                if (!TryFit(start, end < 0 ? text.Length : end, 0, out end))
                 {
                     // Too wide a word: it is tried again with a letter less, below an empty line.
                     to.Add(string.Empty);
                     start++;
+                    continue;
                 }
+
+                int bullet = isHanging ? FindBullet(start, end) : -1;
+                if (bullet >= 0)
+                {
+                    indent = bullet - start + BEHIND_BULLET;
+                    to.Add(Line(start, end));
+                }
+                else if (TryFit(start, end, indent, out int hangingEnd))
+                {
+                    end = hangingEnd;
+                    to.Add(new string(SPACE, indent) + Line(start, end));
+                }
+                else
+                {
+                    // Not even a word has room behind the spaces. Without them it has.
+                    to.Add(Line(start, end));
+                }
+
+                start = end + 1;
             }
         }
 
-        private bool Fits(int start, int end) => places[end] - places[start] < room;
-
-        // -1 when there is none. Those that fit are all before those that do not.
-        private int LastBlankThatFits(int start, int end)
+        /// <summary>Finds how much of a stretch goes into a line: all of it, or up to a blank.</summary>
+        /// <param name="indent">The number of spaces before it.</param>
+        /// <param name="lineEnd">Where the line ends. The blank there is dropped, as a line break is.</param>
+        /// <returns>False when there is no blank up to which it fits.</returns>
+        private bool TryFit(int start, int end, int indent, out int lineEnd)
         {
-            int last = -1;
-            for (int at = start; at < end && Fits(start, at + 1); at++)
+            lineEnd = end;
+            if (start == end || Fits(start, end, indent))
             {
-                last = IsBlank(text[at]) ? at : last;
+                return true;
             }
 
-            return last;
+            // Those that fit are all before those that do not. It has to fit with the blank itself.
+            lineEnd = -1;
+            for (int at = start; at < end && Fits(start, at + 1, indent); at++)
+            {
+                lineEnd = IsBlank(text[at]) ? at : lineEnd;
+            }
+
+            return lineEnd >= 0;
+        }
+
+        private bool Fits(int start, int end, int indent) =>
+            indent * BLANK_WIDTH + places[end] - places[start] < room;
+
+        // -1 when there is none.
+        private int FindBullet(int start, int end)
+        {
+            for (int at = start; at < end; at++)
+            {
+                if (text[at] == BULLET || text[at] == OTHER_BULLET)
+                {
+                    return at;
+                }
+            }
+
+            return -1;
         }
 
         private string Line(int start, int end) =>
@@ -103,6 +138,6 @@ namespace Overdue.Painting
             return places;
         }
 
-        private static bool IsBlank(char letter) => letter == ' ' || letter == '\t';
+        private static bool IsBlank(char letter) => letter == SPACE || letter == TAB;
     }
 }

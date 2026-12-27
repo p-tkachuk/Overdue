@@ -32,6 +32,16 @@ namespace Overdue.Tests
                 Shelf.Add($"graphics/interface/generic/{name}.tga", 16, 16);
             }
 
+            foreach (string name in new[]
+            {
+                "slide", "slidelit", "up", "uplit", "uppressed", "down", "downlit", "downpressed",
+            })
+            {
+                Shelf.Add($"bars/{name}.tga", 16, 16);
+            }
+
+            Shelf.Add("bars/frame.tga", 64, 64);
+            Shelf.Add("game/frame.tga", 64, 64);
             Painter = PaintingUnderTest.Painter(Shelf, new Dice(1));
             Board = PaintingUnderTest.Board(Painter, Pointer, Clock);
         }
@@ -75,6 +85,41 @@ namespace Overdue.Tests
             return box;
         }
 
+        /// <summary>The bars that <see cref="IControlBoard.Bars"/> can be given here.</summary>
+        public static BarLook Look() => new BarLook
+        {
+            Slider = "bars/slide.tga", SliderLit = "bars/slidelit.tga", UpperArrow = "bars/up.tga",
+            UpperArrowLit = "bars/uplit.tga", UpperArrowPressed = "bars/uppressed.tga",
+            LowerArrow = "bars/down.tga", LowerArrowLit = "bars/downlit.tga",
+            LowerArrowPressed = "bars/downpressed.tga", Frame = "bars/frame.tga",
+        };
+
+        /// <summary>
+        /// Puts a list on the board with its left upper corner at 100, 50, 80 wide, with rows that have "a", "b" and so
+        /// on in them. Rows are 9 high, and it shows five of them. It notes its calls, such as "list chose 2".
+        /// </summary>
+        public PickList Pick(int rows)
+        {
+            var list = new PickList(100, 50);
+            list.Started = () => Called.Add($"list started {list.Chosen}");
+            return Fill(list, rows);
+        }
+
+        /// <summary>The same with a list whose rows are chosen by a click.</summary>
+        public ListBox ListBox(int rows) => Fill(new ListBox(100, 50), rows);
+
+        /// <summary>
+        /// Puts a field on the board with its left upper corner at 100, 50, 80 wide and 24 high. It notes when it is
+        /// finished, such as "finished abc". The text of the font has room for 13 letters.
+        /// </summary>
+        public EditField Field(string text)
+        {
+            var field = new EditField(100, 50) { Width = 80, Height = 24, Font = FONT, Text = text };
+            field.Finished = () => Called.Add($"finished {field.Text}");
+            Board.Add(field);
+            return field;
+        }
+
         /// <summary>One frame, with the pointer and the button as they were.</summary>
         public Painted Frame(int milliseconds = 20)
         {
@@ -114,6 +159,20 @@ namespace Overdue.Tests
         {
             Down(x, y);
             Up();
+        }
+
+        private T Fill<T>(T list, int rows)
+            where T : RowList
+        {
+            (list.Width, list.Height, list.Font) = (80, 47, FONT);
+            list.HasChosen = () => Called.Add($"list chose {list.Chosen}");
+            for (int row = 0; row < rows; row++)
+            {
+                list.Rows.Add(new ListRow(((char)('a' + row)).ToString()));
+            }
+
+            Board.Add(list);
+            return list;
         }
 
         /// <summary>What the buttons called since this was asked last.</summary>

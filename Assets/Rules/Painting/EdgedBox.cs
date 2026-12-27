@@ -23,19 +23,11 @@ namespace Overdue.Painting
         {
             int right = x + width;
             int end = y + height;
-            Add(to, x + thickness, y, right - thickness, y + thickness, edge);
-            Add(to, x + thickness, end - thickness, right - thickness, end, edge);
-            Add(to, x, y + 1, x + thickness, end - 1, edge);
-            Add(to, right - thickness, y + 1, right, end - 1, edge);
-            Add(to, x + thickness, y + thickness, right - thickness, end - thickness, inside);
-        }
-
-        private static void Add(List<Cutout> to, int left, int top, int right, int end, in Vector4 color)
-        {
-            if (left < right && top < end)
-            {
-                to.Add(new Cutout(new Vector2(left, top), new Vector2(right, end), color));
-            }
+            ColorFill.Add(to, x + thickness, y, right - thickness, y + thickness, edge);
+            ColorFill.Add(to, x + thickness, end - thickness, right - thickness, end, edge);
+            ColorFill.Add(to, x, y + 1, x + thickness, end - 1, edge);
+            ColorFill.Add(to, right - thickness, y + 1, right, end - 1, edge);
+            ColorFill.Add(to, x + thickness, y + thickness, right - thickness, end - thickness, inside);
         }
     }
 }

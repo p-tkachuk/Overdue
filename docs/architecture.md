@@ -759,7 +759,8 @@ A large part is handed over in pieces, each with a spec and tests of its own.
 | 7 | Particles | Smoke, sparks, rain | Pictures, Models, Levels | |
 | 7 | Scenes | Plays scripts in the level: actors, camera, commands, beams | Cutscenes, Models, Animations, Sounds, Particles, Walks | watch a map's scenes |
 | 8 | Parties | Members and their figures, items, money, quests, shops | Files, Settings | |
-| 8 | Unity/Interface | Draws the cutouts of windows and menus, texts and the pointer | Pictures | |
+| 8 | Painting | Texts, buttons, boxes, lists and a field to type in, and how the player works them. Gives cutouts | Pictures | |
+| 8 | Unity/Interface | Draws the cutouts of windows and menus, and the pointer | Pictures | |
 | 8 | Dialogs | Dialog files, variables, windows and their text | Files, Settings, Parties | |
 | 8 | Orders | The dialogs' commands on characters; the party behind its leader; several parties | Dialogs, Walks, Animations, Particles, Parties | |
 | 8 | Talks | Who faces whom, the view of a talk, starting one | Dialogs, Orders, Leader, Scenes | talk to people, shop, and get on in the story |

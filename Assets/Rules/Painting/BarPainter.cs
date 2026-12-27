@@ -28,11 +28,7 @@ namespace Overdue.Painting
         {
             ControlFrame.Paint(to, bar, bar.Height);
             int filled = (int)((long)bar.Width * bar.Percent / WHOLE);
-            if (filled > 0 && bar.Height > 0)
-            {
-                var from = new Vector2(bar.X, bar.Y);
-                to.Add(new Cutout(from, from + new Vector2(filled, bar.Height), FILLED));
-            }
+            ColorFill.Add(to, bar.X, bar.Y, bar.X + filled, bar.Y + bar.Height, FILLED);
 
             string share = bar.Percent.ToString(CultureInfo.InvariantCulture) + SIGN;
             painter.Font(bar.Font)?.Line(

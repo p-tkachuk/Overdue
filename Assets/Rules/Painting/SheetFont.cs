@@ -42,6 +42,34 @@ namespace Overdue.Painting
             return at - x;
         }
 
+        public int Cut(List<Cutout> to, string text, int x, int y, int width, Vector4 color)
+        {
+            int before = 0;
+            for (int at = 0; at < text.Length; at++)
+            {
+                int letterWidth = sheet.WidthOf(text[at]);
+                if (before + letterWidth >= width)
+                {
+                    return at;
+                }
+
+                if (to != null)
+                {
+                    sheet.Paint(to, text[at], x + before, y, color);
+                }
+
+                before += letterWidth + GAP;
+            }
+
+            return text.Length;
+        }
+
+        public void Middle(List<Cutout> to, string text, int x, int y, int width, int height, Vector4 color)
+        {
+            var middle = new MiddleText(sheet, text, width);
+            middle.Write(to, x, y + (height - middle.CountLines() * Height) / 2, color);
+        }
+
         public int Flow(List<Cutout> to, string text, in TextRoom room, Vector4 color, int shown = int.MaxValue) =>
             new TextFlow(sheet, to, text, room, color, shown).Write();
     }

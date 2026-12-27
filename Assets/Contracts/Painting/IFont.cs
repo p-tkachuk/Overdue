@@ -23,6 +23,21 @@ namespace Overdue.Painting
         int Line(List<Cutout> to, string text, int x, int y, Vector4 color);
 
         /// <summary>
+        /// Writes a text in one line as far as it ends before a width. The first letter that does not is left out, and
+        /// all behind it.
+        /// </summary>
+        /// <param name="to">Null to write nothing and only learn how much would be.</param>
+        /// <param name="width">What a letter has to end before, from <paramref name="x"/> on.</param>
+        /// <returns>How many letters are written.</returns>
+        int Cut(List<Cutout> to, string text, int x, int y, int width, Vector4 color);
+
+        /// <summary>
+        /// Writes a text into the middle of a box, broken into lines between its words. Each line stands in the middle
+        /// as well.
+        /// </summary>
+        void Middle(List<Cutout> to, string text, int x, int y, int width, int height, Vector4 color);
+
+        /// <summary>
         /// Writes a text that is broken into lines between its words, at line breaks and where the room ends.
         /// </summary>
         /// <param name="to">Null to write nothing and only learn how far down it goes.</param>

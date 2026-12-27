@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 
 namespace Overdue.Painting
 {
@@ -21,9 +22,9 @@ namespace Overdue.Painting
             Y = y;
         }
 
-        public int X { get; }
+        public int X { get; set; }
 
-        public int Y { get; }
+        public int Y { get; set; }
 
         public int Width { get; set; } = 100;
 
@@ -31,11 +32,15 @@ namespace Overdue.Painting
 
         public string Font { get; set; } = USUAL_FONT;
 
+        /// <summary>It is not there for the player: not painted, not pointed at, and it has no keys.</summary>
+        public bool IsHidden { get; set; }
+
         /// <summary>Nothing of it is painted. The player can work it all the same.</summary>
         public bool IsUnseen { get; set; }
 
         /// <summary>
-        /// The pointer passes it by, and a button is painted faintly. If it has the keys it keeps them.
+        /// The pointer passes it by, and what is written on a button or in a list is faint. If it has the keys it
+        /// keeps them.
         /// </summary>
         public bool IsDim { get; set; }
 
@@ -51,8 +56,17 @@ namespace Overdue.Painting
         {
         }
 
-        /// <summary>What is written on it, in one line; empty for nothing.</summary>
+        /// <summary>What is written on it; empty for nothing.</summary>
         public string Text { get; set; } = string.Empty;
+
+        /// <summary>Whether its text is broken into lines that fit it. Else it is one line.</summary>
+        public bool IsWrapped { get; set; }
+
+        /// <summary>The colour of its text; null for the colours of the font.</summary>
+        public Vector4? TextColor { get; set; }
+
+        /// <summary>Whether its picture or box is painted. Without it only the text is.</summary>
+        public bool HasBack { get; set; } = true;
 
         /// <summary>The path of its picture; null for none, and then it is a box of two colours.</summary>
         public string Picture { get; set; }
@@ -64,6 +78,12 @@ namespace Overdue.Painting
 
         /// <summary>The picture right after a click. Null for the usual one.</summary>
         public string PressedPicture { get; set; }
+
+        /// <summary>The picture while it is dim. Null for the usual one.</summary>
+        public string DimPicture { get; set; }
+
+        /// <summary>Whether its pictures are stretched to its size. Else they have their own.</summary>
+        public bool IsStretched { get; set; }
 
         /// <summary>Asked when the mouse button goes down on it, or the player presses it with a key.</summary>
         public Action Clicked { get; set; }
@@ -91,7 +111,23 @@ namespace Overdue.Painting
         /// <summary>Whether it has a frame and a colour behind its lines.</summary>
         public bool HasFrame { get; set; } = true;
 
-        /// <summary>All its lines. <see cref="IControlBoard.Write"/> adds to them.</summary>
+        /// <summary>
+        /// Whether the lines after a bullet, "@" or "|", stand under its text. It counts when a text is written.
+        /// </summary>
+        public bool HasHangingLines { get; set; }
+
+        /// <summary>How much of its width a line has to leave free. It counts when a text is written.</summary>
+        public int Margin { get; set; } = 30;
+
+        /// <summary>The colour of its text; null for the colours of the font.</summary>
+        public Vector4? TextColor { get; set; }
+
+        /// <summary>Whether its bar has a slider. Else it has only the two arrows.</summary>
+        public bool HasSlider { get; set; } = true;
+
+        /// <summary>
+        /// All its lines. <see cref="IControlBoard.Write"/> adds to them. One that begins with "//-" is a rule.
+        /// </summary>
         public List<string> Lines { get; } = new List<string>();
 
         /// <summary>The number of the uppermost line that is shown, from 0.</summary>

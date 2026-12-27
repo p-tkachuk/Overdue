@@ -33,6 +33,13 @@ namespace Overdue.Tests
             var box = new TextBox(300, 300) { Width = 300, Height = 150 };
             stage.Board.Add(box);
             stage.Board.Write(box, string.Join("\n", Enumerable.Repeat("some words in a line", 200)));
+            var list = new PickList(20, 200)
+            {
+                Width = 250, Height = 270, Font = BoardStage.FONT, Columns = new[] { 90, 80 },
+            };
+            list.Rows.AddRange(Enumerable.Range(0, 500).Select(row => new ListRow($"row {row}", "second", "third")));
+            stage.Board.Add(list);
+            stage.Board.Add(new EditField(300, 460) { Text = "typed", Font = BoardStage.FONT });
             stage.Pointer.Place = new System.Numerics.Vector2(20f, 20f);
 
             var to = new List<Cutout>(4096);

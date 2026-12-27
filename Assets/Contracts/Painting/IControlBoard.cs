@@ -9,6 +9,11 @@ namespace Overdue.Painting
     /// </summary>
     public interface IControlBoard
     {
+        /// <summary>
+        /// What the scroll bars look like; null, as at first, for those that dialogs have.
+        /// </summary>
+        BarLook Bars { get; set; }
+
         /// <summary>Puts a control on it, under all that are there. One that is there already stays as it is.</summary>
         void Add(Control control);
 
@@ -32,8 +37,8 @@ namespace Overdue.Painting
 
         /// <summary>
         /// The control that has the keys; null for none. Whoever shows a control can give them to it, and take them
-        /// away with null. For one that is not on the board, or <see cref="Control.NeverHasKeys"/>, or a
-        /// <see cref="ProgressBar"/>, it is as with null.
+        /// away with null. For one that is not on the board, or <see cref="Control.IsHidden"/>, or
+        /// <see cref="Control.NeverHasKeys"/>, or a <see cref="ProgressBar"/>, it is as with null.
         /// </summary>
         Control WithKeys { get; set; }
 
@@ -54,6 +59,13 @@ namespace Overdue.Painting
         /// or not.
         /// </returns>
         bool Press(string key);
+
+        /// <summary>
+        /// The player types a letter. What is no letter, such as going back, comes only by <see cref="Press"/>. The
+        /// key that types it comes there as well.
+        /// </summary>
+        /// <returns>Whether a control has the keys, as with <see cref="Press"/>.</returns>
+        bool Type(char letter);
 
         /// <summary>Adds all controls.</summary>
         void Paint(List<Cutout> to);

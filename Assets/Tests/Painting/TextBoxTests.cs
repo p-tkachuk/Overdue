@@ -95,7 +95,8 @@ namespace Overdue.Tests
         public void ADimBoxLooksLikeAnyOther()
         {
             TextBox box = stage.Box(9);
-            string Look() => string.Join("; ", stage.Frame().Cutouts.Select(one => $"{one.First.Place} {one.Fourth.Place} {one.First.Color}"));
+            string Look() => string.Join("; ", stage.Frame().Cutouts
+                .Select(one => $"{one.First.Place} {one.Fourth.Place} {one.First.Color}"));
             string usual = Look();
             box.IsDim = true;
             Assert.That(Look(), Is.EqualTo(usual));

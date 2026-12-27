@@ -4,7 +4,7 @@ using Overdue.Showing;
 
 namespace Overdue.Painting
 {
-    /// <summary>Paints buttons: a picture or a box, and one line of text.</summary>
+    /// <summary>Paints buttons: a picture or a box, and a text.</summary>
     internal sealed class ButtonPainter
     {
         private const int THICK = 2;
@@ -33,9 +33,10 @@ namespace Overdue.Painting
             check = new PictureCheck(painter);
         }
 
-        public void Paint(List<Cutout> to, PushButton button, ButtonLook look)
+        public void Paint(List<Cutout> to, PushButton button, in ControlUse use)
         {
-            bool isBox = !PaintPicture(to, button, look);
+            ButtonLook look = LookOf(button, use);
+            bool isBox = button.HasBack && !PaintPicture(to, button, look);
 
             // The box of a dim one lies over its text and makes that still fainter.
             bool isTextFirst = look == ButtonLook.Dim;
@@ -69,34 +70,60 @@ namespace Overdue.Painting
         }
 
         private bool Paint(List<Cutout> to, PushButton button, string picture) =>
-            painter.Picture(to, picture, new Vector2(button.X, button.Y), null, Vector4.One);
+            painter.Picture(
+                to, picture, new Vector2(button.X, button.Y),
+                button.IsStretched ? new Vector2(button.Width, button.Height) : (Vector2?)null, Vector4.One);
 
         private void PaintText(List<Cutout> to, PushButton button, ButtonLook look)
         {
-            if (!string.IsNullOrEmpty(button.Text) && painter.Font(button.Font) is IFont font)
+            if (string.IsNullOrEmpty(button.Text) || !(painter.Font(button.Font) is IFont font))
+            {
+                return;
+            }
+
+            Vector4 color = ControlColors.OfText(
+                button.TextColor, look == ButtonLook.WithKeys || look == ButtonLook.PointedAt,
+                look == ButtonLook.Pressed || look == ButtonLook.Dim);
+            if (button.IsWrapped)
+            {
+                font.Middle(to, button.Text, button.X, button.Y, button.Width, button.Height, color);
+            }
+            else
             {
                 font.Line(
                     to, button.Text, button.X + button.Width / 2 - font.Width(button.Text) / 2,
-                    button.Y + button.Height / 2 - font.Height / 2, TextColorOf(look));
+                    button.Y + button.Height / 2 - font.Height / 2, color);
             }
+        }
+
+        private static ButtonLook LookOf(PushButton button, in ControlUse use)
+        {
+            if (use.IsPressed)
+            {
+                return ButtonLook.Pressed;
+            }
+
+            if (button.IsDim)
+            {
+                return ButtonLook.Dim;
+            }
+
+            if (use.HasKeys)
+            {
+                return ButtonLook.WithKeys;
+            }
+
+            return use.IsPointedAt ? ButtonLook.PointedAt : ButtonLook.Usual;
         }
 
         // Null for the usual one.
         private static string OtherPicture(PushButton button, ButtonLook look) => look switch
         {
             ButtonLook.Pressed => button.PressedPicture,
+            ButtonLook.Dim => button.DimPicture,
             ButtonLook.WithKeys => button.BrightPicture,
             ButtonLook.PointedAt => button.BrightPicture,
             _ => null,
-        };
-
-        private static Vector4 TextColorOf(ButtonLook look) => look switch
-        {
-            ButtonLook.Pressed => ControlColors.FAINT,
-            ButtonLook.Dim => ControlColors.FAINT,
-            ButtonLook.WithKeys => ControlColors.BRIGHT,
-            ButtonLook.PointedAt => ControlColors.BRIGHT,
-            _ => ControlColors.PLAIN,
         };
 
         private static EdgedBox BoxOf(ButtonLook look) => look switch

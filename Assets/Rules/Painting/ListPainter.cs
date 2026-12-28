@@ -13,7 +13,7 @@ namespace Overdue.Painting
         private const int BEFORE_TITLE = 2;
         private const int BESIDE_TITLE = 4;
 
-        // The same for the text of a list box, and how far it stands below the top of its row.
+        // The same for the text of a list box, and how far it stands below the top of a row as high as the font.
         private const int BEFORE_TEXT = 5;
         private const int BESIDE_TEXT = 10;
         private const int ABOVE_TEXT = 1;
@@ -89,6 +89,8 @@ namespace Overdue.Painting
 
         private static void PaintTexts(List<Cutout> to, RowList list, in ScrolledRows rows, IFont font)
         {
+            // Rounded towards 0, and below that for a font that is higher than the row.
+            int middle = (rows.RowHeight - font.Height) / 2;
             ListColumns columns = list is PickList pick ? new ListColumns(pick, rows.BarWidth) : default;
             for (int shown = 0; shown < rows.Shown; shown++)
             {
@@ -109,7 +111,7 @@ namespace Overdue.Painting
                 else if (row.Cells.Length > 0 && !string.IsNullOrEmpty(row.Cells[0]))
                 {
                     font.Cut(
-                        to, row.Cells[0], list.X + BEFORE_TEXT, top + ABOVE_TEXT,
+                        to, row.Cells[0], list.X + BEFORE_TEXT, top + ABOVE_TEXT + middle,
                         list.Width - BESIDE_TEXT - rows.BarWidth, color);
                 }
             }

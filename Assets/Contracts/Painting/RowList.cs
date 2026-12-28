@@ -21,8 +21,8 @@ namespace Overdue.Painting
 
     /// <summary>
     /// A list of rows of which one can be chosen, with a bar at its right to scroll them when there are more than it
-    /// has room for. A row is as high as the font. A list is only as high as the whole rows that fit into its height,
-    /// whatever <see cref="Control.Height"/> says.
+    /// has room for. A row is as high as the font, unless a <see cref="ListBox"/> says otherwise. A list is only as
+    /// high as the whole rows that fit into its height, whatever <see cref="Control.Height"/> says.
     /// </summary>
     public abstract class RowList : Control
     {
@@ -89,6 +89,12 @@ namespace Overdue.Painting
 
         /// <summary>The path of the picture of its frame, one of 64 by 64; null for no frame.</summary>
         public string Frame { get; set; }
+
+        /// <summary>
+        /// How high a row is; 0 for as high as the font. The text of a row stands in its middle, also when it is higher
+        /// than the row and reaches beyond it.
+        /// </summary>
+        public int RowHeight { get; set; }
 
         /// <summary>
         /// The number of the row that the player pointed at in the last <see cref="IControlBoard.Frame"/>, a dim one

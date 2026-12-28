@@ -64,7 +64,7 @@ namespace Overdue.Painting
                     rows = new ScrolledRows(box, box.LineHeight, box.Rows, box.Lines.Count, box.HasSlider);
                     return true;
                 case RowList list:
-                    int rowHeight = painter.Font(list.Font)?.Height ?? 0;
+                    int rowHeight = HeightOfRow(list, painter);
                     int shown = rowHeight > 0 ? Math.Max(0, list.Height / rowHeight) : 0;
                     rows = new ScrolledRows(list, rowHeight, shown, list.Rows.Count, true);
                     return true;
@@ -114,6 +114,9 @@ namespace Overdue.Painting
             int row = Top + ((int)pixel.Y - Control.Y) / RowHeight;
             return IsShown(row) ? row : NONE;
         }
+
+        private static int HeightOfRow(RowList list, IPainter painter) =>
+            list is ListBox box && box.RowHeight != 0 ? box.RowHeight : painter.Font(list.Font)?.Height ?? 0;
 
         private void PutTop(int row)
         {

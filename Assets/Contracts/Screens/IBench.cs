@@ -63,8 +63,8 @@ namespace Overdue.Screens
         bool IsFaint { get; }
 
         /// <summary>
-        /// When the menu opened, by <see cref="Timing.Clock.RealNow"/>. The lines between the nodes get bright and dark
-        /// from then on, also while another page is shown.
+        /// When the menu opened, by <see cref="Timing.Clock.RealNow"/>. The lines between the nodes begin to get dark
+        /// then.
         /// </summary>
         double OpenedAt { get; }
 

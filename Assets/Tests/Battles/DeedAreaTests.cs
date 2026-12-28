@@ -29,6 +29,21 @@ namespace Overdue.Tests
             Assert.That(stage.Rising, Is.EqualTo("Vex:6 Vex:7 Nib:<Miss>"));
         }
 
+        // The spells end what is seen of them all the time.
+        [Test]
+        public void OthersAreNamedWhenItsScriptEnds()
+        {
+            DeedStage stage = Stage("sphere=200;burn=1");
+            stage.Blows.Results.Enqueue(new BlowResult(true, 6));
+            stage.Blows.Results.Enqueue(new BlowResult(true, 7));
+            stage.Blows.Results.Enqueue(MISSED);
+            stage.Ground.Around.AddRange(new[] { stage.Vex, stage.Nib, stage.Gnaw });
+            stage.Do(stage.Gnaw, MoveKind.Beat, 1, "Roar");
+            Assert.That(stage.Battle.ReachedBeside, Is.Empty);
+            stage.Scenes.Played[0].End();
+            Assert.That(stage.Battle.ReachedBeside, Is.EqualTo(new[] { stage.Nib }));
+        }
+
         [Test]
         public void AroundHimselfTheFirstStrikeHarmsNobody()
         {

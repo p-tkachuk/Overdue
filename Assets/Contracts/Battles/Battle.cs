@@ -91,6 +91,13 @@ namespace Overdue.Battles
         public ISet<Fighter> Busy { get; } = new HashSet<Fighter>();
 
         /// <summary>
+        /// Whom blows have reached besides the one at whom each was aimed, since the spells looked last. What an effect
+        /// of theirs shows all the time is over with that, until something has to do with them again. Added by the
+        /// deeds as the script of a blow ends, whether it has missed them or not; taken by the spells.
+        /// </summary>
+        public IList<Fighter> ReachedBeside { get; } = new List<Fighter>();
+
+        /// <summary>
         /// The numbers of what has happened to somebody and is not shown yet, as the script of the deed has not come to
         /// it. Added by the deeds and the spells; the deeds take them over into <see cref="Rising"/> when it is time.
         /// </summary>

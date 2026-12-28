@@ -45,12 +45,14 @@ namespace Overdue.Battles
             deed.RingStops = plan.IsShownByRing
                 ? strikes.Zip(rising, (strike, number) => StopAt(plan.By, strike.At, number)).Skip(around).ToList()
                 : new List<RingStop>();
+            IReadOnlyList<Fighter> beside = strikes.Skip(around).Select(one => one.At)
+                .Where(one => one != plan.By && one != struck).ToList();
 
             Entity target = plan.Target ?? (struck == null ? plan.Spot.Entity : struck.Body);
             bool hasMissed = first.HasValue && !first.Value.HasLanded;
             scripts.Play(
                 deed, hasMissed ? plan.ScriptOfMiss : plan.Script, plan.HasView, (plan.By.Body, target),
-                () => end.Close(deed, plan, first));
+                () => end.Close(deed, plan, first, beside));
         }
 
         private static RingStop StopAt(Fighter by, Fighter at, Rising number) =>

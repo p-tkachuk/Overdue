@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Overdue.Files;
 
 namespace Overdue.Battles
@@ -32,8 +33,16 @@ namespace Overdue.Battles
         }
 
         /// <param name="first">The strike at whom the blow was aimed; null when it went into the void.</param>
-        public void Close(RunningDeed deed, BlowPlan plan, StrikeResult? first)
+        /// <param name="beside">
+        /// Whom it has reached besides that one, but for who strikes, whether it has missed them or not.
+        /// </param>
+        public void Close(RunningDeed deed, BlowPlan plan, StrikeResult? first, IReadOnlyList<Fighter> beside)
         {
+            foreach (Fighter one in beside)
+            {
+                battle.ReachedBeside.Add(one);
+            }
+
             if (first.HasValue)
             {
                 TellOf(deed, first.Value);

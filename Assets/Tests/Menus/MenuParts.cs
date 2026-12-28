@@ -80,6 +80,8 @@ namespace Overdue.Tests
             new[] { First, Last }.Where(control => control != null).ToList().ForEach(Desk.Board.Remove);
         }
 
+        public void Close() => asked.Add($"close {Name}");
+
         public void Frame()
         {
             Frames++;

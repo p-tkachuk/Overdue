@@ -87,7 +87,9 @@ namespace Overdue.Menus
             }
         }
 
-        /// <summary>Hides what is shown. Nothing of it is asked any more.</summary>
+        /// <summary>
+        /// Hides what is shown, and then tells all its pages that it has closed. Nothing of it is asked any more.
+        /// </summary>
         public void End()
         {
             hasEnded = true;
@@ -96,6 +98,12 @@ namespace Overdue.Menus
             box.Drop();
             tools.Board.Clear();
             tools.QuestionBoard.Clear();
+            foreach (IMenuPage one in kind.Pages)
+            {
+                one.Close();
+            }
+
+            kind.Users?.Close();
         }
 
         public void Press(string key, HeldKeys held) => keys.Press(key, held);

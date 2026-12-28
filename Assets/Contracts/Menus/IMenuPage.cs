@@ -73,6 +73,14 @@ namespace Overdue.Menus
         void Hide();
 
         /// <summary>
+        /// The menu has closed. For each page of the menu, whether it was shown or not, and behind <see cref="Hide"/>
+        /// of the one that was. It is asked nothing more until the next <see cref="Open"/>.
+        /// </summary>
+        void Close()
+        {
+        }
+
+        /// <summary>
         /// The control that has the keys when the player comes in with Tab; null when there is none. He goes out where
         /// <see cref="Ways.Next"/> or <see cref="Ways.Before"/> of a control leads nowhere. In the panel of the users
         /// it is <see cref="Ways.Before"/> of all others: by that the frame tells them from the controls of a page.

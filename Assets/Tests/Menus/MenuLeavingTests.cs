@@ -12,7 +12,8 @@ namespace Overdue.Tests
     {
         private static readonly string[] CLOSED =
         {
-            "hide one", "hide users", "apply Program", "apply Standing", "save settings",
+            "hide one", "hide users", "close one", "close two", "close three", "close four", "close users", "apply Program",
+            "apply Standing", "save settings",
         };
 
         [Test]
@@ -85,6 +86,22 @@ namespace Overdue.Tests
             stage.Arrive();
 
             Assert.That(stage.Log, Is.EqualTo(CLOSED.Append("then")));
+        }
+
+        [Test]
+        public void EachPageOfThisMenuHearsThatItHasClosed()
+        {
+            var stage = MenuStage.Shown("fatstat");
+            Assert.That(stage.Log, Is.Empty);
+
+            stage.Press("ESCAPE");
+            stage.Arrive();
+
+            Assert.That(stage.Menu.IsOpen, Is.False);
+            Assert.That(stage.Log.Where(line => line.StartsWith("close")), Is.EqualTo(new[]
+            {
+                "close first", "close second", "close third", "close fourth",
+            }));
         }
 
         [Test]
@@ -249,7 +266,7 @@ namespace Overdue.Tests
 
             stage.Menu.Begin(new Story());
 
-            Assert.That(stage.Log, Is.EqualTo(new[] { "hide one", "hide users" }));
+            Assert.That(stage.Log, Is.EqualTo(CLOSED.Take(7)));
             Assert.That(stage.Menu.IsOpen, Is.False);
             Assert.That(stage.Holds.Of(Things.Time), Is.EqualTo(Holder.Walking));
             stage.Line("mainmenu");

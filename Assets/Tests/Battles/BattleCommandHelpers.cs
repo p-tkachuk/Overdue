@@ -174,6 +174,8 @@ namespace Overdue.Tests
         public bool IsNetShown { get; set; }
 
         public void Show(Battle battle, Shown shown) => throw new NotSupportedException();
+
+        public void Paint(List<Cutout> to) => throw new NotSupportedException();
     }
 
     internal sealed class BattleRecords : IGameRecords

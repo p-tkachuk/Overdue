@@ -37,19 +37,27 @@ namespace Overdue.Battles
         void Paint(List<Cutout> to);
     }
 
-    /// <summary>The pages after a battle that was won. They have the keys until the last one is closed.</summary>
+    /// <summary>
+    /// The pages after a battle that was won: the experience and what the beaten have left. Black is behind them. They
+    /// have the keys until the last one is closed. One for the program.
+    /// </summary>
     public interface IBattleResults
     {
-        /// <param name="party">Before it gets the booty.</param>
+        /// <summary>
+        /// Opens them. All that they tell is taken here, so the party can get the booty at once, or behind them.
+        /// </summary>
+        /// <param name="party">Before it gets the booty. Of it only <see cref="Member.ToldLevel"/> is changed.</param>
         /// <param name="then">Is run once, when the player has seen all.</param>
         void Open(Battle battle, Party party, Action then);
 
         /// <summary>Whether a page is open.</summary>
         bool IsOpen { get; }
 
-        /// <returns>Whether the key was meant for the pages.</returns>
+        /// <summary>A key goes down.</summary>
+        /// <returns>Whether the key was meant for the pages. While none is open, none is.</returns>
         bool Press(string key);
 
-        void Paint(IList<Cutout> cutouts);
+        /// <summary>Adds the page, which covers all. Nothing while none is open.</summary>
+        void Paint(List<Cutout> to);
     }
 }

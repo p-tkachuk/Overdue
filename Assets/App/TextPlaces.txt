@@ -409,6 +409,7 @@ text ItemsFound nox A7164
 text BootyLevel nox A7134
 text BootyXp nox A7140
 text XpGain nox A714C
+text Next nox A7158
 text SelectBeatAttack nox A65E8
 text SelectMovement nox A65FC
 text SelectUseItem nox A6610
@@ -691,13 +692,6 @@ table EnergyLevels nox B6CE0 32
 table ColorLevels nox BBA70 220
 table DefenderMultipliers nox BB8E0 256
 table LevelDamage nox BB880 32
-
-# The shape on a free place of a battle's grid
-table GridPoints nox A6F38 204
-table GridCorners nox A7008 208
-table GridShades nox A70D8 52
-table GridColor nox A6D18 16
-table GridArrowColor nox A6D58 16
 
 # What can happen to what is in a level, by the numbers that a save has for it
 table SaveActions game 25128 3916

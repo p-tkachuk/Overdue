@@ -41,7 +41,10 @@ namespace Overdue.Battles
         /// <summary>Written by the running battle.</summary>
         public Phase Phase { get; set; }
 
-        /// <summary>Whose turn it is and what he does; null while nobody acts. Written by the running battle.</summary>
+        /// <summary>
+        /// Whose turn it is and what he does; null while nobody acts. When the turn is over it is still there, until
+        /// the time goes on. Written by the running battle.
+        /// </summary>
         public Turn Turn { get; set; }
 
         /// <summary>The turns that wait, the next one first. Written by the running battle.</summary>
@@ -75,24 +78,28 @@ namespace Overdue.Battles
         public int StepClicks { get; set; }
 
         /// <summary>
-        /// How often the battle's time was stopped and not let go on yet: by scripts, by dialogs, and by each effect
-        /// that is being shown. Written by who runs or shows them.
+        /// How often the battle's time was stopped and not let go on yet: by a turn, by the player's choice, by each
+        /// effect that is being shown, by scripts and by dialogs. They all share this one number, so whoever lets the
+        /// time go on once too often takes the stop of somebody else away. Written by who stops it; never below 0.
         /// </summary>
         public int Stops { get; set; }
 
         /// <summary>
-        /// Whether the battle's time stands still: the gauges do not fill, and effects neither work nor run out. It
-        /// does until all are in their places, in a turn, and while the player chooses.
+        /// Whether the battle's time stands still: the gauges do not fill, effects neither work nor run out, and no
+        /// turn begins. It does until all are in their places.
         /// </summary>
-        public bool IsStill => Phase != Phase.Fighting || Turn != null || Choosing != null || Stops > 0;
+        public bool IsStill => Phase != Phase.Fighting || Stops > 0;
 
         /// <summary>
         /// What the player cannot choose now, as the dialogs of a battle say. Written by the commands of the battle.
         /// </summary>
         public ISet<Deed> Barred { get; } = new HashSet<Deed>();
 
-        /// <summary>How many still have to fall whose end wins the battle at once; 0 when nobody's does.</summary>
-        public int Bosses { get; set; }
+        /// <summary>
+        /// How many still have to fall whose end wins the battle: at 0 it is won. Below 0, as at first, it goes by all
+        /// enemies. Written as the battle begins, by its course and by its commands.
+        /// </summary>
+        public int Bosses { get; set; } = -1;
 
         /// <summary>What the beaten have left so far. Written by <see cref="IFighters.Reward"/>.</summary>
         public Booty Booty { get; } = new Booty();

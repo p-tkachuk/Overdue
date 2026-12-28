@@ -82,6 +82,9 @@ namespace Overdue.Play
             var bench = new BenchPainter(
                 turn.Painter, panels, board, parts.Texts, parts.Magic.Devices, parts.Magic.Bugs, parts.Spells,
                 parts.Party.Things, game.Pointer, game.Clock, parts.Dice);
+            var sheets = new MemberSheets(
+                turn.Painter, panels, parts.Texts, parts.Party.Members, parts.Party.Things, parts.Party.Records,
+                parts.Magic.Devices, parts.Spells, game.Clock);
             var ofMain = new IMenuPage[]
             {
                 new GamesPage(
@@ -97,7 +100,9 @@ namespace Overdue.Play
             {
                 new GoalsPage(
                     turn.Painter, panels, parts.Texts, turn.Machine, parts.Files, parts.Party.Records, turn.Quests),
-                new ComingPage("Party"),
+                new PartyPage(
+                    turn.Painter, panels, sheets, parts.Party.Things, parts.Magic.Devices, parts.Spells,
+                    parts.Party.Records, parts.Texts, turn.Machine, turn.Requests),
                 new BenchPage(
                     parts.Magic.Devices, parts.Magic.Bugs, parts.Party.Things, parts.Texts, turn.Machine, game.Pointer,
                     game.Clock, bench),

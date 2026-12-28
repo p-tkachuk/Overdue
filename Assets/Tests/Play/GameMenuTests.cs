@@ -117,6 +117,8 @@ namespace Overdue.Tests
         }
 
         [TestCase("goals")]
+        [TestCase("equipment")]
+        [TestCase("elementor")]
         [TestCase("collectables")]
         public void ThePagesOfTheStoryOpenByTheirCommands(string page)
         {

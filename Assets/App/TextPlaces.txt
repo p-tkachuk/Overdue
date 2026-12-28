@@ -845,3 +845,13 @@ text ElementorUnknown nox ADC38
 text ClearHost nox AD524
 text Unassigned nox AD31C
 text MysHarmony nox ABBA8
+text Party nox AF0C8
+text NoGear nox AE1F4
+text KeepGear nox AE1FC
+text InventoryMode nox AE9B8
+text EquipmentMode nox AE9D8
+text SelectGear nox AEDA8
+text BrowseInventory nox AEEF4
+text BrowseInventoryHotkeys nox AEEB8
+text SelectItemForMember nox AEE84
+text SelectItemForMemberHotkeys nox AEE38

@@ -10,12 +10,15 @@ namespace Overdue.Unity.Levels
     {
         private readonly ThingMaker maker;
 
-        // How often it had been given a model when it was looked at last.
-        private int modelsGiven;
-        private bool isSquare;
+        // How the model was written for which a look was chosen last; null before the first time. The look stays that
+        // of this model while the entity has another one with which nobody has seen it yet.
+        private string written;
 
-        // Null for one that has no model, or one that is not to be seen.
+        // Null for a model that is not there, or that is not to be seen.
         private LookForm look;
+
+        // Whether the look was only chosen to get ready. Then it is chosen anew as soon as the entity can be seen.
+        private bool isForecast;
 
         public ThingSlot(Entity entity, ThingMaker maker)
         {
@@ -25,58 +28,109 @@ namespace Overdue.Unity.Levels
 
         public Entity Entity { get; }
 
-        /// <summary>What it is drawn as after <see cref="Make"/>: this, or the square, or neither.</summary>
+        /// <summary>
+        /// What it is drawn as after <see cref="Follow"/> or <see cref="MakeAhead"/>: this, or the square, or neither.
+        /// </summary>
         public ModelThing Thing { get; private set; }
 
         public Square Square { get; private set; }
 
         /// <summary>
-        /// The look of its model, which is chosen anew when it has been given one since the last time; null for none.
+        /// The look that its model would have now, to get ready for it; null for none. It does not count as chosen.
         /// </summary>
-        public LookForm Choose()
+        public LookForm ChooseAhead()
         {
-            Look now = Entity.Look;
-            if (now.ModelsGiven == modelsGiven)
+            string model = Entity.Look.Model;
+            if (!IsOfFile(model))
             {
-                return look;
+                return null;
             }
 
-            modelsGiven = now.ModelsGiven;
-            isSquare = now.Model == Look.SQUARE;
-            LookForm chosen = now.Model == null || isSquare ? null : maker.Models.Get(now.Model);
-            if (chosen != look)
+            if (model != written)
             {
-                Thing?.Dispose();
-                Thing = null;
-                look = chosen;
-            }
-
-            if (!isSquare)
-            {
-                Square?.Dispose();
-                Square = null;
+                Choose(model);
+                isForecast = true;
             }
 
             return look;
         }
 
-        /// <summary>Makes what it takes to draw it as it is now, unless that is there.</summary>
-        public void Make()
+        /// <summary>Makes what it most likely takes to draw it, unless that is there.</summary>
+        public void MakeAhead()
         {
-            if (Choose() != null)
+            ChooseAhead();
+            Make();
+        }
+
+        /// <summary>
+        /// Makes what it takes to draw it in a frame, unless that is there. In the first one in which it can be seen
+        /// with a model, hidden or not and wherever the camera looks, the look is chosen that it keeps with this model.
+        /// </summary>
+        public void Follow(in ThingFrame frame)
+        {
+            string model = Entity.Look.Model;
+            if (IsOfFile(model) && (isForecast || model != written) && frame.Sight.CanSee(Entity, frame.Share))
             {
-                Thing ??= maker.Make(Entity, look);
+                Choose(model);
+                isForecast = false;
             }
-            else if (isSquare)
-            {
-                Square ??= maker.MakeSquare(Entity);
-            }
+
+            Make();
         }
 
         public void Dispose()
         {
+            LetGoOfThing();
+            LetGoOfSquare();
+        }
+
+        // Whether there is a model, and one that is read.
+        private static bool IsOfFile(string model) => model != null && model != Look.SQUARE;
+
+        private void Choose(string model)
+        {
+            LookForm chosen = maker.Models.Get(model);
+            if (chosen != look)
+            {
+                LetGoOfThing();
+            }
+
+            look = chosen;
+            written = model;
+        }
+
+        private void Make()
+        {
+            string model = Entity.Look.Model;
+            if (look != null && model == written)
+            {
+                Thing ??= maker.Make(Entity, look);
+            }
+            else
+            {
+                LetGoOfThing();
+            }
+
+            if (model == Look.SQUARE)
+            {
+                Square ??= maker.MakeSquare(Entity);
+            }
+            else
+            {
+                LetGoOfSquare();
+            }
+        }
+
+        private void LetGoOfThing()
+        {
             Thing?.Dispose();
+            Thing = null;
+        }
+
+        private void LetGoOfSquare()
+        {
             Square?.Dispose();
+            Square = null;
         }
     }
 }

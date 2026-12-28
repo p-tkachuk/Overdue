@@ -38,6 +38,8 @@ namespace Overdue.Tests
         /// <summary>Takes in a model by a name of the test's own.</summary>
         public void Add(string name, MadeUpModel model) => all.Add(name, model);
 
+        public MadeUpModel OfName(string name) => all[name];
+
         public ModelName Name(string written)
         {
             int at = written.IndexOf(BEFORE_LOOK);

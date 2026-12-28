@@ -18,9 +18,13 @@ namespace Overdue.Tests
     /// </summary>
     public sealed class ThingMakingTests
     {
+        // A second way to write a model's name.
+        private const string OTHERWISE = "written otherwise";
+
         private static readonly Vector3 PLACE = new Vector3(50, 0, 0);
 
         private DrawnLevel level;
+        private bool hasCoat;
 
         [OneTimeSetUp]
         public void DrawOnce()
@@ -34,6 +38,7 @@ namespace Overdue.Tests
         public void Begin()
         {
             level = new DrawnLevel();
+            hasCoat = false;
             level.Paint("red", 200, 0, 0);
             level.Paint("green", 0, 200, 0);
         }
@@ -194,13 +199,9 @@ namespace Overdue.Tests
         }
 
         [Test]
-        public void ALookIsChosenAsTheThingGetsItsModel()
+        public void ALookIsChosenAsTheThingGetsAnotherModel()
         {
-            MadeUpModel model = MadeUpModel.Showing("red");
-            model.WhenHolds = "coat==1";
-            model.Others.Add(model.WhenHolds, new ModelLook(new[] { CrowdedLevels.OneOf("green") }));
-            bool hasCoat = false;
-            level.Holds = condition => hasCoat && condition == "coat==1";
+            MadeUpModel model = GreenInCoat();
             Entity thing = level.AddThing(model, PLACE);
             level.Draw();
             DrawnLevel.AssertColor(level.Middle, 200, 0, 0);
@@ -214,9 +215,96 @@ namespace Overdue.Tests
             level.Draw();
             DrawnLevel.AssertColor(level.Middle, 200, 0, 0);
             Assert.That(model.LooksAsked, Is.LessThanOrEqualTo(2), "It is not to be asked for all the time.");
-            thing.Look.Model = thing.Look.Model;
+
+            // Neither does the same model once more, nor another one that nobody has seen.
+            string written = thing.Look.Model;
+            thing.Look.Model = new string(written.ToCharArray());
+            level.Draw();
+            thing.Look.Model = OTHERWISE;
+            thing.Look.Model = written;
+            level.Draw();
+            DrawnLevel.AssertColor(level.Middle, 200, 0, 0);
+
+            // The same file counts as another one when it is written otherwise.
+            level.Models.Add(OTHERWISE, model);
+            thing.Look.Model = OTHERWISE;
             level.Draw();
             DrawnLevel.AssertColor(level.Middle, 0, 200, 0);
+            hasCoat = false;
+            level.Draw();
+            DrawnLevel.AssertColor(level.Middle, 0, 200, 0);
+        }
+
+        [Test]
+        public void WhatIsChosenToGetReadyDoesNotCount()
+        {
+            level.AddThing(GreenInCoat(), PLACE);
+            level.Prepare();
+            hasCoat = true;
+            level.View.Show(level.Shown, 0f);
+            hasCoat = false;
+            level.View.Show(level.Shown, 0f);
+            level.Render();
+            level.Render();
+            DrawnLevel.AssertColor(level.Middle, 0, 200, 0);
+        }
+
+        [Test]
+        public void ALookIsChosenOnlyWhereTheThingCanBeSeen()
+        {
+            Entity thing = level.AddThing(GreenInCoat(), PLACE);
+            level.Map.SeesBox = (lowest, highest) => false;
+            level.Draw();
+            hasCoat = true;
+            level.Map.SeesBox = (lowest, highest) => true;
+            level.Draw();
+            DrawnLevel.AssertColor(level.Middle, 0, 200, 0);
+
+            // It keeps that while it is out of sight.
+            level.Map.SeesBox = (lowest, highest) => false;
+            hasCoat = false;
+            level.Draw();
+            level.Map.SeesBox = (lowest, highest) => true;
+            level.Draw();
+            DrawnLevel.AssertColor(level.Middle, 0, 200, 0);
+
+            // What it was given out of sight counts as it comes into it.
+            level.Map.SeesBox = (lowest, highest) => false;
+            level.Models.Add(OTHERWISE, level.Models.OfName(thing.Look.Model));
+            thing.Look.Model = OTHERWISE;
+            hasCoat = true;
+            level.Draw();
+            hasCoat = false;
+            level.Map.SeesBox = (lowest, highest) => true;
+            level.Draw();
+            DrawnLevel.AssertColor(level.Middle, 200, 0, 0);
+        }
+
+        [Test]
+        public void ALookIsChosenBehindTheEyeTooAndForOneThatIsHidden()
+        {
+            Entity behind = level.AddThing(GreenInCoat(), new Vector3(-50, 0, 0));
+            Entity hidden = level.AddThing(GreenInCoat(), PLACE);
+            hidden.Look.IsHidden = true;
+            level.Draw();
+            hasCoat = true;
+            hidden.Look.IsHidden = false;
+            level.Draw();
+            DrawnLevel.AssertColor(level.Middle, 200, 0, 0);
+            hidden.Look.IsHidden = true;
+            behind.PutAt(PLACE, default);
+            level.Draw();
+            DrawnLevel.AssertColor(level.Middle, 200, 0, 0);
+        }
+
+        // Red without its coat, and green in it.
+        private MadeUpModel GreenInCoat()
+        {
+            MadeUpModel model = MadeUpModel.Showing("red");
+            model.WhenHolds = "coat==1";
+            model.Others.Add(model.WhenHolds, new ModelLook(new[] { CrowdedLevels.OneOf("green") }));
+            level.Holds = condition => hasCoat && condition == "coat==1";
+            return model;
         }
 
         // Calls it until it has nothing left to do but to wait, which it has to say soon.

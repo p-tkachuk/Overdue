@@ -29,8 +29,8 @@ namespace Overdue.Levels
         }
 
         /// <summary>
-        /// How often it was given a model, also the same one again. The look of a model that names none goes by
-        /// conditions, and they are asked anew when this has changed, and not at other times.
+        /// How often it was given a model, also the same one again. Whoever has worked something out of the model can
+        /// tell by this that it may be another one.
         /// </summary>
         public int ModelsGiven { get; private set; }
 

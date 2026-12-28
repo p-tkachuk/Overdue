@@ -73,7 +73,7 @@ namespace Overdue.Unity.Levels
             var looks = new HashSet<LookForm>();
             for (int index = 0; index <= slots.Count; index++)
             {
-                LookForm look = index < slots.Count ? slots[index].Choose() : pointer.Choose();
+                LookForm look = index < slots.Count ? slots[index].ChooseAhead() : pointer.Choose();
                 if (look != null && looks.Add(look))
                 {
                     yield return null;
@@ -99,7 +99,7 @@ namespace Overdue.Unity.Levels
 
             for (int index = 0; index < slots.Count; index++)
             {
-                slots[index].Make();
+                slots[index].MakeAhead();
                 yield return null;
             }
 
@@ -120,7 +120,7 @@ namespace Overdue.Unity.Levels
             for (int index = 0; index < slots.Count; index++)
             {
                 ThingSlot slot = slots[index];
-                slot.Make();
+                slot.Follow(frame);
                 if (slot.Thing != null)
                 {
                     slot.Thing.Show(frame);

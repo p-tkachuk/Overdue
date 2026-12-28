@@ -130,6 +130,7 @@ namespace Overdue.Battles
             if (state.Battle != null)
             {
                 aim.Tell(state.Battle);
+                state.Tell();
             }
         }
 

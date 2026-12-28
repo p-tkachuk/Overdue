@@ -62,6 +62,19 @@ namespace Overdue.Battles
         public Spot AimedSpot { get; set; }
 
         /// <summary>
+        /// Whether the player is to say to which spot somebody steps. It stays so while he only looks at somebody
+        /// meanwhile. Written by the player's choice in every frame.
+        /// </summary>
+        public bool IsStepping { get; set; }
+
+        /// <summary>
+        /// How often the player has clicked the command to step since his choosing has begun, which it does anew when
+        /// the party changes; a key does not count. With each click the net of ways rises anew. Written by the
+        /// player's choice, and put to 0 by its <see cref="IPlayersChoice.Begin"/>.
+        /// </summary>
+        public int StepClicks { get; set; }
+
+        /// <summary>
         /// How often the battle's time was stopped and not let go on yet: by scripts, by dialogs, and by each effect
         /// that is being shown. Written by who runs or shows them.
         /// </summary>

@@ -98,6 +98,11 @@ namespace Overdue.Battles
                 return;
             }
 
+            if (deed == Deed.Move && !isByNumber)
+            {
+                state.Battle.StepClicks++;
+            }
+
             sounds.Select();
             run.Start(user);
             aiming.Start();

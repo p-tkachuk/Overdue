@@ -45,6 +45,8 @@ namespace Overdue.Battles
         {
             bool isNew = battle != Battle;
             Battle = battle;
+            battle.IsStepping = false;
+            battle.StepClicks = 0;
             Course = course;
             Carried = party.Things;
             Party = Enumerable.Range(0, Stories.Party.MOST)
@@ -58,6 +60,11 @@ namespace Overdue.Battles
                 PartyAtStart = Party;
             }
         }
+
+        /// <summary>
+        /// Writes into the battle whether places to step to are asked for, so that the ways can be seen in the level.
+        /// </summary>
+        public void Tell() => Battle.IsStepping = IsFight && Stage == ChoosingOf.Place;
 
         /// <summary>Whoever has a place in the party, from 0; null for nobody.</summary>
         public Fighter InParty(int place) => place < Party.Count ? Party[place] : null;

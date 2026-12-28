@@ -29,6 +29,7 @@ namespace Overdue.Play
         private readonly PeopleTurn people;
         private readonly TalkTurn talks;
         private readonly SkillTurn skills;
+        private readonly BattleTurn battles;
         private readonly IParticles particles;
         private readonly IScenes scenes;
         private readonly SceneSkip skip;
@@ -45,7 +46,8 @@ namespace Overdue.Play
             this.parts = parts;
             Requests = new Requests(
                 parts.Console, parts.Log, (map, start) => game.Flow.Go(map, start), speed => leader.Throw(speed),
-                entry => dialogs.Run(entry), (with, entry) => dialogs.Talk(with, entry), thing => skills.PickUp(thing));
+                entry => dialogs.Run(entry), (with, entry) => dialogs.Talk(with, entry), thing => skills.PickUp(thing),
+                words => battles.Begin(words));
             sounds = new SoundTurn(parts, game.Clock, game.Holds, game.Heard, () => game.Level, output,
                 () => game.IsStill);
             Machine = new Machine(sounds.Sounds, game.Pointer);
@@ -68,15 +70,18 @@ namespace Overdue.Play
                     game.Clock, game.Holds, game.Views, game.Pointer, game.FloatingPointer, parts.Keys, parts.Settings,
                     parts.ConsoleCommands, Requests));
             Animations = new SequencePlayer(parts.Models, parts.ModelFiles, parts.Texts, game.Clock, choices);
-            scenes = new ScenePlayer(
+            var player = new ScenePlayer(
                 new CutsceneSystem(), parts.Files, parts.Levels, Animations, game.Clock, game.Holds, game.Views,
                 leaderView.Lens, Requests, parts.ConsoleCommands, parts.DialogCommands,
                 SceneEffects.Of(parts, sounds, particles), parts.Log)
             {
                 Beginning = (script, name) => game.Flow.Note(script.Id, script.Title, name),
             };
+            scenes = player;
+            battles = new BattleTurn(game, parts, this, player, leaderView.Lens, sounds, dialogs);
             skip = new SceneSkip(
-                scenes, choices, game.Holds, parts.Keys, dialogs.Painter, () => dialogs.HasDrawn);
+                scenes, choices, game.Holds, parts.Keys, dialogs.Painter,
+                () => battles.IsFought || dialogs.HasDrawn);
             records = new StoryTurn(game, parts, Requests, dialogs.Painter, Machine, IsAnswerWanted);
         }
 
@@ -150,6 +155,7 @@ namespace Overdue.Play
             scenes.Enter(made, people.Moving, leader.View);
             people.BringIn(story, isNew, leader);
             skills.Enter(made, story, people, leader);
+            battles.Enter(made, story, people);
             return firstEntry;
         }
 
@@ -167,6 +173,7 @@ namespace Overdue.Play
         {
             // First, as a window that closes can still ask for something in the level.
             dialogs.Leave(isStoryOver);
+            battles.Leave();
             skills.Leave();
             talks.Leave();
             people.Leave();
@@ -184,7 +191,8 @@ namespace Overdue.Play
 
         /// <summary>A key goes down while the game has the keys.</summary>
         /// <returns>Whether it is for nobody else.</returns>
-        public bool Press(string key) => dialogs.Press(key);
+        public bool Press(string key) =>
+            battles.PressPage(key) || dialogs.Press(key) || battles.Press(key);
 
         /// <summary>
         /// The player holds the key that skips a scene, or not. Asked before the lines of the console run.
@@ -194,15 +202,16 @@ namespace Overdue.Play
         /// <summary>What the pointer is on. Asked at the beginning of each frame, also without a level.</summary>
         public void Point() => dialogs.Point();
 
-        /// <summary>One tick: all that moves in the level, and then the scenes.</summary>
+        /// <summary>One tick: all that moves in the level, who fights, and then the scenes.</summary>
         public void Tick()
         {
             people.Tick();
             skills.Tick();
+            battles.Tick();
             scenes.Tick();
         }
 
-        /// <summary>What goes by frames: orders, dialogs, the view of a talk, the leader, scenes.</summary>
+        /// <summary>What goes by frames: orders, dialogs, the view of a talk, the leader, scenes, a battle.</summary>
         public void Frame()
         {
             people.Frame();
@@ -211,6 +220,7 @@ namespace Overdue.Play
             skills.Frame();
             leader.Frame();
             scenes.Frame();
+            battles.Frame();
         }
 
         /// <summary>The rest of the frame, by what is seen: whose view counts, animations, effects, the weather.</summary>
@@ -222,6 +232,7 @@ namespace Overdue.Play
             Shown shown = game.Shown;
             shown.Patches.Clear();
             scenes.Show(shown);
+            battles.Show(shown);
             particles.Frame(shown.Eye, shown.Patches);
             if (game.Level.Weather != null)
             {
@@ -243,7 +254,9 @@ namespace Overdue.Play
         /// <summary>Adds what lies over the level.</summary>
         public void Paint(List<Cutout> to)
         {
+            battles.Paint(to);
             dialogs.Paint(to);
+            battles.PaintPointer(to);
             skills.Paint(to);
             skip.Paint(to);
             records.Paint(to);

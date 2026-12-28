@@ -43,7 +43,7 @@ namespace Overdue.Play
         private bool isSpent;
 
         /// <param name="isGamePlayed">
-        /// Whether dialogs draw a small game over the scene, whose scenes are what is played.
+        /// Whether the scenes are what is played: in a battle, or while dialogs draw a small game over one.
         /// </param>
         public SceneSkip(
             IScenes scenes, Choices choices, Holds holds, IKeys keys, IPainter painter, Func<bool> isGamePlayed)

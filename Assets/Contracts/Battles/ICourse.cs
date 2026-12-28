@@ -38,14 +38,15 @@ namespace Overdue.Battles
         void EndTurn();
 
         /// <summary>
-        /// The battle ends. <see cref="Outcome.Ended"/> is for a dialog that ends it: the entry for a victory runs then,
-        /// but there is nothing to be shown of one.
+        /// The battle ends. <see cref="Outcome.Ended"/> is for a dialog that ends it: it is over at once, the entry for a
+        /// victory runs, but there is nothing to be shown of one, and what the beaten have left is not found.
         /// </summary>
         void End(Outcome outcome);
 
         /// <summary>
-        /// The battle ends at once, and all that the party would get for beating those who still live is given to it. It
-        /// is no victory: neither the scene and the pages of one are shown, nor does its entry run.
+        /// The battle ends at once, and the party gets the money and the experience that it would get for beating those
+        /// who still live, but none of the things. It is no victory: neither the scene and the pages of one are shown,
+        /// nor does its entry run.
         /// </summary>
         void GiveVictory();
 

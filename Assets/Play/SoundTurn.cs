@@ -21,7 +21,6 @@ namespace Overdue.Play
 
         private readonly Holds holds;
         private readonly Func<bool> isStill;
-        private readonly IMusic battleMusic;
         private readonly SoundCommands commands;
         private readonly Heard heard;
         private readonly ISoundOutput output;
@@ -39,7 +38,7 @@ namespace Overdue.Play
             this.output = output;
             Sounds = new SoundSystem(parts.Sounds, parts.Files, parts.Settings, clock, parts.Dice, heard);
             Music = new MusicPlace(Sounds, clock);
-            battleMusic = new MusicPlace(Sounds, clock, SECONDS_TO_COME_IN_BATTLE, SECONDS_TO_GO_IN_BATTLE);
+            BattleMusic = new MusicPlace(Sounds, clock, SECONDS_TO_COME_IN_BATTLE, SECONDS_TO_GO_IN_BATTLE);
             Faces = new FaceSystem(clock);
             Voices = new VoiceSystem(parts.Files, Sounds, Faces, parts.Settings, clock);
             commands = new SoundCommands(Sounds, Music, heard, clock, level);
@@ -50,6 +49,9 @@ namespace Overdue.Play
 
         /// <summary>The place that plays the music of the levels.</summary>
         public IMusic Music { get; }
+
+        /// <summary>The place that plays the music of the battles.</summary>
+        public IMusic BattleMusic { get; }
 
         public IVoices Voices { get; }
 
@@ -86,7 +88,7 @@ namespace Overdue.Play
         {
             Halt halt = Halt;
             Music.Frame(halt);
-            battleMusic.Frame(halt);
+            BattleMusic.Frame(halt);
             commands.Frame();
             Sounds.Frame(ear, halt);
             output?.Play(heard);

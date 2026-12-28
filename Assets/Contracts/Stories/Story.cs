@@ -14,8 +14,8 @@ namespace Overdue.Stories
         public long Played { get; set; }
 
         /// <summary>
-        /// How much of that went by in battles, whose time can stand still by itself. Play moves it on too. A save does
-        /// not have it.
+        /// How much of that went by in the battle that goes on, or was the last, while its time did not stand still.
+        /// Written by the running battle, which begins anew with 0. A save does not have it.
         /// </summary>
         public long PlayedInBattles { get; set; }
 

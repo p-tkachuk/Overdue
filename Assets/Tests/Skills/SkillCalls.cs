@@ -119,6 +119,8 @@ namespace Overdue.Tests
 
         public void Leave() => throw new NotSupportedException();
 
+        public void Read(string name) => throw new NotSupportedException();
+
         public void Enter(string mapName) => throw new NotSupportedException();
 
         public void Continue(string mapName) => throw new NotSupportedException();

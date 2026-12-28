@@ -127,6 +127,8 @@ namespace Overdue.Tests
 
         void IDialogsRun.Leave() => throw new NotSupportedException();
 
+        void IDialogsRun.Read(string name) => throw new NotSupportedException();
+
         void IDialogsRun.Enter(string mapName) => throw new NotSupportedException();
 
         void IDialogsRun.Continue(string mapName) => throw new NotSupportedException();

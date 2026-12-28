@@ -27,7 +27,6 @@ namespace Overdue.Play
         // All null while there is no level.
         private Level level;
         private ITalksRun talking;
-        private IOrdersRun ordering;
         private IAimOrdersRun aiming;
 
         public PeopleTurn(
@@ -52,6 +51,9 @@ namespace Overdue.Play
         /// <summary>Who walks by ticks; null while there is no level.</summary>
         public IWalksRun Walking { get; private set; }
 
+        /// <summary>What the dialogs have told somebody to do; null while there is no level.</summary>
+        public IOrdersRun Ordering { get; private set; }
+
         /// <summary>Takes up what moves in a level. The leader comes after this, as he goes by it.</summary>
         public void Enter(Level entered)
         {
@@ -69,7 +71,7 @@ namespace Overdue.Play
         {
             story ??= new Story();
             talking = talks.Enter(level, Walking, leader.Ahead);
-            ordering = orders.Enter(level, story, isNew, Moving, Walking, leader.View);
+            Ordering = orders.Enter(level, story, isNew, Moving, Walking, leader.View);
             aiming = aim.Enter(level, story);
         }
 
@@ -86,7 +88,7 @@ namespace Overdue.Play
             Moving = null;
             Walking = null;
             talking = null;
-            ordering = null;
+            Ordering = null;
             aiming = null;
         }
 
@@ -112,7 +114,7 @@ namespace Overdue.Play
         }
 
         /// <summary>One frame, before the dialogs: what waited for somebody to be done runs.</summary>
-        public void Frame() => ordering.Frame();
+        public void Frame() => Ordering.Frame();
 
         /// <summary>
         /// The leader has met somebody or something in this frame: what the dialogs have for that runs, and who stands

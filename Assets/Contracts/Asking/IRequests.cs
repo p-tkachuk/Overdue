@@ -30,7 +30,9 @@ namespace Overdue.Asking
         /// <summary>The player has chosen something to pick up, or a chest to open.</summary>
         void PickUp(Entity thing);
 
-        /// <summary>Shows a line of text in the middle of the screen for a while.</summary>
+        /// <summary>
+        /// Writes a line down for whoever makes the game: the maps mean it for the screen, but the game shows it nowhere.
+        /// </summary>
         void Say(string message);
 
         /// <summary>

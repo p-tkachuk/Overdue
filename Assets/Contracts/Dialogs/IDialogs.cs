@@ -60,6 +60,13 @@ namespace Overdue.Dialogs
         /// </summary>
         void Continue(string mapName);
 
+        /// <summary>
+        /// Reads one more file, whose entries are there from now on until the level is left, and are read again for a
+        /// save of it. An open window that has the number of one of them is gone. A file that is not there changes nothing.
+        /// </summary>
+        /// <param name="name">As dialogs name one: from their own folder, without ending.</param>
+        void Read(string name);
+
         /// <summary>Runs an entry.</summary>
         /// <returns>False when there is no such entry, and nothing happens.</returns>
         bool Run(string entry);

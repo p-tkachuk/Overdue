@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Overdue.Animations;
 using Overdue.Cutscenes;
 using Overdue.Holding;
@@ -37,6 +39,7 @@ namespace Overdue.Play
         private readonly SceneSkip skip;
         private readonly StoryTurn records;
         private readonly ModelsAhead models;
+        private readonly ScenesAhead scenesAhead;
         private readonly ReadingOn reading;
 
         // The level on its way for which the pictures on the party's models have been asked for; null for none.
@@ -81,15 +84,18 @@ namespace Overdue.Play
                     parts.ConsoleCommands, Requests));
             Animations = new SequencePlayer(parts.Models, parts.ModelFiles, parts.Texts, game.Clock, choices);
             models = new ModelsAhead(parts, game.IsMet);
+            var cutscenes = new CutsceneSystem();
             var player = new ScenePlayer(
-                new CutsceneSystem(), parts.Files, parts.Levels, Animations, game.Clock, game.Holds, game.Views,
+                cutscenes, parts.Files, parts.Levels, Animations, game.Clock, game.Holds, game.Views,
                 leaderView.Lens, Requests, parts.ConsoleCommands, parts.DialogCommands,
                 SceneEffects.Of(parts, sounds, particles), parts.Log)
             {
                 Beginning = (script, name) => game.Flow.Note(script.Id, script.Title, name),
             };
             scenes = player;
-            battles = new BattleTurn(game, parts, this, player, leaderView.Lens, sounds, dialogs, models);
+            scenesAhead = new ScenesAhead(parts, dialogs.Dialogs, cutscenes, models);
+            battles = new BattleTurn(
+                game, parts, this, player, leaderView.Lens, sounds, dialogs, models, scenesAhead);
             skip = new SceneSkip(
                 scenes, choices, game.Holds, parts.Keys, dialogs.Painter,
                 () => battles.IsFought || dialogs.HasDrawn);
@@ -194,11 +200,7 @@ namespace Overdue.Play
             }
 
             battles.Enter(made, story, people);
-            if (story != null)
-            {
-                reading.Enter(battles.Ahead.Finder(made, story));
-            }
-
+            ReadAhead(made, story);
             return firstEntry;
         }
 
@@ -319,6 +321,17 @@ namespace Overdue.Play
         {
             sounds.Frame(game.Shown.Eye);
             reading.Frame();
+        }
+
+        // Those who come in with a scene are few, and the camera shows them at once, so they go before who fights.
+        private void ReadAhead(Level level, Story story)
+        {
+            if (story != null)
+            {
+                string[] files = story.Open.Files.ToArray();
+                Func<IEnumerable<Action>> battle = battles.Ahead.Finder(level, story);
+                reading.Enter(() => scenesAhead.Find(files).Concat(battle()));
+            }
         }
     }
 }

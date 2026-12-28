@@ -58,7 +58,7 @@ namespace Overdue.Dialogs
             }
 
             LineWord word = arguments[index];
-            return !word.IsQuoted && Names.IsOfText(word.Text) ? names.Text(word.Text) : word.Text;
+            return word.IsNameOfText ? names.Text(word.Text) : word.Text;
         }
 
         public double Number(int index)

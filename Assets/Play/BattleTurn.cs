@@ -36,9 +36,10 @@ namespace Overdue.Play
         /// <param name="game">What everybody asks of it is there already, but its saves and its flow.</param>
         /// <param name="lens">The one that the view of the leader has.</param>
         /// <param name="models">For who fights.</param>
+        /// <param name="scenesAhead">For the scenes of the battles.</param>
         public BattleTurn(
             Game game, Parts parts, LevelTurn turn, ScenePlayer scenes, ILens lens, SoundTurn sounds, DialogTurn dialogs,
-            ModelsAhead models)
+            ModelsAhead models, ScenesAhead scenesAhead)
         {
             this.game = game;
             this.dialogs = dialogs;
@@ -49,7 +50,7 @@ namespace Overdue.Play
             IDevices devices = parts.Magic.Devices;
             var field = new BattleField();
             var files = new BattleFiles(parts.Files, parts.Log);
-            ahead = new BattlesAhead(parts, files, sounds.Sounds, dialogs, models);
+            ahead = new BattlesAhead(parts, files, sounds.Sounds, dialogs, models, scenesAhead);
             var stage = new BattleStage(parts.Levels, parts.Kinds, records, things, scenes, parts.Log);
             var view = new BattleView(game.Views, game.Holds, lens);
             var effects = new FighterEffects(records, things, members, parts.Dice);

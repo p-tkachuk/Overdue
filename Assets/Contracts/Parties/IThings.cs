@@ -31,7 +31,9 @@ namespace Overdue.Parties
         /// <summary>The effects of what a member wears, in the order in which it was put on.</summary>
         IReadOnlyList<Effect> EffectsOf(Member member);
 
-        /// <summary>Where a thing is worn; null for one that nobody can wear.</summary>
+        /// <summary>
+        /// Where a thing is worn; null for one that nobody can wear. May be asked from any thread.
+        /// </summary>
         Slot? SlotOf(GameRecord thing);
 
         /// <summary>Whether a thing can be worn, and by this member.</summary>

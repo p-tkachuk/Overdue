@@ -14,12 +14,6 @@ namespace Overdue.Dialogs
         private const int MOST_LASTING = 100;
         private const string TWO_DIGITS = "00";
 
-        // A battle's are in a folder of their own, and are named by the way there.
-        private const string FOLDER = "gameflow/";
-        private const string UP = "../";
-        private const string BATTLES = UP + "battle/";
-        private const string ENDING = ".ape";
-
         private readonly Surroundings around;
         private readonly Entries entries;
         private readonly OpenDialogs open;
@@ -78,14 +72,10 @@ namespace Overdue.Dialogs
 
         private static bool Lasts(string name) => name.StartsWith(LASTING, StringComparison.OrdinalIgnoreCase);
 
-        private static string PathOf(string name) =>
-            (name.StartsWith(BATTLES, StringComparison.OrdinalIgnoreCase) ? name.Substring(UP.Length) : FOLDER + name)
-            + ENDING;
-
         private bool TryRead(string name, out List<Entry> read)
         {
             read = null;
-            string path = PathOf(name);
+            string path = DialogPath.Of(name);
             if (!around.Files.TryRead(path, out byte[] file))
             {
                 return false;

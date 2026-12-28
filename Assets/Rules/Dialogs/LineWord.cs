@@ -20,6 +20,9 @@ namespace Overdue.Dialogs
         /// <summary>Whether it had quotes: then it means itself, and is no name.</summary>
         public bool IsQuoted { get; }
 
+        /// <summary>Whether it stands for the text of that name.</summary>
+        public bool IsNameOfText => !IsQuoted && Names.IsOfText(Text);
+
         /// <summary>Where it begins in the line, with its quote.</summary>
         public int Start { get; }
 

@@ -14,6 +14,19 @@ namespace Overdue.Dialogs
         /// What was taken up before is over, and the commands of this part go to the new one from now on.
         /// </summary>
         IDialogsRun Begin(Story story);
+
+        /// <summary>
+        /// What stands behind some commands at one place, wherever the entries of a file call them, so that what it
+        /// names can be read ahead. Nothing runs, and what is taken up stays as it is. May be asked from any thread.
+        /// </summary>
+        /// <param name="file">As dialogs name one: from their own folder, without ending.</param>
+        /// <param name="commands">The names of the commands. Case does not count.</param>
+        /// <param name="argument">Which argument of theirs, 0 for the first.</param>
+        /// <returns>
+        /// Each word once. Those are left out that are the name of a text, as nobody knows before what will be in it.
+        /// None for a file that is not there or is broken.
+        /// </returns>
+        IReadOnlyCollection<string> CalledWith(string file, IReadOnlyCollection<string> commands, int argument);
     }
 
     /// <summary>

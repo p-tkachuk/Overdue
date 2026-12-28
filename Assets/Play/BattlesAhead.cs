@@ -20,6 +20,9 @@ namespace Overdue.Play
         private const string GROUP = "battlegroupname", CLASS = "classname", MUSIC = "music";
 
         private const string BATTLES = "battle/";
+
+        // How dialogs name the file of a battle: from their own folder.
+        private const string FROM_DIALOGS = "../";
         private const string ARMOUR = "_com";
         private const string SOUNDS = "sound/", WAVE = ".wav";
 
@@ -44,14 +47,18 @@ namespace Overdue.Play
         private readonly ISounds sounds;
         private readonly DialogTurn dialogs;
         private readonly ModelsAhead models;
+        private readonly ScenesAhead scenes;
 
-        public BattlesAhead(Parts parts, IBattleFiles files, ISounds sounds, DialogTurn dialogs, ModelsAhead models)
+        /// <param name="scenes">For those with which a battle begins and that come up in it.</param>
+        public BattlesAhead(
+            Parts parts, IBattleFiles files, ISounds sounds, DialogTurn dialogs, ModelsAhead models, ScenesAhead scenes)
         {
             this.parts = parts;
             this.files = files;
             this.sounds = sounds;
             this.dialogs = dialogs;
             this.models = models;
+            this.scenes = scenes;
         }
 
         /// <summary>
@@ -74,8 +81,8 @@ namespace Overdue.Play
         private IEnumerable<Action> Find(
             string mapName, HashSet<string> fought, IReadOnlyList<(string Class, string[] Worn)> party)
         {
-            BattleLayout[] layouts = Numbers(mapName)
-                .Where(number => !fought.Contains(mapName + number.ToString(CultureInfo.InvariantCulture)))
+            int[] numbers = Numbers(mapName).Where(number => !fought.Contains(NameOf(mapName, number))).ToArray();
+            BattleLayout[] layouts = numbers
                 .Select(number => files.Layout(mapName, number)).Where(layout => layout != null).ToArray();
             if (layouts.Length == 0)
             {
@@ -95,6 +102,8 @@ namespace Overdue.Play
             return armoured.Concat(party.Select(one => WeaponOf(one.Worn))).Concat(others)
                 .Where(name => name != null).Select(models.ModelOf).Where(ModelsAhead.IsOfFile).Distinct()
                 .SelectMany(models.Steps)
+                .Concat(scenes.Find(numbers.Select(number => NameOf(mapName, number))
+                    .Select(name => $"{FROM_DIALOGS}{BATTLES}{mapName}/{name}/{name}").ToArray()))
                 .Concat(PICTURES.Concat(party.Select(one => INTERFACE + one.Class + PLAQUE_OF_MEMBER)).Select(Picture))
                 .Concat(FONTS.SelectMany(Font))
                 .Concat(tracks.Select(track => Sound(() => track.Length > 0 ? track : TrackOfDialogs())))
@@ -123,6 +132,9 @@ namespace Overdue.Play
                 }
             }
         }
+
+        private static string NameOf(string mapName, int number) =>
+            mapName + number.ToString(CultureInfo.InvariantCulture);
 
         // The class of the weapon among what somebody has on; null for none.
         private string WeaponOf(IEnumerable<string> worn) => worn

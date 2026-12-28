@@ -8,9 +8,11 @@ namespace Overdue.Dialogs
     /// </summary>
     internal sealed class CommandRunner
     {
+        /// <summary>The command that one of the kind <see cref="CommandKind.PlayScene"/> calls.</summary>
+        public const string PLAY_SCENE = "playscene";
+
         private const string TARGET = "target";
         private const string PATH_TARGET = "pathtarget";
-        private const string PLAY_SCENE = "playscene";
 
         private const char EQUALS = '=';
         private const char QUOTE = '"';

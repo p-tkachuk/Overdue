@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Overdue.Dialogs
 {
@@ -13,6 +14,9 @@ namespace Overdue.Dialogs
         }
 
         public IList<SwitchCommand> Commands { get; }
+
+        /// <summary>Its commands and all that these hold in turn, whatever their conditions say.</summary>
+        public IEnumerable<SwitchCommand> AllCommands() => Commands.SelectMany(one => one.WithAllBelow());
     }
 
     internal sealed class SwitchCommand
@@ -45,6 +49,10 @@ namespace Overdue.Dialogs
 
         /// <summary>What a condition runs that does not hold.</summary>
         public IList<SwitchCommand> Otherwise => otherwise;
+
+        /// <summary>This one and all that it holds, for the one case and for the other.</summary>
+        public IEnumerable<SwitchCommand> WithAllBelow() =>
+            held.Concat(otherwise).SelectMany(one => one.WithAllBelow()).Prepend(this);
 
         /// <summary>The same with another text and another expression.</summary>
         public SwitchCommand With(string text, Operand expression) => CopyWith(text, Values, expression, one => one);

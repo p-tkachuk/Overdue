@@ -61,6 +61,9 @@ namespace Overdue.Play
         /// <summary>Paints all that is painted over a level, so that all of it has the same letters.</summary>
         public IPainter Painter => painter;
 
+        /// <summary>For who looks into its files.</summary>
+        public IDialogs Dialogs => dialogs;
+
         /// <summary>The dialogs of the story; null before the first one.</summary>
         public IDialogsRun Running => running;
 

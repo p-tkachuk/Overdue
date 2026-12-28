@@ -29,7 +29,10 @@ namespace Overdue.Tests
         {
             log.Clear();
             files = new MadeUpFiles();
-            files.All["gameflow/room.ape"] = new DialogFile().Switch("1:1", Command.Set("begun", 1)).Bytes();
+            files.All["gameflow/room.ape"] = new DialogFile().Switch("1:1", Command.Set("begun", 1))
+                .Switch("1:2", Command.Scene("greeting 0 0"), Command.Line("ai_spawnentity who guest")).Bytes();
+            files.All["scripts/greeting.s"] = new ScriptText()
+                .Orders(1, (0f, "newent=ghost"), (1f, "swapmdl=models/late.md2")).Camera((0f, 0)).Lasts(5f).ToBytes();
             files.All["objects/people.gdb"] = GameText.ENCODING.GetBytes(
                 "#object Global_Default_Values\n{\n\ttimed_effect_period int 5000\n}\n"
                 + "#npc Boots\n{\n\tclassname string \"character_boots\"\n}\n"
@@ -38,7 +41,7 @@ namespace Overdue.Tests
                 "{\n\"classname\" \"info_battle_manager\"\n\"uid\" \"9\"\n}\n"
                 + "{\n\"classname\" \"Rat\"\n\"uid\" \"3\"\n\"battlegroupname\" \"rats\"\n}\n");
             files.All["models/entity.dat"] = GameText.ENCODING.GetBytes(string.Concat(
-                new[] { "character_boots", "character_boots_com", "monster_rat" }.Select(name =>
+                new[] { "character_boots", "character_boots_com", "monster_rat", "ghost", "guest" }.Select(name =>
                     MadeUpTable.Line(name, "char", $"models/{name}.md2", gait: "60|180", speed: "6") + "\r\n")));
             parts = MadeUpParts.Of(files, log.Enqueue);
             game = new Game(parts, null);
@@ -59,11 +62,14 @@ namespace Overdue.Tests
         }
 
         [Test]
-        public void WhoFightsIsReadBeforeABattleBegins()
+        public void WhoFightsAndWhoComesInAreReadBeforeThat()
         {
             Enter();
-            PassUntil(() => Asked().Length >= 3);
-            Assert.That(Asked(), Is.EquivalentTo(new[] { "character_boots", "character_boots_com", "monster_rat" }));
+            PassUntil(() => Asked().Length >= 6);
+            Assert.That(
+                Asked(),
+                Is.EquivalentTo(
+                    new[] { "character_boots", "character_boots_com", "ghost", "guest", "late", "monster_rat" }));
             Assert.That(log, Has.None.Contains("had to be waited for: nobody asked for it ahead, or not early enough"));
         }
 
@@ -72,8 +78,8 @@ namespace Overdue.Tests
         {
             game.Story.Gone.All.Add(new GoneThings(Gone.NumberOf("room"), "battlegroupname", "room1"));
             Enter();
-            PassUntil(() => Asked().Length >= 1);
-            Assert.That(Asked(), Is.EquivalentTo(new[] { "character_boots" }));
+            PassUntil(() => Asked().Length >= 4);
+            Assert.That(Asked(), Is.EquivalentTo(new[] { "character_boots", "ghost", "guest", "late" }));
         }
 
         // The models that were not there, by their names alone.

@@ -7,7 +7,8 @@ namespace Overdue.Cutscenes
     /// <summary>
     /// Everything the rest of the program asks of the cutscene system. Nothing outside may need more than this, and
     /// what is behind it is the writer's own design. All places are in map space: Z up, in map units. Angles are pitch, yaw
-    /// and roll in degrees, and a positive pitch looks down. See spec.md.
+    /// and roll in degrees, and a positive pitch looks down. May be asked from any thread. What it gives belongs to the
+    /// one who asked for it. See spec.md.
     /// </summary>
     public interface ICutscenes
     {

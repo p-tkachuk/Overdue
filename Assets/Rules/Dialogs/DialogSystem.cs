@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Overdue.Asking;
 using Overdue.Chance;
 using Overdue.Files;
@@ -17,6 +18,7 @@ namespace Overdue.Dialogs
     public sealed class DialogSystem : IDialogs
     {
         private readonly Surroundings around;
+        private readonly CalledWords calledWords;
 
         // Null before the first story.
         private DialogsRun played;
@@ -43,6 +45,7 @@ namespace Overdue.Dialogs
                 Choices = choices,
                 Log = new LogOnce(log),
             };
+            calledWords = new CalledWords(files);
             DialogCommands.Add(new CommandTable(commands, () => played));
             ConsoleLines.Add(new CommandTable(consoleCommands, () => played));
         }
@@ -52,5 +55,9 @@ namespace Overdue.Dialogs
             played = new DialogsRun(around, story);
             return played;
         }
+
+        public IReadOnlyCollection<string> CalledWith(
+            string file, IReadOnlyCollection<string> commands, int argument) =>
+            calledWords.Of(file, commands, argument);
     }
 }

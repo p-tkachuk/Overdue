@@ -40,7 +40,7 @@ namespace Overdue.Saves
             Keys = SavedKeys.Read(Blocks.Find(BlockKinds.KEYS));
             Music = SavedMusic.Read(Blocks.Find(BlockKinds.MUSIC));
             Scenes = SavedScenes.Read(Blocks.WithRecord);
-            Story = new SavedStory(parts, Blocks.WithRecord);
+            Story = new SavedStory(parts, Blocks);
             Entities = InOrder(Blocks.Entities);
             Leader = FindLeader(Entities);
         }

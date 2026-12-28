@@ -19,10 +19,19 @@ namespace Overdue.Flow
         private const int LAST_SLOT = 9999;
 
         private const string FILE = "anoxsave";
+
+        // Behind it the file of a story alone has the second at which it was written, in so many digits.
+        private const string FILE_OF_STORY = "newsave";
+        private const string DIGITS_OF_SIXTEEN = "0123456789ABCDEFabcdef";
+        private const int DIGITS = 8;
+
         private const char BEHIND_OWNER = '/';
 
         // What would lead out of the owner's folder.
         private static readonly char[] LEADING_AWAY = { '/', '\\', ':' };
+
+        // The seconds are counted from here on.
+        private static readonly DateTime BEGINNING = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
         public static bool IsSlot(int number) => number >= 0 && number <= LAST_SLOT;
 
@@ -36,6 +45,14 @@ namespace Overdue.Flow
 
         public static string OfPicture(string owner, int slot) =>
             $"{FolderOf(owner)}/photos/anoxsaveshot{TextOf(slot)}.tga";
+
+        /// <summary>The path of the save of a story alone.</summary>
+        /// <param name="written">By the clock on the wall, in UTC.</param>
+        public static string OfStory(string owner, DateTime written)
+        {
+            long seconds = (written.Ticks - BEGINNING.Ticks) / TimeSpan.TicksPerSecond;
+            return PathOf(owner, FILE_OF_STORY + seconds.ToString($"X{DIGITS}", CultureInfo.InvariantCulture));
+        }
 
         /// <summary>A slot as the names of files have it.</summary>
         public static string TextOf(int slot) => slot.ToString(CultureInfo.InvariantCulture);
@@ -56,6 +73,13 @@ namespace Overdue.Flow
             return int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out slot) && IsSlot(slot)
                 && digits == TextOf(slot);
         }
+
+        /// <summary>Whether a file is the save of a story alone, by its name in any case, without the folder.</summary>
+        public static bool IsOfStory(string file) =>
+            file.Length == FILE_OF_STORY.Length + DIGITS + ENDING.Length
+            && file.StartsWith(FILE_OF_STORY, StringComparison.OrdinalIgnoreCase)
+            && file.EndsWith(ENDING, StringComparison.OrdinalIgnoreCase)
+            && file.Substring(FILE_OF_STORY.Length, DIGITS).All(DIGITS_OF_SIXTEEN.Contains);
 
         /// <summary>The path of the save that a line of the console names; null when it can be none.</summary>
         /// <param name="user">Whose it is when the name does not say it; null when there is nobody yet.</param>

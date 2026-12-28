@@ -9,6 +9,7 @@ namespace Overdue.Flow
     /// Which level is played and with which story: the ways from map to map, a new game, the saved games, and scenes
     /// that are watched once more. Kept by the part Flow, one for the program. Play asks it where the player goes, and
     /// takes him there; menus ask it for the rest. The lines of the console about all this are commands of this part.
+    /// On some of the ways into a map it saves the story by itself, as the player leaves the level that he is in.
     /// All is asked from the thread that the level runs on.
     /// </summary>
     public interface IFlow
@@ -34,7 +35,10 @@ namespace Overdue.Flow
         /// As a line of the console names it: the number of a slot, or the name of a file, of the user or, behind his
         /// name and a "/", of another one.
         /// </param>
-        /// <param name="entry">The entry of the dialogs that runs when its level is there; null for none.</param>
+        /// <param name="entry">
+        /// The entry of the dialogs that runs when its level is there; null for none. With a save of a story alone it
+        /// does not run: the map that comes has its own.
+        /// </param>
         /// <returns>False when it is not there or cannot be read. Then nothing changes.</returns>
         bool Load(string save, string entry = null);
 
@@ -58,7 +62,8 @@ namespace Overdue.Flow
 
         /// <summary>
         /// Has the dialogs say what the map is called that comes next. Asked between the two levels, when the first is
-        /// left. Not asked for a save, whose story knows it.
+        /// left; for the save of a story alone when that story is there. Not asked for the level of a save, whose story
+        /// knows it.
         /// </summary>
         void Announce(string mapName);
 
@@ -111,13 +116,27 @@ namespace Overdue.Flow
             MapName = save.MapName;
         }
 
+        /// <summary>
+        /// With the story of a save that has no level, into a map as nobody has been in it yet.
+        /// </summary>
+        public Journey(ISave save, string mapName)
+        {
+            Save = save;
+            MapName = mapName;
+        }
+
         public string MapName { get; }
 
-        /// <summary>Null when the map is entered as nobody has been in it yet.</summary>
+        /// <summary>The one with whose story the player goes on; null when he goes on with the one that he has.</summary>
         public ISave Save { get; }
 
         /// <summary>
-        /// The name of the start where the player comes in; null for the map's usual one, and for a save.
+        /// Whether the map is entered as nobody has been in it yet. Else it is the level of <see cref="Save"/>.
+        /// </summary>
+        public bool IsNew => Save == null || Save.Line != null;
+
+        /// <summary>
+        /// The name of the start where the player comes in; null for the map's usual one, and for the level of a save.
         /// </summary>
         public string Start { get; set; }
 
@@ -127,8 +146,8 @@ namespace Overdue.Flow
         public bool IsBetweenScenes { get; set; }
 
         /// <summary>
-        /// The entry of the dialogs that Play runs last of all, when the level of a save is there; null for none. For a
-        /// map it is null: Play knows the map's own.
+        /// The entry of the dialogs that Play runs last of all, when the level of a save is there; null for none, and
+        /// whenever <see cref="IsNew"/>: Play knows the map's own.
         /// </summary>
         public string Entry { get; set; }
     }

@@ -60,7 +60,8 @@ namespace Overdue.Play
                 parts.Party.Records, parts.Magic.Bugs, parts.Magic.Devices);
             Flow = new FlowSystem(
                 parts.Files, parts.Texts, parts.Maps, Saves, parts.Settings, parts.Keys, parts.Console,
-                parts.ConsoleCommands, turn.Requests, turn.Machine, Holds, Clock, parts.OwnFolder, parts.Log);
+                parts.ConsoleCommands, turn.Requests, turn.Machine, Holds, Clock, () => DateTime.UtcNow,
+                parts.OwnFolder, parts.Log);
             SavedGames = new SavedGames(
                 parts.Files, Saves, parts.PictureFiles, parts.Settings, parts.OwnFolder, parts.Log);
             wait = new WaitPicture(turn.Painter, parts.Texts, Clock);
@@ -140,6 +141,13 @@ namespace Overdue.Play
         /// <param name="entry">The entry of the dialogs that runs when it is there; null for none.</param>
         public void Continue(ISave save, string entry = null)
         {
+            TakeUp(save);
+            Enter(() => Entering.Make(parts, save), isNew: false, entry);
+        }
+
+        // The story of a save goes on. What was played before is dropped.
+        private void TakeUp(ISave save)
+        {
             Leave(isStoryOver: true);
             Story = save.Story();
             foreach (Member member in Story.Party.Everybody)
@@ -151,7 +159,6 @@ namespace Overdue.Play
             screens.Begin(Story);
             turn.TakeUp(Story);
             leaderClass = null;
-            Enter(() => Entering.Make(parts, save), isNew: false, entry);
         }
 
         /// <summary>
@@ -333,12 +340,18 @@ namespace Overdue.Play
                 return false;
             }
 
-            if (journey.Save != null)
+            if (journey.Save != null && !journey.IsNew)
             {
                 Continue(journey.Save, journey.Entry);
             }
             else
             {
+                if (journey.Save != null)
+                {
+                    TakeUp(journey.Save);
+                    turn.EndSplit(Story);
+                }
+
                 EnterMap(journey.MapName, leaderClass, journey.Start, journey.IsBetweenScenes);
             }
 

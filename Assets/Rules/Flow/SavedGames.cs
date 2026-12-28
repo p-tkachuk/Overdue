@@ -45,22 +45,23 @@ namespace Overdue.Flow
 
         public IReadOnlyList<SavedGame> All()
         {
-            var games = new List<SavedGame>();
             string user = settings.User;
             if (user == null)
             {
-                return games;
+                return Array.Empty<SavedGame>();
             }
 
-            foreach (SaveFile file in saveFiles.Of(user).OrderByDescending(file => file.WrittenUtc))
+            var found = new List<(SaveFile File, SaveSummary Summary)>();
+            foreach (SaveFile file in saveFiles.Of(user))
             {
                 if (summaries.TryGet(file, out SaveSummary summary))
                 {
-                    games.Add(GameOf(file, summary));
+                    found.Add((file, summary));
                 }
             }
 
-            return games;
+            return found.OrderByDescending(one => one.Summary.Written).Select(one => GameOf(one.File, one.Summary))
+                .ToArray();
         }
 
         public Picture PictureOf(SavedGame game)
@@ -85,7 +86,7 @@ namespace Overdue.Flow
         private SavedGame GameOf(SaveFile file, SaveSummary summary)
         {
             var game = new SavedGame(
-                SavePath.TextOf(file.Slot), file.Slot, summary.Comment, summary.Played, file.Written, file.Name);
+                file.SaveName, file.Slot, summary.Comment, summary.Played, summary.Written.ToLocalTime(), file.Name);
             fileOf.Add(game, file);
             return game;
         }

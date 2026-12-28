@@ -19,6 +19,10 @@ namespace Overdue.Saves
         /// <exception cref="InvalidDataException">It ends before.</exception>
         public int Whole() => Take(Piece.NUMBER_SIZE).Whole(0);
 
+        /// <summary>A whole number of eight bytes.</summary>
+        /// <exception cref="InvalidDataException">It ends before.</exception>
+        public long Long() => Take(Piece.LONG_SIZE).Long(0);
+
         /// <summary>A number that need not be whole.</summary>
         /// <exception cref="InvalidDataException">It ends before.</exception>
         public float Number() => Take(Piece.NUMBER_SIZE).Number(0);

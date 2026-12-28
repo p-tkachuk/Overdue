@@ -57,8 +57,8 @@ namespace Overdue.Tests
 
         public static DateTime Day(int day) => new DateTime(FIRST_YEAR, 1, day, 12, 0, 0, DateTimeKind.Local);
 
-        /// <summary>The slots of the list, in its order.</summary>
-        public int[] Slots() => Games.All().Select(game => game.Slot).ToArray();
+        /// <summary>The slots of the list, in its order; null for one without.</summary>
+        public int?[] Slots() => Games.All().Select(game => game.Slot).ToArray();
 
         /// <summary>The one in a slot, which has to be there.</summary>
         public SavedGame In(int slot)
@@ -99,6 +99,9 @@ namespace Overdue.Tests
         }
 
         public byte[] Write(Story story, Level level, string comment) => throw new NotSupportedException();
+
+        public byte[] Write(Story story, Level level, string comment, string line, DateTime written) =>
+            throw new NotSupportedException();
     }
 
     /// <summary>Files that lie in a folder, and some that are only in an archive.</summary>

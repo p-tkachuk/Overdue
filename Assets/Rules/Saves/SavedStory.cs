@@ -7,17 +7,20 @@ using Overdue.Stories;
 
 namespace Overdue.Saves
 {
-    /// <summary>The blocks of a story that have a record, read and checked. It never changes.</summary>
+    /// <summary>The blocks of a story, those that have a record read and checked. It never changes.</summary>
     internal sealed class SavedStory
     {
+        private readonly IReadOnlyList<Piece> unread;
         private readonly List<((uint, uint) Kind, Action<Story> Put)> found =
             new List<((uint, uint), Action<Story>)>();
 
-        /// <param name="parts">Read them.</param>
-        /// <param name="blocks">Those of a save. Others that are among them do not count here.</param>
+        /// <param name="parts">Read those that have a record.</param>
+        /// <param name="ofSave">All that are in a save. Those of its level do not count here.</param>
         /// <exception cref="InvalidDataException">One of them is not as it should be.</exception>
-        public SavedStory(StoryParts parts, IReadOnlyList<Block> blocks)
+        public SavedStory(StoryParts parts, SavedBlocks ofSave)
         {
+            unread = ofSave.OfStory;
+            IReadOnlyList<Block> blocks = ofSave.WithRecord;
             foreach (IStoryPart part in parts.All)
             {
                 Piece[] contents = blocks.Where(block => block.Is(part.Kind)).Select(block => block.Content).ToArray();
@@ -32,13 +35,22 @@ namespace Overdue.Saves
                 "The save counts pairs of classes and does not name them.");
         }
 
-        /// <summary>Puts all that the blocks say into the records of a new story.</summary>
-        public void PutInto(Story story)
+        /// <summary>The story with all that the blocks say. It is new each time.</summary>
+        /// <param name="played">How long it was played, in milliseconds.</param>
+        public Story Make(long played)
         {
+            var story = new Story { Played = played };
+            foreach (Piece block in unread)
+            {
+                story.Unread.Add(block.Copy());
+            }
+
             foreach (((uint, uint) _, Action<Story> put) in found)
             {
                 put(story);
             }
+
+            return story;
         }
 
         /// <summary>The party alone, for a level that is made without its story. It is new each time.</summary>

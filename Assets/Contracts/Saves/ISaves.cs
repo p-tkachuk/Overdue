@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using Overdue.Levels;
@@ -25,15 +26,46 @@ namespace Overdue.Saves
         /// <param name="comment">See <see cref="ISave.Comment"/>. Of a long one only the beginning is kept.</param>
         /// <returns>The whole file.</returns>
         byte[] Write(Story story, Level level, string comment);
+
+        /// <summary>
+        /// The save of a story alone, made while the player leaves a level for the next map. He goes on with it there.
+        /// The story is changed no more than by the other one, and it is asked from the same thread.
+        /// </summary>
+        /// <param name="level">The one that is left. Only where the party stands in it is asked.</param>
+        /// <param name="comment">See <see cref="ISave.Comment"/>. It is kept whole.</param>
+        /// <param name="line">See <see cref="ISave.Line"/>.</param>
+        /// <param name="written">See <see cref="ISave.Written"/>.</param>
+        /// <returns>The whole file.</returns>
+        byte[] Write(Story story, Level level, string comment, string line, DateTime written);
     }
 
-    /// <summary>A save as read. It never changes, and may be asked from any thread.</summary>
+    /// <summary>
+    /// A save as read. It never changes, and may be asked from any thread. There are two kinds: with a level, in which
+    /// the player goes on where he stood, and with a story alone and a <see cref="Line"/>.
+    /// </summary>
     public interface ISave
     {
-        /// <summary>The name of the map that the player stands in, to ask the part Maps for.</summary>
+        /// <summary>
+        /// The name of the map that the player stands in, to ask the part Maps for. Null for a story alone.
+        /// </summary>
         string MapName { get; }
 
-        /// <summary>What the list of saves shows for it: a line, and mostly a second one behind a line feed.</summary>
+        /// <summary>
+        /// The line of the console that leads the player on, into a map as nobody has been in it yet, such as
+        /// "map hall fromyard". Null for a save with a level.
+        /// </summary>
+        string Line { get; }
+
+        /// <summary>
+        /// When it was written, by the clock on the wall and in UTC, as the save itself tells it. Null for a save with
+        /// a level, which does not.
+        /// </summary>
+        DateTime? Written { get; }
+
+        /// <summary>
+        /// What the list of saves shows for it: a line, and mostly a second one behind a line feed. For a story alone it
+        /// is pieces with a "|" between them: what it is called, what comes there, and who is in the party.
+        /// </summary>
         string Comment { get; }
 
         /// <summary>How long the story had been played, in milliseconds: <see cref="Story.Played"/>.</summary>
@@ -56,6 +88,7 @@ namespace Overdue.Saves
         /// </summary>
         /// <param name="map">The one of the name <see cref="MapName"/>.</param>
         /// <exception cref="InvalidDataException">What the map writes is not what the save was made with.</exception>
+        /// <exception cref="InvalidOperationException">It is a story alone.</exception>
         Level Level(IMap map);
     }
 }

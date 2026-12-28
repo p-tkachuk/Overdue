@@ -56,7 +56,7 @@ namespace Overdue.Menus
         {
             this.source = source;
             Saved = saved;
-            Name = GamesText.NameIn(saved.Comment);
+            Name = saved.Slot == null ? GamesText.Pieces(saved.Comment)[0] : GamesText.NameIn(saved.Comment);
             Lines = GamesText.Lines(saved.Comment);
         }
 

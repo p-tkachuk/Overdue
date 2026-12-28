@@ -62,17 +62,18 @@ namespace Overdue.Flow
     /// <summary>What the list tells of a save, and of which state of its file that is.</summary>
     internal sealed class SaveSummary
     {
-        private readonly DateTime written;
+        private readonly DateTime fileWritten;
         private readonly long length;
 
         /// <param name="save">Null for a broken one. It is not kept, as the whole story is in it.</param>
         public SaveSummary(SaveFile file, ISave save)
         {
-            written = file.WrittenUtc;
+            fileWritten = file.WrittenUtc;
             length = file.Length;
             IsBroken = save == null;
             Comment = save?.Comment;
             Played = save?.Played ?? 0;
+            Written = save?.Written ?? file.WrittenUtc;
         }
 
         public bool IsBroken { get; }
@@ -81,7 +82,10 @@ namespace Overdue.Flow
 
         public long Played { get; }
 
+        /// <summary>When the save was written, in UTC: as it says itself, or else as its file does.</summary>
+        public DateTime Written { get; }
+
         /// <summary>Whether the file is still the one that was read.</summary>
-        public bool IsOf(SaveFile file) => file.WrittenUtc == written && file.Length == length;
+        public bool IsOf(SaveFile file) => file.WrittenUtc == fileWritten && file.Length == length;
     }
 }

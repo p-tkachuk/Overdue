@@ -16,7 +16,7 @@ namespace Overdue.Menus
 
         private const int LINE_WIDTH = 350;
 
-        // What stands before the name of a saved game.
+        // What stands before the name of a game that the player has saved.
         private const string MARK = "*";
 
         private static readonly Vector4 SHADE_COLOR = new Vector4(1f, 1f, 1f, 0.9f);
@@ -55,7 +55,7 @@ namespace Overdue.Menus
         {
             list.Rows.Clear();
             list.Rows.AddRange(games.All.Select(game =>
-                new ListRow($"{GamesText.HoursAndMinutes(game.Saved.Played, 1)} {MARK}{game.Name}")));
+                new ListRow($"{GamesText.HoursAndMinutes(game.Saved.Played, 1)} {TitleOf(game)}")));
             (list.Chosen, list.Top) = (-1, 0);
         }
 
@@ -77,20 +77,27 @@ namespace Overdue.Menus
             }
             else
             {
-                int y = Sheet.Head(to, Tools.Text("SelectedSlotNamed") + MARK + chosen.Name, Sheet.Top);
+                int y = Sheet.Head(to, Tools.Text("SelectedSlotNamed") + TitleOf(chosen), Sheet.Top);
                 Sheet.Lines(to, Tell(chosen.Saved), y, LINE_WIDTH);
             }
 
             Sheet.PaintCurrent(to, Visit, LINE_WIDTH);
         }
 
-        private string[] Tell(SavedGame game) => new[]
+        private static string TitleOf(KeptGame game) => game.Saved.Slot == null ? game.Name : MARK + game.Name;
+
+        private IEnumerable<string> Tell(SavedGame game)
         {
-            Tools.Text("DateFile", GamesText.Date(game.Written), game.File),
-            Tools.Text("GameTime", GamesText.WithSeconds(game.Played)),
-            Tools.Text("ManualSavegame"),
-            GamesText.BeforeName(game.Comment),
-        };
+            string[] ofFile =
+            {
+                Tools.Text("DateFile", GamesText.Date(game.Written), game.File),
+                Tools.Text("GameTime", GamesText.WithSeconds(game.Played)),
+            };
+            IEnumerable<string> ofComment = game.Slot == null
+                ? GamesText.Pieces(game.Comment).Skip(1)
+                : new[] { Tools.Text("ManualSavegame"), GamesText.BeforeName(game.Comment) };
+            return ofFile.Concat(ofComment);
+        }
 
         private void Load()
         {

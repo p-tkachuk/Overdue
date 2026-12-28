@@ -18,10 +18,10 @@ namespace Overdue.Tests
         public static IFlow Create(
             IGameFiles files, IGameTexts texts, IMaps maps, ISaves saves, ISettings settings, IKeys keys,
             IConsole console, ICommands commands, IRequests requests, IMachine machine, Holds holds, Clock clock,
-            string folder, Action<string> log) =>
+            Func<DateTime> now, string folder, Action<string> log) =>
             new FlowSystem(
-                files, texts, maps, saves, settings, keys, console, commands, requests, machine, holds, clock, folder,
-                log);
+                files, texts, maps, saves, settings, keys, console, commands, requests, machine, holds, clock, now,
+                folder, log);
 
         public static ISavedGames CreateSavedGames(
             IGameFiles files, ISaves saves, IPictures pictures, ISettings settings, string folder,

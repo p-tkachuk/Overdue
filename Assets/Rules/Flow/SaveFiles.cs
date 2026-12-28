@@ -21,13 +21,13 @@ namespace Overdue.Flow
         }
 
         /// <summary>
-        /// Those in a slot, one for each at most. Where we have one the game's does not count, whatever is wrong with
-        /// ours.
+        /// Those in a slot and those of a story alone, one of each name at most. Where we have one the game's does not
+        /// count, whatever is wrong with ours.
         /// </summary>
         public IReadOnlyCollection<SaveFile> Of(string user)
         {
             string folder = SavePath.FolderOf(user);
-            var bySlot = new Dictionary<int, SaveFile>();
+            var byName = new Dictionary<string, SaveFile>(StringComparer.OrdinalIgnoreCase);
             foreach (FileInfo file in disk.In(PlaceOfOurs(folder)))
             {
                 Add(file, true);
@@ -38,13 +38,13 @@ namespace Overdue.Flow
                 Add(file, false);
             }
 
-            return bySlot.Values;
+            return byName.Values;
 
             void Add(FileInfo file, bool isOurs)
             {
-                if (SavePath.TrySlotOf(file.Name, out int slot) && !bySlot.ContainsKey(slot))
+                if (TryKind(file.Name, out int? slot) && !byName.ContainsKey(file.Name))
                 {
-                    bySlot.Add(slot, new SaveFile(file, user, slot, isOurs));
+                    byName.Add(file.Name, new SaveFile(file, user, slot, isOurs));
                 }
             }
         }
@@ -52,6 +52,12 @@ namespace Overdue.Flow
         /// <returns>False when there is none in the folder that the save is in.</returns>
         public bool TryFindPicture(SaveFile save, out string place)
         {
+            if (save.PicturePath == null)
+            {
+                place = null;
+                return false;
+            }
+
             if (!save.IsOurs)
             {
                 return files.TryFind(save.PicturePath, out place);
@@ -67,7 +73,7 @@ namespace Overdue.Flow
             var places = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (string path in files.List(folder, SavePath.ENDING))
             {
-                if (SavePath.TrySlotOf(Path.GetFileName(path), out _) && files.TryFind(path, out string place))
+                if (TryKind(Path.GetFileName(path), out _) && files.TryFind(path, out string place))
                 {
                     places.Add(Path.GetFullPath(place));
                 }
@@ -75,6 +81,15 @@ namespace Overdue.Flow
 
             return places.Select(Path.GetDirectoryName).Distinct(StringComparer.OrdinalIgnoreCase)
                 .SelectMany(disk.In).Where(file => places.Contains(file.FullName));
+        }
+
+        /// <param name="slot">Null for the save of a story alone.</param>
+        /// <returns>False for a file that is neither.</returns>
+        private static bool TryKind(string file, out int? slot)
+        {
+            bool isInSlot = SavePath.TrySlotOf(file, out int number);
+            slot = isInSlot ? number : (int?)null;
+            return isInSlot || SavePath.IsOfStory(file);
         }
 
         private string PlaceOfOurs(string path) => ownFolder + "/" + path;

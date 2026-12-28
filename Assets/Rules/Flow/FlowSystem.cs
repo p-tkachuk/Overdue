@@ -20,6 +20,10 @@ namespace Overdue.Flow
         // Its dialogs show the menu.
         private const string FIRST_MAP = "black";
 
+        // The line of the console for a way into a map, and how one goes on that is between scenes.
+        private const string LINE = MapWords.COMMAND + " ";
+        private const string BETWEEN_SCENES = " " + MapWords.BETWEEN_SCENES;
+
         // The state from which every game begins, and the entry that makes a game of it, by the difficulty.
         private const int NEW_GAME = 999;
         private const string NEW_GAME_ENTRY = "4:{0:0000}";
@@ -34,6 +38,7 @@ namespace Overdue.Flow
         private readonly SaveReader saveReader;
         private readonly SaveWriter saveWriter;
         private readonly SaveRule saveRule;
+        private readonly StorySaver storySaver;
         private readonly StoryKeys storyKeys;
         private readonly SeenList seenList;
         private readonly SceneWatch watch;
@@ -46,36 +51,41 @@ namespace Overdue.Flow
         /// <param name="texts">Asked for the table of the maps that the dialogs know a name for.</param>
         /// <param name="maps">Asked which maps there are.</param>
         /// <param name="saves">Reads and writes what is in a save file.</param>
-        /// <param name="settings">Asked for the user, and where he may save.</param>
+        /// <param name="settings">
+        /// Asked for the user, where he may save, and whether the dialogs have named a place to save by itself.
+        /// </param>
         /// <param name="keys">Get what a save says of them.</param>
         /// <param name="console">Asked to keep back the lines behind a change of the level.</param>
         /// <param name="commands">The console's, to which this part adds its own.</param>
         /// <param name="requests">Asked to run entries of the dialogs.</param>
         /// <param name="machine">Asked to end the program.</param>
         /// <param name="holds">Asked who has the leader.</param>
+        /// <param name="now">The clock on the wall, in UTC.</param>
         /// <param name="folder">Where the program writes. It need not be there yet.</param>
         /// <param name="log">Takes a line for whoever looks for a mistake.</param>
         public FlowSystem(
             IGameFiles files, IGameTexts texts, IMaps maps, ISaves saves, ISettings settings, IKeys keys,
             IConsole console, ICommands commands, IRequests requests, IMachine machine, Holds holds, Clock clock,
-            string folder, Action<string> log)
+            Func<DateTime> now, string folder, Action<string> log)
         {
             this.requests = requests;
             var ownFiles = new OwnFiles(folder, log);
-            next = new NextJourney(maps, log);
+            next = new NextJourney(maps, line => storySaver.SetOut(line, story, level), log);
             mapNumbers = new MapNumbers(texts);
             saveReader = new SaveReader(files, ownFiles, saves, settings, log);
             saveWriter = new SaveWriter(ownFiles, saves, settings, log);
             saveRule = new SaveRule(settings, holds);
+            storySaver = new StorySaver(saveWriter, settings, now);
             storyKeys = new StoryKeys(keys);
             seenList = new SeenList(files, ownFiles, log);
             watch = new SceneWatch(console, holds, clock);
             new FlowLines(this, next, console, machine, log).AddTo(commands);
         }
 
-        public void Start() => next.AskForMap(FIRST_MAP, null, false);
+        public void Start() => next.AskForMap(LINE + FIRST_MAP, FIRST_MAP, null, false);
 
-        public void Go(string mapName, string start) => next.AskForMap(mapName, start, false);
+        public void Go(string mapName, string start) =>
+            next.AskForMap(LINE + mapName, mapName, start, false);
 
         public bool BeginNewGame(Difficulty difficulty) => Load(
             SavePath.NameOf(SavePath.GAMES_OWN, NEW_GAME),
@@ -98,7 +108,11 @@ namespace Overdue.Flow
 
             if (journey.Save != null)
             {
-                storyKeys.TakeFrom(journey.Save);
+                storySaver.BeginAnew();
+                if (!journey.IsNew)
+                {
+                    storyKeys.TakeFrom(journey.Save);
+                }
             }
 
             watch.Travel(journey, watched);
@@ -125,7 +139,7 @@ namespace Overdue.Flow
         {
             if (level != null && watch.Frame(story, next.IsAsked))
             {
-                next.AskForMap(FIRST_MAP, null, true);
+                next.AskForMap(LINE + FIRST_MAP + BETWEEN_SCENES, FIRST_MAP, null, true);
             }
         }
 
@@ -152,13 +166,7 @@ namespace Overdue.Flow
         private bool AskForSave(string name, string entry, SeenScene watched)
         {
             ISave save = saveReader.Read(name);
-            if (save == null)
-            {
-                return false;
-            }
-
-            next.AskForSave(save, entry, watched);
-            return true;
+            return save != null && next.AskForSave(save, entry, watched);
         }
 
         private void RunTitleEntry(int number) =>

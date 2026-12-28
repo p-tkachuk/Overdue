@@ -111,6 +111,9 @@ namespace Overdue.Play
             dialogs.TakeUp(story);
         }
 
+        /// <summary>The party of a story that was saved between two levels is one again. No level is there.</summary>
+        public void EndSplit(Story story) => people.EndSplit(story);
+
         /// <summary>What the dialogs know of the level of a save is not wanted, as another is entered.</summary>
         public void GiveUpSavedLevel() => dialogs.GiveUpSavedLevel();
 

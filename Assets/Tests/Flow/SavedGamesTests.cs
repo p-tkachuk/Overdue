@@ -31,7 +31,7 @@ namespace Overdue.Tests
 
             SavedGame game = stage.Games.All().Single();
 
-            Assert.That((game.Name, game.Slot, game.File), Is.EqualTo(("7", 7, "anoxsave7.sav")));
+            Assert.That((game.Name, game.Slot, game.File), Is.EqualTo(("7", (int?)7, "anoxsave7.sav")));
             Assert.That((game.Comment, game.Played), Is.EqualTo(("The Yard\nBehind the house", 90000L)));
             Assert.That(game.Written, Is.EqualTo(SavedGamesStage.Day(3)));
         }
@@ -59,7 +59,7 @@ namespace Overdue.Tests
 
             SavedGame only = stage.Games.All().Single();
 
-            Assert.That((only.Slot, only.Comment, only.Written), Is.EqualTo((1, "ours", SavedGamesStage.Day(2))));
+            Assert.That((only.Slot, only.Comment, only.Written), Is.EqualTo(((int?)1, "ours", SavedGamesStage.Day(2))));
         }
 
         [TestCase("somebody/quick.sav")]

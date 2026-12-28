@@ -36,7 +36,7 @@ namespace Overdue.Tests
             Texts.Texts["MapCaptionOf3"] = "mill";
             Flow = FlowUnderTest.Create(
                 Files, Texts, new FlowMaps("Black", "Hall", "Yard"), Saves, new FlowSettings(Settings, () => User),
-                Keys, Console, Commands, Asked, Asked, Holds, Clock, folder, Log.Add);
+                Keys, Console, Commands, Asked, Asked, Holds, Clock, () => Now, folder, Log.Add);
             User = USER;
             if (mapName != null)
             {
@@ -69,6 +69,10 @@ namespace Overdue.Tests
         public Holds Holds { get; } = new Holds();
 
         public Clock Clock { get; } = new Clock();
+
+        /// <summary>The clock on the wall, in UTC. It begins at the second 1000000000 of the year 1970.</summary>
+        public DateTime Now { get; set; } =
+            new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(1000000000);
 
         public List<string> Log { get; } = new List<string>();
 
@@ -120,13 +124,14 @@ namespace Overdue.Tests
             Assert.That(journey, Is.Not.Null, "There is no journey.");
             Flow.Leave();
             Holds.Clear();
-            if (journey.Save == null)
-            {
-                Flow.Announce(journey.MapName);
-            }
-            else
+            if (journey.Save != null)
             {
                 Story = journey.Save.Story();
+            }
+
+            if (journey.IsNew)
+            {
+                Flow.Announce(journey.MapName);
             }
 
             Console.Run();

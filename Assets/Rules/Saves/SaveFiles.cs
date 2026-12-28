@@ -1,3 +1,4 @@
+using System;
 using Overdue.Animations;
 using Overdue.Collision;
 using Overdue.Files;
@@ -16,6 +17,7 @@ namespace Overdue.Saves
     {
         private readonly LevelMaker levels;
         private readonly SaveWriter writer;
+        private readonly StoryWriter storyWriter;
         private readonly StoryParts parts;
 
         /// <param name="kinds">Asked for the kinds of all that is in a save.</param>
@@ -36,13 +38,26 @@ namespace Overdue.Saves
             var lamps = new WorldLamp(lights);
             parts = new StoryParts(bugs);
             levels = new LevelMaker(entities, lamps, weathers, collision, new Companions(records));
+            storyWriter = new StoryWriter(parts, devices);
             writer = new SaveWriter(
                 new EnteredLevel(texts), new EntitiesWriter(entities, lamps, animations), new LevelWriter(keys),
-                parts, devices);
+                storyWriter);
         }
 
-        public ISave Read(byte[] file) => new SaveFile(new SaveContents(Packing.Unpack(file), parts), levels);
+        public ISave Read(byte[] file)
+        {
+            byte[] plain = Packing.Unpack(file);
+            if (StoryHeader.IsIn(plain))
+            {
+                return new StoryFile(plain, parts);
+            }
+
+            return new SaveFile(new SaveContents(plain, parts), levels);
+        }
 
         public byte[] Write(Story story, Level level, string comment) => writer.Write(story, level, comment);
+
+        public byte[] Write(Story story, Level level, string comment, string line, DateTime written) =>
+            storyWriter.Write(story, level, comment, line, written);
     }
 }

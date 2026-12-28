@@ -10,6 +10,8 @@ namespace Overdue.Menus
     {
         private const char BAR = '|', LINE_FEED = '\n';
 
+        private static readonly char[] PARTINGS = { BAR, LINE_FEED };
+
         private const int MOST_LINES = 5;
 
         private const long SECOND = 1000, SECONDS_OF_MINUTE = 60;
@@ -30,6 +32,12 @@ namespace Overdue.Menus
             return before.Replace(BAR, ' ').Replace(LINE_FEED, ' ');
         }
 
+        /// <summary>
+        /// All that a comment is made of, one at least. There can be some with nothing in them. The comment of a save
+        /// that was made without the player is read like this.
+        /// </summary>
+        public static IReadOnlyList<string> Pieces(string comment) => comment.Split(PARTINGS);
+
         /// <param name="played">In milliseconds, as all times here.</param>
         /// <param name="hourDigits">How many digits the hours have at least.</param>
         public static string HoursAndMinutes(long played, int hourDigits)
@@ -45,7 +53,7 @@ namespace Overdue.Menus
         public static string Date(DateTime date) =>
             date.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
 
-        private static int PartingIn(string comment) => comment.LastIndexOfAny(new[] { BAR, LINE_FEED });
+        private static int PartingIn(string comment) => comment.LastIndexOfAny(PARTINGS);
 
         private static string TwoDigits(long number) => number.ToString("D2", CultureInfo.InvariantCulture);
     }

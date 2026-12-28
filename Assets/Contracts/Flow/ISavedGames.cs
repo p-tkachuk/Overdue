@@ -11,19 +11,21 @@ namespace Overdue.Flow
     public interface ISavedGames
     {
         /// <summary>
-        /// Those that are in a slot, as they are on the disk now, the last written first. A file that cannot be read is
-        /// left out.
+        /// Those that are in a slot, and those that the game has made by itself, as they are on the disk now, the last
+        /// written first. A file that cannot be read is left out.
         /// </summary>
         IReadOnlyList<SavedGame> All();
 
-        /// <summary>The picture that was saved with one; null when there is none.</summary>
+        /// <summary>
+        /// The picture that was saved with one; null when there is none, as for all that the game made by itself.
+        /// </summary>
         Picture PictureOf(SavedGame game);
     }
 
     /// <summary>What the list says of a saved game.</summary>
     public sealed class SavedGame
     {
-        public SavedGame(string name, int slot, string comment, long played, DateTime written, string file)
+        public SavedGame(string name, int? slot, string comment, long played, DateTime written, string file)
         {
             Name = name;
             Slot = slot;
@@ -36,7 +38,8 @@ namespace Overdue.Flow
         /// <summary>What <see cref="IFlow.Load"/> takes.</summary>
         public string Name { get; }
 
-        public int Slot { get; }
+        /// <summary>Null for one that the game has made by itself, on the way to another map.</summary>
+        public int? Slot { get; }
 
         /// <summary>See <see cref="Saves.ISave.Comment"/>.</summary>
         public string Comment { get; }

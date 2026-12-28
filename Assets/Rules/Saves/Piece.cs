@@ -14,6 +14,9 @@ namespace Overdue.Saves
         /// <summary>How many bytes a number has, whole or not.</summary>
         public const int NUMBER_SIZE = 4;
 
+        /// <summary>The same for a long whole number.</summary>
+        public const int LONG_SIZE = 8;
+
         private readonly byte[] data;
         private readonly int start;
 
@@ -37,6 +40,9 @@ namespace Overdue.Saves
         public byte Byte(int at) => data[start + at];
 
         public int Whole(int at) => BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(start + at));
+
+        /// <summary>A whole number of eight bytes.</summary>
+        public long Long(int at) => BinaryPrimitives.ReadInt64LittleEndian(data.AsSpan(start + at));
 
         /// <summary>A number of two bytes without a sign.</summary>
         public int Short(int at) => BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(start + at));

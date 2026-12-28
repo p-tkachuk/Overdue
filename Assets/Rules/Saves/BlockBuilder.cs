@@ -22,15 +22,13 @@ namespace Overdue.Saves
             return this;
         }
 
-        public BlockBuilder Whole(int number)
-        {
-            for (int index = 0; index < Piece.NUMBER_SIZE; index++)
-            {
-                Byte(number >> (index * BITS_OF_BYTE));
-            }
+        public BlockBuilder Whole(int number) => Whole(number, Piece.NUMBER_SIZE);
 
-            return this;
-        }
+        /// <summary>A whole number of eight bytes.</summary>
+        public BlockBuilder Long(long number) => Whole(number, Piece.LONG_SIZE);
+
+        /// <summary>The letters of a text and nothing else.</summary>
+        public BlockBuilder Letters(string text) => Bytes(GameText.ENCODING.GetBytes(text));
 
         /// <summary>A text with its length before it.</summary>
         /// <param name="text">Null is as good as an empty one.</param>
@@ -68,5 +66,15 @@ namespace Overdue.Saves
         public byte[] ToBlock((uint Module, uint Kind) kind) => new BlockBuilder()
             .Whole(unchecked((int)kind.Module)).Whole(unchecked((int)kind.Kind)).Whole((int)stream.Length)
             .Bytes(ToArray()).ToArray();
+
+        private BlockBuilder Whole(long number, int size)
+        {
+            for (int index = 0; index < size; index++)
+            {
+                stream.WriteByte(unchecked((byte)(number >> (index * BITS_OF_BYTE))));
+            }
+
+            return this;
+        }
     }
 }

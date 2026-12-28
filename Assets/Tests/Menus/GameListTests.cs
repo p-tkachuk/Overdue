@@ -143,6 +143,66 @@ namespace Overdue.Tests
             }));
         }
 
+        [Test]
+        public void OneThatTheGameMadeByItselfHasNoMark()
+        {
+            stage.Flow.AddAlone("newsave00000001", "The Yard|Behind the house|Party: Tam(7)", HOUR);
+            stage.Flow.AddAlone("newsave00000002", "auto: hall|(autosave) map hall|Party: Tam(7)");
+            stage.Flow.AddAlone("newsave00000003", "alone");
+            stage.Flow.AddAlone("newsave00000004", "The Yard\nBehind|the house");
+            stage.Flow.Add(1, "The Yard|Behind");
+            stage.Open();
+            stage.PointAtColumn(1);
+
+            Assert.That(stage.List.Rows.Select(row => row.Cells.Single()), Is.EqualTo(new[]
+            {
+                "1:00 The Yard", "0:00 auto: hall", "0:00 alone", "0:00 The Yard", "0:00 *Behind",
+            }));
+            stage.Taken();
+            stage.List.Chosen = 1;
+            stage.List.Started();
+            stage.Desk.Answer(0);
+            stage.Desk.Then();
+            Assert.That(stage.Taken(), Does.EndWith("load newsave00000002"));
+        }
+
+        [Test]
+        public void OneThatTheGameMadeByItselfIsToldPieceByPiece()
+        {
+            stage.Desk.WhyNotSave = SaveHindrance.NoGame;
+            stage.Flow.AddAlone("newsave0000000A", "The Yard|Behind the house|Party: Tam(7), Oda(12)", MINUTE);
+            stage.Open();
+            stage.PointAtColumn(1);
+            stage.List.Chosen = 0;
+
+            Assert.That(stage.Under(stage.Page).Skip(7), Is.EqualTo(new[]
+            {
+                "line _anox10 215,284: SelectedSlotNamedThe Yard (0 240 255 255)",
+                "cut anoxthin 223,294 in 350: DateFile(2001-02-03 04:05:06, newsave0000000A.sav)",
+                "cut anoxthin 223,302 in 350: GameTime(0:01:00)",
+                "cut anoxthin 223,310 in 350: Behind the house",
+                "cut anoxthin 223,318 in 350: Party: Tam(7), Oda(12)",
+                "line _anox10 215,375: CurrentGame (0 240 255 255)",
+                "line anoxthin 223,385: NotInAGame",
+            }));
+        }
+
+        [Test]
+        public void APieceWithNothingInItIsALineToo()
+        {
+            stage.Desk.WhyNotSave = SaveHindrance.NoGame;
+            stage.Flow.AddAlone("newsave0000000A", "|the yard||Party: Tam(7)");
+            stage.Open();
+            stage.PointAtColumn(1);
+            stage.List.Chosen = 0;
+
+            Assert.That(stage.List.Rows.Single().Cells.Single(), Is.EqualTo("0:00 "));
+            string[] painted = stage.Under(stage.Page);
+            Assert.That(painted[7], Is.EqualTo("line _anox10 215,284: SelectedSlotNamed (0 240 255 255)"));
+            Assert.That(painted, Has.Member("cut anoxthin 223,310 in 350: the yard"));
+            Assert.That(painted, Has.Member("cut anoxthin 223,326 in 350: Party: Tam(7)"));
+        }
+
         [TestCase("north|gate\nmorning", "SelectedSlotNamed*morning", "north gate")]
         [TestCase("alone", "SelectedSlotNamed*alone", "alone")]
         public void AChosenRowIsTold(string comment, string title, string rest)

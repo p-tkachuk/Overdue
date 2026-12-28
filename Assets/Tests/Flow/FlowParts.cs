@@ -83,7 +83,7 @@ namespace Overdue.Tests
 
         public void Add(string name, string start) => throw new NotSupportedException();
 
-        public void Set(string name, string value) => throw new NotSupportedException();
+        public void Set(string name, string value) => all[name] = value;
 
         public void Set(string name, float value) => throw new NotSupportedException();
 
@@ -166,11 +166,13 @@ namespace Overdue.Tests
     }
 
     /// <summary>
-    /// Saves of a made-up kind: lines of text with the name of the map, the story's number "mark" and the comment.
+    /// Saves of a made-up kind: lines of text with the name of the map, the story's number "mark" and the comment. For a
+    /// story alone there are its line, "mark", the time and the comment.
     /// </summary>
     internal sealed class FlowSaves : ISaves
     {
         private const string FIRST = "a save";
+        private const string FIRST_OF_STORY = "a story";
 
         /// <summary>The keys that every save has that is read.</summary>
         public IReadOnlyList<IReadOnlyList<string>> Keys { get; set; } = new IReadOnlyList<string>[0];
@@ -178,8 +180,20 @@ namespace Overdue.Tests
         public static byte[] FileOf(string mapName, string comment, double mark = 0) =>
             GameText.ENCODING.GetBytes($"{FIRST}\n{mapName}\n{mark:0}\n{comment}");
 
+        public static byte[] FileOfStory(string line, string comment, DateTime written, double mark = 0) =>
+            GameText.ENCODING.GetBytes($"{FIRST_OF_STORY}\n{line}\n{mark:0}\n{written.Ticks}\n{comment}");
+
         public ISave Read(byte[] file)
         {
+            string[] all = GameText.ENCODING.GetString(file).Split(new[] { '\n' }, 5);
+            if (all.Length == 5 && all[0] == FIRST_OF_STORY)
+            {
+                return new FlowSave(null, all[4], double.Parse(all[2]), new IReadOnlyList<string>[0])
+                {
+                    Line = all[1], Written = new DateTime(long.Parse(all[3]), DateTimeKind.Utc),
+                };
+            }
+
             string[] lines = GameText.ENCODING.GetString(file).Split(new[] { '\n' }, 4);
             return lines.Length == 4 && lines[0] == FIRST
                 ? new FlowSave(lines[1], lines[3], double.Parse(lines[2]), Keys)
@@ -188,6 +202,9 @@ namespace Overdue.Tests
 
         public byte[] Write(Story story, Level level, string comment) =>
             FileOf(level.Map.Name, comment, story.Variables.Number("mark"));
+
+        public byte[] Write(Story story, Level level, string comment, string line, DateTime written) =>
+            FileOfStory(line, comment, written, story.Variables.Number("mark"));
     }
 
     internal sealed class FlowSave : ISave
@@ -203,6 +220,10 @@ namespace Overdue.Tests
         }
 
         public string MapName { get; }
+
+        public string Line { get; set; }
+
+        public DateTime? Written { get; set; }
 
         public string Comment { get; }
 

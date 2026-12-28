@@ -170,6 +170,10 @@ namespace Overdue.Tests
             Games.Add(new SavedGame($"name{slot}", slot, comment, played, written, $"file{slot}"));
         }
 
+        /// <summary>One that the game has made by itself.</summary>
+        public void AddAlone(string file, string comment, long played = 0L) =>
+            Games.Add(new SavedGame(file, null, comment, played, new DateTime(2001, 2, 3, 4, 5, 6), file + ".sav"));
+
         public IReadOnlyList<SavedGame> All()
         {
             Reads++;
@@ -179,7 +183,7 @@ namespace Overdue.Tests
         public Picture PictureOf(SavedGame game)
         {
             PictureReads++;
-            return Shots.TryGetValue(game.Slot, out int width)
+            return game.Slot is int slot && Shots.TryGetValue(slot, out int width)
                 ? new Picture(width, 1, new byte[width * 4], false)
                 : null;
         }

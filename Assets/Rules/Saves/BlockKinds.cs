@@ -122,5 +122,13 @@ namespace Overdue.Saves
             VIEW => true,
             _ => false,
         };
+
+        /// <summary>
+        /// Whether a block of a story is in the save of a story alone too: all of the party and of the dialogs, but for
+        /// what the level that is left has open.
+        /// </summary>
+        public static bool GoesAlone(in Block block) =>
+            (block.Module == PARTY || block.Module == DIALOGS) && !block.Is(WINDOWS) && !block.Is(WINDOWS_OPENED)
+            && !block.Is(FILE_OF_DIALOGS) && !block.Is(AMBIENT_SCENES);
     }
 }

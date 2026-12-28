@@ -1,4 +1,6 @@
 using System;
+using System.Globalization;
+using System.Linq;
 using Overdue.Levels;
 using Overdue.Saves;
 using Overdue.Settings;
@@ -6,7 +8,9 @@ using Overdue.Stories;
 
 namespace Overdue.Flow
 {
-    /// <summary>Writes saves, those of the user and those with which a scene begins.</summary>
+    /// <summary>
+    /// Writes saves: those of the user, those with which a scene begins, and those of a story alone.
+    /// </summary>
     internal sealed class SaveWriter
     {
         // The two texts in which the dialogs say what the map is called.
@@ -14,6 +18,10 @@ namespace Overdue.Flow
         private const string MAP_DESCRIPTION = "MapSaveDesc$";
 
         private const string LINE_FEED = "\n";
+
+        // What the comment on a story alone says of the party.
+        private const string PARTY = "|Party: ";
+        private const string BETWEEN_MEMBERS = ", ";
 
         private readonly OwnFiles ownFiles;
         private readonly ISaves saves;
@@ -61,6 +69,30 @@ namespace Overdue.Flow
         public bool WriteScene(Story story, Level level, int number, string title, string script) =>
             ownFiles.TryWrite(
                 SavePath.Of(SavePath.GAMES_OWN, number), saves.Write(story, level, title + LINE_FEED + script));
+
+        /// <summary>Saves the story alone for the user, on the way into another level.</summary>
+        /// <param name="level">The one that he leaves; null for none, without which nothing can be saved.</param>
+        /// <param name="said">What is said of it. Who is in the party comes behind that.</param>
+        /// <param name="line">The line of the console that leads on.</param>
+        /// <param name="now">By the clock on the wall, in UTC.</param>
+        /// <returns>False when it could not be done.</returns>
+        public bool WriteStory(Story story, Level level, string said, string line, DateTime now)
+        {
+            string user = settings.User;
+            if (level == null || user == null)
+            {
+                log($"The story of \"{user}\" cannot be saved on the way \"{line}\".");
+                return false;
+            }
+
+            byte[] file = saves.Write(story, level, said + TellParty(story.Party), line, now);
+            return ownFiles.TryWrite(SavePath.OfStory(user, now), file);
+        }
+
+        private static string TellParty(Party party) => party.Members.Count == 0
+            ? string.Empty
+            : PARTY + string.Join(BETWEEN_MEMBERS, party.Members.Select(
+                member => string.Format(CultureInfo.InvariantCulture, "{0}({1})", member.Name, member.Level)));
 
         private static string CommentOf(Story story, Level level)
         {

@@ -73,6 +73,9 @@ namespace Overdue.Play
             aiming = aim.Enter(level, story);
         }
 
+        /// <summary>See <see cref="IOrders.EndSplit"/>.</summary>
+        public void EndSplit(Story story) => orders.EndSplit(story);
+
         /// <summary>To be asked when the windows of the dialogs are closed, as that ends their talks.</summary>
         public void Leave()
         {

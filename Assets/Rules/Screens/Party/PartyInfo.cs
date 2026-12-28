@@ -12,8 +12,8 @@ namespace Overdue.Screens
     /// <summary>The box that says how long has been played, what money there is, and where the party is.</summary>
     internal sealed class PartyInfo
     {
-        // Numbers and texts of the story.
-        private const string PLANET = "current_planet", AREA = "MapLoadDestination$";
+        // A text of the story.
+        private const string AREA = "MapLoadDestination$";
 
         private const int MOST_LINES = 5;
         private const int LEFT = 61, TOP = 275, LABEL_WIDTH = 117, VALUE_LEFT = 180, LINE_WIDTH = 149;
@@ -44,7 +44,7 @@ namespace Overdue.Screens
             string money = story.Party.Money.ToString(CultureInfo.InvariantCulture);
             PaintRow(to, top, "PartyCashLabel", "$" + money);
             top += step;
-            PaintRow(to, top, "PlanetLabel", PlanetOf((int)story.Variables.Number(PLANET)));
+            PaintRow(to, top, "PlanetLabel", GameArea.CurrentOf(story)?.Name ?? texts.Text("UnknownArea"));
             top += step;
             PaintLabel(to, top, "AreaLabel");
             foreach (string line in area)
@@ -58,24 +58,6 @@ namespace Overdue.Screens
         private static IReadOnlyList<string> LinesOf(string text) =>
             text.Replace("\\n", "\n").Replace("\\N", "\n").Split('\n').Where(line => line.Length > 0)
                 .Take(MOST_LINES).ToArray();
-
-        private string PlanetOf(int number) => number switch
-        {
-            1 => "Anachronox",
-            2 => "Sender Station",
-            3 => "Sunder",
-            4 => "Democratus",
-            5 => "Verilent Hive",
-            6 => "Hephaestus",
-            7 => "Krapton",
-            8 => "Whitendon",
-            9 => "Limbus",
-            20 => "Commiteon",
-            21 => "Doren",
-            22 => "Tensil",
-            23 => "Ballotine",
-            _ => texts.Text("UnknownArea"),
-        };
 
         private string Time(long seconds)
         {

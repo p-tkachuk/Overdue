@@ -274,5 +274,40 @@ namespace Overdue.Tests
             Assert.That(stage.Desk.Of("town").Volume.Now, Is.EqualTo(1f).Within(0.001f));
             Assert.That(stage.Desk.Sounds.Count, Is.EqualTo(1));
         }
+
+        [Test]
+        public void ABattlesTrackIsThereAtOnceAndGoesInItsOwnTime()
+        {
+            stage.Battle.Play("fight", 0.6f);
+            DeskSound fight = stage.Desk.Of("fight");
+            Assert.That(fight.Volume.Now, Is.EqualTo(0.6f));
+            stage.Frame();
+            Assert.That(fight.Volume.Now, Is.EqualTo(0.6f));
+            stage.Pass(1f);
+            stage.Battle.Play("won", 0.8f, false);
+            Assert.That(stage.Desk.Of("won").Volume.Now, Is.EqualTo(0.8f));
+            stage.Pass(0.75f);
+            Assert.That(fight.Volume.Now, Is.EqualTo(0.3f).Within(NEARLY));
+            Assert.That(stage.Desk.Of("won").Volume.Now, Is.EqualTo(0.8f));
+            stage.Pass(0.8f);
+            Assert.That(stage.Desk.Has("fight"), Is.False);
+            Assert.That(stage.Desk.Has("won"));
+        }
+
+        [Test]
+        public void ABattlesTrackComesBackAtOnce()
+        {
+            stage.Battle.Play("fight", 0.6f);
+            stage.Pass(1f);
+            stage.Battle.Pause();
+            stage.Pass(0.75f);
+            DeskSound fight = stage.Desk.Of("fight");
+            Assert.That(fight.Volume.Now, Is.EqualTo(0.3f).Within(NEARLY));
+            stage.Pass(1f);
+            Assert.That(fight.Volume.Now, Is.EqualTo(0f));
+            stage.Battle.Resume();
+            stage.Frame();
+            Assert.That(fight.Volume.Now, Is.EqualTo(0.6f).Within(0.001f));
+        }
     }
 }

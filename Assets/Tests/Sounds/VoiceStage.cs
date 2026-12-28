@@ -49,7 +49,7 @@ namespace Overdue.Tests
         public IMusic Music => music ??= VoiceUnderTest.CreateMusic(Desk, Clock);
 
         /// <summary>That for a battle's.</summary>
-        public IMusic Battle => battle ??= VoiceUnderTest.CreateMusic(Desk, Clock);
+        public IMusic Battle => battle ??= VoiceUnderTest.CreateMusic(Desk, Clock, 0f, 1.5f);
 
         public IFaces Faces => faces ??= VoiceUnderTest.CreateFaces(Clock);
 

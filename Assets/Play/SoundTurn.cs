@@ -15,6 +15,10 @@ namespace Overdue.Play
     /// </summary>
     internal sealed class SoundTurn
     {
+        // A battle's track is there at once, as the short one of a victory would be over otherwise.
+        private const float SECONDS_TO_COME_IN_BATTLE = 0f;
+        private const float SECONDS_TO_GO_IN_BATTLE = 1.5f;
+
         private readonly Holds holds;
         private readonly Func<bool> isStill;
         private readonly IMusic battleMusic;
@@ -35,7 +39,7 @@ namespace Overdue.Play
             this.output = output;
             Sounds = new SoundSystem(parts.Sounds, parts.Files, parts.Settings, clock, parts.Dice, heard);
             Music = new MusicPlace(Sounds, clock);
-            battleMusic = new MusicPlace(Sounds, clock);
+            battleMusic = new MusicPlace(Sounds, clock, SECONDS_TO_COME_IN_BATTLE, SECONDS_TO_GO_IN_BATTLE);
             Faces = new FaceSystem(clock);
             Voices = new VoiceSystem(parts.Files, Sounds, Faces, parts.Settings, clock);
             commands = new SoundCommands(Sounds, Music, heard, clock, level);

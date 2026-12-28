@@ -11,13 +11,15 @@ namespace Overdue.Sounds
     /// </summary>
     public sealed class MusicPlace : IMusic
     {
-        // The whole way between nothing and the volume of a track.
-        private const float SECONDS_TO_COME = 2f;
+        // The whole way between nothing and the volume of a track, when nobody says otherwise.
+        private const float USUAL_SECONDS = 2f;
 
         private const float LONGEST_FRAME = 0.1f;
 
         private readonly ISounds sounds;
         private readonly Clock clock;
+        private readonly float secondsToCome;
+        private readonly float secondsToGo;
 
         private Level level;
 
@@ -33,11 +35,20 @@ namespace Overdue.Sounds
         // Whether it waits with nothing left of it.
         private bool isStill;
 
-        public MusicPlace(ISounds sounds, Clock clock)
+        /// <param name="secondsToCome">
+        /// How long the whole way from nothing to the volume of a track takes. With 0 it has its volume at once.
+        /// </param>
+        /// <param name="secondsToGo">The same for the way to nothing. Above 0.</param>
+        public MusicPlace(
+            ISounds sounds, Clock clock, float secondsToCome = USUAL_SECONDS, float secondsToGo = USUAL_SECONDS)
         {
             this.sounds = sounds;
             this.clock = clock;
+            this.secondsToCome = secondsToCome;
+            this.secondsToGo = secondsToGo;
         }
+
+        private bool ComesAtOnce => secondsToCome <= 0f;
 
         /// <inheritdoc/>
         public void Enter(Level level)
@@ -66,7 +77,7 @@ namespace Overdue.Sounds
         {
             if (number != 0)
             {
-                sounds.End(number, share * SECONDS_TO_COME);
+                sounds.End(number, share * secondsToGo);
                 Forget();
             }
 
@@ -81,11 +92,14 @@ namespace Overdue.Sounds
                 return;
             }
 
-            number = sounds.Play(SoundCue.Everywhere(name, 0f, isLooped, SoundKind.Music));
+            float whole = volume > 0f ? volume : 0f;
+            number = sounds.Play(
+                SoundCue.Everywhere(name, ComesAtOnce ? whole : 0f, isLooped, SoundKind.Music));
             if (number != 0)
             {
                 track = name;
-                this.volume = volume > 0f ? volume : 0f;
+                this.volume = whole;
+                share = ComesAtOnce ? 1f : 0f;
             }
         }
 
@@ -113,6 +127,11 @@ namespace Overdue.Sounds
                 isStill = false;
                 sounds.Bend(number, 1f, 1f, 0f);
             }
+
+            if (number != 0 && ComesAtOnce)
+            {
+                Take(1f);
+            }
         }
 
         /// <inheritdoc/>
@@ -125,10 +144,19 @@ namespace Overdue.Sounds
                 return;
             }
 
-            float way = Math.Min(clock.RealSeconds, LONGEST_FRAME) / SECONDS_TO_COME;
-            share = isPaused ? Math.Max(share - way, 0f) : Math.Min(share + way, 1f);
-            sounds.Fade(number, share * volume, share * volume, 0f);
+            // One that comes at once is never on its way up here.
+            float seconds = Math.Min(clock.RealSeconds, LONGEST_FRAME);
+            Take(isPaused
+                ? Math.Max(share - seconds / secondsToGo, 0f)
+                : Math.Min(share + seconds / secondsToCome, 1f));
             StandStillAtNothing();
+        }
+
+        // The track has this share of its volume from now on.
+        private void Take(float share)
+        {
+            this.share = share;
+            sounds.Fade(number, share * volume, share * volume, 0f);
         }
 
         private void StandStillAtNothing()

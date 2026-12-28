@@ -13,6 +13,9 @@ namespace Overdue.Tests
     {
         public static IMusic CreateMusic(ISounds sounds, Clock clock) => new MusicPlace(sounds, clock);
 
+        public static IMusic CreateMusic(ISounds sounds, Clock clock, float secondsToCome, float secondsToGo) =>
+            new MusicPlace(sounds, clock, secondsToCome, secondsToGo);
+
         public static IFaces CreateFaces(Clock clock) => new FaceSystem(clock);
 
         public static IVoices CreateVoices(

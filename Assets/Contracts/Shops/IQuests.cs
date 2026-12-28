@@ -35,7 +35,9 @@ namespace Overdue.Shops
         bool SetWorth(LevelWorth worth, string name);
     }
 
-    /// <summary>A quest that is not done, as the player reads of it.</summary>
+    /// <summary>
+    /// A quest that is not done, as the player reads of it, or a part that is done but has some below it that are not.
+    /// </summary>
     public sealed class Goal
     {
         public Goal(string name, string text, IReadOnlyList<Goal> parts)
@@ -48,7 +50,10 @@ namespace Overdue.Shops
         /// <summary>The quest's name, which the player does not see.</summary>
         public string Name { get; }
 
-        /// <summary>What there is to do.</summary>
+        /// <summary>
+        /// What there is to do. Null for a part that is done: no line is shown for it, but its parts stand as far in as
+        /// below any other.
+        /// </summary>
         public string Text { get; }
 
         /// <summary>What of it is to be done first. Shown below it and further in, when the player asks.</summary>

@@ -53,6 +53,30 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void WhatIsToDoBelowADonePartIsListedWhereItWas()
+        {
+            Give("Buy Bread", "Find The Baker");
+            Quests.Complete(Story, "Find The Baker");
+            Give("Ask A Child", "Find Money");
+            Assert.That(
+                Written(Quests.Goals(Story.Quests)), Is.EqualTo("Bread, please.((Ask somebody.)|Some money.)"));
+            Goal baker = Quests.Goals(Story.Quests)[0].Parts[0];
+            Assert.That((baker.Name, baker.Text), Is.EqualTo(("Find The Baker", (string)null)));
+
+            Give("Knock Twice");
+            Quests.Complete(Story, "Ask A Child");
+            Assert.That(Written(Quests.Goals(Story.Quests)), Is.EqualTo("Bread, please.(Some money.)"));
+
+            Give("Come Back");
+            Assert.That(
+                Written(Quests.Goals(Story.Quests)), Is.EqualTo("Bread, please.((((Later.)))|Some money.)"));
+
+            Quests.Complete(Story, "Buy Bread");
+            Give("Find The Oven");
+            Assert.That(Quests.Goals(Story.Quests), Is.Empty);
+        }
+
+        [Test]
         public void APartWithoutItsGoalIsNotListed()
         {
             Give("Find Money", "Buy Bread");
@@ -100,6 +124,9 @@ namespace Overdue.Tests
             Add("Buy Bread", "area", "Lower Town", "desc", "Bread, please.");
             Add("Find The Baker", "area", "harbour", "desc", "The baker.", "quest_parent", "Buy Bread");
             Add("Ask A Child", "area", "lower town", "desc", "Ask somebody.", "quest_parent", "Find The Baker");
+            Add("Knock Twice", "area", "harbour", "desc", "Knock.", "quest_parent", "Ask A Child");
+            Add("Come Back", "area", "harbour", "desc", "Later.", "quest_parent", "Knock Twice");
+            Add("Find The Oven", "area", "harbour", "desc", "The oven.", "quest_parent", "Buy Bread");
             Add("Find Money", "area", "lower town", "desc", "Some money.", "quest_parent", "Buy Bread");
             Add("See The Harbour", "area", "harbour", "desc", "The harbour.");
         }

@@ -28,14 +28,17 @@ namespace Overdue.Play
         private readonly IBattleScreen screen;
         private readonly IBattleMarks marks;
         private readonly IBattleResults results;
+        private readonly BattlesAhead ahead;
 
         // Null while there is no level, and in one that is played without a story.
         private IBattlesRun running;
 
         /// <param name="game">What everybody asks of it is there already, but its saves and its flow.</param>
         /// <param name="lens">The one that the view of the leader has.</param>
+        /// <param name="models">For who fights.</param>
         public BattleTurn(
-            Game game, Parts parts, LevelTurn turn, ScenePlayer scenes, ILens lens, SoundTurn sounds, DialogTurn dialogs)
+            Game game, Parts parts, LevelTurn turn, ScenePlayer scenes, ILens lens, SoundTurn sounds, DialogTurn dialogs,
+            ModelsAhead models)
         {
             this.game = game;
             this.dialogs = dialogs;
@@ -46,6 +49,7 @@ namespace Overdue.Play
             IDevices devices = parts.Magic.Devices;
             var field = new BattleField();
             var files = new BattleFiles(parts.Files, parts.Log);
+            ahead = new BattlesAhead(parts, files, sounds.Sounds, dialogs, models);
             var stage = new BattleStage(parts.Levels, parts.Kinds, records, things, scenes, parts.Log);
             var view = new BattleView(game.Views, game.Holds, lens);
             var effects = new FighterEffects(records, things, members, parts.Dice);
@@ -123,6 +127,9 @@ namespace Overdue.Play
                 screen.Frame(IsPointers);
             }
         }
+
+        /// <summary>Knows what the battles of a level will ask for.</summary>
+        public BattlesAhead Ahead => ahead;
 
         /// <summary>Adds what is marked in the level. Asked when the view has been chosen.</summary>
         public void Show(Shown shown)

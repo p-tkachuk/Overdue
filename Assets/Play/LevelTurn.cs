@@ -36,6 +36,11 @@ namespace Overdue.Play
         private readonly IScenes scenes;
         private readonly SceneSkip skip;
         private readonly StoryTurn records;
+        private readonly ModelsAhead models;
+        private readonly ReadingOn reading;
+
+        // The level on its way for which the pictures on the party's models have been asked for; null for none.
+        private Level pictured;
 
         // Which frame everybody shows; null while there is no level.
         private IAnimationsRun animating;
@@ -75,6 +80,7 @@ namespace Overdue.Play
                     game.Clock, game.Holds, game.Views, game.Pointer, game.FloatingPointer, parts.Keys, parts.Settings,
                     parts.ConsoleCommands, Requests));
             Animations = new SequencePlayer(parts.Models, parts.ModelFiles, parts.Texts, game.Clock, choices);
+            models = new ModelsAhead(parts, game.IsMet);
             var player = new ScenePlayer(
                 new CutsceneSystem(), parts.Files, parts.Levels, Animations, game.Clock, game.Holds, game.Views,
                 leaderView.Lens, Requests, parts.ConsoleCommands, parts.DialogCommands,
@@ -83,13 +89,14 @@ namespace Overdue.Play
                 Beginning = (script, name) => game.Flow.Note(script.Id, script.Title, name),
             };
             scenes = player;
-            battles = new BattleTurn(game, parts, this, player, leaderView.Lens, sounds, dialogs);
+            battles = new BattleTurn(game, parts, this, player, leaderView.Lens, sounds, dialogs, models);
             skip = new SceneSkip(
                 scenes, choices, game.Holds, parts.Keys, dialogs.Painter,
                 () => battles.IsFought || dialogs.HasDrawn);
             records = new StoryTurn(
                 game, parts, Requests, dialogs.Painter, Machine,
                 () => IsAnswerWanted() || game.Holds.Of(Things.Keys) == Holder.Photographing);
+            reading = new ReadingOn(parts);
         }
 
         public Requests Requests { get; }
@@ -136,11 +143,30 @@ namespace Overdue.Play
         /// <summary>The number of a variable of the story.</summary>
         public float Number(string name) => dialogs.Number(name);
 
-        /// <summary>Gets ready what a level will need. Asked on another thread.</summary>
+        /// <summary>
+        /// Gets ready what a level will need, and who comes into it with the player. Asked on another thread, while
+        /// nobody changes the story.
+        /// </summary>
         public void Ahead(Level level)
         {
             sounds.Sounds.Ahead(level);
             particles.Ahead(level);
+            models.AskForParty(game.Story);
+        }
+
+        /// <summary>
+        /// Whether all is read that a level on its way needs. What is on the models of the party can only be asked for
+        /// when they are read, which is done here.
+        /// </summary>
+        public bool IsRead(Level made)
+        {
+            if (parts.IsReady && pictured != made)
+            {
+                pictured = made;
+                models.AskForPicturesOfParty(game.Story);
+            }
+
+            return parts.IsReady;
         }
 
         /// <summary>Everybody comes into the level, in the order of the design's table.</summary>
@@ -168,6 +194,11 @@ namespace Overdue.Play
             }
 
             battles.Enter(made, story, people);
+            if (story != null)
+            {
+                reading.Enter(battles.Ahead.Finder(made, story));
+            }
+
             return firstEntry;
         }
 
@@ -183,7 +214,10 @@ namespace Overdue.Play
         /// <summary>Everybody who works in the level lets go of it, while it is still there.</summary>
         public void Close(bool isStoryOver)
         {
-            // First, as a window that closes can still ask for something in the level.
+            pictured = null;
+            reading.Leave();
+
+            // First of these, as a window that closes can still ask for something in the level.
             dialogs.Leave(isStoryOver);
             battles.Leave();
             skills.Leave();
@@ -279,8 +313,12 @@ namespace Overdue.Play
 
         /// <summary>
         /// What is heard. Asked last in each frame, as it is heard from where the picture is seen from. Music goes on
-        /// without a level too.
+        /// without a level too. Behind it the level has something read that it needs later.
         /// </summary>
-        public void Hear() => sounds.Frame(game.Shown.Eye);
+        public void Hear()
+        {
+            sounds.Frame(game.Shown.Eye);
+            reading.Frame();
+        }
     }
 }

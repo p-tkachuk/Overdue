@@ -37,6 +37,7 @@ namespace Overdue.App
         private InterfaceView interfaceView;
         private SoundOutput soundOutput;
         private TemporaryFolder unpackedSounds;
+        private ArchivesAhead archives;
         private Controls controls;
 
         /// <summary>The game; null before <see cref="Open"/>.</summary>
@@ -77,6 +78,8 @@ namespace Overdue.App
 
             // Only now every part has added its commands, which the game's own lines call.
             Parts.Settings.Load(LastUser.Find(Parts.Settings, Folder.Data, Application.persistentDataPath));
+            Game game = Game;
+            archives = new ArchivesAhead(Folder.Data, () => game.IsLoading);
         }
 
         /// <summary>Makes the game and begins as it does for the player: with its logos and then its menu.</summary>
@@ -157,6 +160,8 @@ namespace Overdue.App
 
         private void Close()
         {
+            archives?.Dispose();
+            archives = null;
             Game?.Leave();
             Game = null;
             controls?.Dispose();

@@ -378,7 +378,7 @@ namespace Overdue.Play
 
             // Throws what went wrong. There is no level then, and the program goes on.
             Level made = done.Level;
-            if (parts.IsReady && picture.Prepare(made))
+            if (turn.IsRead(made) && picture.Prepare(made))
             {
                 coming = null;
                 Level = made;

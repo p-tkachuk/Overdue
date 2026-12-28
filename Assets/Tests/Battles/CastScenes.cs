@@ -30,6 +30,8 @@ namespace Overdue.Tests
 
         public Action<ICutscene, string> Beginning { get; set; }
 
+        public Action GlidingBack { get; set; }
+
         public bool CanSkip => throw new NotSupportedException();
 
         public IScene Play(SceneOrder order)

@@ -23,6 +23,13 @@ namespace Overdue.Scenes
         Action<ICutscene, string> Beginning { get; set; }
 
         /// <summary>
+        /// Told when a scene that is over begins to take the view back bit by bit, just before the place is read to
+        /// which it goes: that of the view that would be shown without scenes. So whoever has that view can put it where
+        /// it is to be. Null when nobody wants to know.
+        /// </summary>
+        Action GlidingBack { get; set; }
+
+        /// <summary>
         /// Whether <see cref="Skip"/> would do anything now. The player's wish, and whether he may
         /// (<see cref="Settings.Choices.CanSkipScenes"/>), are for others to look after.
         /// </summary>

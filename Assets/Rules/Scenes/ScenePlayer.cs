@@ -60,6 +60,12 @@ namespace Overdue.Scenes
 
         public Action<ICutscene, string> Beginning { get; set; }
 
+        public Action GlidingBack
+        {
+            get => around.GlidingBack;
+            set => around.GlidingBack = value;
+        }
+
         public bool CanSkip => scenes != null && scenes.CanSkip;
 
         public ISceneFight Fight

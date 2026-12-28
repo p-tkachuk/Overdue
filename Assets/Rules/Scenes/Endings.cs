@@ -129,6 +129,7 @@ namespace Overdue.Scenes
                 }
             }
 
+            around.GlidingBack?.Invoke();
             leaderView.Center();
             leaderView.Zip();
             run.GoBack(new WayBack(around.Cutscenes, run.Playback, viewBeside.Now));

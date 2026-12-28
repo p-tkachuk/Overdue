@@ -189,6 +189,41 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void WhoHasTheViewIsToldBeforeTheGlideGoesThere()
+        {
+            SceneStage stage = new SceneStage().Write("first", STANDS).Enter();
+            var place = new Vector3(-700f, 0f, 0f);
+            stage.Console.Add("cam_restore", _ => { });
+            stage.Holds.Take(Holder.Battle, Things.View);
+            stage.Views[Holder.Battle] = new Eye(-place, Vector3.Zero, 90f);
+            stage.Scenes.GlidingBack = () =>
+            {
+                stage.Said.Add("glides");
+                stage.Views[Holder.Battle] = new Eye(place, Vector3.Zero, 90f);
+            };
+            PlayGliding(stage);
+            stage.Tick(4);
+            Assert.That(stage.Hear(), Is.EqualTo(""));
+
+            stage.Tick(12);
+            Assert.That(stage.Hear(), Is.EqualTo("now cam_restore; glides; center; zip"));
+            Assert.That(Vector3.Distance(stage.Eye.Place, place), Is.LessThan(60f));
+        }
+
+        [TestCase(false, false)]
+        [TestCase(true, true)]
+        public void NobodyIsToldOfASceneThatIsOverAtOnce(bool glides, bool isStopped)
+        {
+            SceneStage stage = new SceneStage().Write("first", STANDS).Enter();
+            stage.Scenes.GlidingBack = () => stage.Said.Add("glides");
+            stage.Console.Add("cam_restore", _ => stage.Dialogs.Say("stopscene *"));
+            IScene scene = stage.Scenes.Play(new SceneOrder("first") { GlidesBack = glides });
+            stage.Tick(6);
+
+            Assert.That((scene.IsPlaying, stage.Hear()), Is.EqualTo((false, isStopped ? "now cam_restore" : "")));
+        }
+
+        [Test]
         public void ItCanBeStopped()
         {
             SceneStage stage = new SceneStage().Write("first", STANDS).Enter();

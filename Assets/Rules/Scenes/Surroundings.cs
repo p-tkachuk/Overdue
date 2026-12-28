@@ -1,3 +1,4 @@
+using System;
 using Overdue.Animations;
 using Overdue.Asking;
 using Overdue.Cutscenes;
@@ -40,5 +41,8 @@ namespace Overdue.Scenes
 
         /// <summary>The battle that goes on now, which can change in the middle of a script; null for none.</summary>
         public ISceneFight Fight { get; set; }
+
+        /// <summary>Told before the place is read to which the view glides from a scene; null for nobody.</summary>
+        public Action GlidingBack { get; set; }
     }
 }

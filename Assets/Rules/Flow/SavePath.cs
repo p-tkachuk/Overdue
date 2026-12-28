@@ -26,6 +26,7 @@ namespace Overdue.Flow
         private const int DIGITS = 8;
 
         private const char BEHIND_OWNER = '/';
+        private const char BEHIND_FOLDER = '/';
 
         // What would lead out of the owner's folder.
         private static readonly char[] LEADING_AWAY = { '/', '\\', ':' };
@@ -45,6 +46,16 @@ namespace Overdue.Flow
 
         public static string OfPicture(string owner, int slot) =>
             $"{FolderOf(owner)}/photos/anoxsaveshot{TextOf(slot)}.tga";
+
+        /// <summary>The folder with the photographs that belong to the save of a slot.</summary>
+        /// <param name="save">The path of the save.</param>
+        /// <returns>Null for a save that is in no slot, which has none.</returns>
+        public static string OfPhotographs(string save)
+        {
+            int end = save.LastIndexOf(BEHIND_FOLDER);
+            return TrySlotOf(save.Substring(end + 1), out int slot)
+                ? $"{save.Substring(0, end)}/photos/{FILE}{TextOf(slot)}" : null;
+        }
 
         /// <summary>The path of the save of a story alone.</summary>
         /// <param name="written">By the clock on the wall, in UTC.</param>

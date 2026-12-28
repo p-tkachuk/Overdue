@@ -49,6 +49,22 @@ namespace Overdue.Flow
             }
         }
 
+        /// <summary>
+        /// Writes a file for which an old one must not be taken: when it could not be written, there is none.
+        /// </summary>
+        /// <param name="file">Null for none.</param>
+        /// <returns>Whether it is written.</returns>
+        public bool WriteOrDelete(string path, byte[] file)
+        {
+            bool isWritten = file != null && TryWrite(path, file);
+            if (!isWritten)
+            {
+                Delete(path);
+            }
+
+            return isWritten;
+        }
+
         /// <summary>Deletes a file if it is there.</summary>
         public void Delete(string path)
         {

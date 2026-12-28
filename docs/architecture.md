@@ -335,6 +335,9 @@ namespace Overdue.Stories
         /// <summary>What does not come back when its map is entered again.</summary>
         public Gone Gone { get; }
 
+        /// <summary>What it has photographed. Its files lie beside a save.</summary>
+        public Photographs Photographs { get; }
+
         /// <summary>The blocks of a save that no part understands, written back as they were.</summary>
         public IList<byte[]> Unread { get; }
     }
@@ -429,6 +432,7 @@ namespace Overdue.Holding
     public enum Holder
     {
         Walking,
+        Photographing,
         Talk,
         Battle,
         Scene,

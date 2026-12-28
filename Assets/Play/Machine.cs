@@ -17,7 +17,7 @@ namespace Overdue.Play
         private readonly ISounds sounds;
         private readonly Pointer pointer;
 
-        private readonly Queue<Photograph> photographs = new Queue<Photograph>();
+        private readonly Queue<WantedPicture> photographs = new Queue<WantedPicture>();
 
         // Null while the pointer is to stay where it is.
         private Vector2? wanted;
@@ -53,9 +53,9 @@ namespace Overdue.Play
         public void Quit() => IsOver = true;
 
         public void Photograph(int width, int height, Action<Picture> taken) =>
-            photographs.Enqueue(new Photograph(width, height, taken));
+            photographs.Enqueue(new WantedPicture(width, height, taken));
 
         /// <summary>The next picture that is wanted. Each is given once.</summary>
-        public bool TryPhotograph(out Photograph wanted) => photographs.TryDequeue(out wanted);
+        public bool TryPhotograph(out WantedPicture wanted) => photographs.TryDequeue(out wanted);
     }
 }

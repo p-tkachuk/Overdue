@@ -26,7 +26,7 @@ namespace Overdue.Flow
         }
 
         /// <summary>Null when there is none, or a broken one.</summary>
-        public ISave Read(string name)
+        public FoundSave Read(string name)
         {
             string path = SavePath.Of(name, settings.User);
             if (path == null)
@@ -37,7 +37,8 @@ namespace Overdue.Flow
 
             try
             {
-                return TryReadFile(path, out byte[] file) ? saves.Read(file) : null;
+                return TryReadFile(path, out byte[] file, out bool isOurs)
+                    ? new FoundSave(saves.Read(file), path, isOurs) : null;
             }
             catch (Exception problem) when (problem is InvalidDataException || problem is IOException)
             {
@@ -47,9 +48,10 @@ namespace Overdue.Flow
         }
 
         // If there is one of ours, the game's does not count, whatever is wrong with ours.
-        private bool TryReadFile(string path, out byte[] file)
+        private bool TryReadFile(string path, out byte[] file, out bool isOurs)
         {
-            if (ownFiles.Has(path))
+            isOurs = ownFiles.Has(path);
+            if (isOurs)
             {
                 return ownFiles.TryRead(path, out file);
             }

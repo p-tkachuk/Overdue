@@ -68,7 +68,7 @@ namespace Overdue.Skills
                 Holder ofLeader = holds.Of(Things.Leader);
                 Holder ofKeys = holds.Of(Things.Keys);
                 return ofLeader != Holder.Battle && ofLeader != Holder.Scene
-                    && ofKeys != Holder.Menu && ofKeys != Holder.Tool;
+                    && ofKeys != Holder.Photographing && ofKeys != Holder.Menu && ofKeys != Holder.Tool;
             }
         }
 

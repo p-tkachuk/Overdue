@@ -4,9 +4,9 @@ using Overdue.Pictures;
 namespace Overdue.Play
 {
     /// <summary>A picture of the level that somebody has asked for.</summary>
-    internal readonly struct Photograph
+    internal readonly struct WantedPicture
     {
-        public Photograph(int width, int height, Action<Picture> taken)
+        public WantedPicture(int width, int height, Action<Picture> taken)
         {
             Width = width;
             Height = height;

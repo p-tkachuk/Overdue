@@ -24,19 +24,24 @@ namespace Overdue.Flow
         private const string BETWEEN_MEMBERS = ", ";
 
         private readonly OwnFiles ownFiles;
+        private readonly PhotographFiles photographFiles;
         private readonly ISaves saves;
         private readonly ISettings settings;
         private readonly Action<string> log;
 
-        public SaveWriter(OwnFiles ownFiles, ISaves saves, ISettings settings, Action<string> log)
+        public SaveWriter(
+            OwnFiles ownFiles, PhotographFiles photographFiles, ISaves saves, ISettings settings, Action<string> log)
         {
             this.ownFiles = ownFiles;
+            this.photographFiles = photographFiles;
             this.saves = saves;
             this.settings = settings;
             this.log = log;
         }
 
-        /// <summary>Saves for the user, with the picture or without one.</summary>
+        /// <summary>
+        /// Saves for the user, with the photographs of the story, and with the picture or without one.
+        /// </summary>
         /// <param name="level">Null for none, which cannot be saved.</param>
         /// <param name="picture">Null for none.</param>
         /// <returns>False when it could not be done. Then the slot has what it had.</returns>
@@ -49,18 +54,15 @@ namespace Overdue.Flow
                 return false;
             }
 
-            if (!ownFiles.TryWrite(SavePath.Of(user, slot), saves.Write(story, level, CommentOf(story, level))))
+            string path = SavePath.Of(user, slot);
+            if (!ownFiles.TryWrite(path, saves.Write(story, level, CommentOf(story, level))))
             {
                 return false;
             }
 
             // An old picture would show another game.
-            string pathOfPicture = SavePath.OfPicture(user, slot);
-            if (picture == null || !ownFiles.TryWrite(pathOfPicture, picture))
-            {
-                ownFiles.Delete(pathOfPicture);
-            }
-
+            ownFiles.WriteOrDelete(SavePath.OfPicture(user, slot), picture);
+            photographFiles.Write(SavePath.OfPhotographs(path), story.Photographs);
             return true;
         }
 

@@ -11,9 +11,10 @@ namespace Overdue.Settings
     public interface IKeys
     {
         /// <summary>
-        /// A key goes down. Its line is put on the console. A key that is down already does nothing. Asked unless a
-        /// menu or a tool has the keys, also while a scene, a talk or a battle holds the player: what they show binds
-        /// keys of its own.
+        /// A key goes down. Its line is put on the console. For a key that is down already, which Play tells of again
+        /// and again for a few of them, that is so only if the line does not begin with "+". Asked unless a menu or a
+        /// tool has the keys, also while a scene, a talk or a battle holds the player: what they show binds keys of its
+        /// own.
         /// </summary>
         void Press(string key);
 

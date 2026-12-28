@@ -59,9 +59,9 @@ namespace Overdue.Play
                 parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, turn.Animations, parts.Keys, parts.Texts,
                 parts.Party.Records, parts.Magic.Bugs, parts.Magic.Devices);
             Flow = new FlowSystem(
-                parts.Files, parts.Texts, parts.Maps, Saves, parts.Settings, parts.Keys, parts.Console,
-                parts.ConsoleCommands, turn.Requests, turn.Machine, Holds, Clock, () => DateTime.UtcNow,
-                parts.OwnFolder, parts.Log);
+                parts.Files, parts.Texts, parts.Maps, Saves, parts.PictureFiles, parts.Settings, parts.Keys,
+                parts.Console, parts.ConsoleCommands, turn.Requests, turn.Machine, Holds, Clock,
+                () => DateTime.UtcNow, parts.OwnFolder, parts.Log);
             SavedGames = new SavedGames(
                 parts.Files, Saves, parts.PictureFiles, parts.Settings, parts.OwnFolder, parts.Log);
             wait = new WaitPicture(turn.Painter, parts.Texts, Clock);

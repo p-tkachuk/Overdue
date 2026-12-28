@@ -103,6 +103,31 @@ namespace Overdue.Tests
     }
 
     /// <summary>
+    /// Has a kind of files of its own: "picture 7" is one that is seven wide and one high. Any other file is broken.
+    /// </summary>
+    internal sealed class FlowPictures : IPictures
+    {
+        private const string FIRST = "picture ";
+
+        public static byte[] FileOf(int width) => GameText.ENCODING.GetBytes(FIRST + width);
+
+        public static Picture Of(int width) => new Picture(width, 1, new byte[width * Picture.PIXEL_SIZE], false);
+
+        public Picture Missing => throw new NotSupportedException();
+
+        public Picture Read(string name) => throw new NotSupportedException("It is no picture of the game's.");
+
+        public Picture Decode(string path, byte[] file)
+        {
+            string text = GameText.ENCODING.GetString(file);
+            return path.EndsWith(".tga", StringComparison.OrdinalIgnoreCase) && text.StartsWith(FIRST)
+                ? Of(int.Parse(text.Substring(FIRST.Length))) : throw new InvalidDataException("It is no picture.");
+        }
+
+        public byte[] Write(Picture picture) => FileOf(picture.Width);
+    }
+
+    /// <summary>
     /// The keys 0 to 3. Each has a line of the player's to begin with: 0 and 1 for what he chooses keys for.
     /// </summary>
     internal sealed class FlowKeys : IKeys

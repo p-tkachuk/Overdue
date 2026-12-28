@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 
 namespace Overdue.Tests
@@ -29,18 +30,23 @@ namespace Overdue.Tests
         }
 
         [Test]
-        public void AKeyThatIsDownAlreadySendsNothingAgain()
+        public void AKeyThatIsDownAlreadySendsItsLineAgainUnlessItIsForHolding()
         {
-            program.Run("bind h test");
+            program.Run("alias +scan test_on; alias -scan test_off; bind h test_a; bind j +scan");
             program.Keys.Press("h");
             program.Keys.Press("H");
+            program.Keys.Press("j");
+            program.Keys.Press("j");
             program.Console.Run();
-            Assert.That(Carried, Has.Count.EqualTo(1));
+            Assert.That(Carried, Is.EqualTo(new[] { "test_a", "test_a", "test_on" }));
 
-            program.Keys.Release("h");
+            program.Run("bind h +scan; bind j test_b");
             program.Keys.Press("h");
+            program.Keys.Press("j");
+            program.Keys.Release("h");
+            program.Keys.Release("j");
             program.Console.Run();
-            Assert.That(Carried, Has.Count.EqualTo(2));
+            Assert.That(Carried.Skip(3), Is.EqualTo(new[] { "test_b", "test_off" }), "The first line counts.");
         }
 
         [Test]

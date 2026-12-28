@@ -6,6 +6,10 @@ namespace Overdue.Holding
     public enum Holder
     {
         Walking,
+
+        /// <summary>He looks through the photo camera. It takes the keys and nothing else.</summary>
+        Photographing,
+
         Talk,
         Battle,
         Scene,

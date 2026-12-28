@@ -11,6 +11,10 @@ namespace Overdue.Skills
         public static string Word(this Entity entity, string key) =>
             entity.Words != null && entity.Words.TryGetValue(key, out string value) ? value : string.Empty;
 
+        /// <summary>Null for a word that it does not have.</summary>
+        public static string WordOrNull(this Entity entity, string key) =>
+            entity.Words != null && entity.Words.TryGetValue(key, out string value) ? value : null;
+
         /// <summary>0 for a word that it does not have.</summary>
         public static double Number(this Entity entity, string key) => LeadingNumber.Of(entity.Word(key));
 

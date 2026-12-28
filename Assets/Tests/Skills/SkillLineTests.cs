@@ -50,6 +50,7 @@ namespace Overdue.Tests
         [TestCase(Holder.Menu, Things.Keys, 0)]
         [TestCase(Holder.Tool, Things.Keys, 0)]
         [TestCase(Holder.Talk, Things.Keys, 1)]
+        [TestCase(Holder.Photographing, Things.Keys, 0)]
         public void SoDoesWhoeverHasHimButADialog(Holder holder, Things thing, int answer)
         {
             stage.Holds.Take(holder, thing);

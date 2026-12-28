@@ -9,7 +9,7 @@ namespace Overdue.Settings
         private readonly KeySets sets;
         private readonly GameConsole console;
 
-        // For each key the line that it sent as it went down; null for one that is up.
+        // For each key the line that it had as it went down; null for one that is up.
         private readonly string[] sent = new string[KeyNames.COUNT];
 
         public PressedKeys(KeySets sets, GameConsole console)
@@ -18,14 +18,25 @@ namespace Overdue.Settings
             this.console = console;
         }
 
+        /// <summary>
+        /// A key goes down, or is told of again while it is down. Then only a line that is not for holding is sent, and
+        /// it does not count when the key goes up.
+        /// </summary>
         public void Press(int key)
         {
-            if (sent[key] == null)
+            string line = sets.Line(sets.InUse, key);
+            bool isDown = sent[key] != null;
+            if (isDown && IsForHolding(line))
             {
-                string line = sets.Line(sets.InUse, key);
-                sent[key] = line;
-                Send(line, key);
+                return;
             }
+
+            if (!isDown)
+            {
+                sent[key] = line;
+            }
+
+            Send(line, key);
         }
 
         public void Release(int key)

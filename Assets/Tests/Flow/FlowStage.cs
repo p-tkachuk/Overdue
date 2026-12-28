@@ -35,8 +35,9 @@ namespace Overdue.Tests
             Texts.Texts["MapCaptionOf2"] = "yard";
             Texts.Texts["MapCaptionOf3"] = "mill";
             Flow = FlowUnderTest.Create(
-                Files, Texts, new FlowMaps("Black", "Hall", "Yard"), Saves, new FlowSettings(Settings, () => User),
-                Keys, Console, Commands, Asked, Asked, Holds, Clock, () => Now, folder, Log.Add);
+                Files, Texts, new FlowMaps("Black", "Hall", "Yard"), Saves, new FlowPictures(),
+                new FlowSettings(Settings, () => User), Keys, Console, Commands, Asked, Asked, Holds, Clock, () => Now,
+                folder, Log.Add);
             User = USER;
             if (mapName != null)
             {

@@ -57,7 +57,7 @@ namespace Overdue.Play
         /// </summary>
         public void Develop(Machine machine)
         {
-            while (machine.TryPhotograph(out Photograph wanted))
+            while (machine.TryPhotograph(out WantedPicture wanted))
             {
                 if (level != null)
                 {

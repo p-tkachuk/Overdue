@@ -16,12 +16,12 @@ namespace Overdue.Tests
     internal static class FlowUnderTest
     {
         public static IFlow Create(
-            IGameFiles files, IGameTexts texts, IMaps maps, ISaves saves, ISettings settings, IKeys keys,
-            IConsole console, ICommands commands, IRequests requests, IMachine machine, Holds holds, Clock clock,
-            Func<DateTime> now, string folder, Action<string> log) =>
+            IGameFiles files, IGameTexts texts, IMaps maps, ISaves saves, IPictures pictures, ISettings settings,
+            IKeys keys, IConsole console, ICommands commands, IRequests requests, IMachine machine, Holds holds,
+            Clock clock, Func<DateTime> now, string folder, Action<string> log) =>
             new FlowSystem(
-                files, texts, maps, saves, settings, keys, console, commands, requests, machine, holds, clock, now,
-                folder, log);
+                files, texts, maps, saves, pictures, settings, keys, console, commands, requests, machine, holds, clock,
+                now, folder, log);
 
         public static ISavedGames CreateSavedGames(
             IGameFiles files, ISaves saves, IPictures pictures, ISettings settings, string folder,

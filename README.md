@@ -3,8 +3,7 @@
 Overdue plays the game Anachronox from your own installed copy, in Unity. It brings none of the game's files with it.
 
 The program finds the game's folder and shows a start menu of its own. From there the game begins as it always did: with
-its logos and its main menu, from which a new game is begun or a saved one is loaded. The last part is still being
-written: the photo camera.
+its logos and its main menu, from which a new game is begun or a saved one is loaded.
 
 ## Open it
 

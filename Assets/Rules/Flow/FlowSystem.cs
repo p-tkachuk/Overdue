@@ -6,6 +6,7 @@ using Overdue.Files;
 using Overdue.Holding;
 using Overdue.Levels;
 using Overdue.Maps;
+using Overdue.Pictures;
 using Overdue.Saves;
 using Overdue.Settings;
 using Overdue.Showing;
@@ -37,6 +38,7 @@ namespace Overdue.Flow
         private readonly MapNumbers mapNumbers;
         private readonly SaveReader saveReader;
         private readonly SaveWriter saveWriter;
+        private readonly PhotographFiles photographFiles;
         private readonly SaveRule saveRule;
         private readonly StorySaver storySaver;
         private readonly StoryKeys storyKeys;
@@ -47,10 +49,14 @@ namespace Overdue.Flow
         private Story story;
         private Level level;
 
+        // The save with which the player is on his way, until its level is there; null for none.
+        private FoundSave arriving;
+
         /// <param name="files">Asked for the saves that came with the game, or were made with it.</param>
         /// <param name="texts">Asked for the table of the maps that the dialogs know a name for.</param>
         /// <param name="maps">Asked which maps there are.</param>
         /// <param name="saves">Reads and writes what is in a save file.</param>
+        /// <param name="pictures">Reads and writes the pictures of the photographs beside it.</param>
         /// <param name="settings">
         /// Asked for the user, where he may save, and whether the dialogs have named a place to save by itself.
         /// </param>
@@ -64,16 +70,17 @@ namespace Overdue.Flow
         /// <param name="folder">Where the program writes. It need not be there yet.</param>
         /// <param name="log">Takes a line for whoever looks for a mistake.</param>
         public FlowSystem(
-            IGameFiles files, IGameTexts texts, IMaps maps, ISaves saves, ISettings settings, IKeys keys,
-            IConsole console, ICommands commands, IRequests requests, IMachine machine, Holds holds, Clock clock,
-            Func<DateTime> now, string folder, Action<string> log)
+            IGameFiles files, IGameTexts texts, IMaps maps, ISaves saves, IPictures pictures, ISettings settings,
+            IKeys keys, IConsole console, ICommands commands, IRequests requests, IMachine machine, Holds holds,
+            Clock clock, Func<DateTime> now, string folder, Action<string> log)
         {
             this.requests = requests;
             var ownFiles = new OwnFiles(folder, log);
             next = new NextJourney(maps, line => storySaver.SetOut(line, story, level), log);
             mapNumbers = new MapNumbers(texts);
             saveReader = new SaveReader(files, ownFiles, saves, settings, log);
-            saveWriter = new SaveWriter(ownFiles, saves, settings, log);
+            photographFiles = new PhotographFiles(files, ownFiles, pictures, log);
+            saveWriter = new SaveWriter(ownFiles, photographFiles, saves, settings, log);
             saveRule = new SaveRule(settings, holds);
             storySaver = new StorySaver(saveWriter, settings, now);
             storyKeys = new StoryKeys(keys);
@@ -100,12 +107,13 @@ namespace Overdue.Flow
 
         public Journey Take()
         {
-            Journey journey = next.Take(out SeenScene watched);
+            Journey journey = next.Take(out FoundSave save, out SeenScene watched);
             if (journey == null)
             {
                 return null;
             }
 
+            arriving = save;
             if (journey.Save != null)
             {
                 storySaver.BeginAnew();
@@ -132,6 +140,12 @@ namespace Overdue.Flow
         {
             this.story = story;
             this.level = level;
+            if (arriving != null)
+            {
+                photographFiles.Read(arriving, story.Photographs);
+                arriving = null;
+            }
+
             watch.Enter(story);
         }
 
@@ -165,7 +179,7 @@ namespace Overdue.Flow
         /// <param name="watched">The scene for which it is loaded; null for a game that goes on.</param>
         private bool AskForSave(string name, string entry, SeenScene watched)
         {
-            ISave save = saveReader.Read(name);
+            FoundSave save = saveReader.Read(name);
             return save != null && next.AskForSave(save, entry, watched);
         }
 

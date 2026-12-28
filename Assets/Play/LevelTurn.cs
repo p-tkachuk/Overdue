@@ -11,6 +11,7 @@ using Overdue.Scenes;
 using Overdue.Settings;
 using Overdue.Shops;
 using Overdue.Showing;
+using Overdue.Skills;
 using Overdue.Stories;
 
 namespace Overdue.Play
@@ -29,6 +30,7 @@ namespace Overdue.Play
         private readonly PeopleTurn people;
         private readonly TalkTurn talks;
         private readonly SkillTurn skills;
+        private readonly IPhotoCamera camera;
         private readonly BattleTurn battles;
         private readonly IParticles particles;
         private readonly IScenes scenes;
@@ -62,6 +64,9 @@ namespace Overdue.Play
                 parts, people.Talks, game.Clock, game.Holds, game.Views, game.Pointer, leaderView.Lens);
             dialogs = new DialogTurn(parts, Machine, game.Clock, game.Holds, game.Pointer, choices, talks);
             skills = new SkillTurn(parts, dialogs, Machine, game.Clock, game.Holds);
+            camera = new PhotoCamera(
+                dialogs.Painter, parts.Texts, parts.Keys, parts.Console, leaderView.Lens, Machine, game.Views,
+                game.Holds, game.Clock, parts.DialogCommands, parts.ConsoleCommands, parts.Log);
             leader = new LeaderTurn(
                 new LeaderWalk(
                     game.Clock, game.Holds, parts.Keys, parts.Settings, parts.ConsoleCommands, () => game.Level),
@@ -82,7 +87,9 @@ namespace Overdue.Play
             skip = new SceneSkip(
                 scenes, choices, game.Holds, parts.Keys, dialogs.Painter,
                 () => battles.IsFought || dialogs.HasDrawn);
-            records = new StoryTurn(game, parts, Requests, dialogs.Painter, Machine, IsAnswerWanted);
+            records = new StoryTurn(
+                game, parts, Requests, dialogs.Painter, Machine,
+                () => IsAnswerWanted() || game.Holds.Of(Things.Keys) == Holder.Photographing);
         }
 
         public Requests Requests { get; }
@@ -155,6 +162,11 @@ namespace Overdue.Play
             scenes.Enter(made, people.Moving, leader.View);
             people.BringIn(story, isNew, leader);
             skills.Enter(made, story, people, leader);
+            if (story != null)
+            {
+                camera.Enter(made, story);
+            }
+
             battles.Enter(made, story, people);
             return firstEntry;
         }
@@ -175,6 +187,7 @@ namespace Overdue.Play
             dialogs.Leave(isStoryOver);
             battles.Leave();
             skills.Leave();
+            camera.Leave();
             talks.Leave();
             people.Leave();
             scenes.Leave();
@@ -218,6 +231,7 @@ namespace Overdue.Play
             dialogs.Frame(leader.PointedAt);
             talks.Frame();
             skills.Frame();
+            camera.Frame();
             leader.Frame();
             scenes.Frame();
             battles.Frame();
@@ -254,6 +268,7 @@ namespace Overdue.Play
         /// <summary>Adds what lies over the level.</summary>
         public void Paint(List<Cutout> to)
         {
+            camera.Paint(to);
             battles.Paint(to);
             dialogs.Paint(to);
             battles.PaintPointer(to);

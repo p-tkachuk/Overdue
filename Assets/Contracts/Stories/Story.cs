@@ -39,6 +39,12 @@ namespace Overdue.Stories
         /// <summary>The bugs for its MysTech devices. What is inside a device is with the device's thing.</summary>
         public BugBox Bugs { get; } = new BugBox();
 
+        /// <summary>
+        /// The photographs that it has taken. A new story has none, and so has the story of a save as Saves reads it:
+        /// Flow puts them in.
+        /// </summary>
+        public Photographs Photographs { get; } = new Photographs();
+
         /// <summary>What does not come back when its map is entered again.</summary>
         public Gone Gone { get; } = new Gone();
 

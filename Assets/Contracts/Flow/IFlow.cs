@@ -68,7 +68,8 @@ namespace Overdue.Flow
         void Announce(string mapName);
 
         /// <summary>
-        /// A level is there, with everybody in it. Asked after all other parts, and before its first entry runs.
+        /// A level is there, with everybody in it. Asked after all other parts, and before its first entry runs. If the
+        /// player goes on with a save, the story gets its photographs here.
         /// </summary>
         void Enter(Story story, Level level);
 
@@ -93,7 +94,8 @@ namespace Overdue.Flow
         SaveHindrance WhyNotSave();
 
         /// <summary>
-        /// Saves the game as it is now into a slot of the user, whatever <see cref="WhyNotSave"/> says.
+        /// Saves the game as it is now into a slot of the user, with the photographs of its story, whatever
+        /// <see cref="WhyNotSave"/> says.
         /// </summary>
         /// <param name="picture">The file of the picture that the list of saves shows for it; null for none.</param>
         /// <returns>False when it could not be written. Then the slot has what it had.</returns>

@@ -12,8 +12,9 @@ namespace Overdue.Flow
         private readonly Action<string> setsOut;
         private readonly Action<string> log;
 
-        // Null for nowhere, and then so is the other.
+        // Null for nowhere, and then so are the others.
         private Journey first;
+        private FoundSave found;
         private SeenScene watched;
 
         /// <param name="setsOut">
@@ -44,7 +45,7 @@ namespace Overdue.Flow
                 setsOut(line);
             }
 
-            Ask(new Journey(mapName) { Start = NullIfEmpty(start), IsBetweenScenes = isBetweenScenes }, null);
+            Ask(new Journey(mapName) { Start = NullIfEmpty(start), IsBetweenScenes = isBetweenScenes }, null, null);
             return true;
         }
 
@@ -53,11 +54,12 @@ namespace Overdue.Flow
         /// <returns>
         /// False for a story alone whose line leads into no map. True also when another journey came first.
         /// </returns>
-        public bool AskForSave(ISave save, string entry, SeenScene scene)
+        public bool AskForSave(FoundSave foundSave, string entry, SeenScene scene)
         {
+            ISave save = foundSave.Save;
             if (save.Line == null)
             {
-                Ask(new Journey(save) { Entry = NullIfEmpty(entry) }, scene);
+                Ask(new Journey(save) { Entry = NullIfEmpty(entry) }, foundSave, scene);
                 return true;
             }
 
@@ -74,17 +76,20 @@ namespace Overdue.Flow
 
             Ask(
                 new Journey(save, words.MapName) { Start = words.Start, IsBetweenScenes = words.IsBetweenScenes },
-                scene);
+                foundSave, scene);
             return true;
         }
 
         /// <summary>Gives the journey that counts and forgets it; null for none.</summary>
+        /// <param name="save">The save that it goes on with; null for none.</param>
         /// <param name="scene">The scene that is watched with it; null for none.</param>
-        public Journey Take(out SeenScene scene)
+        public Journey Take(out FoundSave save, out SeenScene scene)
         {
             Journey journey = first;
+            save = found;
             scene = watched;
             first = null;
+            found = null;
             watched = null;
             return journey;
         }
@@ -100,11 +105,12 @@ namespace Overdue.Flow
             return isThere;
         }
 
-        private void Ask(Journey journey, SeenScene scene)
+        private void Ask(Journey journey, FoundSave save, SeenScene scene)
         {
             if (first == null)
             {
                 first = journey;
+                found = save;
                 watched = scene;
             }
         }

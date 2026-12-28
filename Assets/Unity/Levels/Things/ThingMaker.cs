@@ -1,4 +1,5 @@
 using System;
+using Overdue.Chance;
 using Overdue.Levels;
 using UnityEngine;
 
@@ -13,14 +14,19 @@ namespace Overdue.Unity.Levels
         private readonly ThingNumbers numbers = new ThingNumbers();
         private readonly ModelMaterials materials;
         private readonly LevelLight light;
+        private readonly Dice dice;
         private readonly Transform parent;
 
-        // Null until there is a square.
+        // Each is null until there is a thing with it.
         private SquareForm square;
+        private HypercubeForm hypercube;
 
+        /// <param name="dice">For colours that are made by chance.</param>
         /// <param name="parent">Where Unity has the level.</param>
-        public ThingMaker(Level level, ModelSource source, PictureShelf pictures, Shader shader, Transform parent)
+        public ThingMaker(
+            Level level, ModelSource source, PictureShelf pictures, Shader shader, Dice dice, Transform parent)
         {
+            this.dice = dice;
             this.parent = parent;
             materials = new ModelMaterials(shader);
             Passes = new PassShelf(pictures, materials);
@@ -32,6 +38,14 @@ namespace Overdue.Unity.Levels
 
         public PassShelf Passes { get; }
 
+        /// <summary>Whether a model is in a file, for <see cref="Models"/>. One that is null is in none.</summary>
+        public static bool IsOfFile(string model) => model != null && !IsMade(model);
+
+        /// <summary>
+        /// Whether a model is in no file, and a thing with it is made by <see cref="MakeWithoutFile"/>.
+        /// </summary>
+        public static bool IsMade(string model) => model == Look.SQUARE || model == Look.HYPERCUBE;
+
         public ModelThing Make(Entity thing, LookForm look) => new ModelThing(
             thing, look, new DrawnModel($"Thing {thing.Number}", look, light, numbers, parent));
 
@@ -41,10 +55,17 @@ namespace Overdue.Unity.Levels
 
         public PointerTrail MakeTrail() => new PointerTrail(numbers, materials, parent);
 
-        public Square MakeSquare(Entity thing)
+        /// <param name="thing">Has a model that <see cref="IsMade"/>.</param>
+        public MadeThing MakeWithoutFile(Entity thing)
         {
-            square ??= new SquareForm(numbers, materials);
-            return new Square(thing, square, numbers, parent);
+            if (thing.Look.Model == Look.SQUARE)
+            {
+                square ??= new SquareForm(numbers, materials);
+                return new Square(thing, square, numbers, parent);
+            }
+
+            hypercube ??= new HypercubeForm(materials);
+            return new Hypercube(thing, hypercube, dice, numbers, parent);
         }
 
         /// <summary>Has the graphics card show all things as they are now.</summary>
@@ -54,6 +75,7 @@ namespace Overdue.Unity.Levels
         public void Dispose()
         {
             square?.Dispose();
+            hypercube?.Dispose();
             Models.Dispose();
             materials.Dispose();
             numbers.Dispose();

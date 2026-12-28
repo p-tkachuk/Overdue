@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Overdue.Chance;
 using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Models;
@@ -23,19 +24,22 @@ namespace Overdue.Unity.Levels
         private readonly List<ThingSlot> slots = new List<ThingSlot>();
         private readonly PointerThing pointer;
 
-        private readonly FarthestFirst<Square> squares = new FarthestFirst<Square>();
+        // The squares and cubes that are shown in this frame.
+        private readonly FarthestFirst<MadeThing> made = new FarthestFirst<MadeThing>();
         private long frames;
 
         /// <param name="sight">Looks from the eye before the things are shown.</param>
         /// <param name="pictures">For those of the models.</param>
+        /// <param name="dice">For colours that are made by chance.</param>
         /// <param name="parent">Where Unity has the level.</param>
         public LevelThings(
-            Level level, ISight sight, ModelSource source, PictureShelf pictures, Shader shader, Transform parent)
+            Level level, ISight sight, ModelSource source, PictureShelf pictures, Shader shader, Dice dice,
+            Transform parent)
         {
             this.level = level;
             this.pictures = pictures;
             this.sight = new ThingSight(level, sight);
-            maker = new ThingMaker(level, source, pictures, shader, parent);
+            maker = new ThingMaker(level, source, pictures, shader, dice, parent);
             pointer = new PointerThing(source.Pointer, maker);
         }
 
@@ -51,7 +55,7 @@ namespace Overdue.Unity.Levels
             pointer.AskAhead();
             foreach (Entity thing in level.Entities)
             {
-                if (thing.Look.Model != null && thing.Look.Model != Look.SQUARE)
+                if (ThingMaker.IsOfFile(thing.Look.Model))
                 {
                     maker.Models.Ahead(thing.Look.Model);
                 }
@@ -114,7 +118,7 @@ namespace Overdue.Unity.Levels
         {
             Follow();
             Sorted.Clear();
-            squares.Clear();
+            made.Clear();
             var frame = new ThingFrame(++frames, shown, seconds, passed, share, sight, camera);
             int order = DrawingOrder.FIRST_THING;
             for (int index = 0; index < slots.Count; index++)
@@ -127,9 +131,9 @@ namespace Overdue.Unity.Levels
                     order = Place(slot.Thing.Drawn, slot.Thing.Number, slot.Thing.SortedAt, order);
                 }
 
-                if (slot.Square != null)
+                if (slot.Made != null)
                 {
-                    Show(slot.Square, frame);
+                    Show(slot.Made, frame);
                 }
             }
 
@@ -141,7 +145,7 @@ namespace Overdue.Unity.Levels
                 order = Place(pointer.Drawn, int.MaxValue, shown.Pointer?.Place ?? default, order);
             }
 
-            SortSquares(shown.Eye.Place, order);
+            SortMade(shown.Eye.Place, order);
             maker.SendNumbers();
         }
 
@@ -171,22 +175,22 @@ namespace Overdue.Unity.Levels
             return drawn.TakeOrders(order);
         }
 
-        private void Show(Square square, in ThingFrame frame)
+        private void Show(MadeThing thing, in ThingFrame frame)
         {
-            square.Show(frame);
-            if (square.IsShown)
+            thing.Show(frame);
+            if (thing.IsShown)
             {
-                squares.Add(square, square.Number, square.SortedAt);
+                made.Add(thing, thing.Number, thing.SortedAt);
             }
         }
 
-        /// <param name="order">For the first square.</param>
-        private void SortSquares(MapVector eye, int order)
+        /// <param name="order">For the first one of them.</param>
+        private void SortMade(MapVector eye, int order)
         {
-            squares.Sort(eye);
-            for (int index = 0; index < squares.Count; index++)
+            made.Sort(eye);
+            for (int index = 0; index < made.Count; index++)
             {
-                squares[index].SetOrder(order + index);
+                made[index].SetOrder(order + index);
             }
         }
 

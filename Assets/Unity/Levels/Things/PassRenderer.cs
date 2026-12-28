@@ -76,9 +76,12 @@ namespace Overdue.Unity.Levels
 
         /// <summary>The same for something of one colour.</summary>
         /// <param name="standing">The index of its <see cref="StandingNumbers"/>.</param>
-        public void Show(int standing, MapVector color) => Write(new DrawingNumbers
+        /// <param name="light">
+        /// Where that begins among all vectors by which the colour is multiplied on each of its places.
+        /// </param>
+        public void Show(int standing, MapVector color, int light = DrawingNumbers.WHITE) => Write(new DrawingNumbers
         {
-            Tint = color, Alpha = 1f, Standing = standing, Light = DrawingNumbers.WHITE,
+            Tint = color, Alpha = 1f, Standing = standing, Light = light,
         });
 
         public void Dispose() => numbers.GiveBack(number, 1);

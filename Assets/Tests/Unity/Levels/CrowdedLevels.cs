@@ -18,7 +18,7 @@ namespace Overdue.Tests
                 new[] { new Pass("green", Blend.Mixes, drift: new Vector2(0.1f, 0)) }, true), aside: 5);
         }
 
-        /// <summary>Things of all kinds, some of them with models that they share, and a square.</summary>
+        /// <summary>Things of all kinds, some of them with models that they share, a square and a cube.</summary>
         public static DrawnLevel Crowded()
         {
             var crowded = new DrawnLevel();
@@ -43,6 +43,7 @@ namespace Overdue.Tests
             }
 
             crowded.AddThing(models[0], new Vector3(50, 0, 0)).Look.Model = Look.SQUARE;
+            crowded.AddThing(models[0], new Vector3(50, 20, 0)).Look.Model = Look.HYPERCUBE;
             return crowded;
         }
 

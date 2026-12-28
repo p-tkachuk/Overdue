@@ -20,6 +20,9 @@ Shader "Overdue/Levels/Model"
         _LeastAlpha ("Least alpha", Float) = -1
         _AlphaEnd ("End of the alpha", Float) = 2
 
+        // 1 for what has lines one pixel wide among its triangles, see Corner.
+        _HasLines ("Has lines", Float) = 0
+
         [HideInInspector] _Shown ("Share of its own colour", Float) = 1
         [HideInInspector] _Kept ("Share of what was there", Float) = 0
         [HideInInspector] _DepthTest ("Depth test", Float) = 4
@@ -69,6 +72,7 @@ Shader "Overdue/Levels/Model"
                 float _StopsAtRim;
                 float _LeastAlpha;
                 float _AlphaEnd;
+                float _HasLines;
                 float _Shown;
                 float _Kept;
                 float _DepthTest;
@@ -117,7 +121,9 @@ Shader "Overdue/Levels/Model"
                 // In place of the light where the alpha is 1.
                 float4 color : COLOR;
 
-                // On the picture, and the alpha.
+                // On the picture, and the alpha. A line has two triangles and no picture. Its corners have here by how
+                // much the number of the place of its other end is higher, and -1 or 1 for the side of it that they are
+                // on. With _HasLines all other corners have 0 for the side.
                 float3 onPictureAndAlpha : TEXCOORD0;
                 uint place : TEXCOORD1;
             };
@@ -150,14 +156,58 @@ Shader "Overdue/Levels/Model"
                 return float3(0.5 + float2(side * back.y, -back.z) / apart, side * back.x + BEYOND_HALF);
             }
 
+            float3 InLevel(Standing standing, uint number)
+            {
+                float3 place = _OverdueVectors[standing.places + number];
+                return standing.move
+                    + standing.alongX * place.x + standing.alongY * place.y + standing.alongZ * place.z;
+            }
+
+            // How far ahead of the eye a place in the level is.
+            float AheadOf(float3 inLevel)
+            {
+                return -TransformWorldToView(inLevel).z;
+            }
+
+            // The end of a line, or where the line comes into the view when that end is behind the eye.
+            float3 EndInView(float3 end, float3 other)
+            {
+                float nearest = _ProjectionParams.y;
+                float ahead = AheadOf(end);
+                float otherAhead = AheadOf(other);
+                return ahead < nearest && otherAhead > nearest
+                    ? lerp(end, other, (nearest - ahead) / (otherAhead - ahead))
+                    : end;
+            }
+
+            // Half a pixel to a side of a line, which is up or down for one that lies more than it stands. So it is one
+            // pixel in each column of the picture, or in each row. The pixels are those of the finished picture.
+            // The depth stays that of the line: a face hides its own rim in part, and is meant to.
+            float2 BesideLine(float4 end, float4 other, float side)
+            {
+                float2 way = (other.xy / other.w - end.xy / end.w) * _ScreenParams.xy;
+                float2 aside = abs(way.y) > abs(way.x) ? float2(1, 0) : float2(0, 1);
+
+                // The picture is 2 wide and high here.
+                return aside * side / _ScreenParams.xy * end.w;
+            }
+
             Seen Vertex(Corner corner)
             {
                 Seen seen;
                 Drawing drawing = _OverdueDrawings[unity_RendererUserValue];
                 Standing standing = _OverdueStandings[drawing.standing];
-                float3 place = _OverdueVectors[standing.places + corner.place];
-                float3 inLevel = standing.move
-                    + standing.alongX * place.x + standing.alongY * place.y + standing.alongZ * place.z;
+                float3 inLevel = InLevel(standing, corner.place);
+                float side = _HasLines > 0 ? corner.onPictureAndAlpha.y : 0;
+                float3 otherEnd = inLevel;
+                if (side != 0)
+                {
+                    float3 end = inLevel;
+                    otherEnd = InLevel(standing, corner.place + (int)corner.onPictureAndAlpha.x);
+                    inLevel = EndInView(end, otherEnd);
+                    otherEnd = EndInView(otherEnd, end);
+                }
+
                 float3 onPictureAndHalf = float3(corner.onPictureAndAlpha.xy, 1);
                 if (_Layout != 0)
                 {
@@ -178,11 +228,15 @@ Shader "Overdue/Levels/Model"
 
                 // What has no alpha is not there at all: all its corners are in one point.
                 seen.position = drawing.alpha > 0 ? TransformWorldToHClip(inLevel) : 0;
+                if (side != 0 && seen.position.w > 0)
+                {
+                    seen.position.xy += BesideLine(seen.position, TransformWorldToHClip(otherEnd), side);
+                }
+
                 seen.onPicture = onPictureAndHalf.xy + drawing.drift;
                 seen.inHalf = onPictureAndHalf.z;
                 seen.light = light * drawing.tint;
-                seen.alphaAndAhead = float2(
-                    corner.onPictureAndAlpha.z * drawing.alpha, -TransformWorldToView(inLevel).z);
+                seen.alphaAndAhead = float2(corner.onPictureAndAlpha.z * drawing.alpha, AheadOf(inLevel));
                 return seen;
             }
 

@@ -4,7 +4,8 @@ using Overdue.Levels;
 namespace Overdue.Unity.Levels
 {
     /// <summary>
-    /// Follows what an entity is drawn as: a model, the square, or nothing at all. That can change at any time.
+    /// Follows what an entity is drawn as: a model of a file, one that is in none, or nothing at all. That can change
+    /// at any time.
     /// </summary>
     internal sealed class ThingSlot : IDisposable
     {
@@ -30,11 +31,13 @@ namespace Overdue.Unity.Levels
         public Entity Entity { get; }
 
         /// <summary>
-        /// What it is drawn as after <see cref="Follow"/> or <see cref="MakeAhead"/>: this, or the square, or neither.
+        /// What it is drawn as after <see cref="Follow"/> or <see cref="MakeAhead"/>: this, or <see cref="Made"/>, or
+        /// neither.
         /// </summary>
         public ModelThing Thing { get; private set; }
 
-        public Square Square { get; private set; }
+        /// <summary>For one whose model is in no file.</summary>
+        public MadeThing Made { get; private set; }
 
         /// <summary>
         /// The look that its model would have now, to get ready for it; null for none. It counts as chosen only when no
@@ -43,7 +46,7 @@ namespace Overdue.Unity.Levels
         public LookForm ChooseAhead()
         {
             string model = Entity.Look.Model;
-            if (!IsOfFile(model))
+            if (!ThingMaker.IsOfFile(model))
             {
                 return null;
             }
@@ -70,7 +73,8 @@ namespace Overdue.Unity.Levels
         public void Follow(in ThingFrame frame)
         {
             string model = Entity.Look.Model;
-            if (IsOfFile(model) && (isForecast || model != written) && frame.Sight.CanSee(Entity, frame.Share))
+            if (ThingMaker.IsOfFile(model) && (isForecast || model != written)
+                && frame.Sight.CanSee(Entity, frame.Share))
             {
                 Choose(model);
                 isForecast = false;
@@ -82,11 +86,8 @@ namespace Overdue.Unity.Levels
         public void Dispose()
         {
             LetGoOfThing();
-            LetGoOfSquare();
+            LetGoOfMade();
         }
-
-        // Whether there is a model, and one that is read.
-        private static bool IsOfFile(string model) => model != null && model != Look.SQUARE;
 
         /// <returns>Whether the look could be another one at another time.</returns>
         private bool Choose(string model)
@@ -114,13 +115,14 @@ namespace Overdue.Unity.Levels
                 LetGoOfThing();
             }
 
-            if (model == Look.SQUARE)
+            if (Made != null && Made.Model != model)
             {
-                Square ??= maker.MakeSquare(Entity);
+                LetGoOfMade();
             }
-            else
+
+            if (Made == null && ThingMaker.IsMade(model))
             {
-                LetGoOfSquare();
+                Made = maker.MakeWithoutFile(Entity);
             }
         }
 
@@ -130,10 +132,10 @@ namespace Overdue.Unity.Levels
             Thing = null;
         }
 
-        private void LetGoOfSquare()
+        private void LetGoOfMade()
         {
-            Square?.Dispose();
-            Square = null;
+            Made?.Dispose();
+            Made = null;
         }
     }
 }

@@ -27,6 +27,7 @@ namespace Overdue.Unity.Levels
         private static readonly int DEPTH_TEST = Shader.PropertyToID("_DepthTest");
         private static readonly int WRITES_DEPTH = Shader.PropertyToID("_WritesDepth");
         private static readonly int LEFT_OUT = Shader.PropertyToID("_LeftOut");
+        private static readonly int HAS_LINES = Shader.PropertyToID("_HasLines");
 
         private readonly Shader shader;
         private readonly List<Material> all = new List<Material>();
@@ -37,7 +38,12 @@ namespace Overdue.Unity.Levels
         }
 
         /// <param name="picture">Null for one that shows the light alone.</param>
-        public Material Make(Pass pass, LevelPicture picture, int queue)
+        /// <param name="hasLines">
+        /// Whether there are lines one pixel wide among what is drawn with it: two triangles for each, with corners that
+        /// have in place of their place on a picture by how much the number of the place of the line's other end is
+        /// higher, and -1 or 1 for a side of the line. All other corners have 0 there.
+        /// </param>
+        public Material Make(Pass pass, LevelPicture picture, int queue, bool hasLines = false)
         {
             Material material = UnityObjects.MakeMaterial(shader, pass.Picture ?? WITHOUT_PICTURE, queue);
             all.Add(material);
@@ -58,6 +64,7 @@ namespace Overdue.Unity.Levels
             material.SetFloat(DEPTH_TEST, (float)TestOf(pass.DepthTest));
             material.SetFloat(WRITES_DEPTH, pass.WritesDepth ? 1 : 0);
             material.SetFloat(LEFT_OUT, (float)LeftOutOf(pass.Sides));
+            material.SetFloat(HAS_LINES, hasLines ? 1 : 0);
             return material;
         }
 

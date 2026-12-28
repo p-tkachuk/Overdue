@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Overdue.Chance;
 using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Showing;
@@ -33,7 +34,9 @@ namespace Overdue.Unity.Levels
 
         /// <param name="makeShelf">Gives an empty one for pictures.</param>
         /// <param name="models">For people and things.</param>
-        public LevelScene(Level level, LevelShaders shaders, Func<PictureShelf> makeShelf, ModelSource models)
+        /// <param name="dice">For their colours that are made by chance.</param>
+        public LevelScene(
+            Level level, LevelShaders shaders, Func<PictureShelf> makeShelf, ModelSource models, Dice dice)
         {
             Level = level;
             this.shaders = shaders;
@@ -42,7 +45,7 @@ namespace Overdue.Unity.Levels
             sight = level.Map.Sight();
             shelf = makeShelf();
             faces = new LevelFaces(level, shelf, shaders.Surface, root.transform);
-            things = new LevelThings(level, sight, models, shelf, shaders.Model, root.transform);
+            things = new LevelThings(level, sight, models, shelf, shaders.Model, dice, root.transform);
             patches = new LevelPatches(shaders.Patch, root.transform);
             sky = new SkyBox(shaders.Sky, makeShelf, root.transform);
         }

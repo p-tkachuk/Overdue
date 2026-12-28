@@ -22,8 +22,8 @@ namespace Overdue.Unity.Levels
         public const int BODIES = 2200;
 
         /// <summary>
-        /// For what is solid of people and things, and then the squares. The same as that of other parts. Within it
-        /// they come in an order of their own, and not the nearest first.
+        /// For what is solid of people and things, and then the squares and the cubes of four dimensions. The same as
+        /// that of other parts. Within it they come in an order of their own, and not the nearest first.
         /// </summary>
         public const int THINGS = 2460;
 

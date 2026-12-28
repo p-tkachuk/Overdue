@@ -19,6 +19,7 @@ namespace Overdue.Unity.Levels
     {
         private readonly LevelShaders shaders;
         private readonly ModelSource models;
+        private readonly Dice dice;
         private readonly Func<PictureShelf> makeShelf;
         private readonly LevelCamera camera;
         private readonly Gamma gamma;
@@ -31,7 +32,7 @@ namespace Overdue.Unity.Levels
 
         /// <param name="camera">The view's own from now on, but for what it draws into.</param>
         /// <param name="missing">Is shown for each picture that is not there.</param>
-        /// <param name="dice">For pictures that move by chance.</param>
+        /// <param name="dice">For pictures that move by chance, and for colours that are made by it.</param>
         /// <param name="models">For people and things, and the pointer.</param>
         public LevelView(
             Camera camera, IKept<Picture> pictures, Picture missing, LevelShaders shaders, Dice dice,
@@ -39,6 +40,7 @@ namespace Overdue.Unity.Levels
         {
             this.shaders = shaders;
             this.models = models;
+            this.dice = dice;
             makeShelf = () => new PictureShelf(pictures, missing, dice);
             this.camera = new LevelCamera(camera);
             gamma = new Gamma(this.camera, shaders.Gamma);
@@ -49,7 +51,7 @@ namespace Overdue.Unity.Levels
             if (scene?.Level != level)
             {
                 Drop();
-                scene = new LevelScene(level, shaders, makeShelf, models);
+                scene = new LevelScene(level, shaders, makeShelf, models, dice);
                 steps = scene.Make().GetEnumerator();
             }
 

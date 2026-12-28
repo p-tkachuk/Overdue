@@ -9,6 +9,11 @@ namespace Overdue.Levels
         /// <summary>The <see cref="Model"/> of a plain square, with which scenes cover the view.</summary>
         public const string SQUARE = "#2";
 
+        /// <summary>
+        /// The <see cref="Model"/> of a cube of four dimensions, which turns through itself.
+        /// </summary>
+        public const string HYPERCUBE = "#1";
+
         private string model;
 
         /// <summary>The index of the map's body that it is, such as a door's; 0 for one that is none.</summary>
@@ -16,7 +21,8 @@ namespace Overdue.Levels
 
         /// <summary>
         /// Its model as the game's data writes one, such as "models/clerk/clerk.mda!SUIT", for the part Models to read;
-        /// null for one that has none. <see cref="SQUARE"/> is in no file: who draws it makes it.
+        /// null for one that has none. <see cref="SQUARE"/> and <see cref="HYPERCUBE"/> are in no file: who draws them
+        /// makes them.
         /// </summary>
         public string Model
         {

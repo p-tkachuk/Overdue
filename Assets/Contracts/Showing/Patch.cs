@@ -5,7 +5,8 @@ namespace Overdue.Showing
 {
     /// <summary>
     /// A flat piece that floats in the level, such as a puff of smoke, a spark or a part of a beam: a four-cornered
-    /// part of a picture in one colour. It is seen from both sides. No light falls on it, but fog lies over it.
+    /// part of a picture in one colour. It is seen from both sides. No light falls on it, but fog lies over it if
+    /// its paint does not say otherwise.
     /// </summary>
     public readonly struct Patch
     {
@@ -84,14 +85,16 @@ namespace Overdue.Showing
         /// Whether the picture repeats beyond its edges, and is seen from afar by smaller copies of it, as the pictures
         /// of walls are. If not, the pixels at its edges go on, and it is the same from everywhere.
         /// </param>
+        /// <param name="isInFog">What <see cref="IsInFog"/> says.</param>
         public PatchPaint(
             Picture picture, PatchBlend blend = PatchBlend.Adds, PatchDepth depth = PatchDepth.Before,
-            bool isRepeated = false)
+            bool isRepeated = false, bool isInFog = true)
         {
             Picture = picture;
             Blend = blend;
             Depth = depth;
             IsRepeated = isRepeated;
+            IsInFog = isInFog;
         }
 
         public Picture Picture { get; }
@@ -101,6 +104,12 @@ namespace Overdue.Showing
         public PatchDepth Depth { get; }
 
         public bool IsRepeated { get; }
+
+        /// <summary>
+        /// Whether the fog that is everywhere lies over it. If not, it has its own colour however far away it is, as
+        /// what marks something for the player.
+        /// </summary>
+        public bool IsInFog { get; }
     }
 
     /// <summary>How the colour of a patch goes together with what is behind it.</summary>

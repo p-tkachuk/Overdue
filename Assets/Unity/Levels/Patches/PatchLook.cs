@@ -13,6 +13,7 @@ namespace Overdue.Unity.Levels
         private static readonly int PICTURE = Shader.PropertyToID("_Picture");
         private static readonly int KEPT = Shader.PropertyToID("_Kept");
         private static readonly int DEPTH_TEST = Shader.PropertyToID("_DepthTest");
+        private static readonly int IN_FOG = Shader.PropertyToID("_InFog");
 
         private readonly PatchPaint paint;
         private readonly LevelPicture picture;
@@ -66,6 +67,7 @@ namespace Overdue.Unity.Levels
             BlendMode kept = paint.Blend == PatchBlend.Mixes ? BlendMode.OneMinusSrcAlpha : BlendMode.One;
             material.SetFloat(KEPT, (float)kept);
             material.SetFloat(DEPTH_TEST, (float)TestOf(paint.Depth));
+            material.SetFloat(IN_FOG, paint.IsInFog ? 1f : 0f);
             return material;
         }
     }

@@ -134,6 +134,15 @@ namespace Overdue.Tests
                 Math.Min((wall * 100 + (1 - wall) * 255) * rest + (1 - kept) * 255 * alpha, 255));
         }
 
+        [Test]
+        public void OnePaintedOutsideTheFogKeepsItsColour()
+        {
+            level.Level.Weather.Fog = new Fog(0.02f, Vector3.UnitZ);
+            var paint = new PatchPaint(null, PatchBlend.Mixes, isInFog: false);
+            Patches.Add(MadeUpPatches.Across(paint, AHEAD, new Vector4(0.8f, 0, 0, 1)));
+            AssertMiddle(204, 0, 0);
+        }
+
         // It runs away from the eye, from 20 units ahead to 400, and ten units below it.
         [Test]
         public void TheFogIsWorkedOutForEachPixel()

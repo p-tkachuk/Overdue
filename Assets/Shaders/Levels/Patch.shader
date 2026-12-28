@@ -1,4 +1,5 @@
-// Patches, which are flat pieces that float in the level: each its picture, times its colour, and with the fog.
+// Patches, which are flat pieces that float in the level: each its picture, times its colour, and with the fog
+// if its paint is in it.
 //
 // The mesh has only the numbers of its corners. Where the corners are and how they look is in one buffer for all patches
 // of the frame, which the view of the level tells all shaders, and another one says which of them a renderer draws.
@@ -9,6 +10,7 @@ Shader "Overdue/Levels/Patch"
         [NoScaleOffset] _Picture ("Picture", 2D) = "white" {}
         [HideInInspector] _Kept ("Share of what was there", Float) = 1
         [HideInInspector] _DepthTest ("Depth test", Float) = 4
+        [HideInInspector] _InFog ("Whether fog lies over it", Float) = 1
     }
 
     SubShader
@@ -39,6 +41,7 @@ Shader "Overdue/Levels/Patch"
             CBUFFER_START(UnityPerMaterial)
                 float _Kept;
                 float _DepthTest;
+                float _InFog;
             CBUFFER_END
 
             // As PatchCornerNumbers has it.
@@ -91,7 +94,9 @@ Shader "Overdue/Levels/Patch"
                 seen.position = TransformWorldToHClip(now.place);
                 seen.onPicture = now.onPicture;
                 seen.color = now.color;
-                seen.ahead = -TransformWorldToView(now.place).z;
+
+                // Right at the eye there is no fog.
+                seen.ahead = -TransformWorldToView(now.place).z * _InFog;
                 return seen;
             }
 

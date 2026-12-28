@@ -133,7 +133,7 @@ namespace Overdue.Tests
 
         public void Play(string name, float volume = 1f, bool isLooped = true) => throw new NotSupportedException();
 
-        public void End() => throw new NotSupportedException();
+        public void End(float? seconds = null) => throw new NotSupportedException();
 
         public void Frame(Halt halt) => throw new NotSupportedException();
     }

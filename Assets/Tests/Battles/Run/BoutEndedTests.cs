@@ -28,8 +28,8 @@ namespace Overdue.Tests
 
             Assert.That(bout.While(() => bout.Asks.End(Outcome.Ended)), Is.EqualTo(new[]
             {
-                "battle's music ends", "deeds stop", "spells stop", "view ends", "release Pim", "release Vex",
-                "release Ora", "deeds end", "stage ends", "commands let go", "line up",
+                "battle's music ends at once", "deeds stop", "spells stop", "view ends", "release Pim",
+                "release Vex", "release Ora", "deeds end", "stage ends", "commands let go", "line up",
                 "share Ended: 11 and 0 things, all live", "run 5:2",
             }));
         }
@@ -50,9 +50,9 @@ namespace Overdue.Tests
 
             Assert.That(bout.While(() => bout.Asks.GiveVictory()), Is.EqualTo(new[]
             {
-                "reward Gnaw", "reward Wisp", "gains Pim 230", "gains Ora 230", "battle's music ends", "deeds stop",
-                "spells stop", "view ends", "release Pim", "release Vex", "release Ora", "deeds end", "stage ends",
-                "commands let go", "line up", "share Ended: 7 and 0 things, all live",
+                "reward Gnaw", "reward Wisp", "gains Pim 230", "gains Ora 230", "battle's music ends at once",
+                "deeds stop", "spells stop", "view ends", "release Pim", "release Vex", "release Ora", "deeds end",
+                "stage ends", "commands let go", "line up", "share Ended: 7 and 0 things, all live",
             }));
             Assert.That(bout.Held, Is.EqualTo(Things.None));
             Assert.That(bout.Story.Fought, Has.Count.EqualTo(1));

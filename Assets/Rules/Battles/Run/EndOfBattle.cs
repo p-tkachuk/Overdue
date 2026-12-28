@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Overdue.Holding;
 using Overdue.Parties;
-using Overdue.Sounds;
 
 namespace Overdue.Battles
 {
@@ -12,8 +11,6 @@ namespace Overdue.Battles
     /// </summary>
     internal sealed class EndOfBattle
     {
-        private const string PAGES_TRACK = "Music/MP3/battlebooty/Battle_Booty.mp3";
-
         /// <summary>The number by which the dialogs know how the party has died, and what it is for a boss.</summary>
         private const string MANNER_OF_DEATH = "anox_manner_of_death";
 
@@ -23,20 +20,20 @@ namespace Overdue.Battles
         private const string GAME_LOST = "986:1";
 
         private readonly CourseFacts facts;
+        private readonly TracksOfBattle tracks;
         private readonly Action over;
         private readonly EndScene scene;
         private bool isStopped;
         private bool isOver;
 
         /// <param name="over">Is run once, when another battle can begin.</param>
-        public EndOfBattle(CourseFacts facts, Action over)
+        public EndOfBattle(CourseFacts facts, TracksOfBattle tracks, Action over)
         {
             this.facts = facts;
+            this.tracks = tracks;
             this.over = over;
             scene = new EndScene(facts);
         }
-
-        private IMusic Music => facts.Neighbours.BattleMusic;
 
         /// <summary>Asked once, and not when <see cref="GiveVictory"/> was.</summary>
         public void End(Outcome outcome)
@@ -141,7 +138,7 @@ namespace Overdue.Battles
         // Whether the level is still there behind the entry that is run here.
         private bool Close()
         {
-            Music.End();
+            tracks.EndFight();
             facts.Battle.Phase = Phase.Closing;
             facts.Tell(facts.Arena, BlockWords.BATTLE_CLOSES);
             if (isOver)
@@ -197,8 +194,7 @@ namespace Overdue.Battles
             BeOver();
             facts.Neighbours.Orders.LineUp();
             NoteAsFought();
-            Music.End();
-            Music.Play(PAGES_TRACK);
+            tracks.BeginPages();
             facts.Pieces.Results.Open(facts.Battle, facts.Story.Party, GoOnBehindPages);
             facts.Pieces.Fighters.Share(facts.Story, facts.Battle, Outcome.Won);
         }
@@ -210,7 +206,7 @@ namespace Overdue.Battles
                 return;
             }
 
-            Music.End();
+            tracks.EndPages();
             facts.Taken.ResumeMusic();
             facts.Taken.LetGo(Things.Keys | Things.Pointer | Things.Leader);
             facts.Tell(facts.Arena, BlockWords.WON);

@@ -22,8 +22,9 @@ namespace Overdue.Battles
         {
             facts = new CourseFacts(battle, neighbours, taken, this);
             beginning = new BeginningOfBattle(facts);
-            opening = new OpeningEnd(facts, surprise);
-            end = new EndOfBattle(facts, over);
+            var tracks = new TracksOfBattle(facts);
+            opening = new OpeningEnd(facts, tracks, surprise);
+            end = new EndOfBattle(facts, tracks, over);
             newcomers = new Newcomers(facts);
             swap = new PartySwap(facts);
         }

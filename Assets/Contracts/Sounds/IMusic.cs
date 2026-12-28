@@ -21,7 +21,10 @@ namespace Overdue.Sounds
         void Play(string name, float volume = 1f, bool isLooped = true);
 
         /// <summary>The track goes away.</summary>
-        void End();
+        /// <param name="seconds">
+        /// How long the whole way from its volume to nothing takes; 0 for at once. Null for as long as this place has it.
+        /// </param>
+        void End(float? seconds = null);
 
         /// <summary>The track goes away too, and waits there for <see cref="Resume"/>.</summary>
         void Pause();

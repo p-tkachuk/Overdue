@@ -75,12 +75,7 @@ namespace Overdue.Sounds
         /// <inheritdoc/>
         public void Play(string name, float volume = 1f, bool isLooped = true)
         {
-            if (number != 0)
-            {
-                sounds.End(number, share * secondsToGo);
-                Forget();
-            }
-
+            GoAway(secondsToGo);
             bool hasName = !string.IsNullOrEmpty(name);
             if (level != null)
             {
@@ -104,7 +99,11 @@ namespace Overdue.Sounds
         }
 
         /// <inheritdoc/>
-        public void End() => Play(string.Empty);
+        public void End(float? seconds = null)
+        {
+            GoAway(seconds ?? secondsToGo);
+            Play(string.Empty);
+        }
 
         /// <inheritdoc/>
         public void Pause()
@@ -150,6 +149,16 @@ namespace Overdue.Sounds
                 ? Math.Max(share - seconds / secondsToGo, 0f)
                 : Math.Min(share + seconds / secondsToCome, 1f));
             StandStillAtNothing();
+        }
+
+        // The track is left to the sounds, which end it. From half its volume that takes half of the whole way.
+        private void GoAway(float secondsOfWholeWay)
+        {
+            if (number != 0)
+            {
+                sounds.End(number, share * secondsOfWholeWay);
+                Forget();
+            }
         }
 
         // The track has this share of its volume from now on.

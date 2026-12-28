@@ -15,8 +15,8 @@ namespace Overdue.Tests
 
         private static readonly string[] CLOSING =
         {
-            "battle's music ends", "run 5:1", "deeds stop", "spells stop", "view ends", "release Pim", "release Vex",
-            "release Ora",
+            "battle's music ends at once", "run 5:1", "deeds stop", "spells stop", "view ends", "release Pim",
+            "release Vex", "release Ora",
         };
 
         private static readonly string[] OVER = { "deeds end", "stage ends", "commands let go", "line up" };
@@ -56,8 +56,28 @@ namespace Overdue.Tests
 
             bout.Talk.Doing["5:2"] = () => Assert.That(bout.Held, Is.EqualTo(Things.None));
             Assert.That(bout.While(() => bout.Course.ClosePages()),
-                Is.EqualTo(new[] { "battle's music ends", "level's music goes on", "run 5:2" }));
+                Is.EqualTo(new[] { "battle's music ends in 2", "level's music goes on", "run 5:2" }));
             Assert.That(bout.Held, Is.EqualTo(Things.None));
+        }
+
+        [TestCase("none=1", "", "battle's music ends at once")]
+        [TestCase("none=1", "drums", "battle's music ends at once")]
+        [TestCase("none=1", "drums.mp3", "battle's music ends")]
+        [TestCase("none=1", "music/mp3/bricks/bricks_combat_2_0.mp3", "battle's music ends")]
+        [TestCase("music=cave.mp3", "", "battle's music ends")]
+        public void OnlyTheUsualTrackEndsAtOnce(string word, string ofDialogs, string ends)
+        {
+            var bout = new BoutBattle(word);
+            bout.Talk.Texts["BattleMusicOverride$"] = ofDialogs;
+            bout.Fight();
+            Assert.That(bout.While(() => bout.Asks.End(Outcome.Won)).First(), Is.EqualTo(ends));
+
+            // A dialog can end it before there is any track.
+            bout = new BoutBattle(word, "event_globalintroboth=5:3");
+            bout.Begin();
+            Assert.That(bout.Battle.Phase, Is.EqualTo(Phase.Opening));
+            Assert.That(
+                bout.While(() => bout.Asks.End(Outcome.Ended)).First(), Is.EqualTo("battle's music ends"));
         }
 
         [Test]

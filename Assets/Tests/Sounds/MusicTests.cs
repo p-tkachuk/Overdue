@@ -294,6 +294,42 @@ namespace Overdue.Tests
             Assert.That(stage.Desk.Has("won"));
         }
 
+        [TestCase(0f)]
+        [TestCase(0.5f)]
+        [TestCase(3f)]
+        public void ItEndsInTheTimeThatIsAskedFor(float seconds)
+        {
+            stage.Battle.Play("fight", 0.6f);
+            stage.Pass(1f);
+            DeskSound fight = stage.Desk.Of("fight");
+            stage.Battle.End(seconds);
+            stage.Frame();
+            Assert.That(stage.Desk.Has("fight"), Is.EqualTo(seconds > 0f));
+            stage.Pass(seconds / 2f);
+            Assert.That(seconds == 0f ? 0.3f : fight.Volume.Now, Is.EqualTo(0.3f).Within(NEARLY));
+            stage.Pass(seconds / 2f + 0.1f);
+            Assert.That(stage.Desk.Sounds, Is.Empty);
+            stage.Battle.Play("next");
+            stage.Pass(1f);
+            stage.Battle.End();
+            stage.Pass(1.4f);
+            Assert.That(stage.Desk.Has("next"), Is.True, "The time was for once.");
+            stage.Pass(0.2f);
+            Assert.That(stage.Desk.Sounds, Is.Empty);
+        }
+
+        [Test]
+        public void OnlyWhatIsLeftOfItHasToGo()
+        {
+            stage.Music.Play("town");
+            stage.Pass(1f);
+            stage.Music.End(1f);
+            stage.Pass(0.4f);
+            Assert.That(stage.Desk.Has("town"), Is.True);
+            stage.Pass(0.2f);
+            Assert.That(stage.Desk.Sounds, Is.Empty);
+        }
+
         [Test]
         public void ABattlesTrackComesBackAtOnce()
         {

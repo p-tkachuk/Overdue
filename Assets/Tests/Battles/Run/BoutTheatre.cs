@@ -151,7 +151,8 @@ namespace Overdue.Tests
         public void Play(string name, float volume = 1f, bool isLooped = true) =>
             diary.Add($"{whose} plays {name}{(isLooped ? " again and again" : string.Empty)}");
 
-        public void End() => diary.Add(whose + " ends");
+        public void End(float? seconds = null) =>
+            diary.Add(whose + (seconds == null ? " ends" : seconds == 0f ? " ends at once" : $" ends in {seconds}"));
 
         public void Pause() => diary.Add(whose + " pauses");
 

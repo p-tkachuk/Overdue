@@ -12,20 +12,18 @@ namespace Overdue.Battles
     /// </summary>
     internal sealed class OpeningEnd
     {
-        private const string USUAL_TRACK = "music/mp3/bricks/bricks_combat_2_0.mp3";
-        private const string TRACK_OF_DIALOGS = "BattleMusicOverride$";
-        private const string TRACK_ENDING = ".mp3";
-
         // Where the party begins, by the places that Party.At counts.
         private static readonly IReadOnlyList<string> SPOTS = Array.AsReadOnly(new[] { "start1", "start2", "start3" });
 
         private readonly CourseFacts facts;
+        private readonly TracksOfBattle tracks;
         private readonly Surprise surprise;
         private readonly ArrivalOfAll arrival;
 
-        public OpeningEnd(CourseFacts facts, Surprise surprise)
+        public OpeningEnd(CourseFacts facts, TracksOfBattle tracks, Surprise surprise)
         {
             this.facts = facts;
+            this.tracks = tracks;
             this.surprise = surprise;
             arrival = new ArrivalOfAll(facts);
         }
@@ -37,7 +35,7 @@ namespace Overdue.Battles
             battle.Phase = Phase.Arriving;
             TakeView();
             facts.Taken.PauseMusic();
-            facts.Neighbours.BattleMusic.Play(Track());
+            tracks.BeginFight();
 
             List<Fighter> others = battle.Fighters.ToList();
             List<(Fighter Who, Spot Spot)> all = BringParty();
@@ -67,17 +65,6 @@ namespace Overdue.Battles
             Holder from = facts.Neighbours.Holds.Of(Things.View) == Holder.Talk ? Holder.Talk : Holder.Walking;
             facts.Pieces.View.Begin(facts.Battle, facts.Neighbours.Views[from]);
             facts.Taken.Take(Things.Pointer | Things.View);
-        }
-
-        private string Track()
-        {
-            if (BlockWords.Has(facts.Arena, BlockWords.MUSIC))
-            {
-                return facts.Arena.Word(BlockWords.MUSIC);
-            }
-
-            string ofDialogs = facts.Neighbours.Dialogs.Text(TRACK_OF_DIALOGS);
-            return ofDialogs.Contains(TRACK_ENDING, StringComparison.OrdinalIgnoreCase) ? ofDialogs : USUAL_TRACK;
         }
 
         private List<(Fighter Who, Spot Spot)> BringParty()

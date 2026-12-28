@@ -56,6 +56,7 @@ namespace Overdue.Play
             Party = new PartySystem(files, texts);
             Drops = new DropTable(Party.Records, Party.Things, Dice);
             Magic = new MystechSystem(texts, Party.Records, Party.Things, Dice);
+            Spells = new Spells(texts, Party.Records, Magic.Bugs, Dice);
             ConsoleCommands = new Commands(log);
             DialogCommands = new Commands(log);
             var settings = new SettingsSystem(files, texts, ConsoleCommands, ownFolder, log);
@@ -107,6 +108,9 @@ namespace Overdue.Play
 
         /// <summary>The rules of the devices and petals.</summary>
         public MystechSystem Magic { get; }
+
+        /// <summary>What the devices do in a battle.</summary>
+        public ISpells Spells { get; }
 
         /// <summary>What lines of the console can call.</summary>
         public ICommands ConsoleCommands { get; }

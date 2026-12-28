@@ -843,3 +843,5 @@ text MysAffinity nox ABC80
 text Elementor nox AF0FC
 text ElementorUnknown nox ADC38
 text ClearHost nox AD524
+text Unassigned nox AD31C
+text MysHarmony nox ABBA8

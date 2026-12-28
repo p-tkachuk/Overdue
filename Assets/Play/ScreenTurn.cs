@@ -78,6 +78,10 @@ namespace Overdue.Play
 
         private static IScreen Menus(Game game, Parts parts, LevelTurn turn, IPanels panels)
         {
+            IControlBoard board = Board(game, turn);
+            var bench = new BenchPainter(
+                turn.Painter, panels, board, parts.Texts, parts.Magic.Devices, parts.Magic.Bugs, parts.Spells,
+                parts.Party.Things, game.Pointer, game.Clock, parts.Dice);
             var ofMain = new IMenuPage[]
             {
                 new GamesPage(
@@ -93,12 +97,15 @@ namespace Overdue.Play
             {
                 new GoalsPage(
                     turn.Painter, panels, parts.Texts, turn.Machine, parts.Files, parts.Party.Records, turn.Quests),
-                new ComingPage("Party"), new ComingPage("Elementor"),
+                new ComingPage("Party"),
+                new BenchPage(
+                    parts.Magic.Devices, parts.Magic.Bugs, parts.Party.Things, parts.Texts, turn.Machine, game.Pointer,
+                    game.Clock, bench),
                 new CollectablesPage(turn.Painter, panels, parts.Texts),
             };
             return new MenuFrame(
                 ofMain, new UsersPanel(turn.Painter, panels, parts.Texts, turn.Machine, parts.Settings), ofParty,
-                Board(game, turn), Board(game, turn), turn.Painter, panels, parts.Texts, parts.Settings, game.Flow, turn.Machine,
+                board, Board(game, turn), turn.Painter, panels, parts.Texts, parts.Settings, game.Flow, turn.Machine,
                 turn.Requests, parts.ConsoleCommands, game.Holds, game.Clock, turn.IsAnswerWanted);
         }
     }

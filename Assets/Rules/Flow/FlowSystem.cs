@@ -43,6 +43,7 @@ namespace Overdue.Flow
         private readonly StorySaver storySaver;
         private readonly StoryKeys storyKeys;
         private readonly SeenList seenList;
+        private readonly SceneKeeper sceneKeeper;
         private readonly SceneWatch watch;
 
         // Those that the player is in; null between two levels.
@@ -85,6 +86,7 @@ namespace Overdue.Flow
             storySaver = new StorySaver(saveWriter, settings, now);
             storyKeys = new StoryKeys(keys);
             seenList = new SeenList(files, ownFiles, log);
+            sceneKeeper = new SceneKeeper(ownFiles, saves, seenList, log);
             watch = new SceneWatch(console, holds, clock);
             new FlowLines(this, next, console, machine, log).AddTo(commands);
         }
@@ -100,7 +102,11 @@ namespace Overdue.Flow
 
         public bool Load(string save, string entry = null) => AskForSave(save, entry, null);
 
-        public IReadOnlyList<SeenScene> SeenScenes() => seenList.Read();
+        public IReadOnlyList<SeenScene> SeenScenes()
+        {
+            sceneKeeper.AwaitFiles();
+            return seenList.Read();
+        }
 
         public bool Watch(SeenScene scene) =>
             AskForSave(SavePath.NameOf(SavePath.GAMES_OWN, scene.Number), null, scene);
@@ -159,16 +165,17 @@ namespace Overdue.Flow
 
         public void Leave()
         {
+            // The program can end behind this.
+            sceneKeeper.AwaitFiles();
             story = null;
             level = null;
         }
 
         public void Note(int number, string title, string script)
         {
-            if (level != null && !watch.IsOn && SeenList.CanHave(number)
-                && saveWriter.WriteScene(story, level, number, title, script))
+            if (level != null && !watch.IsOn && SeenList.CanHave(number))
             {
-                seenList.Add(new SeenScene(number, title, script));
+                sceneKeeper.Keep(story, level, new SeenScene(number, title, script));
             }
         }
 
@@ -179,6 +186,8 @@ namespace Overdue.Flow
         /// <param name="watched">The scene for which it is loaded; null for a game that goes on.</param>
         private bool AskForSave(string name, string entry, SeenScene watched)
         {
+            // It can be that of a scene.
+            sceneKeeper.AwaitFiles();
             FoundSave save = saveReader.Read(name);
             return save != null && next.AskForSave(save, entry, watched);
         }

@@ -81,7 +81,8 @@ namespace Overdue.Flow
 
         /// <summary>
         /// A scene begins, and nothing of it has been done yet: keeps the game as it is now, so that the scene can be
-        /// watched once more. Asked for each that the part Scenes tells of as it begins.
+        /// watched once more. Asked for each that the part Scenes tells of as it begins. The files are written while the
+        /// game goes on. Whoever asks this part for them finds them, and when <see cref="Leave"/> is done they are there.
         /// </summary>
         /// <param name="title">What its script is called in a list.</param>
         /// <param name="script">The name that it was asked for by.</param>

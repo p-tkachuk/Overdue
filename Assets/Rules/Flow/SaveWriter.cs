@@ -8,9 +8,7 @@ using Overdue.Stories;
 
 namespace Overdue.Flow
 {
-    /// <summary>
-    /// Writes saves: those of the user, those with which a scene begins, and those of a story alone.
-    /// </summary>
+    /// <summary>Writes the saves of the user: those in a slot, and those of a story alone.</summary>
     internal sealed class SaveWriter
     {
         // The two texts in which the dialogs say what the map is called.
@@ -65,12 +63,6 @@ namespace Overdue.Flow
             photographFiles.Write(SavePath.OfPhotographs(path), story.Photographs);
             return true;
         }
-
-        /// <summary>Saves for a scene that begins, into the slot of its number.</summary>
-        /// <returns>False when it could not be done.</returns>
-        public bool WriteScene(Story story, Level level, int number, string title, string script) =>
-            ownFiles.TryWrite(
-                SavePath.Of(SavePath.GAMES_OWN, number), saves.Write(story, level, title + LINE_FEED + script));
 
         /// <summary>Saves the story alone for the user, on the way into another level.</summary>
         /// <param name="level">The one that he leaves; null for none, without which nothing can be saved.</param>

@@ -95,18 +95,32 @@ namespace Overdue.Tests
             File.WriteAllBytes(Place(path), file);
         }
 
-        public byte[] Read(string path) => File.ReadAllBytes(Place(path));
+        public byte[] Read(string path)
+        {
+            AwaitFiles();
+            return File.ReadAllBytes(Place(path));
+        }
 
         /// <summary>Another program has a file of ours open, and nobody else can use it until it lets go.</summary>
-        public IDisposable Occupy(string path) =>
-            new FileStream(Place(path), FileMode.Open, FileAccess.Read, FileShare.None);
+        public IDisposable Occupy(string path)
+        {
+            AwaitFiles();
+            return new FileStream(Place(path), FileMode.Open, FileAccess.Read, FileShare.None);
+        }
 
         /// <summary>The files that the program has written, by their paths, sorted.</summary>
-        public string[] Written() => !Directory.Exists(folder)
-            ? new string[0]
-            : Directory.GetFiles(folder, "*", SearchOption.AllDirectories)
-                .Select(path => path.Substring(folder.Length + 1).Replace('\\', '/'))
-                .OrderBy(path => path, StringComparer.Ordinal).ToArray();
+        public string[] Written()
+        {
+            AwaitFiles();
+            return !Directory.Exists(folder)
+                ? new string[0]
+                : Directory.GetFiles(folder, "*", SearchOption.AllDirectories)
+                    .Select(path => path.Substring(folder.Length + 1).Replace('\\', '/'))
+                    .OrderBy(path => path, StringComparer.Ordinal).ToArray();
+        }
+
+        // What is written for a scene is there at the latest when somebody asks for the scenes.
+        private void AwaitFiles() => Flow.SeenScenes();
 
         /// <summary>A line comes, and the console runs once.</summary>
         public void Line(string line)

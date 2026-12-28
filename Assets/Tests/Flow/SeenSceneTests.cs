@@ -65,6 +65,7 @@ namespace Overdue.Tests
             {
                 Assert.That(Seen(stage), Is.EqualTo(new[] { "300 Last yard_end" }));
                 stage.Flow.Note(7, "Third", "c");
+                stage.Flow.SeenScenes();
             }
 
             Assert.That(Seen(stage), Is.EqualTo(new[] { "5 First a", "300 Last yard_end" }));

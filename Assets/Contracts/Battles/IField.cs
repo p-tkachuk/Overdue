@@ -30,7 +30,7 @@ namespace Overdue.Battles
 
         /// <summary>
         /// Whether nothing stands between a spot and who is on another, or that spot itself where nobody is: no wall,
-        /// no window and nobody else, the dead who lie there too. False for a spot and itself.
+        /// no window and nobody else into whom one can run. The dead are in nobody's way. False for a spot and itself.
         /// </summary>
         /// <param name="through">One more who is not in the way, never who is on the other spot; null for none.</param>
         bool IsClear(Battle battle, Spot from, Spot to, Fighter through = null);

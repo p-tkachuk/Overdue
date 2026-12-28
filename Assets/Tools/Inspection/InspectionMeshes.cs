@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -12,6 +11,24 @@ namespace Overdue.Tools.Inspection
 
         /// <summary>One for each corner; zero where a rim is not to grow.</summary>
         public List<Vector3> Normals { get; } = new List<Vector3>();
+
+        /// <summary>Three corners each, by their places in <see cref="Corners"/>.</summary>
+        public List<int> Triangles { get; } = new List<int>();
+
+        /// <summary>Adds a corner that belongs to the triangles in the order in which they come.</summary>
+        public void Add(Vector3 corner, Vector3 normal)
+        {
+            Triangles.Add(Corners.Count);
+            Corners.Add(corner);
+            Normals.Add(normal);
+        }
+
+        public void Clear()
+        {
+            Corners.Clear();
+            Normals.Clear();
+            Triangles.Clear();
+        }
     }
 
     /// <summary>
@@ -54,12 +71,12 @@ namespace Overdue.Tools.Inspection
         public void Show(TriangleList triangles)
         {
             Empty();
-            hasContent = triangles.Corners.Count > 0;
+            hasContent = triangles.Triangles.Count > 0;
             if (hasContent)
             {
                 mesh.SetVertices(triangles.Corners);
                 mesh.SetNormals(triangles.Normals);
-                mesh.SetTriangles(Enumerable.Range(0, triangles.Corners.Count).ToArray(), 0);
+                mesh.SetTriangles(triangles.Triangles, 0);
             }
 
             Refresh();
@@ -107,10 +124,12 @@ namespace Overdue.Tools.Inspection
                 sides.Add(new Vector2(-1f, -1f));
                 sides.Add(new Vector2(1f, -1f));
                 sides.Add(new Vector2(-1f, 1f));
-                foreach (int corner in new[] { 0, 3, 2, 0, 2, 1 })
-                {
-                    triangles.Add(first + corner);
-                }
+                triangles.Add(first);
+                triangles.Add(first + 3);
+                triangles.Add(first + 2);
+                triangles.Add(first);
+                triangles.Add(first + 2);
+                triangles.Add(first + 1);
             }
 
             into.SetVertices(corners);

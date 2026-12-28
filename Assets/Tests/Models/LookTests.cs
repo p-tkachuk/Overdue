@@ -247,6 +247,13 @@ namespace Overdue.Tests
             Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.LessThan(1000));
         }
 
+        [Test]
+        public void ItTellsTheNamesOfItsLooks()
+        {
+            Assert.That(Wardrobe().LookNames, Is.EqualTo(new[] { "DFLT", "SUIT", "BATH" }));
+            Assert.That(new MadeUpGame().Read(MadeUpModel.Triangle()).LookNames, Is.Empty);
+        }
+
         private static IModel Wardrobe() => new MadeUpGame().ReadText(Lines(
             "profile { skin { pass { map usual } } } "
             + "profile SUIT { evaluate \"$is_sunday == 1\"; skin { pass { map suit } } } "

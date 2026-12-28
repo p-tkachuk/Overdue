@@ -41,6 +41,11 @@ namespace Overdue.Models
         /// <returns>Null for a model that is not to be seen.</returns>
         ModelLook Look(string name, Func<string, bool> holds);
 
+        /// <summary>
+        /// The names of its looks, in the order of its file. Empty for a model whose looks no text names.
+        /// </summary>
+        IReadOnlyList<string> LookNames { get; }
+
         /// <summary>Its shape at a moment.</summary>
         /// <param name="places">Gets a place for each of <see cref="PlaceCount"/>.</param>
         /// <param name="normals">

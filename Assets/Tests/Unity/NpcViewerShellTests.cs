@@ -37,11 +37,10 @@ namespace Overdue.Tests
         public void TheRoomStandsOnItsFloor()
         {
             var created = new List<Object>();
-            var template = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-            created.Add(template);
+            Shader shader = Shader.Find("Hidden/Overdue/Viewer Room");
             try
             {
-                Bounds room = ViewerRoom.Build(parent.transform, template, created).GetComponent<Renderer>().bounds;
+                Bounds room = ViewerRoom.Build(parent.transform, shader, created).GetComponent<Renderer>().bounds;
 
                 Assert.That(room.min.y, Is.EqualTo(0f).Within(0.001f));
                 Assert.That(room.size.x, Is.EqualTo(1024f * 0.0254f).Within(0.001f));

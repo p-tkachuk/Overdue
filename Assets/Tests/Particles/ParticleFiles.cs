@@ -145,6 +145,8 @@ namespace Overdue.Tests
 
         public int PlaceCount => throw Nothing();
 
+        public IReadOnlyList<string> LookNames => throw Nothing();
+
         public long Size => 0;
 
         public bool HasFace => false;

@@ -11,6 +11,10 @@ Unity 6000.6.10f1. Open the folder as a project, open `Assets/Scenes/Main.unity`
 
 If the game is not found, choose its folder in the start menu, or start the program with `-anoxdata "D:\Games\Anachronox"`.
 
+Two more scenes are tools of our own and not in a build. `Assets/Scenes/NpcViewer.unity` shows everybody and everything
+of the game in an empty room, and `Assets/Scenes/MapInspector.unity` what is where in a map. They take the game from the
+folder that was chosen in Main.
+
 ## Check it
 
 **Without Unity**, in a few seconds. It needs the .NET SDK 10 and nothing else:

@@ -12,18 +12,23 @@ namespace Overdue.Models
 
         private readonly Choice[] choices;
 
-        private Looks(Choice[] choices)
+        private Looks(Choice[] choices, IReadOnlyList<string> names)
         {
             this.choices = choices;
+            Names = names;
         }
+
+        /// <summary>What the text calls them, in its order; empty when they are of no text.</summary>
+        public IReadOnlyList<string> Names { get; }
 
         /// <summary>Those of a text, for a model with so many surfaces.</summary>
         public static Looks Of(IReadOnlyList<Profile> profiles, int surfaceCount) => new Looks(
-            profiles.Select(one => new Choice(one.Name, one.Condition, LookOf(one.Skins, surfaceCount))).ToArray());
+            profiles.Select(one => new Choice(one.Name, one.Condition, LookOf(one.Skins, surfaceCount))).ToArray(),
+            profiles.Select(one => one.Name).ToArray());
 
         /// <summary>A single one, whatever is asked for.</summary>
         public static Looks Of(IReadOnlyList<Skin> skins) =>
-            new Looks(new[] { new Choice(string.Empty, null, new ModelLook(skins)) });
+            new Looks(new[] { new Choice(string.Empty, null, new ModelLook(skins)) }, Array.Empty<string>());
 
         /// <summary>
         /// The look of a name. Without a name, or null, the first one whose condition holds; and when there is none of

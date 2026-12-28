@@ -34,6 +34,8 @@ namespace Overdue.Models
 
         public ModelLook Look(string name, Func<string, bool> holds) => looks.Find(name, holds);
 
+        public IReadOnlyList<string> LookNames => looks.Names;
+
         public void Pose(Moment moment, Span<Vector3> places, Span<Vector3> normals) =>
             shape.Frames.Pose(moment, places, normals);
 

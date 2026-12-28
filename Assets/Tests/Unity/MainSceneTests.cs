@@ -9,16 +9,24 @@ using UnityEngine.SceneManagement;
 
 namespace Overdue.Tests
 {
-    /// <summary>What the scene Main holds, as it is saved.</summary>
+    /// <summary>What the scenes hold as they are saved: Main, and those of our own tools.</summary>
     public sealed class MainSceneTests
     {
         private const string MAIN = "Assets/Scenes/Main.unity";
+        private const string NPC_VIEWER = "Assets/Scenes/NpcViewer.unity";
+        private const string MAP_INSPECTOR = "Assets/Scenes/MapInspector.unity";
         private const string TEXT_PLACES = "Assets/App/TextPlaces.txt";
 
         [Test]
-        public void EverythingOfOursInItHasWhatItNeeds()
+        public void OnlyMainIsBuiltForThePlayer() =>
+            Assert.That(EditorBuildSettings.scenes.Select(scene => scene.path), Is.EqualTo(new[] { MAIN }));
+
+        [TestCase(MAIN)]
+        [TestCase(NPC_VIEWER)]
+        [TestCase(MAP_INSPECTOR)]
+        public void EverythingOfOursInItHasWhatItNeeds(string path)
         {
-            Scene main = EditorSceneManager.OpenScene(MAIN, OpenSceneMode.Additive);
+            Scene main = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
             try
             {
                 MonoBehaviour[] ours = main.GetRootGameObjects()

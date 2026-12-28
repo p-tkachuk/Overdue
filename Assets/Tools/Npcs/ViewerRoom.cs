@@ -7,7 +7,7 @@ namespace Overdue.Tools.Npcs
 {
     /// <summary>
     /// The NPC viewer's empty room: a floor, four walls and a ceiling in a plain checkered grey, its squares
-    /// 64 units wide, drawn with the material given. It is a room of the viewer's own, not one of the game.
+    /// 64 units wide. It is a room of the viewer's own, not one of the game.
     /// </summary>
     public static class ViewerRoom
     {
@@ -17,17 +17,16 @@ namespace Overdue.Tools.Npcs
         private const int TEXTURE_SIZE = 64;
         private const int LINE_PIXELS = 1;
 
-        private static readonly int BASE_MAP_PROPERTY = Shader.PropertyToID("_BaseMap");
-        private static readonly int CULL_PROPERTY = Shader.PropertyToID("_Cull");
+        private static readonly int PICTURE = Shader.PropertyToID("_Picture");
 
         private static readonly Color FLOOR_LIGHT = new Color(0.62f, 0.62f, 0.64f);
         private static readonly Color WALL_LIGHT = new Color(0.42f, 0.43f, 0.46f);
         private static readonly Color CEILING_LIGHT = new Color(0.26f, 0.26f, 0.28f);
 
         /// <summary>Builds the room under the parent, its floor at the parent's origin.</summary>
-        /// <param name="modelTemplate">A material whose shader has "_BaseMap" and "_Cull".</param>
+        /// <param name="shader">Draws "_Picture" times the colours of the corners, from both sides.</param>
         /// <param name="created">Receives the mesh, texture and material made, which the caller destroys.</param>
-        public static GameObject Build(Transform parent, Material modelTemplate, ICollection<Object> created)
+        public static GameObject Build(Transform parent, Shader shader, ICollection<Object> created)
         {
             float half = MapSpace.ToUnityLength(HALF_WIDTH_UNITS);
             float height = MapSpace.ToUnityLength(HEIGHT_UNITS);
@@ -76,10 +75,8 @@ namespace Overdue.Tools.Npcs
 
             Texture2D checker = CreateChecker();
             created.Add(checker);
-            var material = new Material(modelTemplate) { name = "Viewer room", hideFlags = HideFlags.DontSave };
-            material.SetTexture(BASE_MAP_PROPERTY, checker);
-            // Seen from inside and out alike.
-            material.SetFloat(CULL_PROPERTY, (float)CullMode.Off);
+            var material = new Material(shader) { name = "Viewer room", hideFlags = HideFlags.DontSave };
+            material.SetTexture(PICTURE, checker);
             created.Add(material);
 
             var room = new GameObject("Viewer room") { hideFlags = HideFlags.DontSave };

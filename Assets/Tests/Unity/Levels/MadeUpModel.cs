@@ -61,6 +61,8 @@ namespace Overdue.Tests
 
         public IReadOnlyList<Sequence> Sequences { get; } = Array.Empty<Sequence>();
 
+        public IReadOnlyList<string> LookNames => Array.Empty<string>();
+
         public long Size => 1;
 
         // ---- What a test sets or looks at

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Numerics;
+using Overdue.Levels;
 using Overdue.Maps;
 
 namespace Overdue.Tools.Flying
@@ -12,6 +13,9 @@ namespace Overdue.Tools.Flying
     {
         /// <summary>A thing's place is in its middle, and the eyes are higher.</summary>
         public const float EYES_ABOVE_PLACE = 24f;
+
+        // In map units, from the middle of the head.
+        private const float BEFORE_THE_FACE = 32f;
 
         private const string PLAYER_START = "info_player_start";
 
@@ -30,6 +34,14 @@ namespace Overdue.Tools.Flying
             return new Flight(
                 new Vector3(place[0], place[1], place[2] + EYES_ABOVE_PLACE),
                 Numbers(Word(start, "angle")).FirstOrDefault());
+        }
+
+        /// <summary>Close before the eyes of somebody, so that they do not fill the picture, looking as they do.</summary>
+        public static Flight Of(Entity somebody)
+        {
+            var flight = new Flight(somebody.Place + new Vector3(0f, 0f, EYES_ABOVE_PLACE), somebody.Angles.Y);
+            flight.Move(1f, 0f, 0f, BEFORE_THE_FACE);
+            return flight;
         }
 
         private static string Word(IReadOnlyDictionary<string, string> thing, string key) =>

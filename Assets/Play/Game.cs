@@ -67,6 +67,7 @@ namespace Overdue.Play
             wait = new WaitPicture(turn.Painter, parts.Texts, Clock);
             screens = new ScreenTurn(this, parts, turn);
             WeatherLines.Add(parts.ConsoleCommands, parts.Weathers, () => Level);
+            TimeLines.Add(parts.ConsoleCommands, Clock);
             Shown.Cutouts = cutouts;
         }
 

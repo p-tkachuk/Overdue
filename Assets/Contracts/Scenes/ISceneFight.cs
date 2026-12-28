@@ -28,7 +28,10 @@ namespace Overdue.Scenes
         /// <param name="speed">By how many units a second it gets wider.</param>
         void Spread(float speed);
 
-        /// <summary>The script has made somebody who is to stay as one who fights.</summary>
+        /// <summary>
+        /// The script has made somebody who is to stay as one who fights. He waits for that until somebody has come into
+        /// the battle who needs a body, which can be long after this script.
+        /// </summary>
         void Mark(Entity made);
 
         /// <summary>Whether scripts may move somebody; not one whom the battle keeps in his place.</summary>

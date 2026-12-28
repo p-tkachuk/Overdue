@@ -7,7 +7,7 @@ namespace Overdue.Battles
     /// <summary>The way of somebody who was sent to a spot.</summary>
     internal sealed class BodyWay
     {
-        // So long a step may take, in ticks.
+        // So long a step may take, in ticks, with those in which a scene has him.
         private const int LONGEST = 99;
 
         private readonly bool isStep;
@@ -42,7 +42,7 @@ namespace Overdue.Battles
 
         private int Finished => Body.Walk?.Finished ?? 0;
 
-        /// <summary>He has gone on for a tick.</summary>
+        /// <summary>A tick has gone by, whether he has walked in it or not.</summary>
         public void Count() => ticks++;
     }
 }

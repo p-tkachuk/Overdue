@@ -29,9 +29,6 @@ namespace Overdue.Battles
         /// </summary>
         public IList<RingStop> RingStops { get; set; }
 
-        /// <summary>The one whom it brings into the battle; null for nobody.</summary>
-        public Fighter Newcomer { get; set; }
-
         /// <summary>
         /// Whether a script with the view shows it now, so that it is over when somebody stops the scenes.
         /// </summary>

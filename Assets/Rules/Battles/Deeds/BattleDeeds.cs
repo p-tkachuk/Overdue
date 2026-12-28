@@ -71,6 +71,7 @@ namespace Overdue.Battles
             var scripts = new DeedScripts(scenes, deeds);
             var end = new DeedEnd(battle, deeds);
             var entries = new ShotEntries(course);
+            var waiting = new WaitingBodies(battle.Level);
             ring = new BlowRing(deeds, numbers, sounds);
             plans = new BlowPlans(things, new DeedWeapons(things, records));
             blowDeeds = new BlowDeeds(
@@ -87,8 +88,8 @@ namespace Overdue.Battles
                 battle, deeds, plans, blowDeeds,
                 new GiftDeeds(battle, deeds, things, effects, scripts, end, texts), lookDeeds);
             spotDeeds = new SpotDeeds(course, dialogs, deeds);
-            entranceDeeds = new EntranceDeeds(deeds, scripts);
-            scenes.Fight = new DeedsForScripts(battle, deeds, numbers, ring);
+            entranceDeeds = new EntranceDeeds(deeds, scripts, waiting);
+            scenes.Fight = new DeedsForScripts(battle, numbers, ring, waiting);
         }
 
         public void Do(Turn turn, Action then)

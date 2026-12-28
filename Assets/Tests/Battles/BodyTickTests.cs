@@ -135,9 +135,6 @@ namespace Overdue.Tests
         {
             rat.Body.PutAt(new Vector3(60f, 60f, 0f), new Vector3(0f, 30f, 0f));
             stage.Stage.Step(rat, () => there.Add($"rat at {rat.Body.Place.X} {rat.Body.Place.Y} {rat.Body.Place.Z}"));
-            rat.Body.Take(Driver.Scene);
-            Tick();
-            rat.Body.LetGo(Driver.Scene);
             for (int left = 98; left > 0; left--)
             {
                 Tick();
@@ -150,6 +147,64 @@ namespace Overdue.Tests
             Assert.AreEqual(rat.Body.Place, rat.Body.PlaceBefore, "He does not slide there.");
             Assert.AreEqual(30f, rat.Body.Angles.Y);
             Assert.AreEqual("", Tick());
+        }
+
+        [Test]
+        public void TheTicksInWhichASceneHasHimCountToo()
+        {
+            stage.Stage.Step(rat, () => there.Add("rat"));
+            Tick();
+            rat.Body.Take(Driver.Scene);
+            for (int left = 40; left > 0; left--)
+            {
+                Assert.AreEqual("", Tick());
+            }
+
+            rat.Body.LetGo(Driver.Scene);
+            for (int left = 57; left > 0; left--)
+            {
+                Assert.AreEqual($"tick {rat.Body.Number}", Tick());
+            }
+
+            Assert.IsEmpty(there);
+            Assert.AreEqual($"tick {rat.Body.Number}, stop {rat.Body.Number}", Tick());
+            Assert.AreEqual(new[] { "rat" }, there);
+        }
+
+        [Test]
+        public void OneWhomASceneKeepsIsPutOnTheSpotWhenItTakesTooLong()
+        {
+            stage.Stage.Step(dog, () => there.Add("dog"));
+            stage.Stage.Step(rat, () => there.Add($"rat at {rat.Body.Place.X} {rat.Body.Place.Y} {rat.Body.Place.Z}"));
+            rat.Body.Take(Driver.Scene);
+            for (int left = 98; left > 0; left--)
+            {
+                Assert.AreEqual($"tick {dog.Body.Number}", Tick());
+            }
+
+            Assert.IsEmpty(there);
+            stage.Walks.LetArrive(dog.Body);
+            Assert.AreEqual($"stop {rat.Body.Number}, tick {dog.Body.Number}", Tick());
+            Assert.AreEqual(new[] { "rat at 100 100 5", "dog" }, there);
+            rat.Body.LetGo(Driver.Scene);
+            Assert.AreEqual("", Tick());
+        }
+
+        [Test]
+        public void TheFirstWayWaitsForASceneAsLongAsItTakes()
+        {
+            stage.Stage.Arrive(rat, () => there.Add("rat"));
+            rat.Body.Take(Driver.Scene);
+            for (int left = 200; left > 0; left--)
+            {
+                Assert.AreEqual("", Tick());
+            }
+
+            rat.Body.LetGo(Driver.Scene);
+            stage.Walks.LetArrive(rat.Body);
+            Assert.IsEmpty(there);
+            Tick();
+            Assert.AreEqual(new[] { "rat" }, there);
         }
 
         [Test]

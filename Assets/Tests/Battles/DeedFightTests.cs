@@ -47,9 +47,10 @@ namespace Overdue.Tests
             Entity made = brood.Body;
             Entity later = stage.Level.Add(DeedData.Words("classname", "monster_rat"));
             brood.Body = null;
-            stage.Deeds.Bring(brood, "battle/rat/comes", stage.End);
+            Entity whenEnded = null;
+            stage.Deeds.Bring(brood, "battle/rat/comes", () => whenEnded = brood.Body);
             stage.Scenes.Fight.Mark(made);
-            Assert.That(brood.Body, Is.SameAs(made));
+            Assert.That(brood.Body, Is.Null, "The script still plays.");
             Assert.That(stage.Scenes.Last.Name, Is.EqualTo("battle/rat/comes"));
             Assert.That(stage.Scenes.Last.Order.IsAmbient, Is.False);
             Assert.That(stage.Scenes.Last.Order.GlidesBack, Is.True);
@@ -58,7 +59,7 @@ namespace Overdue.Tests
 
             stage.Scenes.Last.End();
             stage.Scenes.Fight.Mark(later);
-            Assert.That(stage.Ended, Is.EqualTo(1));
+            Assert.That(whenEnded, Is.SameAs(made), "He has it before anybody hears that he is there.");
             Assert.That(brood.Body, Is.SameAs(made));
         }
 

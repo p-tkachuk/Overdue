@@ -51,7 +51,7 @@ namespace Overdue.Battles
             // Whoever is told can send others, end their ways, or end the battle. That counts at once.
             foreach (BodyWay way in all.OrderBy(one => one.Body.Number).ToArray())
             {
-                if (all.Contains(way) && way.Body.Driver == Driver.Battle)
+                if (all.Contains(way))
                 {
                     GoOn(way);
                 }
@@ -60,16 +60,23 @@ namespace Overdue.Battles
 
         private void GoOn(BodyWay way)
         {
-            // A step can touch something in the level that does anything too.
-            walks.Tick(way.Body);
+            // While a scene has him he does not walk for the battle, and wherever that sends him is not his spot.
+            bool isOurs = way.Body.Driver == Driver.Battle;
+            if (isOurs)
+            {
+                // A step can touch something in the level that does anything too.
+                walks.Tick(way.Body);
+            }
+
             way.Count();
-            if (!all.Contains(way) || !(way.IsThere || way.IsTooLong))
+            bool isThere = isOurs && way.IsThere;
+            if (!all.Contains(way) || !(isThere || way.IsTooLong))
             {
                 return;
             }
 
             all.Remove(way);
-            if (!way.IsThere)
+            if (!isThere)
             {
                 way.Body.PutAt(way.End, way.Body.Angles);
                 walks.Stop(way.Body);

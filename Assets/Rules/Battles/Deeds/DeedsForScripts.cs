@@ -11,16 +11,16 @@ namespace Overdue.Battles
         private const string NO_MOVE = "nomove", NO_TURN = "norotate";
 
         private readonly Battle battle;
-        private readonly RunningDeeds deeds;
         private readonly DeedNumbers numbers;
         private readonly BlowRing ring;
+        private readonly WaitingBodies waiting;
 
-        public DeedsForScripts(Battle battle, RunningDeeds deeds, DeedNumbers numbers, BlowRing ring)
+        public DeedsForScripts(Battle battle, DeedNumbers numbers, BlowRing ring, WaitingBodies waiting)
         {
             this.battle = battle;
-            this.deeds = deeds;
             this.numbers = numbers;
             this.ring = ring;
+            this.waiting = waiting;
         }
 
         public Entity Find(int number, bool isWhoIsThere)
@@ -46,14 +46,7 @@ namespace Overdue.Battles
 
         public void Spread(float speed) => ring.Spread(speed);
 
-        public void Mark(Entity made)
-        {
-            RunningDeed coming = deeds.Last(one => one.Newcomer != null);
-            if (coming != null)
-            {
-                coming.Newcomer.Body = made;
-            }
-        }
+        public void Mark(Entity made) => waiting.Add(made);
 
         public bool CanMove(Entity who) => !HasMark(who, NO_MOVE);
 

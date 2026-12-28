@@ -65,28 +65,53 @@ namespace Overdue.Battles
 
     /// <summary>
     /// The spells that fighters cast with MysTech, and what is seen of the effects that are on somebody. What comes of
-    /// a spell has happened as it begins, as with <see cref="IDeeds"/>. Asked by the running battle.
+    /// a spell has happened as it begins, as with <see cref="IDeeds"/>. Kept by the part Battles, one for the program;
+    /// asked by the running battle.
     /// </summary>
     public interface IBattleSpells
     {
-        /// <summary>A battle begins, and all that is asked here until the next one is about it.</summary>
-        void Begin(Battle battle);
+        /// <summary>
+        /// A battle begins, and all that is asked here until the next one is about it. Asked right behind
+        /// <see cref="IDeeds.Begin"/>: what the scripts of scenes tell of the battle goes through here from now on, and
+        /// what is not about a spell is handed on to the deeds.
+        /// </summary>
+        void Begin(Story story, Battle battle, ICourse course);
 
         /// <summary>Somebody casts what was chosen for him.</summary>
         /// <param name="turn">With <see cref="Deed.Mystech"/>.</param>
         /// <param name="then">Is run once, when all of it was shown, or at once when nothing comes of it.</param>
         void Cast(Turn turn, Action then);
 
-        /// <summary>Shows an effect that has worked. The battle's time stops meanwhile.</summary>
-        void Show(EffectTick tick);
+        /// <summary>
+        /// Shows an effect that has worked. The battle's time stops meanwhile (<see cref="Battle.Stops"/>).
+        /// </summary>
+        /// <param name="then">Is run once, when it was shown. He can have died of it.</param>
+        void Show(EffectTick tick, Action then);
 
         /// <summary>
-        /// One tick: who has something on him that is seen all the time shows it, but not while he is in
-        /// <see cref="Battle.Busy"/> or is <see cref="Battle.Choosing"/>.
+        /// What is on somebody is seen on him from now on, if it has a look that stays. That does not come by itself
+        /// when an effect does. Asked for one of those who live when his turn is over; for the one at whom a battle
+        /// skill was aimed when that is over; and for one of the party when the player gives up choosing for him.
+        /// </summary>
+        void Reveal(Fighter who);
+
+        /// <summary>
+        /// It is not seen any more, until <see cref="Reveal"/>. Asked for who acts as any turn begins, also one that
+        /// is <see cref="Deed.Own"/>, and for whom it is aimed at, if there is somebody; for the one on whom an item
+        /// was used when that is over, unless he did it himself; for whom the player begins to choose; for one whose
+        /// death was shown; and for one who leaves the battle, while he is still in it.
+        /// </summary>
+        void Hide(Fighter who);
+
+        /// <summary>
+        /// One tick: who has come into <see cref="Battle.Busy"/> is hidden, and who has left it is revealed; and what
+        /// is seen of somebody ends when an effect of his has run out.
         /// </summary>
         void Tick();
 
-        /// <summary>As with <see cref="IDeeds.Stop"/>.</summary>
+        /// <summary>
+        /// As with <see cref="IDeeds.Stop"/>. Nothing of what is on anybody is seen any more, also not later.
+        /// </summary>
         void Stop();
     }
 }

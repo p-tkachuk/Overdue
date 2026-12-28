@@ -840,3 +840,6 @@ text MysBlock nox ABB88
 text Weapon nox ABB94
 text MysPower nox ABB9C
 text MysAffinity nox ABC80
+text Elementor nox AF0FC
+text ElementorUnknown nox ADC38
+text ClearHost nox AD524

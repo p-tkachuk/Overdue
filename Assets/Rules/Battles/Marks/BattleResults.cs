@@ -65,6 +65,8 @@ namespace Overdue.Battles
             IsOpen = true;
         }
 
+        public void Close() => IsOpen = false;
+
         public bool Press(string key)
         {
             if (!IsOpen || key != NEXT_PAGE)

@@ -53,6 +53,12 @@ namespace Overdue.Battles
         /// <summary>Whether a page is open.</summary>
         bool IsOpen { get; }
 
+        /// <summary>
+        /// Shuts them, as the level is left before the player has seen all. "Then" is not run any more. Nothing happens
+        /// while none is open.
+        /// </summary>
+        void Close();
+
         /// <summary>A key goes down.</summary>
         /// <returns>Whether the key was meant for the pages. While none is open, none is.</returns>
         bool Press(string key);

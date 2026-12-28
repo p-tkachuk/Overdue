@@ -163,6 +163,24 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void ClosedEarlyNothingFollows()
+        {
+            stage.Results.Close();
+            stage.Drop(0, "Rope");
+            stage.Open();
+            stage.Results.Press(ResultStage.CLICK);
+            stage.Results.Close();
+            Assert.That(stage.Results.IsOpen, Is.False);
+            Assert.That(stage.Paint(), Is.Empty);
+            Assert.That(stage.Results.Press(ResultStage.CLICK), Is.False);
+            stage.Results.Close();
+            Assert.That(stage.Ends, Is.EqualTo(0));
+
+            stage.Open(60);
+            Assert.That(stage.Page(), Does.StartWith("ExperienceEarned; GainsXp Vex 60"));
+        }
+
+        [Test]
         public void OpenedAnewTheyBeginAnew()
         {
             int before = 0;

@@ -11,10 +11,19 @@ namespace Overdue.Unity.Levels
         private readonly PassShelf passes;
         private readonly Dictionary<string, ModelForm> forms = new Dictionary<string, ModelForm>();
 
+        // What the models ask for conditions, and whether one has asked since the last look was wanted.
+        private readonly Func<string, bool> holds;
+        private bool isAsked;
+
         public ModelShelf(ModelSource source, PassShelf passes)
         {
             this.source = source;
             this.passes = passes;
+            holds = condition =>
+            {
+                isAsked = true;
+                return source.Holds(condition);
+            };
         }
 
         /// <summary>Whether <see cref="Get"/> has nothing to wait for.</summary>
@@ -28,9 +37,13 @@ namespace Overdue.Unity.Levels
         /// The model as it is to look now. When the name says nothing about that, it goes by the conditions that hold.
         /// </summary>
         /// <param name="written">As the game's data writes it.</param>
+        /// <param name="canChange">
+        /// Whether it was a condition that decided. If not, the answer is the same at every other time.
+        /// </param>
         /// <returns>Null when there is nothing to see.</returns>
-        public LookForm Get(string written)
+        public LookForm Get(string written, out bool canChange)
         {
+            canChange = false;
             ModelName name = source.Names.Name(written);
             if (!forms.TryGetValue(name.Path, out ModelForm form))
             {
@@ -44,7 +57,9 @@ namespace Overdue.Unity.Levels
                 forms.Add(name.Path, form);
             }
 
-            ModelLook look = form.Model.Look(name.Look, source.Holds);
+            isAsked = false;
+            ModelLook look = form.Model.Look(name.Look, holds);
+            canChange = isAsked;
             return look == null ? null : form.Get(look);
         }
 

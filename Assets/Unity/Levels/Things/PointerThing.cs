@@ -45,7 +45,7 @@ namespace Overdue.Unity.Levels
             if (!isChosen)
             {
                 isChosen = true;
-                look = model == null ? null : maker.Models.Get(model);
+                look = model == null ? null : maker.Models.Get(model, out _);
             }
 
             return look;

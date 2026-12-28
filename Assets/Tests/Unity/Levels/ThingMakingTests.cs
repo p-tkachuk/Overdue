@@ -297,6 +297,23 @@ namespace Overdue.Tests
             DrawnLevel.AssertColor(level.Middle, 200, 0, 0);
         }
 
+        [Test]
+        public void ALookWithoutAConditionIsChosenForGoodAsTheLevelIsGotReady()
+        {
+            level.Map.SeesBox = (lowest, highest) => false;
+            foreach (string model in new[] { level.Models.Add(MadeUpModel.Showing("red")), "nobody has this model" })
+            {
+                Entity behind = level.AddThing(MadeUpModel.Showing("green"), new Vector3(-50, 0, 0));
+                behind.Look.Model = model;
+                behind.Look.IsHidden = true;
+            }
+
+            level.Prepare();
+            level.Map.AskedBoxes.Clear();
+            level.View.Show(level.Shown, 0f);
+            Assert.That(level.Map.AskedBoxes, Is.Empty);
+        }
+
         // Red without its coat, and green in it.
         private MadeUpModel GreenInCoat()
         {

@@ -17,7 +17,8 @@ namespace Overdue.Unity.Levels
         // Null for a model that is not there, or that is not to be seen.
         private LookForm look;
 
-        // Whether the look was only chosen to get ready. Then it is chosen anew as soon as the entity can be seen.
+        // Whether the look was only chosen to get ready, and a condition decided. By now that may give another one, so
+        // it is chosen anew as soon as the entity can be seen.
         private bool isForecast;
 
         public ThingSlot(Entity entity, ThingMaker maker)
@@ -36,7 +37,8 @@ namespace Overdue.Unity.Levels
         public Square Square { get; private set; }
 
         /// <summary>
-        /// The look that its model would have now, to get ready for it; null for none. It does not count as chosen.
+        /// The look that its model would have now, to get ready for it; null for none. It counts as chosen only when no
+        /// condition decides about it, as then it stays the same.
         /// </summary>
         public LookForm ChooseAhead()
         {
@@ -48,8 +50,7 @@ namespace Overdue.Unity.Levels
 
             if (model != written)
             {
-                Choose(model);
-                isForecast = true;
+                isForecast = Choose(model);
             }
 
             return look;
@@ -87,9 +88,10 @@ namespace Overdue.Unity.Levels
         // Whether there is a model, and one that is read.
         private static bool IsOfFile(string model) => model != null && model != Look.SQUARE;
 
-        private void Choose(string model)
+        /// <returns>Whether the look could be another one at another time.</returns>
+        private bool Choose(string model)
         {
-            LookForm chosen = maker.Models.Get(model);
+            LookForm chosen = maker.Models.Get(model, out bool canChange);
             if (chosen != look)
             {
                 LetGoOfThing();
@@ -97,6 +99,7 @@ namespace Overdue.Unity.Levels
 
             look = chosen;
             written = model;
+            return canChange;
         }
 
         private void Make()

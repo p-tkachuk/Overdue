@@ -35,6 +35,13 @@ namespace Overdue.Orders
         /// the next level can only be asked after this. Nothing happens when no level was entered.
         /// </summary>
         void Leave();
+
+        /// <summary>
+        /// The party of a story is one again, as after <see cref="Leave"/>. For a story out of a save without a level.
+        /// Such a save is written on the way from one level to the next, and can have parties that wait. Asked by Play
+        /// between two levels, before it asks who leads into the next one.
+        /// </summary>
+        void EndSplit(Story story);
     }
 
     /// <summary>The orders of one level. It is dropped with the level.</summary>

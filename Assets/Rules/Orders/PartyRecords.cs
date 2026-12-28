@@ -22,6 +22,7 @@ namespace Overdue.Orders
         private readonly IMembers members;
         private readonly Characters characters;
 
+        /// <param name="characters">Null for a story without a level, in which nobody stands anywhere.</param>
         public PartyRecords(Party party, IMembers members, Characters characters)
         {
             this.party = party;
@@ -125,16 +126,16 @@ namespace Overdue.Orders
         public void NotePlace(string name)
         {
             Member record = party.Find(name);
-            Entity his = characters.Of(name);
+            Entity his = characters?.Of(name);
             if (record != null && his != null)
             {
                 record.Place = his.Place;
             }
         }
 
-        /// <summary>As a level is left there is only the first party again, and nobody waits any more.</summary>
-        /// <returns>Whether another one was played.</returns>
-        public bool EndSplit()
+        /// <summary>There is only the first party again, as after each level, and nobody waits any more.</summary>
+        /// <param name="numbers">Those of the same story. They change only if another party was played.</param>
+        public void EndSplit(PartyNumbers numbers)
         {
             foreach (string name in party.Members.Select(one => one.Name)
                 .Concat(party.Waiting.SelectMany(one => one.Members)).ToArray())
@@ -142,14 +143,13 @@ namespace Overdue.Orders
                 NotePlace(name);
             }
 
-            bool goesOver = party.Number != FIRST;
-            if (goesOver)
+            if (party.Number != FIRST)
             {
                 GoOver(FIRST, null);
+                numbers.Clear();
             }
 
             party.Waiting.Clear();
-            return goesOver;
         }
 
         private void Forget(int number)

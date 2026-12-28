@@ -110,6 +110,9 @@ namespace Overdue.Tests
 
         public void Leave() => orders.Leave();
 
+        /// <summary>For the story of another one, as if it came out of a save. No level is entered here.</summary>
+        public void EndSplitOf(PartyStage other) => orders.EndSplit(other.Story);
+
         /// <summary>Runs lines of a dialog.</summary>
         public PartyStage Say(params string[] lines)
         {

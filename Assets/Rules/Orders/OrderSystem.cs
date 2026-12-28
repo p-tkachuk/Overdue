@@ -76,5 +76,9 @@ namespace Overdue.Orders
             entered?.End();
             entered = null;
         }
+
+        /// <inheritdoc/>
+        public void EndSplit(Story story) =>
+            new PartyRecords(story.Party, members, null).EndSplit(new PartyNumbers(story));
     }
 }

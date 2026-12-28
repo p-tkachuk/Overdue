@@ -74,12 +74,6 @@ namespace Overdue.Orders
         }
 
         /// <summary>The level is left: the story has its one party again.</summary>
-        public void Leave()
-        {
-            if (records.EndSplit())
-            {
-                numbers.Clear();
-            }
-        }
+        public void Leave() => records.EndSplit(numbers);
     }
 }

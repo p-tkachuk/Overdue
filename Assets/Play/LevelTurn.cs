@@ -9,6 +9,7 @@ using Overdue.Painting;
 using Overdue.Particles;
 using Overdue.Scenes;
 using Overdue.Settings;
+using Overdue.Shops;
 using Overdue.Showing;
 using Overdue.Stories;
 
@@ -76,7 +77,7 @@ namespace Overdue.Play
             };
             skip = new SceneSkip(
                 scenes, choices, game.Holds, parts.Keys, dialogs.Painter, () => dialogs.HasDrawn);
-            records = new StoryTurn(parts, Requests, () => game.Level);
+            records = new StoryTurn(game, parts, Requests, dialogs.Painter, Machine, IsAnswerWanted);
         }
 
         public Requests Requests { get; }
@@ -93,6 +94,9 @@ namespace Overdue.Play
 
         /// <summary>Has the shop in which the player is.</summary>
         public IStoryOrders Orders => records.Orders;
+
+        /// <summary>Knows what there is to do in the story.</summary>
+        public IQuests Quests => records.Quests;
 
         /// <summary>Whether a dialog waits for the player. One that has opened a shop does.</summary>
         public bool IsAnswerWanted() => dialogs.IsAnswerWanted() || Orders.Shop != null;
@@ -225,12 +229,24 @@ namespace Overdue.Play
             }
         }
 
+        /// <summary>
+        /// Tells the player what is new in the story. Asked behind <see cref="Look"/>, as long as the level is seen.
+        /// </summary>
+        public void Tell()
+        {
+            if (game.Story != null)
+            {
+                records.Tell();
+            }
+        }
+
         /// <summary>Adds what lies over the level.</summary>
         public void Paint(List<Cutout> to)
         {
             dialogs.Paint(to);
             skills.Paint(to);
             skip.Paint(to);
+            records.Paint(to);
         }
 
         /// <summary>

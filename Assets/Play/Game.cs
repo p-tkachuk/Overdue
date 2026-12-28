@@ -323,6 +323,7 @@ namespace Overdue.Play
 
             if (screens.Open == null)
             {
+                turn.Tell();
                 overLevel.Clear();
                 turn.Paint(overLevel);
             }

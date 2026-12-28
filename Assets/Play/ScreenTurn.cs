@@ -91,8 +91,10 @@ namespace Overdue.Play
             };
             var ofParty = new IMenuPage[]
             {
-                new ComingPage("Goals"), new ComingPage("Party"), new ComingPage("Elementor"),
-                new ComingPage("Collectables"),
+                new GoalsPage(
+                    turn.Painter, panels, parts.Texts, turn.Machine, parts.Files, parts.Party.Records, turn.Quests),
+                new ComingPage("Party"), new ComingPage("Elementor"),
+                new CollectablesPage(turn.Painter, panels, parts.Texts),
             };
             return new MenuFrame(
                 ofMain, new UsersPanel(turn.Painter, panels, parts.Texts, turn.Machine, parts.Settings), ofParty,

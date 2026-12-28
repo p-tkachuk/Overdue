@@ -116,6 +116,31 @@ namespace Overdue.Tests
             Assert.That(parts.Settings.Number("u_subtitles"), Is.Not.Zero);
         }
 
+        [TestCase("goals")]
+        [TestCase("collectables")]
+        public void ThePagesOfTheStoryOpenByTheirCommands(string page)
+        {
+            game.Story.Variables.Set("KNOW_TO_COLLECT_TACOS", 1);
+            parts.Console.Add("fatstat " + page);
+            Run(64);
+
+            Assert.That(HasMenu);
+            Assert.That(game.Shown.Cutouts, Is.Not.Empty);
+        }
+
+        [Test]
+        public void ANewLevelIsToldWhenNoMenuIsOpen()
+        {
+            var boots = new Member("Boots") { Level = 2, ToldLevel = 1 };
+            OpenMenu();
+            game.Story.Party.Members.Add(boots);
+            Frame();
+            Assert.That(boots.ToldLevel, Is.EqualTo(1));
+
+            CloseMenu();
+            Assert.That(boots.ToldLevel, Is.EqualTo(2));
+        }
+
         [Test]
         public void AnotherStoryClosesIt()
         {

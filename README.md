@@ -11,6 +11,9 @@ Unity 6000.6.10f1. Open the folder as a project, open `Assets/Scenes/Main.unity`
 
 If the game is not found, choose its folder in the start menu, or start the program with `-anoxdata "D:\Games\Anachronox"`.
 
+While you play, the key left of 1 opens our debug menu: who is in the party, what they can do and carry, and their
+MysTech. All stands still under it. A build of the program has it too.
+
 Two more scenes are tools of our own and not in a build. `Assets/Scenes/NpcViewer.unity` shows everybody and everything
 of the game in an empty room, and `Assets/Scenes/MapInspector.unity` what is where in a map. They take the game from the
 folder that was chosen in Main.

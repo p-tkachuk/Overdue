@@ -194,6 +194,12 @@ namespace Overdue.Tools.Flying
                 return;
             }
 
+            // Another tool has the keys: this one never stops the time.
+            if (program.Game.Holds.Of(Things.Time) == Holder.Tool)
+            {
+                return;
+            }
+
             // A scene that was asked for is seen, and skipped, as in the game.
             program.Game.Holds.LetGo(Holder.Tool, IN_FLIGHT);
             if (extras.IsWatching() && !extras.IsOpen && !keyboard.f9Key.wasPressedThisFrame)

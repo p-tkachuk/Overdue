@@ -5,6 +5,8 @@
         "Overdue.Basics",
         "Overdue.Contracts",
         "Overdue.Files",
+        "Overdue.Parties",
+        "Overdue.Mystech",
         "Overdue.Play",
         "Overdue.Unity.Space",
         "Overdue.App",

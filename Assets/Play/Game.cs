@@ -162,6 +162,9 @@ namespace Overdue.Play
             leaderClass = null;
         }
 
+        /// <summary>Whether a condition of a model's look is met now, by the numbers of the story.</summary>
+        public bool IsMet(string condition) => parts.Conditions.IsMet(condition, turn.Number);
+
         /// <summary>
         /// Leaves the level and goes to a map as nobody has been in it yet, but for what is gone from it in the story.
         /// It is there some frames later.

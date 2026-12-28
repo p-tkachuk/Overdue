@@ -44,6 +44,18 @@ namespace Overdue.Tests
         public void LetGo() => parts.Dispose();
 
         [Test]
+        public void AConditionOfALookGoesByTheStoryAsItIsNow()
+        {
+            Assert.That(game.IsMet("wears_coat"), Is.False, "There is no story yet.");
+            game.Begin(new Story());
+            Assert.That(game.IsMet("wears_coat"), Is.False);
+            Variables.Set("Wears_Coat", 1);
+            Assert.That(game.IsMet("wears_coat==1"), Is.True);
+            Variables.Set("wears_coat", 0);
+            Assert.That(game.IsMet("wears_coat==1"), Is.False);
+        }
+
+        [Test]
         public void ADialogGoesOnWhenItsShopIsLeft()
         {
             game.Begin(new Story());

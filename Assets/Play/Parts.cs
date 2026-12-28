@@ -53,6 +53,7 @@ namespace Overdue.Play
             Kinds = new KindTable(files);
             Spaces = new Spaces();
             Levels = new LevelMaker(Kinds, ModelLights, Weathers, Spaces);
+            Conditions = new Conditions();
             Party = new PartySystem(files, texts);
             Drops = new DropTable(Party.Records, Party.Things, Dice);
             Magic = new MystechSystem(texts, Party.Records, Party.Things, Dice);
@@ -99,6 +100,9 @@ namespace Overdue.Play
 
         /// <summary>Makes what is in a level.</summary>
         public ILevels Levels { get; }
+
+        /// <summary>Works out the conditions of the maps and the models.</summary>
+        public IConditions Conditions { get; }
 
         /// <summary>The rules of the party.</summary>
         public PartySystem Party { get; }

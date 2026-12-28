@@ -65,10 +65,8 @@ namespace Overdue.App
         {
             Close();
             Parts = new Parts(new GameFiles(Folder.Data), Folder.Texts, Application.persistentDataPath, Debug.Log);
-
-            // Nobody keeps yet what the conditions of a look ask for, so none holds.
             var models = new ModelSource(
-                Parts.ModelFiles, Parts.Models, Parts.ModelLights, condition => false, POINTER);
+                Parts.ModelFiles, Parts.Models, Parts.ModelLights, condition => Game.IsMet(condition), POINTER);
             levelView = new LevelView(
                 levelCamera, Parts.Pictures, Parts.PictureFiles.Missing, levelShaders, Parts.Dice, models);
             interfaceView = new InterfaceView(levelCamera, interfaceShaders);

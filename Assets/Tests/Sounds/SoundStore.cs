@@ -22,6 +22,8 @@ namespace Overdue.Tests
         /// <summary>What was asked for ahead.</summary>
         public List<string> Awaited { get; } = new List<string>();
 
+        public bool IsRead(string path) => true;
+
         public Sound Get(string path)
         {
             if (string.IsNullOrEmpty(path))

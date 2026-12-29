@@ -81,7 +81,8 @@ namespace Overdue.Particles
             Look look = entity.Look;
             Vector3 place = Drawn.PlaceOf(entity, share);
             ModelPlace = place + look.Offset;
-            if (spots.TryFind(place, Drawn.AnglesOf(entity, share), out Spot spot))
+            if (spots.TryFind(
+                place, Drawn.AnglesOf(entity, share), Drawn.ScaleOf(entity, share), out Spot spot))
             {
                 Place = spot.Middle;
                 Direction = spot.Out;

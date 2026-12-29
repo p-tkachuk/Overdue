@@ -37,7 +37,8 @@ namespace Overdue.App
         private InterfaceView interfaceView;
         private SoundOutput soundOutput;
         private TemporaryFolder unpackedSounds;
-        private ArchivesAhead archives;
+        private FilesAhead files;
+        private CompiledAhead compiled;
         private Controls controls;
         private WindowFill windowFill;
 
@@ -82,7 +83,10 @@ namespace Overdue.App
             Parts.Settings.Load(LastUser.Find(Parts.Settings, Folder.Data, Application.persistentDataPath));
             windowFill = new WindowFill(Parts.Settings, WindowFill.Fill);
             Game game = Game;
-            archives = new ArchivesAhead(Folder.Data, () => game.IsLoading);
+            files = new FilesAhead(Folder.Data, () => game.IsLoading);
+
+            // The menu lists the saved games, and each of them has to be read for that.
+            Parts.ReadUsual(() => game.SavedGames.All());
         }
 
         /// <summary>Makes the game and begins as it does for the player: with its logos and then its menu.</summary>
@@ -94,6 +98,7 @@ namespace Overdue.App
 
         private void Awake()
         {
+            compiled = new CompiledAhead(CompiledAhead.OfTheProgram());
             string ours = Application.persistentDataPath;
             Folder = new GameFolder(
                 Path.Combine(ours, FOLDER_FILE), textPlaces.text, Environment.GetCommandLineArgs());
@@ -139,6 +144,7 @@ namespace Overdue.App
         private void OnDestroy()
         {
             Close();
+            compiled.Dispose();
             quality.Restore();
         }
 
@@ -170,8 +176,8 @@ namespace Overdue.App
 
         private void Close()
         {
-            archives?.Dispose();
-            archives = null;
+            files?.Dispose();
+            files = null;
             Game?.Leave();
             Game = null;
             controls?.Dispose();

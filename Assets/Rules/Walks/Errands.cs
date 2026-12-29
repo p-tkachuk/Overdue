@@ -86,6 +86,12 @@ namespace Overdue.Walks
             notes.IsSettingOut = false;
             notes.ForgetGoal();
             who.Walk.Refused = 0;
+            if (who == level.Leader)
+            {
+                // A dialog that had him play something may have let go of him without ending that, and he would slide.
+                who.Animation.Clear();
+            }
+
             Turns.FaceAtOnce(who, errand.Place);
         }
 

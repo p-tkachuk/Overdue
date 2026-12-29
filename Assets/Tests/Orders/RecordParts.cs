@@ -139,6 +139,8 @@ namespace Overdue.Tests
 
         public void WorkOut(Member member) => throw new NotSupportedException();
 
+        public void Limit(Party party) => throw new NotSupportedException();
+
         public BattleFigures Figures(
             Attributes attributes, int bodyBonus, int mindBonus, IEnumerable<Effect> effects) =>
             throw new NotSupportedException();

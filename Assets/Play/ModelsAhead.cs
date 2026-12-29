@@ -63,14 +63,13 @@ namespace Overdue.Play
         public IEnumerable<Action> Steps(string model) =>
             new Action[] { () => Ask(model), () => AskForPictures(model) };
 
-        private IEnumerable<string> OfParty(Story story) => story == null
-            ? Array.Empty<string>()
-            : story.Party.Members.Select(member => ModelOf(ClassOf(member))).Where(IsOfFile);
+        /// <summary>The first step alone. May be asked from any thread.</summary>
+        /// <param name="model">As the game's data writes it.</param>
+        public void Ask(string model) => parts.Models.Ahead(parts.ModelFiles.Name(model).Path);
 
-        private void Ask(string model) => parts.Models.Ahead(parts.ModelFiles.Name(model).Path);
-
-        // By how it looks now. When the model has been read.
-        private void AskForPictures(string model)
+        /// <summary>The second one, by how it looks now. When the model has been read.</summary>
+        /// <param name="model">As the game's data writes it.</param>
+        public void AskForPictures(string model)
         {
             ModelName name = parts.ModelFiles.Name(model);
             ModelLook look = parts.Models.Get(name.Path)?.Look(name.Look, isMet);
@@ -90,5 +89,9 @@ namespace Overdue.Play
                 }
             }
         }
+
+        private IEnumerable<string> OfParty(Story story) => story == null
+            ? Array.Empty<string>()
+            : story.Party.Members.Select(member => ModelOf(ClassOf(member))).Where(IsOfFile);
     }
 }

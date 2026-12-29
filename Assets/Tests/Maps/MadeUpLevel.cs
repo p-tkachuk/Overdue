@@ -47,6 +47,8 @@ namespace Overdue.Tests
 
             public bool IsReady => true;
 
+            public bool IsRead(string path) => true;
+
             public void Add(string name, bool hasAlpha, byte alpha = 255)
             {
                 byte[] pixels = Enumerable.Repeat(alpha, 4 * 32 * 32).ToArray();

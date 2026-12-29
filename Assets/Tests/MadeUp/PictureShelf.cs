@@ -27,6 +27,8 @@ namespace Overdue.Tests
 
         public bool IsReady => true;
 
+        public bool IsRead(string path) => true;
+
         public Picture this[string path] => pictures[path];
 
         public Picture Get(string path) => pictures.TryGetValue(path, out Picture picture) ? picture : null;

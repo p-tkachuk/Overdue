@@ -12,8 +12,10 @@ namespace Overdue.Scenes
             Between.Places(entity.PlaceBefore, entity.Place, share);
 
         /// <summary>How the model of somebody stands there.</summary>
-        public static Stance StanceOf(Entity entity, float share) => StanceOf(
-            entity, PlaceOf(entity, share), Between.Angles(entity.AnglesBefore, entity.Angles, share));
+        public static Stance StanceOf(Entity entity, float share) => new Stance(
+            PlaceOf(entity, share), Between.Angles(entity.AnglesBefore, entity.Angles, share),
+            Between.Places(entity.ScaleBefore, entity.Look.Scale, share), entity.Look.Offset,
+            entity.Look.ScalesWhole);
 
         /// <summary>How the model of somebody would stand elsewhere, as large as it is.</summary>
         public static Stance StanceOf(Entity entity, Vector3 place, Vector3 angles) =>

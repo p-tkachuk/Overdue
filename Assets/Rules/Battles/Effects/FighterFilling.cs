@@ -9,6 +9,10 @@ namespace Overdue.Battles
         /// <summary>The seconds in which a gauge fills for one with no Speed.</summary>
         public const float WHOLE_GAUGE = 8f;
 
+        // The parts that frames add never make up a whole one to the last digit, and whoever is short of it by that
+        // would wait a tick more. What is missing here is less than a thousandth of a second.
+        private const float AS_GOOD_AS_WHOLE = 0.9999f;
+
         private const float SLOWED = 0.5f;
         private const float HUNDRED = 100f;
 
@@ -22,6 +26,19 @@ namespace Overdue.Battles
         public FighterFilling(FighterFigures figures)
         {
             this.figures = figures;
+        }
+
+        /// <summary>Takes from the living of the party what bouge is above the most that each can have.</summary>
+        public static void LimitBouge(Battle battle)
+        {
+            for (int index = 0; index < battle.Fighters.Count; index++)
+            {
+                Fighter fighter = battle.Fighters[index];
+                if (fighter.Side == Side.Party && !fighter.IsDead)
+                {
+                    fighter.Member.Bouge = Math.Min(fighter.Member.Bouge, fighter.Member.MostBouge);
+                }
+            }
         }
 
         /// <summary>
@@ -80,7 +97,8 @@ namespace Overdue.Battles
             }
             else if (!state.IsStunned && fighter.Gauge < 1f)
             {
-                fighter.Gauge = Math.Clamp(fighter.Gauge + seconds * GaugeInSecond(fighter, state), 0f, 1f);
+                float filled = Math.Max(0f, fighter.Gauge + seconds * GaugeInSecond(fighter, state));
+                fighter.Gauge = filled >= AS_GOOD_AS_WHOLE ? 1f : filled;
             }
         }
 

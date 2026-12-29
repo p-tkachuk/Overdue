@@ -88,8 +88,8 @@ namespace Overdue.Settings
 
         /// <summary>
         /// Whether everything is drawn finer: edges, pictures and letters are smoothed. A wide window is then used to its
-        /// sides too: by what belongs there (<see cref="Showing.Cutout.Sides"/>), and by a scene in open space
-        /// (<see cref="Showing.Eye.IsInSpace"/>).
+        /// sides too: by what belongs there (<see cref="Showing.Cutout.Sides"/>), by the frame of the photo camera, and
+        /// by a scene in open space (<see cref="Showing.Eye.IsInSpace"/>).
         /// </summary>
         public bool HasSmoothPictures { get; set; }
 

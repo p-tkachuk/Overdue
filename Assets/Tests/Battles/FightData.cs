@@ -95,6 +95,8 @@ namespace Overdue.Tests
 
         public void WorkOut(Member member) => throw new NotSupportedException();
 
+        public void Limit(Party party) => throw new NotSupportedException();
+
         public bool Learn(Party party, string skill) => throw new NotSupportedException();
 
         public void Forget(Party party, string skill) => throw new NotSupportedException();

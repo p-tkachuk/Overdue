@@ -19,6 +19,11 @@ namespace Overdue.Levels
         // The tick in which it was moved last. Before any other tick it stood where it stands now.
         private long movedAt;
 
+        // The same for its scale. Whoever writes that of its look himself scales it at once.
+        private Vector3 scaleBefore;
+        private Vector3 scaledTo;
+        private long scaledAt = -1;
+
         // Whether it was put anywhere yet.
         private bool isPlaced;
 
@@ -70,6 +75,12 @@ namespace Overdue.Levels
         public Vector3 PlaceBefore => movedAt == level.Ticks ? placeBefore : Place;
 
         public Vector3 AnglesBefore => movedAt == level.Ticks ? anglesBefore : Angles;
+
+        /// <summary>
+        /// The <see cref="Look.Scale"/> it had at the tick before; between two ticks it is drawn growing from that.
+        /// </summary>
+        public Vector3 ScaleBefore =>
+            scaledAt == level.Ticks && scaledTo == Look.Scale ? scaleBefore : Look.Scale;
 
         /// <summary>The corners of its box around its place.</summary>
         public Vector3 Lowest { get; set; }
@@ -211,6 +222,20 @@ namespace Overdue.Levels
 
             Place = place;
             Angles = angles;
+        }
+
+        /// <summary>
+        /// Gives its look another scale. It is drawn growing or shrinking to that until the next tick.
+        /// </summary>
+        public void ScaleTo(Vector3 scale)
+        {
+            if (scaledAt != level.Ticks)
+            {
+                scaleBefore = Look.Scale;
+                scaledAt = level.Ticks;
+            }
+
+            Look.Scale = scaledTo = scale;
         }
 
         /// <summary>Takes hold of it; who drove it before waits.</summary>

@@ -106,6 +106,7 @@ namespace Overdue.Tests
             on.Battle.Stops = stops;
             on.Turns.Frame(0.25f);
             Assert.That(on.Told(), Is.Empty);
+            Assert.That(on.Others.TimesLimited, Is.EqualTo(1), "Only the bouge is limited then too");
         }
 
         [Test]

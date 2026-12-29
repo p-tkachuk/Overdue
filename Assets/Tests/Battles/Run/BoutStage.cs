@@ -200,6 +200,8 @@ namespace Overdue.Tests
 
         public bool IsOfUse(Fighter on, GameRecord thing) => throw new NotSupportedException();
 
+        public void LimitBouge(Battle battle) => throw new NotSupportedException();
+
         public void Advance(Battle battle, float seconds, IList<EffectTick> ticks) =>
             throw new NotSupportedException();
 

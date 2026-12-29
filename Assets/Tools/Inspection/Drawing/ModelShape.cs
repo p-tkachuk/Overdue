@@ -133,8 +133,8 @@ namespace Overdue.Tools.Inspection
         private Vector3 Turned(Vector3 way) => Vector3.Transform(way, standing.Turn);
 
         private static Stance StanceOf(Entity entity, float share) => new Stance(
-            OnItsWay.PlaceOf(entity, share), OnItsWay.AnglesOf(entity, share), entity.Look.Scale, entity.Look.Offset,
-            entity.Look.ScalesWhole);
+            OnItsWay.PlaceOf(entity, share), OnItsWay.AnglesOf(entity, share), OnItsWay.ScaleOf(entity, share),
+            entity.Look.Offset, entity.Look.ScalesWhole);
 
         private static bool IsSame(in Stance one, in Stance other) => one.Place == other.Place
             && one.Angles == other.Angles && one.Scale == other.Scale && one.Offset == other.Offset

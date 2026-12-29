@@ -30,7 +30,8 @@ namespace Overdue.Tests
             log.Clear();
             files = new MadeUpFiles();
             files.All["gameflow/room.ape"] = new DialogFile().Switch("1:1", Command.Set("begun", 1))
-                .Switch("1:2", Command.Scene("greeting 0 0"), Command.Line("ai_spawnentity who guest")).Bytes();
+                .Switch("1:2", Command.Scene("greeting 0 0"), Command.Line("ai_spawnentity who guest"),
+                    Command.Line("playsound bell.wav"), Command.Line("playlevelmusic mp3/late.mp3")).Bytes();
             files.All["scripts/greeting.s"] = new ScriptText()
                 .Orders(1, (0f, "newent=ghost"), (1f, "swapmdl=models/late.md2")).Camera((0f, 0)).Lasts(5f).ToBytes();
             files.All["objects/people.gdb"] = GameText.ENCODING.GetBytes(
@@ -74,6 +75,30 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void WhomTheFirstScenesBringInIsReadBeforeTheLevelIsThere()
+        {
+            files.All["gameflow/room.ape"] = new DialogFile()
+                .Switch("1:1", Command.Set("begun", 1), Command.Line("loopambient greeting 0 0")).Bytes();
+            game.Enter(MakeRoom);
+            var waited = Stopwatch.StartNew();
+            while (game.IsLoading)
+            {
+                Assert.That(waited.Elapsed, Is.LessThan(TimeSpan.FromSeconds(10)));
+                game.Frame(new FrameInput(0.05f));
+            }
+
+            Assert.That(Asked(), Is.EquivalentTo(new[] { "character_boots", "ghost", "late" }));
+        }
+
+        [Test]
+        public void SoundsAndMusicOfTheDialogsAreReadBeforeSomebodyTalks()
+        {
+            Enter();
+            PassUntil(() => parts.Sounds.IsRead("bell.wav") && parts.Sounds.IsRead("mp3/late.mp3"));
+            Assert.That(log, Has.None.Contains("had to be waited for"));
+        }
+
+        [Test]
         public void NobodyIsReadForABattleThatHasBeenFought()
         {
             game.Story.Gone.All.Add(new GoneThings(Gone.NumberOf("room"), "battlegroupname", "room1"));
@@ -88,14 +113,16 @@ namespace Overdue.Tests
 
         private void Enter()
         {
-            game.Enter(() =>
-            {
-                var level = new Level(new EmptyMap("room", MadeUpSolids.Floor(0f)));
-                level.Add(0, new Dictionary<string, string> { ["classname"] = "worldspawn", ["sequence"] = "1:1" });
-                level.Space = new Spaces().Enter(level);
-                return level;
-            });
+            game.Enter(MakeRoom);
             PassUntil(() => !game.IsLoading);
+        }
+
+        private static Level MakeRoom()
+        {
+            var level = new Level(new EmptyMap("room", MadeUpSolids.Floor(0f)));
+            level.Add(0, new Dictionary<string, string> { ["classname"] = "worldspawn", ["sequence"] = "1:1" });
+            level.Space = new Spaces().Enter(level);
+            return level;
         }
 
         // Some frames more, so that whatever else is asked for comes too.

@@ -50,7 +50,9 @@ namespace Overdue.Unity.Levels
             MapVector at = OnTheWay.PlaceOf(thing, frame.Share);
             SortedAt = at + now.Offset;
             Drawn.Stand(
-                new Stance(at, OnTheWay.AnglesOf(thing, frame.Share), now.Scale, now.Offset, now.ScalesWhole),
+                new Stance(
+                    at, OnTheWay.AnglesOf(thing, frame.Share), OnTheWay.ScaleOf(thing, frame.Share), now.Offset,
+                    now.ScalesWhole),
                 now.Moment);
 
             // Nobody says how far a face reaches out of the model's box.

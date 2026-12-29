@@ -92,6 +92,9 @@ namespace Overdue.Play
         /// <summary>Whether somebody fights, so that the scenes that play are the battle's.</summary>
         public bool IsFought => Current != null && Current.Phase != Phase.Opening;
 
+        /// <summary>Whether there is a battle, from the moment in which it begins.</summary>
+        public bool HasBattle => Current != null;
+
         private Battle Current => running?.Current;
 
         private bool IsScreenSeen => Current?.Phase is Phase.Arriving or Phase.Fighting;

@@ -9,6 +9,7 @@ namespace Overdue.Files
     internal sealed class KeptThing<T> where T : class
     {
         private volatile bool isRead;
+        private volatile bool isForGood;
         private long lastAsked;
 
         /// <param name="path">As it was first written.</param>
@@ -33,6 +34,13 @@ namespace Overdue.Files
         {
             get => Volatile.Read(ref lastAsked);
             set => Volatile.Write(ref lastAsked, value);
+        }
+
+        /// <summary>Whether it is never let go of.</summary>
+        public bool IsForGood
+        {
+            get => isForGood;
+            set => isForGood = value;
         }
 
         /// <summary>Whether a thread has taken it on. Guarded.</summary>

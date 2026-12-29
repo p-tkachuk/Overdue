@@ -90,6 +90,15 @@ namespace Overdue.Parties
             }
         }
 
+        public void Limit(Party party)
+        {
+            if (party != null)
+            {
+                Limit(party.Members);
+                Limit(party.Others);
+            }
+        }
+
         public BattleFigures Figures(
             Attributes attributes, int bodyBonus, int mindBonus, IEnumerable<Effect> effects) =>
             FigureRules.WorkOut(attributes, bodyBonus, mindBonus, effects);
@@ -120,6 +129,14 @@ namespace Overdue.Parties
                     figures.WorkOut(member);
                     return;
                 }
+            }
+        }
+
+        private static void Limit(IList<Member> members)
+        {
+            for (int index = 0; index < members.Count; index++)
+            {
+                MemberFigures.Limit(members[index]);
             }
         }
     }

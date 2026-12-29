@@ -82,6 +82,8 @@ namespace Overdue.Battles
 
         public void Frame(float seconds)
         {
+            // A lesson gives bouge while the time stands, and its bar is seen all the while.
+            effects.LimitBouge(state.Battle);
             if (state.Battle.IsStill)
             {
                 return;

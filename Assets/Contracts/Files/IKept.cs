@@ -11,6 +11,11 @@ namespace Overdue.Files
         /// <summary>Whether all that was asked for ahead has been read.</summary>
         bool IsReady { get; }
 
+        /// <summary>
+        /// Whether <see cref="Get"/> has nothing to wait for: the thing has been read, or is known not to be there.
+        /// </summary>
+        bool IsRead(string path);
+
         /// <summary>The thing; null when there is none or it cannot be read, which is logged once.</summary>
         T Get(string path);
 

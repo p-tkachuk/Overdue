@@ -119,6 +119,8 @@ namespace Overdue.Tests
 
         public bool IsReady => true;
 
+        public bool IsRead(string path) => true;
+
         public void Add(string path, IModel model) => models[path] = model;
 
         public IModel Get(string path) => models.TryGetValue(path, out IModel model) ? model : null;
@@ -156,6 +158,8 @@ namespace Overdue.Tests
         public EffectPictures(EffectNotes notes) => this.notes = notes;
 
         public bool IsReady => true;
+
+        public bool IsRead(string path) => true;
 
         public Picture Get(string path) => pictures.TryGetValue(path, out Picture picture) ? picture : null;
 

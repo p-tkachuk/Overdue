@@ -7,7 +7,7 @@ namespace Overdue.Flow
 {
     /// <summary>
     /// What the list tells of each save. Reading one takes some milliseconds, so that is done once, and again only when
-    /// the file was written anew.
+    /// the file was written anew. May be asked from several threads: whoever comes second waits for one save at most.
     /// </summary>
     internal sealed class SaveSummaries
     {
@@ -16,7 +16,7 @@ namespace Overdue.Flow
         private readonly Action<string> log;
 
         // By the places of the files. None is ever let go: a save of the game's is asked for again when ours in the
-        // same slot is deleted.
+        // same slot is deleted. Whoever uses it locks it.
         private readonly Dictionary<string, SaveSummary> known =
             new Dictionary<string, SaveSummary>(StringComparer.OrdinalIgnoreCase);
 
@@ -30,19 +30,22 @@ namespace Overdue.Flow
         /// <returns>False for a file that is broken or cannot be read now.</returns>
         public bool TryGet(SaveFile file, out SaveSummary summary)
         {
-            if (!known.TryGetValue(file.Place, out summary) || !summary.IsOf(file))
+            lock (known)
             {
-                // Not kept when it could not be opened, so it is tried again.
-                if (!disk.TryRead(file.Place, out byte[] content))
+                if (!known.TryGetValue(file.Place, out summary) || !summary.IsOf(file))
                 {
-                    return false;
+                    // Not kept when it could not be opened, so it is tried again.
+                    if (!disk.TryRead(file.Place, out byte[] content))
+                    {
+                        return false;
+                    }
+
+                    summary = new SaveSummary(file, ReadOrNull(file.Place, content));
+                    known[file.Place] = summary;
                 }
 
-                summary = new SaveSummary(file, ReadOrNull(file.Place, content));
-                known[file.Place] = summary;
+                return !summary.IsBroken;
             }
-
-            return !summary.IsBroken;
         }
 
         private ISave ReadOrNull(string place, byte[] content)

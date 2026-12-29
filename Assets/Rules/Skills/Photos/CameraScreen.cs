@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Numerics;
 using Overdue.Files;
 using Overdue.Painting;
+using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Stories;
 using Overdue.Timing;
@@ -60,12 +61,14 @@ namespace Overdue.Skills
         private readonly IPainter painter;
         private readonly IGameTexts texts;
         private readonly Clock clock;
+        private readonly Choices choices;
 
-        public CameraScreen(IPainter painter, IGameTexts texts, Clock clock)
+        public CameraScreen(IPainter painter, IGameTexts texts, Clock clock, Choices choices)
         {
             this.painter = painter;
             this.texts = texts;
             this.clock = clock;
+            this.choices = choices;
         }
 
         /// <param name="isHelpShown">Whether the picture with the keys is seen.</param>
@@ -104,7 +107,11 @@ namespace Overdue.Skills
             string[] parts = isFilled ? CAMERA_WHEN_FILLED : CAMERA_WHEN_EMPTY;
             for (int part = 0; part < parts.Length; part++)
             {
-                Add(to, parts[part], new Vector2(part % PARTS_IN_ROW, part / PARTS_IN_ROW) * PART_SIZE);
+                var from = new Vector2(part % PARTS_IN_ROW, part / PARTS_IN_ROW) * PART_SIZE;
+                if (Add(to, parts[part], from) && choices.HasSmoothPictures)
+                {
+                    CameraSides.Paint(to, to[to.Count - 1]);
+                }
             }
         }
 
@@ -142,8 +149,8 @@ namespace Overdue.Skills
 
         private static Vector2 MarkOf(int place) => new Vector2(MARKS_LEFT + MARK_WIDTH * place, MARKS_TOP);
 
-        // In its own size and its own colours.
-        private void Add(List<Cutout> to, string picture, Vector2 from) =>
+        // In its own size and its own colours. Says whether there is such a picture.
+        private bool Add(List<Cutout> to, string picture, Vector2 from) =>
             painter.Picture(to, picture, from, null, Vector4.One);
     }
 }

@@ -27,6 +27,8 @@ namespace Overdue.Tests
 
         public void Ahead(string name) => throw new NotSupportedException();
 
+        public bool IsRead(string name) => throw new NotSupportedException();
+
         public void Enter(Level level, IAnimationsRun animations) => throw new NotSupportedException();
 
         public void Leave() => throw new NotSupportedException();

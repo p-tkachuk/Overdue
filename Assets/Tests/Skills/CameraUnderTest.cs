@@ -16,8 +16,10 @@ namespace Overdue.Tests
     {
         public static IPhotoCamera Create(
             IPainter painter, IGameTexts texts, IKeys keys, IConsole console, ILens lens, IMachine machine, Views views,
-            Holds holds, Clock clock, ICommands dialogs, ICommands consoleCommands, Action<string> log) =>
+            Holds holds, Clock clock, ICommands dialogs, ICommands consoleCommands, Choices choices,
+            Action<string> log) =>
             new PhotoCamera(
-                painter, texts, keys, console, lens, machine, views, holds, clock, dialogs, consoleCommands, log);
+                painter, texts, keys, console, lens, machine, views, holds, clock, dialogs, consoleCommands,
+                choices, log);
     }
 }

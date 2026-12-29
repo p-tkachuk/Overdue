@@ -12,11 +12,15 @@ namespace Overdue.Tests
 {
     /// <summary>
     /// Has every picture and every font, and can say afterwards what each cutout is: "crosshair 312 232", or
-    /// "_bigfont 32 32 1: 0 1 0 0.5" for a text with its colour. A colour that changes nothing is not said.
+    /// "_bigfont 32 32 1: 0 1 0 0.5" for a text with its colour. A colour that changes nothing is not said. The
+    /// pictures of the camera itself are as large as they have to be to cover the screen; all others have one pixel.
     /// </summary>
     internal sealed class CameraPainter : IPainter
     {
         private const string FOLDER = "graphics/photo/";
+        private const string CAMERA = "camera_";
+        private const int PART = 256;
+        private const int LAST_PART = 128;
 
         private readonly Dictionary<Picture, string> said = new Dictionary<Picture, string>();
 
@@ -31,7 +35,10 @@ namespace Overdue.Tests
         {
             string shown = name.StartsWith(FOLDER) ? name.Substring(FOLDER.Length) : "in another folder " + name;
             string stretched = size == null ? "" : " stretched";
-            Add(to, FormattableString.Invariant($"{shown} {from.X} {from.Y}{stretched}"), color);
+            bool isCamera = shown.StartsWith(CAMERA);
+            int width = !isCamera ? 1 : from.X == 2 * PART ? LAST_PART : PART;
+            var picture = new Picture(width, isCamera ? PART : 1, new byte[width * (isCamera ? PART : 1) * 4], false);
+            Add(to, FormattableString.Invariant($"{shown} {from.X} {from.Y}{stretched}"), color, picture, from);
             return true;
         }
 
@@ -46,14 +53,16 @@ namespace Overdue.Tests
 
         public void Advance(float seconds) => throw new NotSupportedException();
 
-        private void Add(List<Cutout> to, string what, in Vector4 color)
+        private void Add(List<Cutout> to, string what, in Vector4 color) =>
+            Add(to, what, color, new Picture(1, 1, new byte[4], false), Vector2.Zero);
+
+        private void Add(List<Cutout> to, string what, in Vector4 color, Picture picture, Vector2 from)
         {
-            var picture = new Picture(1, 1, new byte[4], false);
             said[picture] = color == Vector4.One ? what : what + ": " + string.Join(" ", new[]
             {
                 color.X, color.Y, color.Z, color.W,
             }.AsTexts());
-            to.Add(new Cutout(picture, Vector2.Zero, Vector2.One, color));
+            to.Add(new Cutout(picture, from, from + new Vector2(picture.Width, picture.Height), color));
         }
 
         private sealed class Letters : IFont

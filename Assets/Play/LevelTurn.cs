@@ -76,7 +76,7 @@ namespace Overdue.Play
             skills = new SkillTurn(parts, dialogs, Machine, game.Clock, game.Holds);
             camera = new PhotoCamera(
                 dialogs.Painter, parts.Texts, parts.Keys, parts.Console, leaderView.Lens, Machine, game.Views,
-                game.Holds, game.Clock, parts.DialogCommands, parts.ConsoleCommands, parts.Log);
+                game.Holds, game.Clock, parts.DialogCommands, parts.ConsoleCommands, choices, parts.Log);
             leader = new LeaderTurn(
                 new LeaderWalk(
                     game.Clock, game.Holds, parts.Keys, parts.Settings, parts.ConsoleCommands, () => game.Level),
@@ -95,7 +95,7 @@ namespace Overdue.Play
                 Beginning = (script, name) => game.Flow.Note(script.Id, script.Title, name),
             };
             scenes = player;
-            scenesAhead = new ScenesAhead(parts, dialogs.Dialogs, cutscenes, models);
+            scenesAhead = new ScenesAhead(parts, dialogs.Dialogs, cutscenes, models, sounds.Sounds);
             battles = new BattleTurn(
                 game, parts, this, player, leaderView.Lens, sounds, dialogs, models, scenesAhead, choices);
             skip = new SceneSkip(
@@ -166,11 +166,12 @@ namespace Overdue.Play
             sounds.Sounds.Ahead(level);
             particles.Ahead(level);
             models.AskForParty(game.Story);
+            scenesAhead.AskForFirst(FilesOf(level, game.Story));
         }
 
         /// <summary>
-        /// Whether all is read that a level on its way needs. What is on the models of the party can only be asked for
-        /// when they are read, which is done here.
+        /// Whether all is read that a level on its way needs. What is on the models of the party and of the first scenes
+        /// can only be asked for when they are read, which is done here.
         /// </summary>
         public bool IsRead(Level made)
         {
@@ -178,6 +179,7 @@ namespace Overdue.Play
             {
                 pictured = made;
                 models.AskForPicturesOfParty(game.Story);
+                scenesAhead.AskForPicturesOfFirst();
             }
 
             return parts.IsReady;
@@ -279,6 +281,10 @@ namespace Overdue.Play
             leader.Frame();
             scenes.Frame();
             battles.Frame();
+            if (game.Story != null && !battles.HasBattle)
+            {
+                records.Limit();
+            }
         }
 
         /// <summary>The rest of the frame, by what is seen: whose view counts, animations, effects, the weather.</summary>
@@ -337,6 +343,11 @@ namespace Overdue.Play
             sounds.Frame(game.Shown.Eye);
             reading.Frame();
         }
+
+        // The dialogs of a save are open already. Those of a level that is new have the name of its map.
+        private static string[] FilesOf(Level level, Story story) =>
+            (story?.Open.Files ?? Enumerable.Empty<string>()).Append(level.Map.Name)
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
         // Those who come in with a scene are few, and the camera shows them at once, so they go before who fights.
         private void ReadAhead(Level level, Story story)

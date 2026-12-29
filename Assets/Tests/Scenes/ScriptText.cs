@@ -59,8 +59,12 @@ namespace Overdue.Tests
                 nodes.Select(node => node.Commands));
 
         /// <summary>The size of an actor, all the time.</summary>
-        public ScriptText Sized(int actor, Vector3 size) =>
-            Path(actor * PATHS_OF_AN_ACTOR + 4, 8, 0, new[] { 0f }, new[] { $"{Three(size)}:0 0 0:#" });
+        public ScriptText Sized(int actor, Vector3 size) => Grows(actor, (0f, size));
+
+        /// <summary>An actor's sizes, each with when he has it.</summary>
+        public ScriptText Grows(int actor, params (float At, Vector3 Size)[] nodes) =>
+            Path(actor * PATHS_OF_AN_ACTOR + 4, 8, 0, nodes.Select(node => node.At),
+                nodes.Select(node => $"{Three(node.Size)}:0 0 0:#"));
 
         /// <summary>Commands for no actor.</summary>
         public ScriptText Orders(params (float At, string Commands)[] nodes) =>

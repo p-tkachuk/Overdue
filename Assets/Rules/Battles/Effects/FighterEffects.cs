@@ -68,6 +68,8 @@ namespace Overdue.Battles
 
         public void Join(Battle battle, Fighter newcomer) => firstGauges.Join(battle, newcomer);
 
+        public void LimitBouge(Battle battle) => FighterFilling.LimitBouge(battle);
+
         public void Advance(Battle battle, float seconds, IList<EffectTick> ticks)
         {
             filling.Advance(battle, seconds);

@@ -19,8 +19,7 @@ namespace Overdue.Files
         private readonly Action<string> log;
 
         /// <summary>All that was asked for and not let go. What has been read is found here without a lock.</summary>
-        private readonly ConcurrentDictionary<string, KeptThing<T>> things =
-            new ConcurrentDictionary<string, KeptThing<T>>(new PathComparer());
+        private readonly ConcurrentDictionary<string, KeptThing<T>> things;
 
         /// <summary>
         /// The lock for beginning and ending to read, which wakes those who wait for a thing. It is never held while
@@ -45,8 +44,14 @@ namespace Overdue.Files
         /// <param name="sizeOf">How many bytes a thing takes up. Asked once for each.</param>
         /// <param name="most">How many bytes of things that a level did not ask for are kept at its end.</param>
         /// <param name="log">Takes a line for the log, on any thread.</param>
-        public Kept(Func<string, T> read, Func<T, long> sizeOf, long most, Action<string> log)
+        /// <param name="goesByEnding">
+        /// Whether paths that differ in their endings alone name different things. They do not where whoever reads looks
+        /// for every ending by himself.
+        /// </param>
+        public Kept(
+            Func<string, T> read, Func<T, long> sizeOf, long most, Action<string> log, bool goesByEnding = true)
         {
+            things = new ConcurrentDictionary<string, KeptThing<T>>(new PathComparer(goesByEnding));
             this.read = read;
             this.sizeOf = sizeOf;
             this.most = most;
@@ -62,6 +67,8 @@ namespace Overdue.Files
         public IKept<T> ForReaders { get; }
 
         public bool IsReady => Volatile.Read(ref awaited) == 0;
+
+        public bool IsRead(string path) => things.TryGetValue(path, out KeptThing<T> thing) && thing.IsRead;
 
         public T Get(string path)
         {
@@ -132,8 +139,22 @@ namespace Overdue.Files
         }
 
         /// <summary>
+        /// Reads a thing at once, on the thread that asks, and never lets go of it. <see cref="IsReady"/> does not wait for
+        /// it. One that cannot be had is forgotten without a line, as nobody needs it yet: who does gets the line.
+        /// </summary>
+        public void KeepForGood(string path)
+        {
+            KeptThing<T> thing = Ask(path);
+            thing.IsForGood = true;
+            if (Find(path, out _) == null)
+            {
+                things.TryRemove(path, out _);
+            }
+        }
+
+        /// <summary>
         /// Lets go what is too much, when a level has been left and before the next one asks for anything. What the level
-        /// asked for stays, and what failed is forgotten.
+        /// asked for stays, and so does what is kept for good. What failed is forgotten.
         /// </summary>
         public void EndLevel()
         {
@@ -152,7 +173,7 @@ namespace Overdue.Files
                 {
                     things.TryRemove(thing.Path, out _);
                 }
-                else if (thing.LastAsked <= askedBeforeLevel)
+                else if (thing.LastAsked <= askedBeforeLevel && !thing.IsForGood)
                 {
                     others.Add(thing);
                     size += thing.Size;
@@ -223,7 +244,7 @@ namespace Overdue.Files
             }
 
             // Before it counts as read, so that whoever sees that finds the line.
-            if (value == null)
+            if (value == null && !thing.IsForGood)
             {
                 log($"{thing.Path} cannot be had: {fault}");
             }
@@ -249,6 +270,8 @@ namespace Overdue.Files
             }
 
             public bool IsReady => kept.IsReady;
+
+            public bool IsRead(string path) => kept.IsRead(path);
 
             public T Get(string path) => kept.Find(path, out _);
 

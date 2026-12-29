@@ -33,6 +33,11 @@ namespace Overdue.Tests
 
         public IReadOnlyList<string> Differing => throw new NotSupportedException();
 
+        /// <summary>How often the bouge of the party was limited.</summary>
+        public int TimesLimited { get; private set; }
+
+        public void LimitBouge(Battle battle) => TimesLimited++;
+
         public void Advance(Battle battle, float seconds, IList<EffectTick> ticks)
         {
             diary.Add("advance " + seconds.ToString(System.Globalization.CultureInfo.InvariantCulture));

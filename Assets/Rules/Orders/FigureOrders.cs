@@ -6,7 +6,8 @@ using Overdue.Stories;
 namespace Overdue.Orders
 {
     /// <summary>
-    /// The commands on the figures of a character. What a dialog sets is not kept within the most that somebody has.
+    /// The commands on the figures of a character. What a dialog sets is not kept within the most that somebody has:
+    /// outside a battle that is done behind each frame, by <see cref="IMembers.Limit"/>.
     /// </summary>
     internal sealed class FigureOrders
     {

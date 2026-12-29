@@ -25,6 +25,28 @@ namespace Overdue.Tests
             Assert.That(one.Gauge, Is.EqualTo(gauge).Within(NEAR));
         }
 
+        [TestCase(30)]
+        [TestCase(60)]
+        [TestCase(100)]
+        [TestCase(144)]
+        [TestCase(240)]
+        public void ItIsWholeInItsTimeHoweverManyFramesFillIt(int framesInSecond)
+        {
+            const int SECONDS = 4;
+            var fight = new Fight();
+            Fighter one = fight.Add(Side.Enemy, speed: 100f);
+            one.Gauge = 0f;
+            int frames = SECONDS * framesInSecond;
+            for (int frame = 1; frame < frames; frame++)
+            {
+                fight.Advance(1f / framesInSecond, 1f / framesInSecond);
+            }
+
+            Assert.That(one.Gauge, Is.LessThan(1f));
+            fight.Advance(1f / framesInSecond, 1f / framesInSecond);
+            Assert.That(one.Gauge, Is.EqualTo(1f));
+        }
+
         [Test]
         public void BonusesAndEffectsCountForSpeed()
         {
@@ -200,6 +222,32 @@ namespace Overdue.Tests
             fight.Hero.Member.Bouge = 199.9f;
             fight.Advance(1f);
             Assert.That(fight.Hero.Member.Bouge, Is.EqualTo(inSecond > 0f ? 200f : 199.9f));
+        }
+
+        [TestCase(500f, 200f)]
+        [TestCase(200f, 200f)]
+        [TestCase(150f, 150f)]
+        public void NobodyHasMoreBougeThanHeCan(float given, float left)
+        {
+            var fight = new Fight();
+            Fighter dead = fight.Add(Side.Party, health: 0f);
+            fight.Hero.Member.Bouge = dead.Member.Bouge = given;
+
+            fight.Effects.LimitBouge(fight.Battle);
+
+            Assert.That(fight.Hero.Member.Bouge, Is.EqualTo(left));
+            Assert.That(dead.Member.Bouge, Is.EqualTo(given), "The dead wait until they are back");
+        }
+
+        [Test]
+        public void WhoHasNoSkillHasNoBouge()
+        {
+            var fight = new Fight();
+            (fight.Hero.Member.Bouge, fight.Hero.Member.MostBouge) = (100f, 0f);
+
+            fight.Effects.LimitBouge(fight.Battle);
+
+            Assert.That(fight.Hero.Member.Bouge, Is.Zero);
         }
 
         [Test]

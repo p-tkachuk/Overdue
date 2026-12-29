@@ -13,6 +13,8 @@ namespace Overdue.Tests
 
         public bool IsReady => true;
 
+        public bool IsRead(string path) => true;
+
         public void Add(string name, bool hasAlpha) =>
             all[name] = new Picture(1, 1, new byte[] { 200, 150, 100, 255 }, hasAlpha);
 

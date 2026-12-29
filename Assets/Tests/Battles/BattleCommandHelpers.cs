@@ -93,6 +93,8 @@ namespace Overdue.Tests
 
         public void Join(Battle battle, Fighter newcomer) => throw new NotSupportedException();
 
+        public void LimitBouge(Battle battle) => throw new NotSupportedException();
+
         public void Advance(Battle battle, float seconds, IList<EffectTick> ticks) =>
             throw new NotSupportedException();
 

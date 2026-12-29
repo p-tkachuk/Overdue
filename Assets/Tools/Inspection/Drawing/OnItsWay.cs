@@ -24,6 +24,10 @@ namespace Overdue.Tools.Inspection
                 Between(from.X, to.X, share), Between(from.Y, to.Y, share), Between(from.Z, to.Z, share));
         }
 
+        /// <summary>How large it is along its own axes.</summary>
+        public static Vector3 ScaleOf(Entity entity, float share) => entity.ScaleBefore == entity.Look.Scale
+            ? entity.Look.Scale : Vector3.Lerp(entity.ScaleBefore, entity.Look.Scale, share);
+
         /// <summary>The turn that angles stand for: by the roll first, then by the pitch, then by the yaw.</summary>
         public static Quaternion ToTurn(Vector3 angles) =>
             Quaternion.CreateFromAxisAngle(Vector3.UnitZ, angles.Y * RADIANS)

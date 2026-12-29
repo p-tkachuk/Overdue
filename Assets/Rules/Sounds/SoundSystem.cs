@@ -19,6 +19,7 @@ namespace Overdue.Sounds
         private readonly Heard heard;
         private readonly Volumes volumes;
         private readonly ActiveSounds sounds;
+        private readonly IKept<Sound> store;
         private readonly SoundsAhead ahead;
         private readonly Hums hums;
         private readonly Speakers speakers;
@@ -33,6 +34,7 @@ namespace Overdue.Sounds
         {
             this.clock = clock;
             this.heard = heard;
+            store = sounds;
             volumes = new Volumes(settings);
             this.sounds = new ActiveSounds(sounds, volumes);
             ahead = new SoundsAhead(sounds);
@@ -46,6 +48,9 @@ namespace Overdue.Sounds
 
         /// <inheritdoc/>
         public void Ahead(string name) => ahead.Ask(name);
+
+        /// <inheritdoc/>
+        public bool IsRead(string name) => store.IsRead(name);
 
         /// <inheritdoc/>
         public void Enter(Level level, IAnimationsRun animations)

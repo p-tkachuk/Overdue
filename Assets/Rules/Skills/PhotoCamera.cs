@@ -47,17 +47,19 @@ namespace Overdue.Skills
         /// <param name="views">Asked from where a picture was taken.</param>
         /// <param name="dialogs">Takes the command that the lines of dialogs have.</param>
         /// <param name="consoleCommands">Takes those of the console.</param>
+        /// <param name="choices">Asked whether the sides of a wide window are covered.</param>
         /// <param name="log">Takes a line for whoever looks for a mistake.</param>
         public PhotoCamera(
             IPainter painter, IGameTexts texts, IKeys keys, IConsole console, ILens lens, IMachine machine, Views views,
-            Holds holds, Clock clock, ICommands dialogs, ICommands consoleCommands, Action<string> log)
+            Holds holds, Clock clock, ICommands dialogs, ICommands consoleCommands, Choices choices,
+            Action<string> log)
         {
             this.console = console;
             this.views = views;
             this.holds = holds;
             this.log = log;
             this.keys = new CameraKeys(keys, holds);
-            screen = new CameraScreen(painter, texts, clock);
+            screen = new CameraScreen(painter, texts, clock, choices);
             shutter = new Shutter(machine, Keep);
             place = new ShownPlace(clock);
             zoom = new Zoom(lens, clock);

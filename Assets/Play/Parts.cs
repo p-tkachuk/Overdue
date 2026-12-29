@@ -21,18 +21,21 @@ namespace Overdue.Play
     /// </summary>
     public sealed class Parts : IDisposable
     {
-        // A map's pictures take up to some 12 MB, so those of several levels stay.
-        private const long PICTURES_KEPT = 64L << 20;
+        // A map's pictures take up to some 12 MB, so those of many levels stay.
+        private const long PICTURES_KEPT = 256L << 20;
 
         // All model files together have 325 MB, and the largest has 3.4.
-        private const long MODELS_KEPT = 64L << 20;
+        private const long MODELS_KEPT = 256L << 20;
 
         // Unpacked samples take four times the room of most files, and many levels have the same steps and doors.
-        private const long SOUNDS_KEPT = 64L << 20;
+        private const long SOUNDS_KEPT = 128L << 20;
 
         private readonly Kept<Picture> pictures;
         private readonly Kept<IModel> models;
         private readonly Kept<Sound> sounds;
+
+        // Null before the program has asked for it.
+        private UsualThings usual;
 
         /// <param name="ownFolder">Where the program writes settings and saves. It need not be there yet.</param>
         /// <param name="log">Takes a line for the log, on any thread.</param>
@@ -46,7 +49,10 @@ namespace Overdue.Play
             Files = files;
             Texts = texts;
             PictureFiles = new PictureFiles(files, texts);
-            pictures = new Kept<Picture>(PictureFiles.Read, picture => picture.Size, PICTURES_KEPT, log);
+
+            // A picture is looked for under every ending, whichever its name has.
+            pictures = new Kept<Picture>(
+                PictureFiles.Read, picture => picture.Size, PICTURES_KEPT, log, goesByEnding: false);
             Maps = new MapFiles(files, texts, pictures.ForReaders);
             Weathers = new Weathers();
             ModelFiles = new ModelFiles(files, texts, pictures.ForReaders);
@@ -143,8 +149,17 @@ namespace Overdue.Play
         /// <summary>Whether all that was asked for ahead has been read.</summary>
         internal bool IsReady => pictures.IsReady && models.IsReady && sounds.IsReady;
 
+        /// <summary>
+        /// Has all read that can be seen and heard in any level, such as windows and letters, on a thread of its own, and
+        /// keeps it. Nobody waits for it.
+        /// </summary>
+        /// <param name="last">What else is to be done on that thread, behind the rest; null for nothing.</param>
+        public void ReadUsual(Action last = null) => usual ??= new UsualThings(Files, pictures, sounds, last);
+
         public void Dispose()
         {
+            usual?.Dispose();
+
             // The threads that read models ask for pictures.
             models.Dispose();
             pictures.Dispose();

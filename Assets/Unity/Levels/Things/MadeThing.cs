@@ -61,7 +61,8 @@ namespace Overdue.Unity.Levels
 
                 // Models roll the other way than the bodies of the map, and it stands as they do.
                 angles.Z = -angles.Z;
-                var stands = new Standing(look.Scale, MapAngles.ToTurn(angles), SortedAt);
+                var stands = new Standing(
+                    OnTheWay.ScaleOf(thing, frame.Share), MapAngles.ToTurn(angles), SortedAt);
                 Numbers.Standings.Write(standing, 1)[0] = new StandingNumbers(stands, Places, Places);
             }
 

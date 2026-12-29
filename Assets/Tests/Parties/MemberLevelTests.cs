@@ -134,6 +134,36 @@ namespace Overdue.Tests
             Assert.That(boots.Health, Is.EqualTo(200f));
         }
 
+        [TestCase(900f, 200f)]
+        [TestCase(200f, 200f)]
+        [TestCase(130.5f, 130.5f)]
+        [TestCase(0f, 1f)]
+        public void NobodyKeepsMoreHealthThanTheMost(float given, float left)
+        {
+            Member boots = Join("Boots", 2);
+            Member paco = Members.Meet(Party, "Paco");
+            Members.SetLevel(paco, 2);
+            (boots.Health, paco.Health) = (given, given);
+
+            Members.Limit(Party);
+            Assert.That((boots.Health, paco.Health), Is.EqualTo((left, left)));
+        }
+
+        [TestCase(80f, 50f)]
+        [TestCase(20.5f, 20.5f)]
+        [TestCase(-3f, 0f)]
+        public void NobodyKeepsMoreNrgThanTheMost(float given, float left)
+        {
+            Member boots = Join("Boots", 2);
+            (boots.Nrg, boots.MostNrg) = (given, 50f);
+
+            Members.Limit(Party);
+            Assert.That(boots.Nrg, Is.EqualTo(left));
+        }
+
+        [Test]
+        public void WithoutAPartyNobodyIsLimited() => Members.Limit(null);
+
         [TestCase("Rho", 1, 40, 20, 10)]
         [TestCase("rho", 2, 42, 21, 10)]
         [TestCase("Rho", 3, 44, 22, 11)]

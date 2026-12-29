@@ -51,6 +51,22 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void BetweenTwoTicksItIsGrowing()
+        {
+            // The middle of the pane goes up by 30 units as it becomes twice as high.
+            MadeUpModel model = MadeUpModel.With(red);
+            model.StaysWhenScaled = new Vector3(0, 0, -30);
+            Entity thing = level.AddThing(model, new Vector3(AHEAD, 0, 0));
+            level.Level.Ticks = 1;
+            thing.ScaleTo(new Vector3(1, 1, 2));
+            level.Draw(0.5f);
+            AssertMiddle(0, 15);
+            level.Level.Ticks = 2;
+            level.Draw(0.5f);
+            AssertMiddle(0, 30);
+        }
+
+        [Test]
         public void ItTurnsTheShorterWayRound()
         {
             // The pane stands 30 units aside of the place it turns about.

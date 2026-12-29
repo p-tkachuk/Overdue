@@ -21,6 +21,10 @@ namespace Overdue.Particles
             return before + share * new Vector3(Shorter(way.X), Shorter(way.Y), Shorter(way.Z));
         }
 
+        /// <summary>How large its model is along its own axes.</summary>
+        public static Vector3 ScaleOf(Entity entity, float share) =>
+            Vector3.Lerp(entity.ScaleBefore, entity.Look.Scale, share);
+
         private static float Shorter(float way) => way - FULL_TURN * MathF.Round(way / FULL_TURN);
     }
 }

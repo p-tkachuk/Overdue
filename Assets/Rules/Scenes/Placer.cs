@@ -76,11 +76,6 @@ namespace Overdue.Scenes
             Vector3 angles = fight == null || entity != run.Order.Target || fight.CanTurn(entity)
                 ? AnglesOf(role, run.Playback.AnglesOf(actor)) : entity.Angles;
             angles += role.Spin.Turn;
-            if (run.Playback.IsScaled(actor))
-            {
-                entity.Look.Scale = run.Playback.ScaleOf(actor);
-            }
-
             if (isAtOnce)
             {
                 entity.PutAt(place, angles);
@@ -88,6 +83,23 @@ namespace Overdue.Scenes
             else
             {
                 entity.MoveTo(place, angles);
+            }
+
+            if (run.Playback.IsScaled(actor))
+            {
+                Scale(entity, run.Playback.ScaleOf(actor), isAtOnce);
+            }
+        }
+
+        private static void Scale(Entity entity, Vector3 scale, bool isAtOnce)
+        {
+            if (isAtOnce)
+            {
+                entity.Look.Scale = scale;
+            }
+            else
+            {
+                entity.ScaleTo(scale);
             }
         }
 

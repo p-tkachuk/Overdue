@@ -18,6 +18,8 @@ namespace Overdue.Tests
 
         public bool IsReady { get; set; } = true;
 
+        public bool IsRead(string path) => IsReady;
+
         public Picture Get(string path) => all.TryGetValue(path, out Picture picture) ? picture : null;
 
         public void Ahead(string path) => AskedAhead.Add(path);

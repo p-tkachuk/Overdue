@@ -100,5 +100,25 @@ namespace Overdue.Tests
             entity.PutAt(new Vector3(9f), Vector3.Zero);
             Assert.That(entity.PlaceBefore, Is.EqualTo(new Vector3(9f)));
         }
+
+        [Test]
+        public void ItGrowsFromTheScaleWithWhichTheTickBeganAndOnlyInItsTick()
+        {
+            Entity entity = level.Add(NO_WORDS);
+            Assert.That(entity.ScaleBefore, Is.EqualTo(Vector3.One), "In the first tick too");
+            entity.Look.Scale = new Vector3(2f);
+            level.Ticks++;
+
+            entity.ScaleTo(new Vector3(3f));
+            entity.ScaleTo(new Vector3(4f));
+            Assert.That((entity.ScaleBefore, entity.Look.Scale), Is.EqualTo((new Vector3(2f), new Vector3(4f))));
+
+            level.Ticks++;
+            Assert.That(entity.ScaleBefore, Is.EqualTo(new Vector3(4f)));
+
+            entity.ScaleTo(new Vector3(5f));
+            entity.Look.Scale = new Vector3(6f);
+            Assert.That(entity.ScaleBefore, Is.EqualTo(new Vector3(6f)), "Whoever writes it himself has it at once");
+        }
     }
 }

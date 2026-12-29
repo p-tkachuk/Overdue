@@ -64,6 +64,8 @@ namespace Overdue.Tests
 
         public bool IsReady => true;
 
+        public bool IsRead(string path) => true;
+
         /// <summary>The names of those that were asked for ahead.</summary>
         public List<string> AskedAhead { get; } = new List<string>();
 
@@ -200,6 +202,8 @@ namespace Overdue.Tests
         private readonly Dictionary<string, IModel> models = new Dictionary<string, IModel>();
 
         public bool IsReady => true;
+
+        public bool IsRead(string path) => true;
 
         public void Add(string path, IModel model) => models[path] = model;
 

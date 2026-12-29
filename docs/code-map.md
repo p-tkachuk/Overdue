@@ -4,7 +4,7 @@
 now: which folder holds what, which class is the way in to each part, where it is made, and where to look for a given
 kind of change. Read the architecture first if you have not; this page uses its words.
 
-Sizes are of 2026-12-29: about 108,000 lines of rules in 28 parts, 143,000 lines of tests, 10,736 tests without Unity.
+Sizes are of 2026-12-29: about 108,000 lines of rules in 28 parts, 143,000 lines of tests, 10,753 tests without Unity.
 
 ## Words used here and in the code
 
@@ -61,13 +61,13 @@ Assets/
   Basics/            Overdue.Basics             6 files: bytes, unpacking, the game's numbers and text, rays
   Contracts/<Name>/  Overdue.Contracts          34 folders, one namespace each (Overdue.<Name>)
   Rules/<Part>/      Overdue.<Part>             28 parts
-  Play/              Overdue.Play               34 files: makes the parts, runs the frame
+  Play/              Overdue.Play               35 files: makes the parts, runs the frame
   ---------------------------------------------- above this line: plain .NET, built and tested by check/
   Unity/Levels/      Overdue.Unity.Levels       draws the level
   Unity/Interface/   Overdue.Unity.Interface    draws cutouts and the veil
   Unity/Sounds/      Overdue.Unity.Sounds       plays what is heard
   Unity/Space/       Overdue.Unity.Space        one file: map space to Unity's
-  App/               Overdue.App                the component that runs the game; keyboard and mouse
+  App/               Overdue.App                the component that runs the game; keyboard and mouse; what is made ready as it begins
   Tools/             Overdue.Tools              start menu, debug menu, flying, NPC viewer, map inspector
   Tests/             Overdue.Tests              a folder for each part, plain .NET
   Tests/Unity/       Overdue.Unity.Tests        and three more assemblies below it, for Unity/<Part>
@@ -102,7 +102,7 @@ Start here for anything about order, lifetimes, or who is given what.
 | `PauseTurn.cs`, `KeyDesk.cs` | The pause; who gets the keys of a frame |
 | `PictureTurn.cs`, `Brightness.cs` | What is shown: asks `ILevelView` and `IInterfaceView` |
 | `Entering.cs`, `ComingLevel.cs` | A level's record is made on another thread while frames go on |
-| `ModelsAhead.cs`, `ScenesAhead.cs`, `ReadingOn.cs` | What is read before it is needed |
+| `UsualThings.cs`, `ModelsAhead.cs`, `ScenesAhead.cs`, `ReadingOn.cs` | What is read before it is needed: windows, fonts and menus once for the program, the rest level by level |
 | `Requests.cs`, `Commands.cs`, `Machine.cs` | `Play`'s side of `IRequests`, `ICommands` and `IMachine` |
 | `TimeLines.cs`, `WeatherLines.cs`, `SceneSkip.cs`, `LostStart.cs` | Console lines of `Play`'s own, skipping a scene, and our mend of a way that ends at the wrong start |
 
@@ -114,8 +114,9 @@ Start here for anything about order, lifetimes, or who is given what.
 3. Else `GoOn`: `KeyDesk.Pass` (keys), `SceneSkip`, `Console.Run` (lines that are due), `ScreenTurn.Frame`, then
    `Travel` (go where `Flow` says).
 4. With a level and no pause, `PlayOn`: on a tick `LevelTurn.Tick` (people, skills, battles, scenes); then
-   `LevelTurn.Frame` (people, dialogs, talks, skills, camera, leader, scenes, battles), `Flow.Frame`, `LevelTurn.Look`
-   (whose view counts, animations, faces, patches, weather), `Tell` and `Paint`.
+   `LevelTurn.Frame` (people, dialogs, talks, skills, camera, leader, scenes, battles, and without a battle the limits
+   of health and NRG), `Flow.Frame`, `LevelTurn.Look` (whose view counts, animations, faces, patches, weather), `Tell`
+   and `Paint`.
 5. `PictureTurn.Show` (Unity's side), then `LevelTurn.Hear` (sounds, heard from where the picture is seen from).
 
 **Entering a level** is `Game.Enter` to `Game.Load` to `LevelTurn.Enter`, in this order: dialogs, the console's lines
@@ -262,7 +263,7 @@ them with warnings as errors, C# 9, .NET Standard 2.1. `Runner.cs` runs the test
 | What the player can turn on | `Contracts/Settings/Choices.cs`, `App/ChoicesFile.cs`, `Tools/StartMenu/StartSwitches.cs` |
 | A mistake in the game's own dialogs | `Rules/Dialogs/Mends`. `AllMends.cs` says which mend goes with which choice; each knows its files and entries, and changes nothing that is not just as it is known |
 | A name or a command that the game's data misspells | `Rules/Sounds/SoundNameMend.cs`, `Rules/Cutscenes/Commands/CommandMend.cs`; for the name of a map `NameOf` in `Play/Entering.cs` |
-| What a window that is wider than 4 by 3 shows | `Cutout.Sides` and `Eye.IsInSpace` say what goes to its sides, for "Improved graphics"; `Unity/Interface/GameScreen.cs` and `Unity/Levels/LevelCamera.cs` do it. Which scenes are in space says `Rules/Scenes/SpaceScenes.cs` |
+| What a window that is wider than 4 by 3 shows | `Cutout.Sides` and `Eye.IsInSpace` say what goes to its sides, for "Improved graphics"; `Unity/Interface/GameScreen.cs` and `Unity/Levels/LevelCamera.cs` do it. Which scenes are in space says `Rules/Scenes/SpaceScenes.cs`. What is beside the photo camera is painted by `Rules/Skills/Photos/CameraSides.cs` |
 | Who may refer to whom | The `.asmdef`, and the lists in `Tests/Rules/AssemblyTests.cs` |
 
 To find who keeps an interface and who asks it, read the first comment of its file in `Contracts`: each one says

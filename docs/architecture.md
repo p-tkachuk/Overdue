@@ -164,6 +164,11 @@ namespace Overdue.Files
     /// </summary>
     public interface IKept<T> where T : class
     {
+        /// <summary>
+        /// Whether <see cref="Get"/> has nothing to wait for: the thing has been read, or is known not to be there.
+        /// </summary>
+        bool IsRead(string path);
+
         /// <summary>The thing; null when there is none or it cannot be read, which is logged once.</summary>
         T Get(string path);
 
@@ -710,8 +715,12 @@ private void Tick()
 
 Any other file that is broken or missing is logged once and left out: the thing is not drawn, and the level still loads.
 
-**Threads:** the rules run on one thread. Others only read and decode, in `Files` (`IKept`) and in steps 1 and 3. No
-other part starts a thread or takes a lock.
+**Threads:** the rules run on one thread. Others only read and decode, in `Files` (`IKept`) and in steps 1 and 3, and
+`Play` has one that reads the windows, fonts and menus once. No other part starts a thread or takes a lock. `App` has two
+beside the game: one has Windows read the game's files into memory, the other has Mono compile our methods.
+
+**No frame waits:** what a frame needs has been read and compiled before. A thing that had to be waited for leaves a line
+in the log, which says who has to ask for it earlier. Music, which is largest, begins when it has been read instead.
 
 ## The cutscene contract
 
@@ -727,7 +736,7 @@ other part starts a thread or takes a lock.
 |---|---|
 | `Read`, `Between` | A script is read by `IKept`. The two bodies are filled from two entities: place, box and yaw have the same meaning in the record |
 | `IPlayback.Step` | Once a tick, by `CutsceneLimits.TICK`. That is `Clock.TICK`; a test holds the two together |
-| `PlaceOf`, `AnglesOf`, `ScaleOf` | `Scenes` takes an entity as `Driver.Scene`, and writes them with `MoveTo` and into `Look` |
+| `PlaceOf`, `AnglesOf`, `ScaleOf` | `Scenes` takes an entity as `Driver.Scene`, and writes them with `MoveTo` and `ScaleTo` |
 | `Camera`, `FieldOfView` | Written once a tick into the slot of `Holder.Scene`, which has the view meanwhile |
 | `IGlide` | Stepped once a frame, and written into the same slot |
 | `IQuake` | Stepped once a frame, after the quake too until the water is calm. `Turn` and `Shift` are added when the view is chosen, never to the camera's own place |

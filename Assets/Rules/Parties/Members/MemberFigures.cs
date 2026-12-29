@@ -24,6 +24,13 @@ namespace Overdue.Parties
             this.effects = effects;
         }
 
+        /// <summary>Keeps health and NRG within what a member can have.</summary>
+        public static void Limit(Member member)
+        {
+            member.Health = Math.Max(LEAST_HEALTH, Math.Min(member.Health, member.MostHealth));
+            member.Nrg = Limits.Between(member.Nrg, member.MostNrg);
+        }
+
         public void WorkOut(Member member)
         {
             member.Level = Levels.At(member.Experience);

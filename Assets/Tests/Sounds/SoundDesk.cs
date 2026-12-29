@@ -38,6 +38,9 @@ namespace Overdue.Tests
         /// <summary>The names that no sound has.</summary>
         public HashSet<string> Missing { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>The names of those that nobody has read yet.</summary>
+        public HashSet<string> Unread { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         /// <summary>How long a sound lasts that is not named here.</summary>
         public float Usual { get; set; } = 100f;
 
@@ -56,6 +59,8 @@ namespace Overdue.Tests
         public void Ahead(Level level) => throw new NotSupportedException("Play asks for that.");
 
         public void Ahead(string name) => Awaited.Add(name);
+
+        public bool IsRead(string name) => !Unread.Contains(name);
 
         public void Enter(Level level, IAnimationsRun animations) => throw new NotSupportedException("Play does that.");
 

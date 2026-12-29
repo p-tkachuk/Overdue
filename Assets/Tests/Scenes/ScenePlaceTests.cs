@@ -70,6 +70,33 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void HeGrowsWithTheActorAndIsDrawnGrowingFromTickToTick()
+        {
+            Entity clerk = Play(
+                new ScriptText().Stands(1, HERE).Grows(1, (0f, new Vector3(1f)), (0.4f, new Vector3(5f))), "",
+                out SceneStage stage);
+            for (int tick = 0; tick < 4; tick++)
+            {
+                Vector3 before = clerk.Look.Scale;
+                stage.Tick();
+
+                Assert.That(clerk.Look.Scale.X, Is.GreaterThan(before.X));
+                Assert.That(clerk.ScaleBefore, Is.EqualTo(before));
+            }
+
+            SceneStage.AreNear(clerk.Look.Scale, new Vector3(5f));
+        }
+
+        [Test]
+        public void HeHasTheSizeWithWhichAScriptBeginsAtOnce()
+        {
+            var size = new Vector3(3f);
+            Entity clerk = Play(new ScriptText().Stands(1, HERE).Sized(1, size), "", out _);
+
+            Assert.That((clerk.ScaleBefore, clerk.Look.Scale), Is.EqualTo((size, size)));
+        }
+
+        [Test]
         public void WithoutASizeOfTheScriptHisOwnStays()
         {
             Entity clerk = Play(new ScriptText().Stands(1, HERE), "", out SceneStage stage);

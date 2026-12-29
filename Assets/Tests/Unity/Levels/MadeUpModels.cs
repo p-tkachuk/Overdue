@@ -19,6 +19,8 @@ namespace Overdue.Tests
 
         public bool IsReady { get; set; } = true;
 
+        public bool IsRead(string path) => IsReady;
+
         /// <summary>Takes in a model, once however often it is given, and says what a thing with it has to have.</summary>
         public string Add(MadeUpModel model)
         {

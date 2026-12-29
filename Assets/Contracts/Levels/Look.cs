@@ -54,7 +54,10 @@ namespace Overdue.Levels
         /// </summary>
         public Entity SeenWith { get; set; }
 
-        /// <summary>How large the model is along its own axes.</summary>
+        /// <summary>
+        /// How large the model is along its own axes. Who scales it from tick to tick asks
+        /// <see cref="Entity.ScaleTo"/>.
+        /// </summary>
         public Vector3 Scale { get; set; } = Vector3.One;
 
         /// <summary>Whether the scale goes for the whole model, see <see cref="Stance.ScalesWhole"/>.</summary>

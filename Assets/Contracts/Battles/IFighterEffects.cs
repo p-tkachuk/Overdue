@@ -44,6 +44,13 @@ namespace Overdue.Battles
         void Join(Battle battle, Fighter newcomer);
 
         /// <summary>
+        /// Takes from the living of the party what bouge is above the most that each can have, as a dialog can give
+        /// anybody any amount. Asked by the running battle once a frame before <see cref="Advance"/>, also while
+        /// <see cref="Battle.IsStill"/>.
+        /// </summary>
+        void LimitBouge(Battle battle);
+
+        /// <summary>
         /// Some of the battle's time goes by for everybody in it. Asked by the running battle once a frame, unless
         /// <see cref="Battle.IsStill"/>. The gauge of a dead one stays as it was, and can be full: whoever goes by a
         /// gauge asks first whether he is alive.

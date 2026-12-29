@@ -5,6 +5,7 @@ using System.Numerics;
 using Overdue.Holding;
 using Overdue.Levels;
 using Overdue.Pictures;
+using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Skills;
 using Overdue.Stories;
@@ -38,7 +39,7 @@ namespace Overdue.Tests
             program.For("somebody");
             camera = CameraUnderTest.Create(
                 painter, program.Texts, program.Keys, program.Console, Lens, Machine, Views, Holds, Clock, dialogs,
-                program.Commands, line => Log.Add(line));
+                program.Commands, Choices, line => Log.Add(line));
             Enter();
         }
 
@@ -56,6 +57,8 @@ namespace Overdue.Tests
 
         public Clock Clock { get; } = new Clock();
 
+        public Choices Choices { get; } = new Choices();
+
         public CameraLens Lens { get; } = new CameraLens();
 
         public CameraMachine Machine { get; } = new CameraMachine();
@@ -69,6 +72,9 @@ namespace Overdue.Tests
 
         /// <summary>What lay over the level in the last frame, from the back to the front.</summary>
         public string[] Screen { get; private set; } = new string[0];
+
+        /// <summary>The same as it is drawn.</summary>
+        public List<Cutout> Cutouts { get; private set; } = new List<Cutout>();
 
         /// <summary>Whether the camera was seen in the last frame.</summary>
         public bool IsSeen => Screen.Length > 0;
@@ -149,9 +155,9 @@ namespace Overdue.Tests
             Clock.Advance(seconds, isStill, isBattleStill: false);
             program.Console.Run();
             camera.Frame();
-            var cutouts = new List<Cutout>();
-            camera.Paint(cutouts);
-            Screen = cutouts.Select(one => painter.Say(one)).ToArray();
+            Cutouts = new List<Cutout>();
+            camera.Paint(Cutouts);
+            Screen = Cutouts.Select(one => painter.Say(one)).ToArray();
             Machine.Develop(View);
         }
 

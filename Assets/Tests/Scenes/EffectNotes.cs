@@ -93,6 +93,8 @@ namespace Overdue.Tests
 
         public void Ahead(string name) => notes.Ahead.Add(name);
 
+        public bool IsRead(string name) => throw new NotSupportedException();
+
         public void Ahead(Level level) => throw new NotSupportedException();
 
         public void Enter(Level level, IAnimationsRun animations) => throw new NotSupportedException();

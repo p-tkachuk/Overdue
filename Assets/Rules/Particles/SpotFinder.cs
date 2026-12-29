@@ -31,9 +31,11 @@ namespace Overdue.Particles
                 ? spotName.Substring(0, LETTERS_THAT_COUNT) : spotName;
         }
 
-        /// <summary>Where it is when the entity stands like this, as its model shows itself now.</summary>
+        /// <summary>
+        /// Where it is when the entity stands like this and is so large, as its model shows itself now.
+        /// </summary>
         /// <returns>False when there is no such spot.</returns>
-        public bool TryFind(Vector3 place, Vector3 angles, out Spot found)
+        public bool TryFind(Vector3 place, Vector3 angles, Vector3 scale, out Spot found)
         {
             found = default;
             if (spotName == null)
@@ -53,7 +55,7 @@ namespace Overdue.Particles
                 return false;
             }
 
-            var stance = new Stance(place, angles, look.Scale, look.Offset, look.ScalesWhole);
+            var stance = new Stance(place, angles, scale, look.Offset, look.ScalesWhole);
             Standing standing = model.Stand(stance, look.Moment);
             found = model.SpotAt(spot, look.Moment, standing);
             return true;

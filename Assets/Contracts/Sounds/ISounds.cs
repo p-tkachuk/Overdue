@@ -18,8 +18,13 @@ namespace Overdue.Sounds
         /// </summary>
         void Ahead(Level level);
 
-        /// <summary>Has a sound read that somebody will ask for soon.</summary>
+        /// <summary>Has a sound read that somebody will ask for soon. May be asked from any thread.</summary>
         void Ahead(string name);
+
+        /// <summary>
+        /// Whether <see cref="Play"/> can begin this sound without waiting for its file, or knows that there is none.
+        /// </summary>
+        bool IsRead(string name);
 
         /// <summary>Takes up a level. What it is heard with by itself begins with the next frame.</summary>
         void Enter(Level level, IAnimationsRun animations);

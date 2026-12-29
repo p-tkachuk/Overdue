@@ -68,6 +68,8 @@ namespace Overdue.Tests
 
         public bool IsReady => true;
 
+        public bool IsRead(string path) => true;
+
         public void Add(string path, IModel model) => models.Add(path, model);
 
         public IModel Get(string path)

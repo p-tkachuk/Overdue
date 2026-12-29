@@ -55,6 +55,13 @@ namespace Overdue.Parties
         void WorkOut(Member member);
 
         /// <summary>
+        /// Takes from everybody with a record what health and NRG is above the most, as a dialog can set any number,
+        /// and leaves a little health to all. Asked by Play in every frame without a battle. In one, what a dialog
+        /// has set stays until somebody is hit or healed, and shields count.
+        /// </summary>
+        void Limit(Party party);
+
+        /// <summary>
         /// The figures that a battle goes by and that the screens show, for a member and for a monster alike.
         /// </summary>
         /// <param name="bodyBonus">A member's <see cref="Member.BodyBonus"/>; a monster has 0.</param>

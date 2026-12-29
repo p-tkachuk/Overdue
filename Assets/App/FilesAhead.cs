@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -8,14 +9,18 @@ using Microsoft.Win32.SafeHandles;
 namespace Overdue.App
 {
     /// <summary>
-    /// Goes once through the archives of the game, so that Windows has them in memory when something out of them is
-    /// asked for. On a hard disk each file that is read for the first time takes some milliseconds up to a tenth of a
-    /// second, however small it is, and one scene asks for dozens. Nothing is kept here: Windows gives the room to
-    /// others when they want it. Whoever else reads goes first.
+    /// Goes once through the files of the game, its archives and then its music and sounds, so that Windows has them in
+    /// memory when something out of them is asked for. On a hard disk each file that is read for the first time takes some
+    /// milliseconds up to a tenth of a second, however small it is, and one scene asks for dozens. Nothing is kept here:
+    /// Windows gives the room to others when they want it. Whoever else reads goes first.
     /// </summary>
-    internal sealed class ArchivesAhead : IDisposable
+    internal sealed class FilesAhead : IDisposable
     {
         private const string ARCHIVE = ".dat", PATCH = ".zip";
+
+        // The folders whose files lie on the disk by themselves.
+        private const string SOUNDS = "SOUND", MUSIC = "MUSIC";
+
         private const int PIECE = 1 << 20;
 
         // Of a file's settings the one that says how urgent its reading is, and the least that there is.
@@ -31,12 +36,12 @@ namespace Overdue.App
 
         /// <param name="folder">That of the game's data.</param>
         /// <param name="isDiskWanted">Whether the game waits for the disk now. Asked on another thread.</param>
-        public ArchivesAhead(string folder, Func<bool> isDiskWanted)
+        public FilesAhead(string folder, Func<bool> isDiskWanted)
         {
             this.isDiskWanted = isDiskWanted;
             thread = new Thread(() => Read(folder))
             {
-                Name = "Archives ahead", IsBackground = true, Priority = System.Threading.ThreadPriority.Lowest,
+                Name = "Files ahead", IsBackground = true, Priority = System.Threading.ThreadPriority.Lowest,
             };
             thread.Start();
         }
@@ -53,10 +58,10 @@ namespace Overdue.App
             try
             {
                 // The small ones first: they have the scripts, the dialogs and the sparks.
-                foreach (FileInfo file in new DirectoryInfo(folder).GetFiles().Where(IsArchive).OrderBy(one => one.Length))
-                {
-                    ReadThrough(file.FullName);
-                }
+                var game = new DirectoryInfo(folder);
+                ReadThrough(game.GetFiles().Where(IsArchive).OrderBy(one => one.Length));
+                ReadThrough(FilesIn(game, SOUNDS));
+                ReadThrough(FilesIn(game, MUSIC));
             }
             catch (Exception problem) when (problem is IOException || problem is UnauthorizedAccessException)
             {
@@ -68,9 +73,23 @@ namespace Overdue.App
             file.Extension.Equals(ARCHIVE, StringComparison.OrdinalIgnoreCase)
             || file.Extension.Equals(PATCH, StringComparison.OrdinalIgnoreCase);
 
-        private void ReadThrough(string place)
+        private static IEnumerable<FileInfo> FilesIn(DirectoryInfo game, string folder)
+        {
+            var place = new DirectoryInfo(Path.Combine(game.FullName, folder));
+            return place.Exists ? place.GetFiles("*", SearchOption.AllDirectories) : Enumerable.Empty<FileInfo>();
+        }
+
+        private void ReadThrough(IEnumerable<FileInfo> files)
         {
             var piece = new byte[PIECE];
+            foreach (FileInfo file in files.TakeWhile(one => !isOver))
+            {
+                ReadThrough(file.FullName, piece);
+            }
+        }
+
+        private void ReadThrough(string place, byte[] piece)
+        {
             using var file = new FileStream(place, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1);
             StandBack(file.SafeFileHandle);
             while (!isOver && file.Read(piece, 0, piece.Length) > 0)

@@ -7,7 +7,8 @@ namespace Overdue.Sounds
 {
     /// <summary>
     /// A place for one track of music. It moves the track between nothing and its volume; one that goes away for good
-    /// is left to <see cref="ISounds"/>, so that a new one can come meanwhile.
+    /// is left to <see cref="ISounds"/>, so that a new one can come meanwhile. A track whose file has not been read
+    /// begins when it has, some frames later: these are the largest of all sounds, and no frame waits for one.
     /// </summary>
     public sealed class MusicPlace : IMusic
     {
@@ -23,10 +24,13 @@ namespace Overdue.Sounds
 
         private Level level;
 
-        // The sound of the track, and its name as it was asked for; 0 and null without one.
+        // The sound of the track, and its name as it was asked for; 0 and null without one. A track that is still being
+        // read has a name and no sound.
         private int number;
         private string track;
         private float volume;
+        private bool isLooped;
+        private bool isBeingRead;
 
         // How much of its volume it has, from 0 to 1.
         private float share;
@@ -91,15 +95,16 @@ namespace Overdue.Sounds
                 return;
             }
 
-            float whole = volume > 0f ? volume : 0f;
-            number = sounds.Play(
-                SoundCue.Everywhere(name, ComesAtOnce ? whole : 0f, isLooped, SoundKind.Music));
-            if (number != 0)
+            track = name;
+            this.volume = volume > 0f ? volume : 0f;
+            this.isLooped = isLooped;
+            isBeingRead = true;
+            if (!sounds.IsRead(name))
             {
-                track = name;
-                this.volume = whole;
-                share = ComesAtOnce ? 1f : 0f;
+                sounds.Ahead(name);
             }
+
+            BeginWhenRead();
         }
 
         /// <inheritdoc/>
@@ -113,7 +118,7 @@ namespace Overdue.Sounds
         public void Pause()
         {
             Pauses++;
-            if (number == 0)
+            if (track == null)
             {
                 return;
             }
@@ -141,6 +146,7 @@ namespace Overdue.Sounds
         /// <inheritdoc/>
         public void Frame(Halt halt)
         {
+            BeginWhenRead();
             ForgetIfOver();
             float goal = IsPaused ? 0f : 1f;
             if (halt == Halt.All || number == 0 || share == goal)
@@ -156,14 +162,36 @@ namespace Overdue.Sounds
             StandStillAtNothing();
         }
 
+        // One that was paused while it was being read waits from its beginning on, and nobody hears it before.
+        private void BeginWhenRead()
+        {
+            if (!isBeingRead || !sounds.IsRead(track))
+            {
+                return;
+            }
+
+            isBeingRead = false;
+            isStill = false;
+            share = ComesAtOnce && !IsPaused ? 1f : 0f;
+            number = sounds.Play(SoundCue.Everywhere(track, share * volume, isLooped, SoundKind.Music));
+            if (number == 0)
+            {
+                Forget();
+                return;
+            }
+
+            StandStillAtNothing();
+        }
+
         // The track is left to the sounds, which end it. From half its volume that takes half of the whole way.
         private void GoAway(float secondsOfWholeWay)
         {
             if (number != 0)
             {
                 sounds.End(number, share * secondsOfWholeWay);
-                Forget();
             }
+
+            Forget();
         }
 
         // The track has this share of its volume from now on.
@@ -175,7 +203,7 @@ namespace Overdue.Sounds
 
         private void StandStillAtNothing()
         {
-            if (IsPaused && !isStill && share <= 0f)
+            if (number != 0 && IsPaused && !isStill && share <= 0f)
             {
                 isStill = true;
                 sounds.Bend(number, 0f, 0f, 0f);
@@ -195,6 +223,7 @@ namespace Overdue.Sounds
         {
             number = 0;
             track = null;
+            isBeingRead = false;
             share = 0f;
             IsPaused = false;
             isStill = false;

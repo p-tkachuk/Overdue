@@ -308,6 +308,56 @@ namespace Overdue.Tests
             Assert.That(street.Movers.Touched, Does.Contain((zone, who)));
         }
 
+        // A dialog can let go of him and leave him in what it had him play.
+        [TestCase(ActKind.Once)]
+        [TestCase(ActKind.Loop)]
+        [TestCase(ActKind.Hold)]
+        public void TheLeaderGoesByHowHeMovesWhateverHeHasPlayed(ActKind kind)
+        {
+            var street = new Street();
+            Entity leader = street.AddLeader(Vector3.Zero);
+            leader.Animation.Ask(new Act("talk_a", kind));
+            street.Run.Send(leader, To(PLACE, 0f));
+            street.Pass();
+            Assert.That(leader.Place.X, Is.GreaterThan(0f));
+            Assert.That(leader.Animation.IsAsked, Is.False);
+        }
+
+        [Test]
+        public void WhenAllThatTheLeaderWasAskedToPlayIsOverHeGoesByHowHeMovesToo()
+        {
+            var street = new Street();
+            Entity leader = street.AddLeader(Vector3.Zero);
+            leader.Animation.Ask(new Act("talk_a", ActKind.Once));
+            leader.Animation.Finish();
+            street.Run.Send(leader, To(PLACE, 0f));
+            street.Pass();
+            Assert.That(leader.Animation.IsAsked, Is.False);
+        }
+
+        [Test]
+        public void WhatTheLeaderIsAskedToPlayOnHisWayHePlays()
+        {
+            var street = new Street();
+            Entity leader = street.AddLeader(Vector3.Zero);
+            street.Run.Send(leader, To(PLACE, 0f));
+            street.Pass(3);
+            leader.Animation.Ask(new Act("gest_a", ActKind.Once));
+            street.Pass(3);
+            Assert.That(leader.Animation.Asked, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void OthersGoOnWithWhatTheyPlayAsInTheGame()
+        {
+            var street = new Street();
+            Entity who = street.AddSomebody(null, Vector3.Zero);
+            who.Animation.Ask(new Act("talk_a", ActKind.Loop));
+            street.Run.Send(who, To(PLACE, 0f));
+            street.Pass(3);
+            Assert.That(who.Animation.Asked, Has.Count.EqualTo(1));
+        }
+
         private static List<Vector3> Watch(Street street, Entity who)
         {
             var places = new List<Vector3>();

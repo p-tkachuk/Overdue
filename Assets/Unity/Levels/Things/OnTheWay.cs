@@ -20,5 +20,12 @@ namespace Overdue.Unity.Levels
             Vector3 before = entity.AnglesBefore;
             return before == entity.Angles ? entity.Angles : MapAngles.Between(before, entity.Angles, share);
         }
+
+        /// <summary>The same for how large it is along its own axes.</summary>
+        public static Vector3 ScaleOf(Entity entity, float share)
+        {
+            Vector3 before = entity.ScaleBefore, now = entity.Look.Scale;
+            return before == now ? now : Vector3.Lerp(before, now, share);
+        }
     }
 }

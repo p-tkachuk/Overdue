@@ -35,7 +35,8 @@ namespace Overdue.Tests
             files = new MadeUpFiles();
             files.All["gameflow/room.ape"] = new DialogFile()
                 .Switch("1:1", Command.Set("begun", 1)).Switch("1:2", Command.Set("won", 1))
-                .Switch("1:3", Command.Line("battle_removefrombattle 3")).Bytes();
+                .Switch("1:3", Command.Line("battle_removefrombattle 3"))
+                .Switch("1:4", Command.Line("setplayercurrenthp Boots 500")).Bytes();
             files.All["objects/people.gdb"] = GameText.ENCODING.GetBytes(
                 "#object Global_Default_Values\n{\n\ttimed_effect_period int 5000\n}\n"
                 + "#npc Boots\n{\n\tclassname string \"character_boots\"\n}\n"
@@ -119,6 +120,32 @@ namespace Overdue.Tests
                 Is.All.EqualTo(Holder.Walking));
             Assert.That(game.Story.Variables.Number("won"), Is.EqualTo(1));
             Assert.That(game.Story.Fought, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void ItBeginsWithNoMoreHealthThanTheMost()
+        {
+            parts.Console.Add("invoke 1:4");
+            Pass(0.5f);
+            parts.Console.Add("battlestart 1");
+            Pass(4f);
+            Assert.That(game.Holds.Of(Things.Leader), Is.EqualTo(Holder.Battle));
+            Assert.That(game.Story.Party.Leader.Health, Is.EqualTo(50f));
+        }
+
+        [Test]
+        public void WhatADialogGivesInItAboveTheMostStaysUntilItIsOver()
+        {
+            parts.Console.Add("battlestart 1");
+            Pass(4f);
+            parts.Console.Add("invoke 1:4");
+            Pass(0.5f);
+            Assert.That(game.Story.Party.Leader.Health, Is.EqualTo(500f));
+
+            game.EnterMap("hall");
+            Wait();
+            Pass(0.5f);
+            Assert.That(game.Story.Party.Leader.Health, Is.EqualTo(50f));
         }
 
         [Test]

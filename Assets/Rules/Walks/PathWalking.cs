@@ -7,6 +7,14 @@ namespace Overdue.Walks
     /// <summary>Has people walk from corner to corner, and do at each what it asks for.</summary>
     internal sealed class PathWalking
     {
+        // For five seconds he may be held up. The game has no such thing: there he can go to and fro before somebody for
+        // as long as they stand in his way.
+        private const int LONGEST = 50;
+
+        // Who has been held up for so long no farther than this from a corner that has no room for him, as somebody
+        // stands there, is at it. The game has no such thing either.
+        private const float NEAR = 64f;
+
         private readonly Level level;
         private readonly IRequests requests;
         private readonly Notebook notebook;
@@ -39,8 +47,10 @@ namespace Overdue.Walks
                 return;
             }
 
+            // Who was put beside a corner on which somebody stands is there. The game has no such thing: there he can be
+            // farther from it than its reach, and never gets to it.
             Corner corner = paths.Of(who.Walk.Corner);
-            if (Vector2.Distance(Yaws.Ground(who.Place), Yaws.Ground(corner.Entity.Place)) < corner.Reach)
+            if (notebook.Of(who).IsThere || Left(who, corner.Entity.Place) < corner.Reach)
             {
                 Visit(who, corner);
             }
@@ -53,7 +63,7 @@ namespace Overdue.Walks
             Way way = ways.Of(who);
             if (way == null)
             {
-                walking.Go(who, step, Goal.OfPath(who.Walk));
+                GoOver(who, step, Goal.OfPath(who.Walk));
                 return;
             }
 
@@ -75,8 +85,35 @@ namespace Overdue.Walks
         {
             who.Walk.Corner = corner;
             who.Walk.IsRunning = false;
+            notebook.Of(who).ForgetGoal();
             Leave(who);
         }
+
+        // Nothing may keep him from his corner for good. When there is no room at it, and he is not near, all begins
+        // again.
+        private void GoOver(Entity who, Vector2 step, in Goal goal)
+        {
+            Notes notes = notebook.Of(who);
+            float left = Left(who, goal.Place);
+            if (notes.Delay.IsTooLong(left, LONGEST))
+            {
+                notes.Delay.Forget();
+                notes.IsThere = walking.TryPutAt(who, goal) || left < NEAR;
+                if (notes.IsThere)
+                {
+                    who.Walk.Refused = 0;
+                    return;
+                }
+            }
+
+            if (walking.Go(who, step, goal))
+            {
+                notes.Delay.Count();
+            }
+        }
+
+        private static float Left(Entity who, Vector3 place) =>
+            Vector2.Distance(Yaws.Ground(who.Place), Yaws.Ground(place));
 
         // He is on no way to his corner any more. One on which he is for an errand he keeps.
         private void Leave(Entity who)
@@ -93,7 +130,7 @@ namespace Overdue.Walks
         private void Visit(Entity who, Corner corner)
         {
             WalkState walk = who.Walk;
-            notebook.Of(who).Trail.Forget();
+            notebook.Of(who).ForgetGoal();
             if (corner.Seconds > 0)
             {
                 Waits.Begin(walk, level.Ticks, corner.Seconds, corner.Yaw);

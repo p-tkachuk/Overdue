@@ -10,6 +10,7 @@ using Overdue.Collision;
 using Overdue.Holding;
 using Overdue.Levels;
 using Overdue.Play;
+using Overdue.Showing;
 using Overdue.Stories;
 
 namespace Overdue.Tests
@@ -44,6 +45,7 @@ namespace Overdue.Tests
                 "classname info_battle_posp/uid 1/message start1/origin 200 0 0",
                 "classname info_battle_posp/uid 2/message nest/origin 200 200 0",
                 "classname Rat/uid 3/targetname nest/battlegroupname rats/origin 200 220 0");
+            files.All["graphics/mouse_cursor.tga"] = MadeUpPictures.Tga(2, 1, 1, 24, 0, 0, 255);
             files.All["maps/hall.bsp"] = new MadeUpMap
             {
                 Things = "{ \"classname\" \"worldspawn\" }"
@@ -79,6 +81,20 @@ namespace Overdue.Tests
 
             Pass(0.2f, new KeyChange("ESCAPE", true), new KeyChange("ESCAPE", false));
             Assert.That(game.Holds.Of(Things.Keys), Is.EqualTo(Holder.Battle), "no menu opens");
+        }
+
+        [Test]
+        public void ItsPointerIsSeenBesideTheScreen()
+        {
+            Pass(0.5f);
+            parts.Console.Add("battlestart 1");
+            Pass(4f);
+            var beside = new Vector2(-50f, 100f);
+            game.Frame(new FrameInput(FRAME, pointerPlace: beside));
+
+            Cutout[] there = game.Shown.Cutouts.Where(one => one.First.Place == beside).ToArray();
+            Assert.That(there, Has.Length.EqualTo(1));
+            Assert.That(there[0].IsFree);
         }
 
         [Test]

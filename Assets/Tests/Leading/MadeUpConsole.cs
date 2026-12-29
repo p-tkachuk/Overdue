@@ -79,7 +79,7 @@ namespace Overdue.Tests
         private static Dictionary<string, float> AsAtFirst(float lag) => new Dictionary<string, float>
         {
             ["sensitivity"] = 2f, ["m_yaw"] = 0.05f, ["m_pitch"] = 0.05f, ["cam_fardist"] = 64f, ["cam_lift"] = 72f,
-            ["cam_lagfactor"] = lag, ["cam_oh"] = 50f, ["cam_ov"] = 50f, ["cam_ih"] = 90f, ["cam_iv"] = 90f,
+            ["cam_fwddist"] = 0f, ["cam_lagfactor"] = lag, ["cam_oh"] = 50f, ["cam_ov"] = 50f, ["cam_ih"] = 90f, ["cam_iv"] = 90f,
         };
     }
 

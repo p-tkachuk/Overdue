@@ -31,6 +31,7 @@ namespace Overdue.Leading
         private readonly Vantage vantage;
         private readonly Nearby near;
         private readonly LookBounds bounds = new LookBounds();
+        private readonly Headway headway;
 
         // Where the player looks, and what is shown.
         private Gaze look;
@@ -63,6 +64,7 @@ namespace Overdue.Leading
             this.lens = lens;
             vantage = new Vantage(level);
             near = new Nearby(level);
+            headway = new Headway(level);
             shownPlace = views[Holder.Walking].Place;
             shownLook = new Gaze(views[Holder.Walking].Angles);
             if (level.Leader != null)
@@ -108,6 +110,7 @@ namespace Overdue.Leading
             }
 
             lens.Advance(clock.Seconds);
+            headway.Update();
             Entity him = level.Leader;
             if (him != null)
             {
@@ -249,7 +252,7 @@ namespace Overdue.Leading
             }
             else if (holds.Of(Things.Pointer) == Holder.Walking)
             {
-                look = variables.TurnAtSides(look, pointer);
+                look = variables.TurnAtSides(look, pointer, headway.Length);
             }
 
             look = look.Within(FARTHEST_PITCH);
@@ -276,8 +279,9 @@ namespace Overdue.Leading
         // Shows the view a share of the way further to its place behind him.
         private void ShowBehind(Entity him, float share)
         {
-            Vector3 point = vantage.Over(him, Drawn(him), variables.Lift);
-            Vector3 own = vantage.Behind(point, look, variables.Distance);
+            float ahead = variables.Ahead;
+            Vector3 point = vantage.Before(vantage.Over(him, Drawn(him), variables.Lift), look, ahead);
+            Vector3 own = vantage.Behind(point, look, variables.Distance + ahead);
             shownPlace = vantage.OutOfWall(point, Vector3.Lerp(shownPlace, own, share));
             Unseen = null;
         }

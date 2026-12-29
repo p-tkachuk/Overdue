@@ -144,6 +144,11 @@ namespace Overdue.Leading
                 float way = (yaw + wish.Turn) * MathF.PI / HALF_CIRCLE;
                 push = new Push(new Vector3(MathF.Cos(way), MathF.Sin(way), 0f), wish.Speed);
                 angles = new Vector3(0f, yaw + facing.TurnTo(wish.Turn, clock.Seconds), 0f);
+                if (him.Animation.IsAsked)
+                {
+                    // A dialog that had him play something may let go of him without ending that, and he would slide.
+                    him.Animation.Clear();
+                }
             }
 
             walker.Move(him, level.Space, push, angles, clock.Seconds);

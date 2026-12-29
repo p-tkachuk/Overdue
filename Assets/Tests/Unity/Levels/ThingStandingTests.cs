@@ -301,6 +301,22 @@ namespace Overdue.Tests
             level.Draw();
         }
 
+        // The pane reaches 40 units to each side, and the box that is asked for about half as far.
+        [TestCase(192, 108, Driver.Scene, 30, true)]
+        [TestCase(192, 108, Driver.Scene, 50, false)]
+        [TestCase(192, 108, Driver.Walk, 30, false)]
+        [TestCase(DrawnLevel.WIDTH, DrawnLevel.HEIGHT, Driver.Scene, 30, false)]
+        public void InAWideWindowWhatASceneMovesIsSeenByAllThatIsDrawnOfIt(
+            int width, int height, Driver driver, float seenFrom, bool isSeen)
+        {
+            using var other = new DrawnLevel(width, height);
+            var skin = new Skin(new[] { new Pass(other.Paint("red", 255, 0, 0)) }, false);
+            other.AddThing(new MadeUpModel().Add(skin, width: 80), new Vector3(AHEAD, 0, 0)).Take(driver);
+            other.Map.SeesBox = (lowest, highest) => highest.Y > seenFrom;
+            other.Draw();
+            Assert.That(other.Count(IsRed) > 0, Is.EqualTo(isSeen));
+        }
+
         private static bool IsRed(Color32 color) => color.r > 128;
 
         // The pane is 40 wide and 30 high.

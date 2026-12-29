@@ -41,6 +41,14 @@ namespace Overdue.Maps
             PicturePlace.Along(across, x, y, z) / STEP - firstColumn,
             PicturePlace.Along(down, x, y, z) / STEP - firstRow);
 
+        /// <summary>
+        /// The same for a point below somebody. It goes by the pixel it is on, which on both sides of the picture's first
+        /// one is the next towards that.
+        /// </summary>
+        public (double Column, double Row) LocatePixel(double x, double y, double z) => (
+            Math.Truncate(PicturePlace.Along(across, x, y, z)) / STEP - firstColumn,
+            Math.Truncate(PicturePlace.Along(down, x, y, z)) / STEP - firstRow);
+
         /// <summary>Whether a place lies nowhere before the first sample or beyond the last one.</summary>
         public bool Covers(double column, double row) =>
             column >= 0 && column <= Width - 1 && row >= 0 && row <= Height - 1;

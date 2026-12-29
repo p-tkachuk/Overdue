@@ -80,6 +80,24 @@ namespace Overdue.Walks
         }
 
         /// <summary>
+        /// The same also for a place that is so little below a ceiling that he would be in it there. The place itself
+        /// has to be in the open, with nothing between it and the ground.
+        /// </summary>
+        public bool TryLetOut(Entity who, Vector3 place, float deepest, in Obstacles obstacles, out Vector3 ground)
+        {
+            Meeting down = Drop(who, place, place - Vector3.UnitZ * deepest, obstacles);
+            ground = down.Place;
+            if (down.BeginsIn != null || down.StaysInside || !down.IsStopped || (down.Matter & Matter.Somebody) != 0)
+            {
+                return false;
+            }
+
+            Vector3 overGround = ground + Vector3.UnitZ * RIGHT_UNDER;
+            Meeting line = space.Move(place, overGround, Vector3.Zero, Vector3.Zero, obstacles);
+            return !line.BeginsInside && !line.IsStopped;
+        }
+
+        /// <summary>
         /// Lets him down at a place from some way above it to as far below, also when there is nothing there to stand
         /// on.
         /// </summary>

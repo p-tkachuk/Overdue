@@ -1,3 +1,4 @@
+using Overdue.Levels;
 using Overdue.Showing;
 
 namespace Overdue.Unity.Levels
@@ -34,5 +35,12 @@ namespace Overdue.Unity.Levels
         public ThingSight Sight { get; }
 
         public LevelCamera Camera { get; }
+
+        /// <summary>
+        /// Whether a thing goes by all that is drawn of it when its box is out of sight. The scenes were made for the
+        /// usual picture, and put pieces of a city where only their boxes are out of sight. In a wider window there would
+        /// be a hole beside that picture.
+        /// </summary>
+        public bool GoesByDrawn(Entity thing) => thing.Driver == Driver.Scene && Camera.IsWide;
     }
 }

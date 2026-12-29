@@ -17,6 +17,10 @@ namespace Overdue.Tests
         [TestCase("back moveleft", 135f)]
         [TestCase("back moveright", -135f)]
         [TestCase("forward back", 0f)]
+        [TestCase("forward back moveleft", 0f)]
+        [TestCase("forward moveleft moveright", 0f)]
+        [TestCase("back moveleft moveright", 0f)]
+        [TestCase("forward back moveleft moveright", 0f)]
         public void TheKeysTurnHimFromTheWayThePlayerLooks(string held, float turn)
         {
             MadeUpWalk walk = OnOpenGround();

@@ -168,7 +168,9 @@ namespace Overdue.Play
             // Over the scene of the end too.
             if (IsFought && IsPointers)
             {
+                int first = to.Count;
                 painter.Picture(to, POINTER, game.Pointer.Place, null, Vector4.One);
+                Cutout.Free(to, first);
             }
         }
 

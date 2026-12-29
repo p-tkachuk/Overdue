@@ -15,10 +15,18 @@ namespace Overdue.Walks
         // Lower than this he steps over things, and does not mind what is only as much below his highest.
         private const float LEAST_HEIGHT = 18f;
 
-        // How far he feels for walls, in half widths of his box: ahead, and at some degrees to both sides.
+        // How far he feels for walls, in half widths of his box: on the way to his goal, and along another wall.
         private const float AHEAD = 2.5f;
         private const float ASIDE = 5f / 3f;
-        private const float DEGREES_ASIDE = 45f;
+
+        // While others are ahead of him he feels for a side to go along: to his left and right so many half widths, and
+        // ahead so many times as far. The angle to the left and right begins with this, is so much larger in each tick,
+        // and begins again after so many.
+        private const float SIDEWAYS = 1.66f;
+        private const float FARTHER_AHEAD = 1.5f;
+        private const float FIRST_ANGLE = 45f;
+        private const float SWING = 5f;
+        private const int SWINGS = 18;
 
         // What faces up more than this is a floor, and what faces so little to a side stops nobody.
         private const float FLOOR = 0.6f;
@@ -57,13 +65,45 @@ namespace Overdue.Walks
             return meeting.IsStopped || meeting.BeginsInside;
         }
 
-        /// <summary>Whether he feels a wall ahead of him or to one of his sides.</summary>
-        public bool FeelsWall(Entity who, Vector2 facing)
+        /// <summary>How far he feels for a side to go along, to the left and to the right.</summary>
+        public static float SidewaysOf(Entity who) => MathF.Floor(who.Highest.Y * SIDEWAYS);
+
+        /// <summary>
+        /// Looks for the nearest side of a wall or of anybody, ahead of him and beside him; null when none of it is a
+        /// wall, and when he is in something.
+        /// </summary>
+        /// <param name="tick">Says how far to the sides he feels in it.</param>
+        public Meeting? FindSide(Entity who, Vector2 facing, long tick)
         {
-            float halfWidth = who.Highest.Y;
-            return IsWall(Feel(who, who.Place, facing * (halfWidth * AHEAD)))
-                || IsWall(Feel(who, who.Place, Yaws.Turned(facing, DEGREES_ASIDE) * (halfWidth * ASIDE)))
-                || IsWall(Feel(who, who.Place, Yaws.Turned(facing, -DEGREES_ASIDE) * (halfWidth * ASIDE)));
+            // To the sides it is as far as a square reaches there.
+            float sideways = SidewaysOf(who);
+            float angle = FIRST_ANGLE + tick % SWINGS * SWING;
+            Vector2 slant = Vector2.Abs(Yaws.DirectionOf(angle));
+            float aslant = sideways / Math.Max(slant.X, slant.Y);
+            Span<Vector2> ways = stackalloc Vector2[]
+            {
+                Yaws.Turned(facing, -angle) * aslant, Yaws.Turned(facing, angle) * aslant,
+                facing * (sideways * FARTHER_AHEAD),
+            };
+
+            Meeting? nearest = null;
+            bool isAtWall = false;
+            foreach (Vector2 way in ways)
+            {
+                Meeting meeting = Move(who, who.Place, way, Barriers.For(who));
+                if (meeting.BeginsInside)
+                {
+                    return null;
+                }
+
+                if (meeting.IsStopped && meeting.Normal.Z <= FLOOR)
+                {
+                    isAtWall |= Barriers.IsStill(meeting);
+                    nearest = nearest == null || meeting.Share < nearest.Value.Share ? meeting : nearest;
+                }
+            }
+
+            return isAtWall ? nearest : null;
         }
 
         /// <summary>Looks for the wall that keeps him from going straight to his goal; null for none.</summary>
@@ -117,7 +157,10 @@ namespace Overdue.Walks
         }
 
         private Meeting Feel(Entity who, Vector3 place, Vector2 way) =>
-            space.Move(place, place + new Vector3(way, 0f), Low(who), who.Highest, Barriers.WallsFor(who));
+            Move(who, place, way, Barriers.WallsFor(who));
+
+        private Meeting Move(Entity who, Vector3 place, Vector2 way, in Obstacles obstacles) =>
+            space.Move(place, place + new Vector3(way, 0f), Low(who), who.Highest, obstacles);
 
         /// <summary>The lowest corner of what he feels with: he steps over what is lower.</summary>
         public static Vector3 Low(Entity who) =>

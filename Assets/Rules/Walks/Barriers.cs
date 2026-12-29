@@ -50,6 +50,9 @@ namespace Overdue.Walks
         /// <summary>Everybody else.</summary>
         public static Obstacles OthersThan(Entity who) => new Obstacles(Matter.None, Matter.Somebody, who);
 
+        /// <summary>Whether what he has met never moves: the level itself, or a wall that is an entity.</summary>
+        public static bool IsStill(in Meeting meeting) => meeting.Entity == null || !CAN_MOVE(meeting.Entity);
+
         public static bool IsDoor(Entity entity) => WalkWords.IsA(entity, DOOR);
 
         /// <summary>Whether it is a door that opens for whoever walks into it.</summary>

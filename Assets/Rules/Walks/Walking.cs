@@ -12,6 +12,7 @@ namespace Overdue.Walks
         // After so many refused steps in a row he is put to his goal.
         private const int PATIENCE = 12;
 
+        private readonly Level level;
         private readonly Notebook notebook;
         private readonly Course course;
         private readonly Footing footing;
@@ -19,8 +20,10 @@ namespace Overdue.Walks
         private readonly Doors doors;
         private readonly Rescue rescue;
 
-        public Walking(Notebook notebook, Course course, Footing footing, Legs legs, Doors doors, Rescue rescue)
+        public Walking(
+            Level level, Notebook notebook, Course course, Footing footing, Legs legs, Doors doors, Rescue rescue)
         {
+            this.level = level;
             this.notebook = notebook;
             this.course = course;
             this.footing = footing;
@@ -31,7 +34,7 @@ namespace Overdue.Walks
 
         /// <summary>His step in this tick. Anything can have happened to him after that.</summary>
         /// <param name="step">His last step; nothing when he begins from rest.</param>
-        /// <returns>Whether he went out of the way of somebody, or tried to.</returns>
+        /// <returns>Whether he was held up: somebody was in his way, or his step was refused.</returns>
         public bool Go(Entity who, Vector2 step, in Goal goal)
         {
             if (goal.IsStraight)
@@ -41,7 +44,7 @@ namespace Overdue.Walks
             }
 
             WalkState walk = who.Walk;
-            Vector2 next = course.Next(who, step, goal, out Hindrance met);
+            Vector2 next = course.Next(who, step, goal, notebook.Of(who), level.Ticks, out Hindrance met);
             if (GoesToAndFro(who, met) && TryPutAt(who, goal))
             {
                 walk.Refused = 0;
@@ -60,9 +63,26 @@ namespace Overdue.Walks
                 {
                     walk.Refused = 0;
                 }
+
+                return true;
             }
 
-            return met == Hindrance.SomebodyToPass;
+            return met == Hindrance.Somebody;
+        }
+
+        /// <summary>
+        /// Puts one who does not get on to his goal, or beside it. To somebody he is put just where they are.
+        /// </summary>
+        /// <returns>Whether there was room for him; otherwise he is where he was.</returns>
+        public bool TryPutAt(Entity who, in Goal goal)
+        {
+            if (goal.Whom == null)
+            {
+                return notebook.Of(who).IsThere = rescue.TryPutAt(who, goal.Place);
+            }
+
+            who.PutAt(goal.Place, who.Angles);
+            return true;
         }
 
         private void GoStraight(Entity who, Vector2 step, in Goal goal)
@@ -80,27 +100,14 @@ namespace Overdue.Walks
             legs.Touch(who);
         }
 
-        // Puts one who does not get on to his goal. To somebody he is put just where they are.
-        private bool TryPutAt(Entity who, in Goal goal)
-        {
-            if (goal.Whom == null)
-            {
-                return rescue.TryPutAt(who, goal.Place);
-            }
-
-            who.PutAt(goal.Place, who.Angles);
-            return true;
-        }
-
         // Whether he does so between walls alone, and would do it for good.
         private bool GoesToAndFro(Entity who, Hindrance met)
         {
             Trail trail = notebook.Of(who).Trail;
 
-            // Where he goes round somebody does not count. What he has noticed before stays, as he may meet them again
-            // and again.
-            if (met is Hindrance.Somebody or Hindrance.SomebodyToPass || (met == Hindrance.None && trail.IsEmpty)
-                || !trail.Follow(who.Place))
+            // Where he goes round somebody does not count here, but as a delay. What he has noticed before stays, as he
+            // may meet them again and again.
+            if (met == Hindrance.Somebody || (met == Hindrance.None && trail.IsEmpty) || !trail.Follow(who.Place))
             {
                 return false;
             }

@@ -70,7 +70,9 @@ namespace Overdue.Play
         public void Paint(List<Cutout> to)
         {
             Open.Paint(to);
+            int first = to.Count;
             painter.Picture(to, POINTER, pointer.Place, null, Vector4.One);
+            Cutout.Free(to, first);
         }
 
         private static IControlBoard Board(Game game, LevelTurn turn) =>

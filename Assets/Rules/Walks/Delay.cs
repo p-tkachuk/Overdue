@@ -1,18 +1,15 @@
 namespace Overdue.Walks
 {
-    /// <summary>How long others have kept somebody from the place to which he was sent.</summary>
+    /// <summary>How long somebody has been held up on his way, by others or by what refuses his steps.</summary>
     internal sealed class Delay
     {
-        // Ten seconds of going out of the way of others.
-        private const int LONGEST = 100;
-
         // He has come nearer when it is by so much.
         private const float NEARER = 1f;
 
         private float nearest = float.PositiveInfinity;
         private int ticks;
 
-        /// <summary>He is sent somewhere else.</summary>
+        /// <summary>He goes somewhere else from now on, or all begins again.</summary>
         public void Forget()
         {
             nearest = float.PositiveInfinity;
@@ -20,8 +17,9 @@ namespace Overdue.Walks
         }
 
         /// <summary>Takes in how far he still has to go over the ground.</summary>
-        /// <returns>Whether it has been too long since he came nearer than ever before.</returns>
-        public bool IsTooLong(float left)
+        /// <param name="longest">For so many ticks he may be held up.</param>
+        /// <returns>Whether it has been as long since he came nearer than ever before.</returns>
+        public bool IsTooLong(float left, int longest)
         {
             if (left <= nearest - NEARER)
             {
@@ -29,10 +27,10 @@ namespace Overdue.Walks
                 ticks = 0;
             }
 
-            return ticks >= LONGEST;
+            return ticks >= longest;
         }
 
-        /// <summary>He has gone out of the way of somebody in this tick.</summary>
+        /// <summary>He has been held up in this tick.</summary>
         public void Count() => ticks++;
     }
 }

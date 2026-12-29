@@ -1,5 +1,4 @@
 using Overdue.App;
-using Overdue.Tools.Flying;
 using Overdue.Tools.Interface;
 using UnityEngine;
 
@@ -9,19 +8,11 @@ namespace Overdue.Tools.StartMenu
     public sealed class StartMenuOpener : MonoBehaviour
     {
         [SerializeField] private Program program;
-        [SerializeField] private MapFlight flight;
 
         private void Start()
         {
             UiKit.EnsureEventSystem(transform);
-            StartScreen.Create(
-                transform, program.Folder, program.Choices, program.KeepChoices, program.Play, ShowMaps);
-        }
-
-        private void ShowMaps()
-        {
-            program.Open();
-            flight.Open();
+            StartScreen.Create(transform, program.Folder, program.Choices, program.KeepChoices, program.Play);
         }
     }
 }

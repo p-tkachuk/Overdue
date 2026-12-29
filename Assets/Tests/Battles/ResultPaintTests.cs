@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Overdue.Showing;
 
 namespace Overdue.Tests
 {
@@ -157,6 +159,23 @@ namespace Overdue.Tests
         [TestCase(998499, "999999")]
         public void AGreatExperienceStandsAlone(int gain, string text) =>
             Assert.That(Short(Paint(1f, gain)), Does.Contain($"_battle \"{text}\" 112,234"));
+
+        // In a wide window: the plates slide in from there.
+        [Test]
+        public void BesideTheScreenAreOnlyTheBlackAndThePlates()
+        {
+            stage = new ResultStage(1);
+            string[] painted = Short(Paint(0.05f));
+            var cutouts = new List<Cutout>();
+            stage.Results.Paint(cutouts);
+            string[] free = painted.Where((_, at) => cutouts[at].IsFree).ToArray();
+
+            Assert.That(free.Length, Is.EqualTo(10));
+            Assert.That(free[0], Is.EqualTo("over all 0 0 0 1.00"));
+            Assert.That(free[1], Does.StartWith("booty_charplate.tga "));
+            Assert.That(free[2], Does.StartWith("character_vex_booty.tga "));
+            Assert.That(free.Skip(3), Is.All.StartsWith("_battle "));
+        }
 
         [Test]
         public void WhatIsMissingIsLeftOut()

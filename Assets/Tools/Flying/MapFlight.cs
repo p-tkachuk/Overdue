@@ -14,8 +14,8 @@ namespace Overdue.Tools.Flying
     /// Lets the player choose any map from a list, and walk there with the game's own keys or fly through it. In flight
     /// the mouse turns the view, W, A, S and D move, E and Q go up and down, Shift goes faster, and the wheel changes the
     /// speed. F10 changes between both, Escape shows the list again, and F9 the music and the scenes of the map. It is in
-    /// the scene Main, where new games and saves are in the list too, and in that of the map inspector, which only looks
-    /// at maps. It runs before the program, which shows in the same frame what this has chosen.
+    /// the scene of the map inspector, which only looks at maps; for any other tool new games and saves are in the list
+    /// too. It runs before the program, which shows in the same frame what this has chosen.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class MapFlight : MonoBehaviour

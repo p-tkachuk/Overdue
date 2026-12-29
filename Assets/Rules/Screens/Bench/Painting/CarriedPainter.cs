@@ -47,6 +47,7 @@ namespace Overdue.Screens
             Bug bug = bench.Carried.Bug;
             Vector4 color = BenchColors.OfKind(bug.Kind);
             var place = new Vector2(MathF.Floor(pointer.Place.X), MathF.Floor(pointer.Place.Y));
+            int first = to.Count;
             bool isSmall = place.X < HAND_LEFT || place.Y > HAND_LAST;
             string picture = isSmall ? BenchPictures.USED_BUG : hand.Picture;
             pen.Picture(to, picture, place + ASIDE, isSmall ? BenchColors.BLACK : BenchColors.NEARLY_BLACK);
@@ -60,6 +61,7 @@ namespace Overdue.Screens
             Vector4 bright = isSmall ? color : BenchColors.WHITE;
             float alpha = canDrop ? 1f : isSmall ? NO_DROP : NO_DROP_OF_HAND;
             pen.Picture(to, picture, place + ASIDE, BenchColors.With(bright, alpha));
+            Cutout.Free(to, first);
         }
 
         // The corner of its own place in the box.

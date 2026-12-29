@@ -140,11 +140,14 @@ namespace Overdue.Dialogs
 
         public void PaintPointer(List<Cutout> to)
         {
+            int first = to.Count;
             if (WantsPointer && IsPointerShown
                 && (string.IsNullOrEmpty(PointerPicture) || !PaintPointer(to, PointerPicture)))
             {
                 PaintPointer(to, USUAL_POINTER);
             }
+
+            Cutout.Free(to, first);
         }
 
         // Finds out which windows are open now, and where all in them stands.

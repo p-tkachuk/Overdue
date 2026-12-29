@@ -35,7 +35,9 @@ namespace Overdue.Tests
         public void MakeGame()
         {
             view = new OneView();
-            parts = MadeUpParts.Of(new MadeUpFiles(), _ => { });
+            var files = new MadeUpFiles();
+            files.All["graphics/mouse_cursor.tga"] = MadeUpPictures.Tga(2, 1, 1, 24, 0, 0, 255);
+            parts = MadeUpParts.Of(files, _ => { });
             game = new Game(parts, view);
             parts.Keys.Bind(FORWARD, "+forward");
             game.Begin(new Story());
@@ -128,6 +130,17 @@ namespace Overdue.Tests
 
             Assert.That(HasMenu);
             Assert.That(game.Shown.Cutouts, Is.Not.Empty);
+        }
+
+        [Test]
+        public void ItsPointerIsSeenBesideTheScreen()
+        {
+            OpenMenu();
+            game.Frame(new FrameInput(FRAME, pointerPlace: new Vector2(-50f, 100f)));
+
+            Cutout last = game.Shown.Cutouts[game.Shown.Cutouts.Count - 1];
+            Assert.That(last.First.Place, Is.EqualTo(new Vector2(-50f, 100f)));
+            Assert.That(last.IsFree);
         }
 
         [Test]

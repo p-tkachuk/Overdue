@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Overdue.Walks
 {
     /// <summary>
@@ -18,8 +20,19 @@ namespace Overdue.Walks
         /// </summary>
         public Trail Trail { get; } = new Trail();
 
-        /// <summary>How long others have kept him from the place of his errand.</summary>
+        /// <summary>How long he has been held up on the way to his corner, or to the place of his errand.</summary>
         public Delay Delay { get; } = new Delay();
+
+        /// <summary>
+        /// How much he bears aside for the others ahead of him; nothing when his last step was not refused.
+        /// </summary>
+        public Vector2 Aside { get; set; }
+
+        /// <summary>
+        /// Whether he counts as being at his goal, however far off it is: he has been put there or beside it, or can
+        /// come no nearer.
+        /// </summary>
+        public bool IsThere { get; set; }
 
         /// <summary>
         /// The way through a net on which he is. It is null too when the record says that he is on one, and it has to
@@ -32,5 +45,13 @@ namespace Overdue.Walks
 
         /// <summary>Whether he has not yet been put behind the one whom he follows.</summary>
         public bool IsToBePut { get; set; } = true;
+
+        /// <summary>He has another goal from now on.</summary>
+        public void ForgetGoal()
+        {
+            Trail.Forget();
+            Delay.Forget();
+            IsThere = false;
+        }
     }
 }

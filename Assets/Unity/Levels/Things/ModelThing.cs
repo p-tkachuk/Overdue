@@ -54,7 +54,9 @@ namespace Overdue.Unity.Levels
                 now.Moment);
 
             // Nobody says how far a face reaches out of the model's box.
-            return (HasOpenFace() || frame.Camera.MaySee(Drawn.Bounds)) && frame.Sight.CanSee(thing, frame.Share);
+            return (HasOpenFace() || frame.Camera.MaySee(Drawn.Bounds))
+                && (frame.Sight.CanSee(thing, frame.Share)
+                    || frame.GoesByDrawn(thing) && frame.Sight.CanSee(Drawn.Bounds));
         }
 
         private bool HasOpenFace()

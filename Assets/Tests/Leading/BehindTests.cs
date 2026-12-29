@@ -38,6 +38,28 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void ItCanLookAtAPointBeforeHimFromAsMuchFurtherBack()
+        {
+            var view = new MadeUpView(FLOOR);
+            view.Leader.PutAt(Vector3.Zero, new Vector3(0f, 90f, 0f));
+            view.Settings.Choose("cam_fwddist", 40f);
+            view.Frame();
+            view.AssertPlace(MadeUpView.Behind(new Vector3(0f, 40f, 0f), 15f, 90f, distance: 104f));
+        }
+
+        // The point goes on level as a cube 32 units wide. The view is 104 units behind it, 15 degrees up.
+        [TestCase(50f, 34f, TestName = "AWallBeforeHimStopsThePoint")]
+        [TestCase(15f, 0f, TestName = "WhoIsTooNearToAWallIsLookedAtHimself")]
+        public void WhatIsBeforeHimKeepsThePointOffIt(float wall, float expected)
+        {
+            Solid solid = MadeUpSolids.Block(new Vector3(wall, -300f, 0f), new Vector3(wall + 50f, 300f, 300f));
+            var view = new MadeUpView(FLOOR, solid);
+            view.Settings.Choose("cam_fwddist", 40f);
+            view.Frame();
+            view.AssertPlace(MadeUpView.Behind(new Vector3(expected, 0f, 0f), 15f, 0f, distance: 104f), 0.2f);
+        }
+
+        [Test]
         public void ALineCanLowerTheViewUntilHeWalksOrStopsAgain()
         {
             var view = new MadeUpView(FLOOR);

@@ -26,6 +26,21 @@ namespace Overdue.Tests
             AssertLight(read, new Vector3(35, 20, 2000), new Vector3((50 + (2 * 5 + 2) * 8) / 255f, 0.4f, 0.8f));
         }
 
+        [TestCase(-17.5f, 0)]
+        [TestCase(-16.5f, 1)]
+        [TestCase(-0.5f, 2)]
+        [TestCase(15.5f, 2)]
+        [TestCase(16f, 3)]
+        public void APlaceGoesByAWholePixelTowardsThePicturesFirst(float x, int sample)
+        {
+            // 5 samples beside each other, the first one at -32.
+            var map = new MadeUpMap { Light = Samples(10, index => (byte)(50 + index % 5 * 8), 102, 204) };
+            map.AddFace(map.AddFinish("plain"), MadeUpMap.Floor(-32, 0, 32, 16), new byte[] { 0 }, 0);
+
+            AssertLight(
+                new MadeUpLevel().Read(map), new Vector3(x, 8, 8), new Vector3((50 + sample * 8) / 255f, 0.4f, 0.8f));
+        }
+
         [Test]
         public void EachColourIsLimitedByItself()
         {

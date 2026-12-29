@@ -32,6 +32,10 @@ namespace Overdue.Leading
             settings.Add(RUNS, YES);
         }
 
+        /// <summary>
+        /// What is held now. With two opposite keys at once he goes where the player looks, whatever else is held, but
+        /// nowhere with the two for the sides alone.
+        /// </summary>
         public Wish Read()
         {
             bool isForward = IsHeld("forward");
@@ -45,7 +49,9 @@ namespace Overdue.Leading
 
             int aside = isLeft == isRight ? 0 : isLeft ? 1 : -1;
             bool hasWay = isForward || isBack || aside != 0;
-            float turn = isForward ? aside * SIDEWAYS / 2f
+            bool areOpposite = (isForward && isBack) || (isLeft && isRight);
+            float turn = areOpposite ? 0f
+                : isForward ? aside * SIDEWAYS / 2f
                 : isBack ? BACKWARDS - aside * SIDEWAYS / 2f
                 : aside * SIDEWAYS;
             float speed = settings.Number(isLeft || isRight ? SIDE_SPEED : FORWARD_SPEED);

@@ -113,6 +113,14 @@ namespace Overdue.Tests
 
         public void PointAt(float x, float y) => pointer.Place = new Vector2(x, y);
 
+        /// <summary>How many of what lies over the controls are seen beyond the rim of the game's screen.</summary>
+        public int CountFree()
+        {
+            var painted = new List<Cutout>();
+            bench.PaintOver(painted, this);
+            return painted.Count(one => one.IsFree);
+        }
+
         /// <summary>Time passes, and nothing is painted.</summary>
         public void Pass(float seconds) => clock.Advance(seconds, true, true);
 

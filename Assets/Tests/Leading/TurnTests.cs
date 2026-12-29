@@ -95,6 +95,44 @@ namespace Overdue.Tests
             view.AssertAngles(10f, 5f, 0.1f);
         }
 
+        // Of 100 counts again. 40 units are the whole picture: after 10 the turn is full within 279.75 of a side, and none
+        // from 375.75 on.
+        [TestCase(10f, 320f, 5.807f)]
+        [TestCase(10f, 279f, 10f)]
+        [TestCase(10f, 376f, 0f)]
+        [TestCase(40f, 638f, 10f)]
+        [TestCase(300f, 638f, 10f)]
+        public void WhoeverIsStillMovedTurnsFromFurtherInside(float gone, float at, float yaw)
+        {
+            MadeUpView view = Looking(isLed: false);
+            view.Pointer.Place = new Vector2(at, 240f);
+            view.Step(new Vector3(0f, gone, 0f));
+            Assert.That(view.Move(-100f, 0f).Run.Yaw, Is.EqualTo(yaw).Within(0.1f));
+        }
+
+        [Test]
+        public void HowFarHeIsMovedCountsFromTickToTick()
+        {
+            // A tick comes with every fifth frame.
+            var view = new MadeUpView(MadeUpSolids.Floor(0f)) { FramesPerSecond = 50 };
+            view.Pointer.Place = new Vector2(320f, 240f);
+            GoToTick(view);
+            view.Step(new Vector3(0f, 6f, 0f)).Frame();
+            view.Step(new Vector3(0f, 10f, 0f)).Frame();
+            Assert.That(view.Move(-100f, 0f).Run.Yaw, Is.EqualTo(5.807f).Within(0.1f), "Both steps of this tick.");
+            GoToTick(view);
+            float before = view.Run.Yaw;
+            Assert.That(view.Move(-100f, 0f).Run.Yaw, Is.EqualTo(before), "Nothing in the next one.");
+        }
+
+        [Test]
+        public void AnotherLeaderHasNotMovedBecauseHeStandsElsewhere()
+        {
+            MadeUpView view = Looking(isLed: false);
+            view.Level.Leader = view.AddSomebody(new Vector3(0f, 500f, 0f));
+            Assert.That(view.Move(-100f, 0f).Run.Yaw, Is.Zero);
+        }
+
         [Test]
         public void WhenSomebodyElseHasThePointerItTurnsOnlyWhileHeIsLed()
         {
@@ -113,6 +151,14 @@ namespace Overdue.Tests
             view.Pointer.Place = Vector2.Zero;
             view.Move(-100f, 0f);
             Assert.That(view.Leader.Angles, Is.EqualTo(Vector3.Zero));
+        }
+
+        private static void GoToTick(MadeUpView view)
+        {
+            for (long now = view.Level.Ticks; view.Level.Ticks == now;)
+            {
+                view.Frame();
+            }
         }
 
         private static MadeUpView Looking(bool isLed)

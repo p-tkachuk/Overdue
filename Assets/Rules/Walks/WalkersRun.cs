@@ -39,7 +39,7 @@ namespace Overdue.Walks
             var wayWalking = new WayWalking(footing, legs, doors);
             var course = new Course(new Feelers(level.Space, footing));
             var rescue = new Rescue(footing);
-            var walking = new Walking(notebook, course, footing, legs, doors, rescue);
+            var walking = new Walking(level, notebook, course, footing, legs, doors, rescue);
             pathWalking = new PathWalking(level, requests, notebook, paths, walking, ways, wayWalking);
             errands = new Errands(level, notebook, walking, ways, wayWalking, rescue);
             following = new Following(level, notebook, footing);

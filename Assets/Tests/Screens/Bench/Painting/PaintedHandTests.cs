@@ -44,6 +44,16 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void ItIsSeenBesideTheScreenAndTheBenchIsNot()
+        {
+            _ = stage.Over;
+            Assert.That(stage.CountFree(), Is.Zero);
+            Carry(2, Nodes.None);
+            stage.PointAt(-40f, 100f);
+            Assert.That(stage.CountFree(), Is.EqualTo(stage.InHand.Length));
+        }
+
+        [Test]
         public void OverTheBoxABandLeadsHome()
         {
             stage.Add(2, Nodes.None);

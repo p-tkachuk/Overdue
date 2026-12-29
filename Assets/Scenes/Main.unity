@@ -258,7 +258,6 @@ GameObject:
   - component: {fileID: 1374360592}
   - component: {fileID: 1374360591}
   - component: {fileID: 1374360590}
-  - component: {fileID: 1374360593}
   - component: {fileID: 1374360594}
   m_Layer: 0
   m_Name: Tools
@@ -291,20 +290,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a91b39376de61042ac485b8f4b7de7a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Overdue.Tools::Overdue.Tools.StartMenu.StartMenuOpener
-  program: {fileID: 1533689410}
-  flight: {fileID: 1374360593}
---- !u!114 &1374360593
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1374360589}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b8b592c655cc4e6ca6080b4ca03fd428, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Overdue.Tools::Overdue.Tools.Flying.MapFlight
   program: {fileID: 1533689410}
 --- !u!114 &1374360594
 MonoBehaviour:

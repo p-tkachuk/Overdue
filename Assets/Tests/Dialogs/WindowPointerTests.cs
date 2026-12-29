@@ -99,6 +99,22 @@ namespace Overdue.Tests
             Assert.That(Pointer(), Is.EqualTo(new[] { "mouse_cursor 70 80 102 112" }));
         }
 
+        [Test]
+        public void ThePointerIsSeenBesideTheScreenAndAWindowIsNot()
+        {
+            stage.Add(1, "Body");
+            stage.Point(-40f, 80f);
+            var painted = new Painted(stage.Shelf);
+            stage.Windows.Paint(painted.Cutouts);
+            int windows = painted.Cutouts.Count;
+            stage.Windows.PaintPointer(painted.Cutouts);
+
+            Assert.That(painted.Cutouts, Has.Count.EqualTo(windows + 1));
+            Assert.That(painted.Cutouts.Take(windows).Any(one => one.IsFree), Is.False);
+            Assert.That(painted.Cutouts[windows].IsFree);
+            Assert.That(painted.Cutouts[windows].First.Place.X, Is.EqualTo(-40f));
+        }
+
         private string[] Pointer()
         {
             var painted = new Painted(stage.Shelf);

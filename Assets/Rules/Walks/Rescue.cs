@@ -11,6 +11,10 @@ namespace Overdue.Walks
         private const float DEEPEST = 64f;
         private const float APART = 8f;
 
+        // When there is no such place either, he is set down under the corner from twice as high, also out of a ceiling.
+        // The game has no such thing: who is stuck on his way to such a corner stays so for good.
+        private const float DEEPEST_AT_LAST = 128f;
+
         // A place that is a little in the ground has it no farther above.
         private const float ABOVE = 18f;
 
@@ -33,7 +37,8 @@ namespace Overdue.Walks
         {
             Obstacles obstacles = Barriers.For(who);
             if (!footing.TrySetDown(who, corner, DEEPEST, obstacles, out Vector3 best)
-                && !TryBeside(who, corner, obstacles, out best))
+                && !TryBeside(who, corner, obstacles, out best)
+                && !footing.TryLetOut(who, corner, DEEPEST_AT_LAST, obstacles, out best))
             {
                 return false;
             }

@@ -4,7 +4,7 @@
 now: which folder holds what, which class is the way in to each part, where it is made, and where to look for a given
 kind of change. Read the architecture first if you have not; this page uses its words.
 
-Sizes are of 2026-12-29: about 106,000 lines of rules in 28 parts, 140,000 lines of tests, 10,434 tests without Unity.
+Sizes are of 2026-12-29: about 106,000 lines of rules in 28 parts, 140,000 lines of tests, 10,492 tests without Unity.
 
 ## Words used here and in the code
 
@@ -61,7 +61,7 @@ Assets/
   Basics/            Overdue.Basics             6 files: bytes, unpacking, the game's numbers and text, rays
   Contracts/<Name>/  Overdue.Contracts          34 folders, one namespace each (Overdue.<Name>)
   Rules/<Part>/      Overdue.<Part>             28 parts
-  Play/              Overdue.Play               33 files: makes the parts, runs the frame
+  Play/              Overdue.Play               34 files: makes the parts, runs the frame
   ---------------------------------------------- above this line: plain .NET, built and tested by check/
   Unity/Levels/      Overdue.Unity.Levels       draws the level
   Unity/Interface/   Overdue.Unity.Interface    draws cutouts and the veil
@@ -104,7 +104,7 @@ Start here for anything about order, lifetimes, or who is given what.
 | `Entering.cs`, `ComingLevel.cs` | A level's record is made on another thread while frames go on |
 | `ModelsAhead.cs`, `ScenesAhead.cs`, `ReadingOn.cs` | What is read before it is needed |
 | `Requests.cs`, `Commands.cs`, `Machine.cs` | `Play`'s side of `IRequests`, `ICommands` and `IMachine` |
-| `TimeLines.cs`, `WeatherLines.cs`, `SceneSkip.cs` | Console lines of `Play`'s own, and skipping a scene |
+| `TimeLines.cs`, `WeatherLines.cs`, `SceneSkip.cs`, `LostStart.cs` | Console lines of `Play`'s own, skipping a scene, and our mend of a way that ends at the wrong start |
 
 **One frame as it is now.** The sketch in the architecture is where it started. `App.Program.Update` calls
 `Game.Frame(FrameInput)`, which does this:
@@ -147,8 +147,8 @@ everything else in a part is `internal`. In a part with one flat folder, start f
 | Levels | The game's table of classes; what is in a level as it is entered; conditions | `KindTable`, `LevelMaker`, `Conditions` | `Parts.cs` | `Kinds/`, `Arriving/`, `Bodies/`, `Things/` |
 | Collision | What a line or a moving box meets, in the map and among entities | `Spaces` | `Parts.cs` | `Shapes/`, `Moves/` |
 | Movers | Doors, lifts, trains, buttons, triggers, exits | `MoverSystem` | `PeopleTurn.cs` | flat, 44 files |
-| Leading | The leader's walk by the player's keys, the walking view, choosing what is ahead | `LeaderWalk`, `LeaderView`, `LeaderAhead` | `LevelTurn.cs` | flat, 29 files |
-| Walks | People on their paths, finding a way, giving way, errands | `Walkers` | `PeopleTurn.cs` | flat, 43 files |
+| Leading | The leader's walk by the player's keys, the walking view, choosing what is ahead | `LeaderWalk`, `LeaderView`, `LeaderAhead` | `LevelTurn.cs` | flat, 30 files |
+| Walks | People on their paths, finding a way, giving way, errands | `Walkers` | `PeopleTurn.cs` | flat, 44 files |
 | Animations | Which frame of its model each one shows | `SequencePlayer` | `LevelTurn.cs` | flat, 15 files |
 | Particles | Smoke, sparks, rain | `ParticleMaker` | `LevelTurn.cs` | flat, 43 files |
 | Scenes | Plays scripts in the level: actors, camera, commands, beams, and what somebody holds in a hand | `ScenePlayer` | `LevelTurn.cs` | flat, 67 files |
@@ -218,8 +218,8 @@ to `Parts` as the place where the program writes settings and saves. The install
 
 | Folder | Way in | In scene | What |
 |---|---|---|---|
-| `StartMenu/` | `StartMenuOpener` | Main | The game's folder, the choices, start |
-| `Flying/` | `MapFlight` | Main, MapInspector | A list of maps; walking or flying through one |
+| `StartMenu/` | `StartMenuOpener` | Main | The game's folder, a switch for each of the `Choices`, start |
+| `Flying/` | `MapFlight` | MapInspector | A list of maps; walking or flying through one |
 | `DebugMenu/` | `DebugMenuOpener` | Main | Party, characters, inventory, MysTech; the key left of 1. `Characters/`, `Changes/`, `Mystech/` |
 | `Npcs/` | `NpcViewer` | NpcViewer | Everybody and everything with a model, in an empty room |
 | `Inspection/` | `MapInspector` | MapInspector | What is where in a map. `Panels/`, `Items/`, `Drawing/` |

@@ -36,6 +36,43 @@ namespace Overdue.Tests
             Assert.That(walk.Hold(MadeUpWalk.FORWARD).Go(1f).Speed, Is.EqualTo(240f).Within(5f));
         }
 
+        // A dialog can let go of him and leave him in what it had him play.
+        [TestCase(ActKind.Once)]
+        [TestCase(ActKind.Loop)]
+        [TestCase(ActKind.Hold)]
+        public void WhenTheKeysMoveHimHeGoesByHowHeMovesAgain(ActKind kind)
+        {
+            MadeUpWalk walk = OnOpenGround();
+            walk.Leader.Animation.Ask(new Act("talk_a", kind));
+            walk.Go(0.5f);
+            Assert.That(walk.Leader.Animation.Asked, Has.Count.EqualTo(1), "As long as he stands he plays it.");
+
+            walk.Hold(MadeUpWalk.FORWARD).Frame();
+            Assert.That(walk.Leader.Animation.IsAsked, Is.False);
+        }
+
+        [Test]
+        public void WhenAllThatHeWasAskedToPlayIsOverHeGoesByHowHeMovesToo()
+        {
+            MadeUpWalk walk = OnOpenGround();
+            walk.Leader.Animation.Ask(new Act("talk_a", ActKind.Once));
+            walk.Leader.Animation.Finish();
+            Assert.That(walk.Frame().Leader.Animation.IsAsked, Is.True);
+
+            walk.Hold(MadeUpWalk.FORWARD).Frame();
+            Assert.That(walk.Leader.Animation.IsAsked, Is.False);
+        }
+
+        [Test]
+        public void WhileATalkHasHimTheKeysDoNotEndWhatHePlays()
+        {
+            MadeUpWalk walk = OnOpenGround();
+            walk.Holds.Take(Holder.Talk, Things.Leader);
+            walk.Leader.Animation.Ask(new Act("talk_a", ActKind.Once));
+            walk.Hold(MadeUpWalk.FORWARD).Go(0.5f);
+            Assert.That(walk.Leader.Animation.Asked, Has.Count.EqualTo(1));
+        }
+
         [Test]
         public void HeFallsAlsoWhileATalkHasHim()
         {

@@ -24,6 +24,7 @@ namespace Overdue.Play
         private readonly LevelTurn turn;
         private readonly ScreenTurn screens;
         private readonly PauseTurn pause;
+        private readonly Choices choices;
 
         // What is seen while a level is on its way.
         private readonly IWaitPicture wait;
@@ -48,9 +49,10 @@ namespace Overdue.Play
             Parts parts, ILevelView view, Choices choices = null, IInterfaceView over = null, ISoundOutput output = null)
         {
             this.parts = parts;
+            this.choices = choices ?? new Choices();
             picture = new PictureTurn(
                 Shown, new Brightness(parts.Settings, parts.ConsoleCommands), view, over);
-            turn = new LevelTurn(this, parts, choices ?? new Choices(), output);
+            turn = new LevelTurn(this, parts, this.choices, output);
             pause = new PauseTurn(
                 new Pause(turn.Painter, parts.ConsoleCommands, () => screens.HasMenu, turn.Machine.Quit), Holds,
                 () => screens.HasMenu);
@@ -188,7 +190,8 @@ namespace Overdue.Play
             leaderClass = Story?.Party.Leader is Member leads ? "character_" + leads.Name.ToLowerInvariant() : leader;
             var arrival = new Arrival
             {
-                Gone = Story?.Gone, Leader = leaderClass, Entrance = start, Variable = turn.Number,
+                Gone = Story?.Gone, Leader = leaderClass,
+                Entrance = choices.MendsStuckDoor ? LostStart.Mended(mapName, start) : start, Variable = turn.Number,
             };
             Enter(() => Entering.Make(parts, mapName, arrival), isBetweenScenes: isBetweenScenes);
         }

@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.Numerics;
 using NUnit.Framework;
 using Overdue.Battles;
+using Overdue.Showing;
 
 namespace Overdue.Tests
 {
@@ -111,6 +113,21 @@ namespace Overdue.Tests
             stage.Gnaw.Body.PutAt(new Vector3(x, y, z), Vector3.Zero);
             Rise("12");
             Assert.That(Shown(), Is.EqualTo($"_message \"12\" {place}"));
+        }
+
+        // A wide window shows also who stands there.
+        [Test]
+        public void ItIsSeenBesideTheScreen()
+        {
+            stage.Gnaw.Body.PutAt(new Vector3(400f, 440f, 0f), Vector3.Zero);
+            Rise("12");
+            Assert.That(Shown(), Is.EqualTo("_message \"12\" -32,173"));
+            var before = new Cutout(Vector2.Zero, Vector2.One, Vector4.One);
+            var painted = new List<Cutout> { before };
+            stage.Marks.Paint(painted);
+            Assert.That(painted, Has.Count.EqualTo(2));
+            Assert.That(painted[0].IsFree, Is.False, "It is not one of the numbers.");
+            Assert.That(painted[1].IsFree);
         }
 
         [TestCase(15f, 0f, 0f, 90f, "422,110")]

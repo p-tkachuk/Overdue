@@ -86,9 +86,43 @@ namespace Overdue.Tests
             Array.ForEach(switches, one => one.isOn = !one.isOn);
 
             Assert.That(
-                (choices.HasSmoothPictures, choices.HasMovingBillboards, choices.MendsStuckDoor, choices.WaitsForScreen,
-                    kept),
-                Is.EqualTo((true, true, true, false, 4)));
+                (choices.CanSkipScenes, choices.HasSmoothPictures, choices.WaitsForScreen),
+                Is.EqualTo((true, true, false)));
+            Assert.That(
+                (choices.HasMovingBillboards, choices.MendsStuckDoor, choices.MendsTowerDoor,
+                    choices.MendsMisspeltAnswers),
+                Is.EqualTo((true, true, true, true)));
+            Assert.That(kept, Is.EqualTo(switches.Length));
+        }
+
+        [Test]
+        public void ThereIsASwitchForEveryChoice()
+        {
+            StartScreen.Create(parent.transform, gameFolder, new Choices(), () => { }, null);
+
+            Assert.That(
+                parent.GetComponentsInChildren<Toggle>(), Has.Length.EqualTo(typeof(Choices).GetProperties().Length));
+        }
+
+        [Test]
+        public void TheGameIsAllThatCanBeStartedFromIt()
+        {
+            StartScreen.Create(parent.transform, gameFolder, new Choices(), () => { }, () => { });
+
+            Assert.That(parent.GetComponentsInChildren<Button>().Select(one => one.name),
+                Is.SubsetOf(new[] { "Browse...", "Check", "Quit", "Start Game" }));
+        }
+
+        [Test]
+        public void TheArrowsGoAcrossFromASwitchToTheOneBesideIt()
+        {
+            StartScreen.Create(parent.transform, gameFolder, new Choices(), () => { }, null);
+            Toggle Switch(string name) => parent.GetComponentsInChildren<Toggle>().Single(one => one.name == name);
+
+            Assert.That(
+                Switch("Enhanced graphics").navigation.selectOnRight, Is.SameAs(Switch("Lab building exit")));
+            Assert.That(Switch("Lab building exit").navigation.selectOnLeft, Is.SameAs(Switch("Enhanced graphics")));
+            Assert.That(Switch("Skill books").navigation.selectOnLeft, Is.SameAs(Switch("V-sync")));
         }
 
         private GameFolder FolderWith(string textPlaces, string install) => new GameFolder(

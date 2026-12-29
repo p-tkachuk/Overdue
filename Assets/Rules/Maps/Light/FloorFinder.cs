@@ -99,7 +99,7 @@ namespace Overdue.Maps
                     continue;
                 }
 
-                (double column, double row) = floor.Grid.Locate(x, y, z);
+                (double column, double row) = floor.Grid.LocatePixel(x, y, z);
                 if (floor.Grid.Covers(column, row))
                 {
                     sample = floor.HasSamples ? (int)row * floor.Width + (int)column : 0;

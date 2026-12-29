@@ -1,6 +1,8 @@
 using System.Numerics;
 using Overdue.Levels;
 using Overdue.Maps;
+using Overdue.Unity.Space;
+using Bounds = UnityEngine.Bounds;
 
 namespace Overdue.Unity.Levels
 {
@@ -41,6 +43,15 @@ namespace Overdue.Unity.Levels
 
             Vector3 place = OnTheWay.PlaceOf(thing, share);
             return sight.CanSee(place + thing.Lowest - WIDER, place + thing.Highest + WIDER);
+        }
+
+        /// <summary>The same for all that is drawn of a thing, which can reach far out of its box.</summary>
+        /// <param name="drawn">In Unity.</param>
+        public bool CanSee(in Bounds drawn)
+        {
+            Vector3 one = MapSpace.ToMapPosition(drawn.min);
+            Vector3 other = MapSpace.ToMapPosition(drawn.max);
+            return sight.CanSee(Vector3.Min(one, other), Vector3.Max(one, other));
         }
     }
 }

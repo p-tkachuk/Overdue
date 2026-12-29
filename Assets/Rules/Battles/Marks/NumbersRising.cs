@@ -76,10 +76,13 @@ namespace Overdue.Battles
                 return;
             }
 
+            int first = to.Count;
             foreach (Seen one in all)
             {
                 font.Line(to, one.Text, one.X, one.Y, one.Color);
             }
+
+            Cutout.Free(to, first);
         }
 
         private static Vector3 PlaceOver(Entity body) =>

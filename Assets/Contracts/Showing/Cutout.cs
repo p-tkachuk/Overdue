@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using Overdue.Pictures;
 
@@ -68,6 +69,22 @@ namespace Overdue.Showing
         /// <summary>One colour over all of the window, whatever its shape.</summary>
         public static Cutout OverAll(Vector4 color) =>
             new Cutout(new Vector2(-FAR, -FAR), new Vector2(FAR, FAR), color, true);
+
+        /// <summary>
+        /// Lets the last ones of a list be seen beyond the rim of the game's screen, as is right for what goes with
+        /// something in the level or with the mouse: in a wide window both can be there.
+        /// </summary>
+        /// <param name="first">The place in the list from which on they are freed.</param>
+        public static void Free(List<Cutout> all, int first)
+        {
+            for (int at = first; at < all.Count; at++)
+            {
+                Cutout one = all[at];
+                all[at] = new Cutout(
+                    one.Picture, one.First, one.Second, one.Third, one.Fourth, one.PartFrom, one.PartTo, true,
+                    one.Played);
+            }
+        }
 
         /// <summary>Null for the colours alone.</summary>
         public Picture Picture { get; }

@@ -27,8 +27,13 @@ namespace Overdue.Dialogs
             var size = new Vector2(call.Held(WIDTH, 1, SCREEN_WIDTH), call.Held(HEIGHT, 1, SCREEN_HEIGHT));
             Vector4 color = new Vector4(
                 Part(call, RED), Part(call, GREEN), Part(call, BLUE), Part(call, ALPHA)) / byte.MaxValue;
-            return new Cutout(from, from + size, color);
+            return IsWhole(from, size) ? Cutout.OverAll(color) : new Cutout(from, from + size, color);
         }
+
+        // One over all of the screen is to hide the level, which is also seen beside the screen in a wide window. It may
+        // leave out the first line and column.
+        private static bool IsWhole(Vector2 from, Vector2 size) =>
+            from.X <= 1 && from.Y <= 1 && size == new Vector2(SCREEN_WIDTH, SCREEN_HEIGHT);
 
         private static int Part(ICall call, int index) => call.Held(index, 0, byte.MaxValue);
     }

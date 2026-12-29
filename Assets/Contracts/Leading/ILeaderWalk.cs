@@ -23,7 +23,8 @@ namespace Overdue.Leading
     {
         /// <summary>
         /// One frame, of the clock's length: he goes on, falls or stands, and what he touches is told to the movers.
-        /// Asked once a frame, after the ticks of all others.
+        /// Asked once a frame, after the ticks of all others. When the keys have him go somewhere, he is animated by how
+        /// he moves from then on, whatever he was asked to play (<see cref="Animation.Clear"/>).
         /// </summary>
         /// <param name="yaw">Which way the player looks, in degrees: that is where "forward" is.</param>
         void Frame(float yaw);

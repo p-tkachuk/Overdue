@@ -28,6 +28,9 @@ namespace Overdue.Leading
         // Half the width of the cube that has to have room around the view.
         private const float HALF_CUBE = 8f;
 
+        // The same around the point that is looked at, on its way to before him.
+        private const float HALF_CUBE_AHEAD = 16f;
+
         private const Matter WALLS = Matter.Solid | Matter.Window | Matter.CharacterFence;
 
         private static readonly Obstacles OBSTACLES = new Obstacles(WALLS, WALLS);
@@ -45,13 +48,28 @@ namespace Overdue.Leading
         public Vector3 Over(Entity him, Vector3 feet, float lift)
         {
             Vector3 point = Above(feet, OwnLift(him) ?? lift);
-            Meeting way = MoveCube(Above(feet, FIRST_LIFT), point);
+            Meeting way = MoveCube(Above(feet, FIRST_LIFT), point, HALF_CUBE);
             return way.IsStopped && !way.BeginsInside ? way.Place + way.Normal * OFF_CEILING : point;
+        }
+
+        /// <summary>
+        /// The point looked at, moved on level the way the look goes, as far as there is room. In a narrow place, where
+        /// there is none to begin with, it stays.
+        /// </summary>
+        public Vector3 Before(Vector3 point, Gaze look, float distance)
+        {
+            if (distance == 0f)
+            {
+                return point;
+            }
+
+            Meeting way = MoveCube(point, point + look.Pitched(0f).Ahead * distance, HALF_CUBE_AHEAD);
+            return way.BeginsInside ? point : way.Place;
         }
 
         /// <summary>The place behind him, as far back from the point looked at as there is room.</summary>
         public Vector3 Behind(Vector3 point, Gaze look, float distance) =>
-            MoveCube(point, point - look.Ahead * distance).Place;
+            MoveCube(point, point - look.Ahead * distance, HALF_CUBE).Place;
 
         /// <summary>Where his eyes are.</summary>
         public Vector3 Eyes(Vector3 feet)
@@ -83,8 +101,8 @@ namespace Overdue.Leading
 
         private static Vector3 Above(Vector3 place, float height) => place + new Vector3(0f, 0f, height);
 
-        private Meeting MoveCube(Vector3 from, Vector3 to) =>
-            level.Space.Move(from, to, new Vector3(-HALF_CUBE), new Vector3(HALF_CUBE), OBSTACLES);
+        private Meeting MoveCube(Vector3 from, Vector3 to, float half) =>
+            level.Space.Move(from, to, new Vector3(-half), new Vector3(half), OBSTACLES);
 
         private Meeting MovePoint(Vector3 from, Vector3 to) =>
             level.Space.Move(from, to, Vector3.Zero, Vector3.Zero, OBSTACLES);

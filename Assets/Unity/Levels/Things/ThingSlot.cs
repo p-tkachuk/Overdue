@@ -79,6 +79,11 @@ namespace Overdue.Unity.Levels
                 Choose(model);
                 isForecast = false;
             }
+            else if (frame.GoesByDrawn(Entity))
+            {
+                // How far it reaches is only known once it is there.
+                ChooseAhead();
+            }
 
             Make();
         }

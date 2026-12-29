@@ -10,9 +10,6 @@ namespace Overdue.Walks
     /// </summary>
     internal sealed class Course
     {
-        // How much his step changes to the right in a tick while somebody is ahead.
-        private const float VEER = 1f;
-
         // Along a wall he keeps off a little: nearer than this he goes away from it. His step changes away from it by
         // no more than the second number in a tick.
         private const float KEPT_OFF = 6f;
@@ -25,10 +22,12 @@ namespace Overdue.Walks
         private static readonly float[] TRIES = { 0f, 20f, -20f };
 
         private readonly Feelers feelers;
+        private readonly Passing passing;
 
         public Course(Feelers feelers)
         {
             this.feelers = feelers;
+            passing = new Passing(feelers);
         }
 
         /// <summary>The next step of one whom nothing turns aside.</summary>
@@ -37,25 +36,23 @@ namespace Overdue.Walks
             Pace.Of(who, goal.IsRunning).Steer(step, DirectionTo(who, goal));
 
         /// <param name="step">His last step; nothing when he begins from rest.</param>
+        /// <param name="tick">The one in which he makes the step.</param>
         /// <param name="met">What he goes by, if it is not his goal alone.</param>
-        public Vector2 Next(Entity who, Vector2 step, in Goal goal, out Hindrance met)
+        public Vector2 Next(Entity who, Vector2 step, in Goal goal, Notes notes, long tick, out Hindrance met)
         {
             Pace pace = Pace.Of(who, goal.IsRunning);
             Vector2 facing = Yaws.DirectionOf(who.Angles.Y);
             Vector2 direction = DirectionTo(who, goal);
-
-            // After a refused step he feels for no wall.
             int refused = who.Walk.Refused;
-            met = !who.Walk.PassesOthers && feelers.SeesSomebody(who, facing)
-                ? Hindrance.Somebody
-                : Hindrance.None;
-            if (met == Hindrance.Somebody && (refused > 0 || !feelers.FeelsWall(who, facing)))
+            notes.Aside = refused > 0 ? notes.Aside : Vector2.Zero;
+            if (!who.Walk.PassesOthers && feelers.SeesSomebody(who, facing))
             {
-                met = Hindrance.SomebodyToPass;
-                Vector2 right = Yaws.RightOf(facing);
-                return pace.Bound(step + right * VEER, right);
+                met = Hindrance.Somebody;
+                return passing.Next(who, step, direction, goal, notes, tick);
             }
 
+            // After a refused step he feels for no wall.
+            met = Hindrance.None;
             if (refused > 0)
             {
                 return pace.Steer(step, Yaws.Turned(direction, TRIES[refused % TRIES.Length]));
@@ -67,7 +64,7 @@ namespace Overdue.Walks
                 return pace.Steer(step, direction);
             }
 
-            met = met == Hindrance.None ? Hindrance.Wall : met;
+            met = Hindrance.Wall;
             return Along(who, pace, step, facing, wall.Value);
         }
 

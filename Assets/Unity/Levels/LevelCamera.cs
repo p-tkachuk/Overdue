@@ -63,6 +63,9 @@ namespace Overdue.Unity.Levels
         /// </summary>
         public IReadOnlyList<MapPlane> Sides => sides;
 
+        /// <summary>Whether the window shows more at its sides than the usual picture does.</summary>
+        public bool IsWide => camera.pixelWidth * USUAL_HEIGHT > camera.pixelHeight * USUAL_WIDTH;
+
         public ScriptableRenderer Renderer => camera.GetUniversalAdditionalCameraData().scriptableRenderer;
 
         public void Look(in Eye eye)

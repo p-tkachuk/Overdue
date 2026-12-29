@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using Overdue.Settings;
 using Overdue.Showing;
@@ -11,6 +12,7 @@ namespace Overdue.Leading
         private const string TURN = "m_yaw";
         private const string TILT = "m_pitch";
         private const string DISTANCE = "cam_fardist";
+        private const string AHEAD = "cam_fwddist";
         private const string LIFT = "cam_lift";
         private const string LAG = "cam_lagfactor";
         private const string OUTER_ASIDE = "cam_oh";
@@ -26,6 +28,9 @@ namespace Overdue.Leading
 
         private const float HUNDREDTH = 0.01f;
 
+        // Whoever goes so far from one tick to the next can turn the view from anywhere on the picture.
+        private const float WHOLE_PICTURE = 40f;
+
         private readonly ISettings settings;
 
         public ViewVariables(ISettings settings)
@@ -35,6 +40,7 @@ namespace Overdue.Leading
             settings.Add(TURN, "0.05");
             settings.Add(TILT, "0.05");
             settings.Add(DISTANCE, "64");
+            settings.Add(AHEAD, "0");
             settings.Add(LIFT, "72");
             settings.Add(LAG, "5");
             settings.Add(OUTER_ASIDE, "50");
@@ -45,6 +51,11 @@ namespace Overdue.Leading
 
         /// <summary>How far behind him the view is.</summary>
         public float Distance => settings.Number(DISTANCE);
+
+        /// <summary>
+        /// How far before him the point is that is looked at. The view is as much further from that point.
+        /// </summary>
+        public float Ahead => settings.Number(AHEAD);
 
         /// <summary>How high over his place the point is that is looked at.</summary>
         public float Lift => settings.Number(LIFT);
@@ -61,23 +72,37 @@ namespace Overdue.Leading
         }
 
         /// <summary>
-        /// Turns a look by what the mouse moves towards a side of the picture that the pointer is near to.
+        /// Turns a look by what the mouse moves towards a side of the picture that the pointer is near to. What is near
+        /// reaches the further into the picture the faster he goes.
         /// </summary>
-        public Gaze TurnAtSides(Gaze look, Pointer pointer)
+        /// <param name="gone">How far he has come since the last tick began.</param>
+        public Gaze TurnAtSides(Gaze look, Pointer pointer, float gone)
         {
             Vector2 step = pointer.Step;
             Vector2 place = pointer.Place;
-            float across = NearSide(step.X, place.X, LAST_ACROSS, HALF_WIDTH, OUTER_ASIDE, INNER_ASIDE);
-            float down = NearSide(step.Y, place.Y, LAST_DOWN, HALF_HEIGHT, OUTER_UPRIGHT, INNER_UPRIGHT);
+            float widening = MathF.Min(1f, gone / WHOLE_PICTURE);
+            float across = NearSide(
+                step.X, place.X, LAST_ACROSS, Reach(OUTER_ASIDE, HALF_WIDTH, LAST_ACROSS, widening),
+                Reach(INNER_ASIDE, HALF_WIDTH, LAST_ACROSS, widening));
+            float down = NearSide(
+                step.Y, place.Y, LAST_DOWN, Reach(OUTER_UPRIGHT, HALF_HEIGHT, LAST_DOWN, widening),
+                Reach(INNER_UPRIGHT, HALF_HEIGHT, LAST_DOWN, widening));
             return Turn(look, new Vector2(step.X * across, step.Y * down));
         }
 
-        // How much of a movement counts, from 0 to 1, by how far the pointer is from the side that it goes to.
-        private float NearSide(float step, float place, float last, float half, string outer, string inner)
+        // How far from a side the variable reaches, which counts in hundredths of half the picture, and from there a
+        // share of the way to the other side.
+        private float Reach(string variable, float half, float last, float widening)
+        {
+            float reach = settings.Number(variable) * HUNDREDTH * half;
+            return reach + (last - reach) * widening;
+        }
+
+        // How much of a movement counts, from 0 to 1, by how far the pointer is from the side that it goes to: all of it
+        // up to the one distance, and nothing from the other on.
+        private static float NearSide(float step, float place, float last, float full, float none)
         {
             float distance = step > 0f ? last - place : place;
-            float full = settings.Number(outer) * HUNDREDTH * half;
-            float none = settings.Number(inner) * HUNDREDTH * half;
             if (distance <= full)
             {
                 return 1f;

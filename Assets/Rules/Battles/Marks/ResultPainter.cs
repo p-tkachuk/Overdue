@@ -64,10 +64,14 @@ namespace Overdue.Battles
 
             int left = ResultFade.Slide(PLATES_LEFT_AT_FIRST, PLATES_LEFT, sinceOpen);
             int step = ResultFade.Slide(BETWEEN_PLATES_AT_FIRST, BETWEEN_PLATES, sinceOpen) + ResultPlate.WIDTH;
+            int first = to.Count;
             for (int at = 0; at < members.Count; at++)
             {
                 plate.Paint(to, members[at], left + step * at, sinceOpen);
             }
+
+            // They slide in from beside the game's screen, where a wide window shows them on the black.
+            Cutout.Free(to, first);
 
             IFont font = painter.Font(ResultLook.FONT);
             if (font != null)

@@ -41,6 +41,9 @@ namespace Overdue.Tests
         [TestCase("UI_FillRect 10.5 20.4 30.5 40.4 191.5 1 2 3", "11 20 42 60: 3 2 1 192")]
         [TestCase("UI_FillRect -5 -6 0 -1 300 -1 256 0", "0 0 1 1: 0 255 0 255")]
         [TestCase("UI_FillRect 700 500 700 500 255 0 0 0", "640 480 1280 960: 0 0 0 255")]
+        [TestCase("UI_FillRect 1 1 640 480 255 1 2 3", "-20000 -20000 20000 20000: 3 2 1 255")]
+        [TestCase("UI_FillRect 2 1 640 480 255 1 2 3", "2 1 642 481: 3 2 1 255")]
+        [TestCase("UI_FillRect 0 0 639 480 255 1 2 3", "0 0 639 480: 3 2 1 255")]
         [TestCase("UI_FillRect 10 20 30 40 191 1 2", null)]
         public void ARectangleIsFilled(string line, string box)
         {

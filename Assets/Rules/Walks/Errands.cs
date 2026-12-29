@@ -10,6 +10,9 @@ namespace Overdue.Walks
         // His own box counts as so many times as large when he goes to touch somebody.
         private const float LARGER = 1.5f;
 
+        // For ten seconds he may be held up. Then he is put there, so that whoever waits for him goes on.
+        private const int LONGEST = 100;
+
         private readonly Level level;
         private readonly Notebook notebook;
         private readonly Walking walking;
@@ -81,15 +84,14 @@ namespace Overdue.Walks
         {
             Notes notes = notebook.Of(who);
             notes.IsSettingOut = false;
-            notes.Trail.Forget();
-            notes.Delay.Forget();
+            notes.ForgetGoal();
             who.Walk.Refused = 0;
             Turns.FaceAtOnce(who, errand.Place);
         }
 
         private void GoAfter(Entity who, Vector2 step, Errand errand)
         {
-            walking.Go(who, step, Goal.Of(errand));
+            GoOver(who, step, errand, Vector2.Distance(Yaws.Ground(who.Place), Yaws.Ground(errand.Place)));
             if (who.Walk?.Errand == errand && Touches(who, errand.After))
             {
                 Finish(who);
@@ -125,18 +127,25 @@ namespace Overdue.Walks
             }
         }
 
-        // Nobody may keep him from the place for good.
+        // Nothing may keep him from the place for good, or from the one after whom he goes.
         private void GoOver(Entity who, Vector2 step, Errand errand, float left)
         {
             Delay delay = notebook.Of(who).Delay;
-            if (delay.IsTooLong(left))
+            if (!delay.IsTooLong(left, LONGEST))
+            {
+                if (walking.Go(who, step, Goal.Of(errand)))
+                {
+                    delay.Count();
+                }
+            }
+            else if (errand.After != null)
+            {
+                walking.TryPutAt(who, Goal.Of(errand));
+            }
+            else
             {
                 rescue.PutJustAt(who, errand.Place);
                 Arrive(who, errand);
-            }
-            else if (walking.Go(who, step, Goal.Of(errand)))
-            {
-                delay.Count();
             }
         }
 
@@ -177,7 +186,7 @@ namespace Overdue.Walks
             who.Walk.Errand = null;
             who.Walk.Refused = 0;
             ways.Leave(who);
-            notebook.Of(who).Trail.Forget();
+            notebook.Of(who).ForgetGoal();
         }
 
         private static bool Touches(Entity who, Entity other)

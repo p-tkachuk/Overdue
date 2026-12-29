@@ -11,7 +11,8 @@ namespace Overdue.Settings
         public bool CanSkipScenes { get; set; }
 
         /// <summary>
-        /// Whether a door that the game's data lets go nowhere opens after all, so that one gets past it.
+        /// Whether a door that the game's data lets go nowhere opens after all, so that one gets past it, and the way
+        /// back from behind it ends where it should.
         /// </summary>
         public bool MendsStuckDoor { get; set; }
 

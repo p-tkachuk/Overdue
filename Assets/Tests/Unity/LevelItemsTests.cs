@@ -54,6 +54,23 @@ namespace Overdue.Tests
             Assert.That(items.All.Single(item => item.Category == SceneCategory.AbsentAtStart).IsThere, Is.False);
         }
 
+        [Test]
+        public void TheLeaderIsNotOfTheMapAndIsNotListed()
+        {
+            var map = new WrittenMap(new[] { Words(("classname", "worldspawn")) }, Cube(Matter.Solid, WALL));
+            var level = new Level(map);
+            level.Add(map.Things[0]);
+            var items = new LevelItems(level, null, new NoKinds(), _ => false);
+
+            level.Leader = level.Add(Words(("classname", "path_corner"), ("origin", "9 0 0")));
+            items.Refresh();
+            Assert.That(items.All, Is.Empty);
+
+            level.Add(Words(("classname", "path_corner"), ("origin", "9 0 0")));
+            items.Refresh();
+            Assert.That(items.All, Has.Count.EqualTo(1));
+        }
+
         private static Dictionary<string, string> Words(params (string Key, string Word)[] words) =>
             words.ToDictionary(word => word.Key, word => word.Word, StringComparer.OrdinalIgnoreCase);
 

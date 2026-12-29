@@ -55,11 +55,6 @@ namespace Overdue.Tools.Inspection
                 details.Add($"Not there now. When it is, it belongs to: {CategoryNames.Of(group)}");
             }
 
-            if (entity == level.Leader)
-            {
-                details.Add("Leads the party");
-            }
-
             string about = entity.Kind.Description.Trim();
             details.Add($"In the game's table: {entity.Kind.Nature}"
                 + (about.Length > 0 && !about.Equals(NOTHING, StringComparison.OrdinalIgnoreCase)

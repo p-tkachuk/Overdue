@@ -36,6 +36,18 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void WhatNobodyNamesIsLookedForInSteamAlone()
+        {
+            string inSteam = Path.Combine("steamapps", "common");
+            string[] named = { "Overdue.exe", GameInstall.COMMAND_LINE_SWITCH, "named" };
+
+            string[] found = GameInstall.Candidates(named, new[] { "chosen" }).ToArray();
+
+            Assert.That(found.Take(2), Is.EqualTo(new[] { "named", "chosen" }));
+            Assert.That(found.Skip(2), Is.Not.Empty.And.All.Contains(inSteam));
+        }
+
+        [Test]
         public void SteamsLibraryListAndAnInstallFolderLeadToTheData()
         {
             const string listing = "\"libraryfolders\"\n{\n\t\"0\"\n\t{\n\t\t\"path\"\t\t\"C:\\\\Program Files (x86)\\\\Steam\"\n" +

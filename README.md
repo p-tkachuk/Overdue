@@ -9,7 +9,9 @@ its logos and its main menu, from which a new game is begun or a saved one is lo
 
 Unity 6000.6.10f1. Open the folder as a project, open `Assets/Scenes/Main.unity` and press Play.
 
-If the game is not found, choose its folder in the start menu, or start the program with `-anoxdata "D:\Games\Anachronox"`.
+The program looks for the Steam version of the game, which it was made for. If that is not found, or you want to use
+another copy, choose its folder in the start menu, or start the program with `-anoxdata "D:\Games\Anachronox"`. The
+start menu tells you when a copy is of another version.
 
 While you play, the key left of 1 opens our debug menu: who is in the party, what they can do and carry, and their
 MysTech. All stands still under it. A build of the program has it too.
@@ -20,7 +22,7 @@ folder that was chosen in Main.
 
 ## Check it
 
-**Without Unity**, in a few seconds. It needs the .NET SDK 10 and nothing else:
+**Without Unity**, in about two minutes for all of it. It needs the .NET SDK 10 and nothing else:
 
 ```
 dotnet run --project check
@@ -39,6 +41,8 @@ Unity.exe -batchmode -projectPath . -runTests -testPlatform EditMode -testResult
 ## Where things go
 
 [docs/architecture.md](docs/architecture.md) says how the program is built and why. Read it before you change anything.
+[docs/code-map.md](docs/code-map.md) says where everything is now: each part's way in, where it is made, the frame as
+it runs, and where to look for a kind of change.
 
 | What | Where | Assembly |
 |---|---|---|
@@ -49,7 +53,8 @@ Unity.exe -batchmode -projectPath . -runTests -testPlatform EditMode -testResult
 | What draws, plays sound or reads input | `Assets/Unity/<Part>` | `Overdue.Unity.<Part>` |
 | Tests that need Unity | `Assets/Tests/Unity` | `Overdue.Unity.Tests` |
 
-To put in a part:
+The parts are written outside this repository, each from a spec of its own; the code map tells
+[how a part comes to be](docs/code-map.md#how-a-part-comes-to-be). To put one in:
 
 1. Copy its contract, code and tests to these folders.
 2. Give the code an `.asmdef` like that of `Assets/Rules/Files`: it refers to `Overdue.Basics` and

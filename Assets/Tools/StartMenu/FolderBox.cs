@@ -28,8 +28,9 @@ namespace Overdue.Tools.StartMenu
             "Anachronox is in this folder, but this copy's {0} is of another version than the one this program was made " +
             "for. The game can be started; some of its texts and numbers may be wrong or missing.";
         private const string NOT_FOUND =
-            "Anachronox was not found. Choose the folder where the game is installed with Browse, or write or paste " +
+            "The Steam version of Anachronox was not found. Choose the game's folder with Browse, or write or paste " +
             "it (Ctrl+V) and press Check: the one holding anox.exe, or its anoxdata folder.";
+        private const string EXAMPLE = @"C:\Program Files (x86)\Steam\steamapps\common\Anachronox";
         private const string UNCHECKED = "Not checked yet: press Check to look for the game in this folder.";
 
         private readonly GameFolder folder;
@@ -103,7 +104,7 @@ namespace Overdue.Tools.StartMenu
             Inset(back.rectTransform, 1f);
             Text typed = kit.Label(back.transform, string.Empty, 20, TEXT);
             Text placeholder =
-                kit.Label(back.transform, @"C:\GOG Games\Anachronox", 20, TEXT_FAINT, FontStyle.Italic);
+                kit.Label(back.transform, EXAMPLE, 20, TEXT_FAINT, FontStyle.Italic);
             foreach (Text text in new[] { typed, placeholder })
             {
                 UiKit.Stretch(text.rectTransform);

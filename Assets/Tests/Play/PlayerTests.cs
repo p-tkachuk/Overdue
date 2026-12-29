@@ -258,6 +258,41 @@ namespace Overdue.Tests
             Assert.That(game.Shown.Eye, Is.Not.EqualTo(eye));
         }
 
+        // Our map inspector flies through a level with nobody in it, and lets somebody in to walk from where it is.
+        [Test]
+        public void TheLevelRunsOnWithoutItsLeaderAndAnotherWhoComesInIsWalked()
+        {
+            const Things IN_FLIGHT = Things.Keys | Things.Pointer | Things.Leader | Things.View;
+            Enter();
+            Run(0.3f, new KeyChange(KEY, true));
+            Run(0.2f, new KeyChange(KEY, false));
+            Level level = game.Level;
+            var eye = new Eye(new Vector3(0f, 200f, 24f), Vector3.Zero, 90f);
+
+            level.Remove(Leader);
+            game.Views[Holder.Tool] = eye;
+            game.Holds.Take(Holder.Tool, IN_FLIGHT);
+            Run(1f, new KeyChange(KEY, true));
+            Run(0.2f, new KeyChange(KEY, false));
+            Assert.That(Leader, Is.Null);
+            Assert.That(game.Shown.Eye, Is.EqualTo(eye));
+
+            Entity next = level.Add(new Dictionary<string, string>());
+            next.Lowest = new Vector3(-12f, -12f, 0f);
+            next.Highest = new Vector3(12f, 12f, 64f);
+            next.PutAt(new Vector3(0f, 200f, 0.05f), Vector3.Zero);
+            level.Leader = next;
+            next.Stops = Stops.Box;
+            next.Look.IsHidden = true;
+            game.Holds.LetGo(Holder.Tool, IN_FLIGHT);
+            Run(0.2f);
+            Run(1f, new KeyChange(KEY, true));
+
+            Assert.That(next.Place.X, Is.GreaterThan(50f));
+            Assert.That(next.Place.Y, Is.EqualTo(200f).Within(0.1f));
+            Assert.That(game.Shown.Eye, Is.Not.EqualTo(eye), "The view comes after him.");
+        }
+
         // He stands on a floor that goes on for a long way.
         private void Enter(params KeyChange[] meanwhile) => Enter(null, meanwhile);
 

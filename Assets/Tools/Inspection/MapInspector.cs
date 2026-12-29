@@ -37,7 +37,7 @@ namespace Overdue.Tools.Inspection
         private void Awake()
         {
             settings.Changed += () => isStale = true;
-            flight.IsForPointing = true;
+            flight.IsForInspection = true;
         }
 
         private void Start()

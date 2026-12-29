@@ -7,8 +7,9 @@ namespace Overdue.Tools.Inspection
 {
     /// <summary>
     /// The items of a level: one for each entity, one for each thing of the map that is not there, and one for each wall
-    /// that is not seen. Left out are the world itself, and what only had a use in the editor of the maps. Who comes in
-    /// or leaves while the level runs is told by <see cref="Refresh"/>.
+    /// that is not seen. Left out are the world itself, what only had a use in the editor of the maps, and the leader, who
+    /// is not of the map: he is only there for the player to walk. Who comes in or leaves while the level runs is told by
+    /// <see cref="Refresh"/>.
     /// </summary>
     internal sealed class LevelItems
     {
@@ -45,7 +46,7 @@ namespace Overdue.Tools.Inspection
 
             seen = now;
             var items = new List<SceneItem>();
-            foreach (Entity entity in entities)
+            foreach (Entity entity in entities.Where(entity => entity != level.Leader))
             {
                 Take(ofEntities, entity, () => writer.Of(entity), items);
             }

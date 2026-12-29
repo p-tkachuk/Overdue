@@ -75,6 +75,48 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void WhereTheLeaderHasComeInItBeginsIfTheMapHasAStart()
+        {
+            var start = new Dictionary<string, string> { ["classname"] = "info_player_start", ["origin"] = "8 -16 32" };
+            Level Entered(params Dictionary<string, string>[] things)
+            {
+                var level = new Level(new EmptyMapWith(things));
+                level.Leader = level.Add(new Dictionary<string, string>());
+                level.Leader.PutAt(new Vector3(100f, 0f, 10f), new Vector3(0f, 45f, 0f));
+                return level;
+            }
+
+            Flight atAnother = FlightStart.Of(Entered(start));
+
+            Near(atAnother.Place, new Vector3(100f, 0f, 34f));
+            Assert.That(atAnother.ToEye(90f).Angles.Y, Is.EqualTo(45f));
+            Near(FlightStart.Of(Entered()).Place, new Vector3(0f, 50f, 0f));
+            Near(FlightStart.Of(new Level(new EmptyMapWith(start))).Place, new Vector3(8f, -16f, 56f));
+        }
+
+        [Test]
+        public void WhereMapsAreOnlyLookedAtNobodyIsThereInFlightAndWhoWalksIsNotSeen()
+        {
+            ILevels levels = LevelsUnderTest.Create(MadeUpTable.Few(), new MadeUpLights());
+            var level = new Level(new EmptyMapWith()) { Space = new GroundBelow() };
+            Entity clerk = level.Add(new Dictionary<string, string>());
+            level.Leader = level.Add(new Dictionary<string, string>());
+
+            UnseenWalker.Enter(level, isWalking: false);
+            Assert.That(level.Leader, Is.Null);
+            Assert.That(level.Entities, Is.EqualTo(new[] { clerk }));
+
+            var inTheGround = new Flight(new Vector3(0f, 0f, -200f), 0f);
+            Assert.That(UnseenWalker.Land(level, levels, "hero", inTheGround), Is.False);
+            Assert.That(level.Entities, Is.EqualTo(new[] { clerk }));
+
+            Assert.That(UnseenWalker.Land(level, levels, "hero", new Flight(new Vector3(10f, 20f, 34f), 30f)));
+            Near(level.Leader.Place, new Vector3(10f, 20f, 10f));
+            Assert.That(level.Leader.Angles.Y, Is.EqualTo(30f));
+            Assert.That((level.Leader.Look.IsHidden, level.Leader.Stops), Is.EqualTo((true, Stops.Box)));
+        }
+
+        [Test]
         public void ItGoesOnFromAnEye()
         {
             var eye = new Eye(new Vector3(1f, 2f, 3f), new Vector3(20f, 40f, 0f), 90f);

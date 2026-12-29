@@ -14,7 +14,8 @@ namespace Overdue.Tools.Flying
     /// Lets the player choose any map from a list, and walk there with the game's own keys or fly through it. In flight
     /// the mouse turns the view, W, A, S and D move, E and Q go up and down, Shift goes faster, and the wheel changes the
     /// speed. F10 changes between both, Escape shows the list again, and F9 the music and the scenes of the map. It is in
-    /// the scene Main, and runs before the program, which shows in the same frame what this has chosen.
+    /// the scene Main, where new games and saves are in the list too, and in that of the map inspector, which only looks
+    /// at maps. It runs before the program, which shows in the same frame what this has chosen.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class MapFlight : MonoBehaviour
@@ -22,6 +23,12 @@ namespace Overdue.Tools.Flying
         private const string HINT =
             "Begin a new game, or choose a map or one of your saves behind them. You walk with the game's own keys. F10 flies instead, and walks again from where you are: " +
             "then W A S D move, E and Q go up and down, Shift goes faster, the wheel changes the speed. " +
+            "F9 lists the music and the scenes of the map. Escape comes back to this list.";
+
+        private const string INSPECTORS_HINT =
+            "Choose a map. You fly through it: W A S D move, E and Q go up and down, Shift goes faster. " +
+            "The mouse turns the view while one of these keys or the right button is held, and the wheel then changes " +
+            "the speed. F10 walks from where you are, with the game's own keys, and flies again. " +
             "F9 lists the music and the scenes of the map. Escape comes back to this list.";
 
         // The first of the list. In the game its own menu has it.
@@ -64,18 +71,26 @@ namespace Overdue.Tools.Flying
         private GameViewFocus focus;
         private float watchedUntil;
 
+        // The last level that the party was kept out of.
+        private Level lookedAt;
+
         /// <summary>
-        /// Whether something is pointed at in flight: the pointer is then free, and the mouse turns the view only while
-        /// a key of the flight or the right button is held.
+        /// Whether maps are only looked at, and things in them pointed at. The list then has the maps alone, nobody of
+        /// the party is seen in them, and one flies at first. The pointer is free, and the mouse turns the view only
+        /// while a key of the flight or the right button is held. To be set before <see cref="Open"/>.
         /// </summary>
-        internal bool IsForPointing { get; set; }
+        internal bool IsForInspection { get; set; }
 
         /// <summary>Whether a list lies over the level, or a scene is seen that was chosen from one.</summary>
         internal bool IsListOpen => list != null && HasPanel;
 
         private bool HasPanel => list.IsOpen || extras.IsOpen;
 
-        /// <summary>Shows the list of the maps and saves of the copy that the program has opened.</summary>
+        private string Hint => IsForInspection ? INSPECTORS_HINT : HINT;
+
+        /// <summary>
+        /// Shows the list of the maps of the copy that the program has opened, and but for the inspector of its saves.
+        /// </summary>
         public void Open()
         {
             list?.Discard();
@@ -83,10 +98,15 @@ namespace Overdue.Tools.Flying
             extras = new LevelListsView(
                 transform, program.Parts.Files, program.Parts.DialogCommands, program.Game.Holds);
             flight = null;
-            FindSaves();
-            IEnumerable<string> names = program.Parts.Maps.Names.Prepend(NEW_GAME).Concat(saves.Keys);
+            IEnumerable<string> names = program.Parts.Maps.Names;
+            if (!IsForInspection)
+            {
+                FindSaves();
+                names = names.Prepend(NEW_GAME).Concat(saves.Keys);
+            }
+
             list = MapMenuView.Create(transform, names.ToList(), Choose);
-            list.SetStatus(HINT);
+            list.SetStatus(Hint);
             ShowList(true);
         }
 
@@ -115,7 +135,8 @@ namespace Overdue.Tools.Flying
 
         private void Choose(string name)
         {
-            fliesOn = false;
+            // The inspector begins in flight, and then goes on as it was.
+            fliesOn = IsForInspection && (flight != null || program.Game.Level == null);
             ReadAhead(name);
             if (name == NEW_GAME)
             {
@@ -194,6 +215,9 @@ namespace Overdue.Tools.Flying
                 return;
             }
 
+            // It may be one that was walked to through an exit.
+            KeepPartyOut();
+
             // Another tool has the keys: this one never stops the time.
             if (program.Game.Holds.Of(Things.Time) == Holder.Tool)
             {
@@ -247,11 +271,28 @@ namespace Overdue.Tools.Flying
                 if (flight == null)
                 {
                     flight = new Flight(program.Game.Shown.Eye);
+                    if (IsForInspection)
+                    {
+                        UnseenWalker.Enter(level, isWalking: false);
+                    }
                 }
-                else if (Landing.Land(level, flight))
+                else if (Land(level))
                 {
                     flight = null;
                 }
+            }
+        }
+
+        private bool Land(Level level) => IsForInspection
+            ? UnseenWalker.Land(level, program.Parts.Levels, LEADER, flight) : Landing.Land(level, flight);
+
+        // Only as a level comes in: later there is nobody but who was let in to walk.
+        private void KeepPartyOut()
+        {
+            if (IsForInspection && lookedAt != program.Game.Level)
+            {
+                lookedAt = program.Game.Level;
+                UnseenWalker.Enter(lookedAt, isWalking: flight == null);
             }
         }
 
@@ -267,7 +308,7 @@ namespace Overdue.Tools.Flying
 
             if (program.Game.Level == null)
             {
-                list.SetStatus($"{chosen} could not be read; the log says why. {HINT}");
+                list.SetStatus($"{chosen} could not be read; the log says why. {Hint}");
                 chosen = null;
                 return;
             }
@@ -279,11 +320,12 @@ namespace Overdue.Tools.Flying
             // Some maps are only for scenes, and nobody can stand where one would begin.
             if (fliesOn || !Landing.HasRoom(level, level.Leader?.Place ?? default))
             {
-                flight = fliesOn && level.Leader != null ? FlightStart.Of(level.Leader) : FlightStart.Of(level.Map);
+                flight = fliesOn ? FlightStart.Of(level) : FlightStart.Of(level.Map);
                 program.Game.Views[Holder.Tool] = flight.ToEye(FIELD_OF_VIEW);
             }
 
-            list.SetStatus(HINT);
+            KeepPartyOut();
+            list.SetStatus(Hint);
             ShowList(false);
             program.Game.Holds.LetGo(Holder.Tool, IN_FLIGHT);
             program.Game.Holds.Take(Holder.Tool, Needed());
@@ -299,7 +341,7 @@ namespace Overdue.Tools.Flying
             float ahead = Axis(keyboard.wKey.isPressed, keyboard.sKey.isPressed);
             float aside = Axis(keyboard.dKey.isPressed, keyboard.aKey.isPressed);
             float up = Axis(keyboard.eKey.isPressed, keyboard.qKey.isPressed);
-            bool isTurning = !IsForPointing || ahead != 0f || aside != 0f || up != 0f
+            bool isTurning = !IsForInspection || ahead != 0f || aside != 0f || up != 0f
                 || (mouse != null && mouse.rightButton.isPressed);
 
             // Without the focus nothing answers the keys and the mouse. A pointer shows that, and a click ends it.

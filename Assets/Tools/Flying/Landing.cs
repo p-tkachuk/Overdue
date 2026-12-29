@@ -22,6 +22,10 @@ namespace Overdue.Tools.Flying
                 new Obstacles(WALLS, WALLS | Matter.Somebody, leader)).BeginsInside;
         }
 
+        /// <summary>The place of somebody whose eyes are where the flight's are.</summary>
+        public static Vector3 PlaceUnder(Flight flight) =>
+            flight.Place - new Vector3(0f, 0f, FlightStart.EYES_ABOVE_PLACE);
+
         /// <summary>
         /// Puts the leader there, with his eyes where the flight's are, and turned the same way. Without room he stays
         /// where he is.
@@ -29,7 +33,7 @@ namespace Overdue.Tools.Flying
         /// <returns>Whether he can walk where he is now.</returns>
         public static bool Land(Level level, Flight flight)
         {
-            Vector3 place = flight.Place - new Vector3(0f, 0f, FlightStart.EYES_ABOVE_PLACE);
+            Vector3 place = PlaceUnder(flight);
             if (HasRoom(level, place))
             {
                 level.Leader.PutAt(place, new Vector3(0f, flight.ToEye(0f).Angles.Y, 0f));

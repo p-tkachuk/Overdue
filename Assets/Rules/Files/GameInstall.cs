@@ -8,7 +8,8 @@ namespace Overdue.Files
 {
     /// <summary>
     /// Finds the player's installed copy of the game, which everything is read from: a folder given on the command
-    /// line or chosen before, else a Steam or GOG install found on the computer.
+    /// line or chosen before, else the Steam install found on the computer. Only Steam's is looked for, as our list of
+    /// texts and tables was made for its programs; any other copy has to be named or chosen.
     /// </summary>
     public static class GameInstall
     {
@@ -115,8 +116,8 @@ namespace Overdue.Files
 
         /// <summary>
         /// The first of these that holds the game, in order: the folder after <see cref="COMMAND_LINE_SWITCH"/> on the
-        /// command line, the folders the caller knows, such as a remembered choice, then the Steam and
-        /// GOG installs found. Null when there is none.
+        /// command line, the folders the caller knows, such as a remembered choice, then the Steam installs found.
+        /// Null when there is none.
         /// </summary>
         public static string Find(IReadOnlyList<string> commandLine, params string[] known)
         {
@@ -140,11 +141,6 @@ namespace Overdue.Files
             }
 
             foreach (string folder in SteamInstalls())
-            {
-                yield return folder;
-            }
-
-            foreach (string folder in GogInstalls())
             {
                 yield return folder;
             }
@@ -195,23 +191,6 @@ namespace Overdue.Files
 
                 yield return Path.Combine(apps, "common", installDir);
             }
-        }
-
-        // GOG's usual install places; GOG Galaxy's own games folder included.
-        private static IEnumerable<string> GogInstalls()
-        {
-            var folders = new List<string>();
-            AddUnder(folders, Environment.GetEnvironmentVariable("ProgramFiles(x86)"), "GOG Galaxy", "Games", "Anachronox");
-            AddUnder(folders, Environment.GetEnvironmentVariable("ProgramFiles(x86)"), "GOG.com", "Anachronox");
-            foreach (string drive in Drives())
-            {
-                AddUnder(folders, drive, "GOG Games", "Anachronox");
-                AddUnder(folders, drive, "GOG Galaxy", "Games", "Anachronox");
-                AddUnder(folders, drive, "Games", "Anachronox");
-                AddUnder(folders, drive, "Anachronox");
-            }
-
-            return folders;
         }
 
         private static IEnumerable<string> Drives()

@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 
 namespace Overdue.Levels
 {
@@ -43,9 +44,11 @@ namespace Overdue.Levels
             string word = fields.Text(NATURE).ToLowerInvariant();
             Nature nature = NatureOf(word);
             bool hasGait = HasGait(word);
+            bool hasBox = nature != Nature.Sprite;
             return new EntityKind(
-                name, nature, ModelOf(fields.Text(MODEL)), fields.Vector(SCALE), fields.Vector(LOWEST),
-                fields.Vector(HIGHEST), fields.Number(IS_SOLID) != 0, fields.Number(HAS_LAMP) != 0,
+                name, nature, ModelOf(fields.Text(MODEL)), fields.Vector(SCALE),
+                hasBox ? fields.Vector(LOWEST) : Vector3.Zero, hasBox ? fields.Vector(HIGHEST) : Vector3.Zero,
+                fields.Number(IS_SOLID) != 0, fields.Number(HAS_LAMP) != 0,
                 hasGait ? fields.Number(WALK_SPEED) : 0, hasGait ? fields.Number(RUN_SPEED) : 0, fields.Number(SPEED),
                 nature == Nature.Member && fields.Has(SEQUENCE) ? fields.Text(SEQUENCE) : null,
                 fields.Text(DESCRIPTION), fields.Text(HAS_SHADOW).Equals(SHADOW, StringComparison.OrdinalIgnoreCase));
@@ -66,14 +69,21 @@ namespace Overdue.Levels
             "trashspawn" => Nature.Nest,
             "noclip" => Nature.Puppet,
             "char" => Nature.Character,
+            "bipidri" => Nature.Character,
             "lottobot" => Nature.Character,
             "playerchar" => Nature.Member,
             "charfly" => Nature.Flyer,
             "scavenger" => Nature.Scavenger,
+            "floater" => Nature.Floater,
+            "charhover" => Nature.Hoverer,
+            "charroll" => Nature.Roller,
+            "keyitem" => Nature.KeyItem,
+            "sprite" => Nature.Sprite,
             _ => Nature.Thing,
         };
 
         // For all others the table has numbers too, but they mean nothing.
-        private static bool HasGait(string word) => word is "char" or "playerchar" or "charfly";
+        private static bool HasGait(string word) =>
+            word is "char" or "playerchar" or "bipidri" or "charfly" or "floater" or "charhover" or "charroll";
     }
 }

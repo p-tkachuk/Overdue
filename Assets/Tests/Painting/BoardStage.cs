@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Overdue.Chance;
 using Overdue.Painting;
+using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Timing;
 
@@ -47,7 +48,7 @@ namespace Overdue.Tests
             {
                 Called.Add($"pointer to {place.X} {place.Y}");
                 Pointer.Place = place;
-            });
+            }, Choices);
         }
 
         public PictureShelf Shelf { get; } = new PictureShelf();
@@ -55,6 +56,8 @@ namespace Overdue.Tests
         public Pointer Pointer { get; } = new Pointer { Place = new Vector2(-50f, -50f) };
 
         public Clock Clock { get; } = new Clock();
+
+        public Choices Choices { get; } = new Choices();
 
         public IPainter Painter { get; }
 

@@ -13,6 +13,9 @@ namespace Overdue.Painting
             _ => Scrolls(key),
         };
 
+        /// <summary>Whether it is the mouse's wheel, which counts as two keys.</summary>
+        public static bool IsWheel(string key) => key == "MWHEELUP" || key == "MWHEELDOWN";
+
         private static bool Scrolls(string key)
         {
             switch (key)
@@ -35,6 +38,6 @@ namespace Overdue.Painting
 
         // Of those that scroll. The others lead away from a field.
         private static bool IsForField(string key) =>
-            key == "MWHEELUP" || key == "MWHEELDOWN" || key == "HOME" || key == "END";
+            IsWheel(key) || key == "HOME" || key == "END";
     }
 }

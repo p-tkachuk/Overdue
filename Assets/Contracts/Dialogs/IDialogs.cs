@@ -27,6 +27,12 @@ namespace Overdue.Dialogs
         /// None for a file that is not there or is broken.
         /// </returns>
         IReadOnlyCollection<string> CalledWith(string file, IReadOnlyCollection<string> commands, int argument);
+
+        /// <summary>The same for all that stands behind one command, call by call.</summary>
+        /// <returns>
+        /// The words of each call as they stand there. A call with the name of a text in it is left out.
+        /// </returns>
+        IReadOnlyList<IReadOnlyList<string>> CallsOf(string file, string command);
     }
 
     /// <summary>

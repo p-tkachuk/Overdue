@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Overdue.Painting;
+using Overdue.Settings;
 using Overdue.Showing;
 
 namespace Overdue.Battles
@@ -16,22 +17,27 @@ namespace Overdue.Battles
         private readonly string[] names =
         {
             "fatimascreen", "firefury", "stealth", "myssphere",
-            "psyslave", "winky", "burn", "freeze", "poison", "slow",
+            "psyslave", "nuts", "winky", "bane", "burn", "freeze", "poison", "haste", "slow",
             "tractorhold", "yammer", "color_stun", "invulnerable", "regenerate", "see_hp",
-            "prot_statuseffects", "prot_mind", "prot_physical", "prot_psyslave", "prot_nuts", "prot_winky", "prot_burn",
-            "prot_freeze", "prot_poison", "prot_slow", "deadish",
+            "prot_statuseffects", "prot_mind", "prot_physical", "prot_psyslave", "prot_nuts", "prot_winky", "prot_bane",
+            "prot_burn", "prot_freeze", "prot_poison", "prot_slow", "deadish",
         };
+
+        // Of these the game has the pictures too, but never shows them.
+        private readonly HashSet<string> forgotten = new HashSet<string> { "nuts", "bane", "prot_bane", "haste" };
 
         private readonly string[] pictures;
         private readonly Dictionary<string, int> places = new Dictionary<string, int>();
         private readonly IPainter painter;
+        private readonly Choices choices;
 
         // The places in the list of those that are painted now, the first one first.
         private readonly int[] seen = new int[3];
 
-        public PlaqueEffects(IPainter painter)
+        public PlaqueEffects(IPainter painter, Choices choices)
         {
             this.painter = painter;
+            this.choices = choices;
             pictures = names.Select(one => PICTURE + one + ENDING).ToArray();
             for (int at = 0; at < names.Length; at++)
             {
@@ -46,7 +52,8 @@ namespace Overdue.Battles
             int many = 0;
             for (int at = 0; at < effects.Count; at++)
             {
-                if (places.TryGetValue(effects[at].Name, out int place))
+                string name = effects[at].Name;
+                if (places.TryGetValue(name, out int place) && (choices.MendsBattles || !forgotten.Contains(name)))
                 {
                     many = Insert(place, many);
                 }

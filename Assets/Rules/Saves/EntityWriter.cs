@@ -11,10 +11,10 @@ namespace Overdue.Saves
     internal static class EntityWriter
     {
         /// <param name="lampOfWorld">The one of the level as it is now.</param>
-        public static void Write(EntityChange change, bool isLeader, Deeds deeds, Lamp lampOfWorld)
+        public static void Write(EntityChange change, bool isLeader, Lamp lampOfWorld)
         {
             WritePlace(change);
-            WriteStops(change, deeds);
+            WriteStops(change);
             WriteLook(change);
             if (change.Now.Kind != null)
             {
@@ -24,6 +24,12 @@ namespace Overdue.Saves
             if (isLeader || change.Now.Kind?.Nature == Nature.Flyer)
             {
                 WriteVelocity(change, isLeader);
+            }
+
+            if (!isLeader && change.Saved.Has(EntityPlaces.STATE_BITS, EntityBits.HAS_JOINED))
+            {
+                // He is only here because he has left the party. With the bit the first program would not keep him.
+                change.Numbers.Bits(EntityPlaces.STATE_BITS, EntityBits.HAS_JOINED, false);
             }
 
             if (change.Now.IsEmpty != change.Was.IsEmpty)
@@ -102,7 +108,7 @@ namespace Overdue.Saves
             }
         }
 
-        private static void WriteStops(EntityChange change, Deeds deeds)
+        private static void WriteStops(EntityChange change)
         {
             Stops now = change.Now.Stops;
             if (now == change.Was.Stops)
@@ -116,13 +122,13 @@ namespace Overdue.Saves
                 // Somebody has switched it on.
                 if (change.Was.Stops == Stops.Nothing && now == Stops.Zone)
                 {
-                    change.Numbers.Whole(EntityPlaces.DEED_WHEN_USED, deeds.GoesOff);
+                    change.Numbers.Whole(EntityPlaces.DEED_WHEN_USED, Deeds.GOES_OFF);
                 }
             }
             else if (change.Class == Classes.WALL && now == Stops.Nothing
                 && !change.Saved.Has(EntityPlaces.FLAGS, FlagBits.WALL_CAN_COME_BACK))
             {
-                change.Numbers.Whole(EntityPlaces.DEED_WHEN_USED, deeds.None);
+                change.Numbers.Whole(EntityPlaces.DEED_WHEN_USED, Deeds.NONE);
             }
         }
 

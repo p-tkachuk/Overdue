@@ -32,6 +32,14 @@ namespace Overdue.Saves
         public const string TEAM = "team";
         public const string SPEED = "speed";
 
+        /// <summary>How fast a body gets up to its speed, and how fast it comes to rest.</summary>
+        public const string GETS_FASTER_BY = "accel";
+        public const string SLOWS_BY = "decel";
+
+        /// <summary>A door or a train with a 1 here makes no sound on its way.</summary>
+        public const string SOUNDS_OF_WAY = "sounds";
+        public const int NO_SOUNDS_OF_WAY = 1;
+
         /// <summary>How much a body hurts whom it runs into.</summary>
         public const string HARM = "dmg";
 
@@ -55,6 +63,11 @@ namespace Overdue.Saves
         public const string RED = "r";
         public const string GREEN = "g";
         public const string BLUE = "b";
+
+        /// <summary>Of the world: its sky, how fast that turns, and about what.</summary>
+        public const string SKY = "sky";
+        public const string SKY_SPEED = "skyrotate";
+        public const string SKY_AXIS = "skyaxis";
 
         public const string SCALES_WHOLE = "newscaling";
         public const string SCALE = "scale";

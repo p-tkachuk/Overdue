@@ -25,15 +25,18 @@ namespace Overdue.Flow
         private readonly PhotographFiles photographFiles;
         private readonly ISaves saves;
         private readonly ISettings settings;
+        private readonly Choices choices;
         private readonly Action<string> log;
 
         public SaveWriter(
-            OwnFiles ownFiles, PhotographFiles photographFiles, ISaves saves, ISettings settings, Action<string> log)
+            OwnFiles ownFiles, PhotographFiles photographFiles, ISaves saves, ISettings settings, Choices choices,
+            Action<string> log)
         {
             this.ownFiles = ownFiles;
             this.photographFiles = photographFiles;
             this.saves = saves;
             this.settings = settings;
+            this.choices = choices;
             this.log = log;
         }
 
@@ -79,8 +82,20 @@ namespace Overdue.Flow
                 return false;
             }
 
-            byte[] file = saves.Write(story, level, said + TellParty(story.Party), line, now);
-            return ownFiles.TryWrite(SavePath.OfStory(user, now), file);
+            bool keepsAll = choices.KeepsAllInAutosaves;
+            string path = SavePath.OfStory(user, now);
+            byte[] file = saves.Write(story, level, said + TellParty(story.Party), line, now, keepsAll);
+            if (!ownFiles.TryWrite(path, file))
+            {
+                return false;
+            }
+
+            if (keepsAll)
+            {
+                photographFiles.Write(SavePath.OfPhotographsOfStory(path), story.Photographs);
+            }
+
+            return true;
         }
 
         private static string TellParty(Party party) => party.Members.Count == 0

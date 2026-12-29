@@ -101,10 +101,19 @@ namespace Overdue.Saves
         /// <summary>A file of dialogs that is open, see <see cref="FilesPart"/>.</summary>
         public static readonly (uint, uint) FILE_OF_DIALOGS = (DIALOGS, 13);
 
+        /// <summary>
+        /// The scenes that play by themselves, as the first program writes them. Nobody reads it here; a level that
+        /// comes from no save gets one that says there are none, see <see cref="EnteredLevel"/>.
+        /// </summary>
+        public static readonly (uint, uint) SCENES_BY_THEMSELVES = (SCENES, 0);
+
         /// <summary>The scenes that play beside the game, see <see cref="SavedScenes"/>.</summary>
         public static readonly (uint, uint) AMBIENT_SCENES = (DIALOGS, 5);
 
-        /// <summary>How the camera looks, see <see cref="EnteredCamera"/>, and another one that says nothing.</summary>
+        /// <summary>
+        /// How the camera looks, see <see cref="SavedView"/>, and by how many degrees the leader is drawn turned away
+        /// from the way it looks: a number.
+        /// </summary>
         public static readonly (uint, uint) CAMERA = (VIEW, 0);
         public static readonly (uint, uint) BEHIND_CAMERA = (VIEW, 1);
 

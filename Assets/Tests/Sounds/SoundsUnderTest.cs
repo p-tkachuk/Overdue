@@ -10,7 +10,8 @@ namespace Overdue.Tests
     /// <summary>Makes the part that the tests look at.</summary>
     internal static class SoundsUnderTest
     {
-        public static ISoundFiles CreateFiles(IGameFiles files) => new SoundFiles(files);
+        public static ISoundFiles CreateFiles(IGameFiles files, Choices choices = null) =>
+            new SoundFiles(files, choices);
 
         public static ISounds Create(
             IKept<Sound> sounds, IGameFiles files, ISettings settings, Clock clock, Dice dice, Heard heard) =>

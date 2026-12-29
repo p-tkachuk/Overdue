@@ -3,6 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using Overdue.Menus;
 using Overdue.Painting;
+using Overdue.Showing;
 
 namespace Overdue.Tests
 {
@@ -300,6 +301,20 @@ namespace Overdue.Tests
             int begin = System.Array.IndexOf(painted, expected[0]);
             Assert.That(painted.Skip(begin).SkipLast(1), Is.EqualTo(expected));
             Assert.That(painted.Last(), Does.StartWith("help"));
+        }
+
+        [Test]
+        public void OnlyTheBlackOfAQuestionGoesToAllSidesOfTheWindow()
+        {
+            MenuStage stage = Asking();
+            stage.Frames(GROWS + DARKENS);
+            var painted = new List<Cutout>();
+            stage.Menu.Paint(painted);
+
+            Cutout[] sent = painted.Where(one => one.Sides != WindowSides.None).ToArray();
+            Assert.That(sent.Select(one => one.Sides), Is.EqualTo(new[] { WindowSides.All }));
+            Assert.That(sent[0].Picture, Is.Null);
+            Assert.That(sent[0].Third.Color.W, Is.EqualTo(1f));
         }
 
         [Test]

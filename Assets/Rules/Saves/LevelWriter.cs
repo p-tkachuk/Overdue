@@ -33,6 +33,7 @@ namespace Overdue.Saves
             WriteTime(level, texts, blocks);
             WriteLamps(level, texts, blocks);
             WriteMusic(level, blocks);
+            SavedView.Write(level, blocks);
             blocks.Put(BlockKinds.AMBIENT_SCENES, SavedScenes.Write(level.AmbientScenes));
             if (blocks.Has(BlockKinds.KEYS))
             {

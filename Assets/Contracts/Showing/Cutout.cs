@@ -51,9 +51,11 @@ namespace Overdue.Showing
         /// <param name="second">The upper right one; the others follow round.</param>
         /// <param name="isFree">Whether it may be seen beyond the rim of the game's screen.</param>
         /// <param name="played">For a picture that moves: how it is played. Else null.</param>
+        /// <param name="sides">Where it goes in a window of another shape than the game's screen.</param>
         public Cutout(
             Picture picture, CutoutCorner first, CutoutCorner second, CutoutCorner third, CutoutCorner fourth,
-            Vector2 partFrom, Vector2 partTo, bool isFree = false, PlayedPicture played = null)
+            Vector2 partFrom, Vector2 partTo, bool isFree = false, PlayedPicture played = null,
+            WindowSides sides = WindowSides.None)
         {
             Picture = picture;
             First = first;
@@ -64,11 +66,24 @@ namespace Overdue.Showing
             PartTo = partTo;
             IsFree = isFree;
             Played = played;
+            Sides = sides;
+        }
+
+        private Cutout(in Cutout one, bool isFree, WindowSides sides)
+            : this(
+                one.Picture, one.First, one.Second, one.Third, one.Fourth, one.PartFrom, one.PartTo, isFree, one.Played,
+                sides)
+        {
         }
 
         /// <summary>One colour over all of the window, whatever its shape.</summary>
-        public static Cutout OverAll(Vector4 color) =>
-            new Cutout(new Vector2(-FAR, -FAR), new Vector2(FAR, FAR), color, true);
+        public static Cutout OverAll(Vector4 color) => Between(-FAR, FAR, color);
+
+        /// <summary>One colour above a height of the game's screen, from side to side of the window.</summary>
+        public static Cutout Above(float height, Vector4 color) => Between(-FAR, height, color);
+
+        /// <summary>The same below a height.</summary>
+        public static Cutout Below(float height, Vector4 color) => Between(height, FAR, color);
 
         /// <summary>
         /// Lets the last ones of a list be seen beyond the rim of the game's screen, as is right for what goes with
@@ -79,12 +94,22 @@ namespace Overdue.Showing
         {
             for (int at = first; at < all.Count; at++)
             {
-                Cutout one = all[at];
-                all[at] = new Cutout(
-                    one.Picture, one.First, one.Second, one.Third, one.Fourth, one.PartFrom, one.PartTo, true,
-                    one.Played);
+                all[at] = new Cutout(all[at], true, all[at].Sides);
             }
         }
+
+        /// <summary>Has the last ones of a list go to sides of the window.</summary>
+        /// <param name="first">The place in the list from which on they go there.</param>
+        public static void Send(List<Cutout> all, int first, WindowSides sides)
+        {
+            for (int at = first; at < all.Count; at++)
+            {
+                all[at] = new Cutout(all[at], all[at].IsFree, sides);
+            }
+        }
+
+        private static Cutout Between(float top, float bottom, Vector4 color) =>
+            new Cutout(new Vector2(-FAR, top), new Vector2(FAR, bottom), color, true);
 
         /// <summary>Null for the colours alone.</summary>
         public Picture Picture { get; }
@@ -108,8 +133,29 @@ namespace Overdue.Showing
 
         public bool IsFree { get; }
 
+        /// <summary>
+        /// Where it goes in a window of another shape than the game's screen, for the player who has chosen that. For all
+        /// others it stays on the game's screen.
+        /// </summary>
+        public WindowSides Sides { get; }
+
         /// <summary>How <see cref="Picture"/> moves; null for one that stands still.</summary>
         public PlayedPicture Played { get; }
+    }
+
+    /// <summary>
+    /// To which sides of the window a <see cref="Cutout"/> goes. The numbers are also in Cutout.shader.
+    /// </summary>
+    public enum WindowSides
+    {
+        /// <summary>To none: it stays where it is on the game's screen, in the middle of the window.</summary>
+        None = 0,
+
+        /// <summary>It is as far from the right side of the window as from that of the game's screen.</summary>
+        Right = 1,
+
+        /// <summary>It is stretched as the game's screen would be to fill the window.</summary>
+        All = 2,
     }
 
     /// <summary>A corner of a <see cref="Cutout"/>.</summary>

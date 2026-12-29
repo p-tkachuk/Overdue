@@ -4,6 +4,7 @@ using Overdue.Chance;
 using Overdue.Files;
 using Overdue.Parties;
 using Overdue.Scenes;
+using Overdue.Settings;
 using Overdue.Sounds;
 
 namespace Overdue.Tests
@@ -14,8 +15,9 @@ namespace Overdue.Tests
         public static IDeeds Make(
             IScenes scenes, IStage stage, IField field, IBlows blows, IFighterEffects effects, ITactician tactician,
             IBattleView view, IThings things, IGameRecords records, IGameTexts texts, ISounds sounds, Dice dice,
-            Action<string> log) =>
+            IGameFiles files, Choices choices, Action<string> log) =>
             new BattleDeeds(
-                scenes, stage, field, blows, effects, tactician, view, things, records, texts, sounds, dice, log);
+                scenes, stage, field, blows, effects, tactician, view, things, records, texts, sounds, dice, files,
+                choices, log);
     }
 }

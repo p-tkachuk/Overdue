@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Overdue.Painting;
 using Overdue.Parties;
+using Overdue.Settings;
 using Overdue.Showing;
 
 namespace Overdue.Battles
@@ -17,11 +18,11 @@ namespace Overdue.Battles
         private readonly PlaqueNrgBar nrg;
         private readonly PlaqueBougeBar bouge;
 
-        public Plaque(Fighter who, PlaqueSlide slide, IPainter painter, IGameRecords records)
+        public Plaque(Fighter who, PlaqueSlide slide, IPainter painter, IGameRecords records, Choices choices)
         {
             Who = who;
             this.slide = slide;
-            health = new PlaqueHealthBar(who, painter);
+            health = new PlaqueHealthBar(who, painter, choices);
             nrg = new PlaqueNrgBar(who);
             bouge = new PlaqueBougeBar(who, records);
             Portrait = PORTRAIT + who.Record.Name.ToLowerInvariant() + PORTRAIT_ENDING;

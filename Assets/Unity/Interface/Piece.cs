@@ -17,6 +17,7 @@ namespace Overdue.Unity.Interface
         private readonly Vector2 partFrom;
         private readonly Vector2 partTo;
         private readonly float isFree;
+        private readonly float sides;
 
         public Piece(in Cutout cutout)
         {
@@ -27,6 +28,7 @@ namespace Overdue.Unity.Interface
             partFrom = cutout.PartFrom;
             partTo = cutout.PartTo;
             isFree = cutout.IsFree ? 1 : 0;
+            sides = (float)cutout.Sides;
         }
 
         [StructLayout(LayoutKind.Sequential)]

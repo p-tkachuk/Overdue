@@ -37,7 +37,7 @@ namespace Overdue.Scenes
             }
 
             Eye eye = shown.Eye;
-            shown.Eye = new Eye(eye.Place + quake.Shift, eye.Angles + quake.Turn, eye.FieldOfView);
+            shown.Eye = new Eye(eye.Place + quake.Shift, eye.Angles + quake.Turn, eye.FieldOfView, eye.IsInSpace);
             shown.WaterSwell = quake.Swell;
         }
     }

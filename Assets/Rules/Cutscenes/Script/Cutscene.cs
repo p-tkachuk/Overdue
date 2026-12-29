@@ -20,11 +20,13 @@ namespace Overdue.Cutscenes
     {
         private readonly ScriptHeading heading;
         private readonly ScriptPaths paths;
+        private readonly CommandText commandText;
 
-        public Cutscene(ScriptHeading heading, ScriptPaths paths)
+        public Cutscene(ScriptHeading heading, ScriptPaths paths, CommandText commandText)
         {
             this.heading = heading;
             this.paths = paths;
+            this.commandText = commandText;
         }
 
         public int Id => heading.Id;
@@ -38,8 +40,8 @@ namespace Overdue.Cutscenes
         public IReadOnlyList<string> Warnings => heading.Warnings;
 
         public ICutscene Between(Body source, Body target, bool isSame) =>
-            new Cutscene(heading, paths.WorkedOut(new BattleSides(source, target, isSame)));
+            new Cutscene(heading, paths.WorkedOut(new BattleSides(source, target, isSame)), commandText);
 
-        public IPlayback Play() => new Playback(paths);
+        public IPlayback Play() => new Playback(paths, commandText);
     }
 }

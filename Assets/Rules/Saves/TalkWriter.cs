@@ -12,10 +12,13 @@ namespace Overdue.Saves
         private const int KNOWN_BITS = WalkPlaces.TALKS | WalkPlaces.STAYS | WalkPlaces.TURNS_BACK | WalkPlaces.WATCHES;
 
         private readonly Level level;
+        private readonly EntitiesInFile inFile;
 
-        public TalkWriter(Level level)
+        /// <param name="inFile">Says who is in the file.</param>
+        public TalkWriter(Level level, EntitiesInFile inFile)
         {
             this.level = level;
+            this.inFile = inFile;
         }
 
         /// <summary>Writes the yaw to which somebody turns back.</summary>
@@ -53,7 +56,7 @@ namespace Overdue.Saves
 
         private void Write(Draft row, TalkState now, TalkState was, bool turns)
         {
-            bool isThere = now.With != null && level.Find(now.With.Number) == now.With && EntitiesInFile.Has(now.With);
+            bool isThere = now.With != null && level.Find(now.With.Number) == now.With && inFile.Has(now.With);
             row.Whole(WalkPlaces.WITH, isThere ? now.With.Number : WalkPlaces.NOBODY);
             row.Bits(WalkPlaces.BITS, KNOWN_BITS, false);
             row.Bits(WalkPlaces.BITS, BitsOf(now), true);

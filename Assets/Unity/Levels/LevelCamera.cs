@@ -27,6 +27,11 @@ namespace Overdue.Unity.Levels
         private const float USUAL_WIDTH = 4f;
         private const float USUAL_HEIGHT = 3f;
 
+        // In open space the window shows the usual picture from side to side, and as much less above and below as its
+        // shape asks for. One that is wider than this shows more at the sides instead, or too little of the height would
+        // be left.
+        private const float WIDEST_IN_SPACE = 16f / 9f;
+
         private const int SIDES = 4;
         private const int UNITY_SIDES = 6;
 
@@ -66,6 +71,9 @@ namespace Overdue.Unity.Levels
         /// <summary>Whether the window shows more at its sides than the usual picture does.</summary>
         public bool IsWide => camera.pixelWidth * USUAL_HEIGHT > camera.pixelHeight * USUAL_WIDTH;
 
+        /// <summary>As <see cref="LevelView.FitsSpace"/> says.</summary>
+        public bool FitsSpace { get; set; }
+
         public ScriptableRenderer Renderer => camera.GetUniversalAdditionalCameraData().scriptableRenderer;
 
         public void Look(in Eye eye)
@@ -78,6 +86,11 @@ namespace Overdue.Unity.Levels
             float aspect = camera.aspect;
             usual = Mathf.Tan(eye.FieldOfView * Mathf.Deg2Rad / 2);
             float up = aspect * USUAL_HEIGHT > USUAL_WIDTH ? usual * USUAL_HEIGHT / USUAL_WIDTH : usual / aspect;
+            if (FitsSpace && eye.IsInSpace)
+            {
+                up = Mathf.Min(up, usual / Mathf.Min(aspect, WIDEST_IN_SPACE));
+            }
+
             camera.fieldOfView = Mathf.Atan(up) * 2 * Mathf.Rad2Deg;
             FindSides(eye.Place, turn, up * aspect, up);
             GeometryUtility.CalculateFrustumPlanes(camera, unitySides);

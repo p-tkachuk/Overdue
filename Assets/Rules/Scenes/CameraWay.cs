@@ -11,6 +11,7 @@ namespace Overdue.Scenes
     internal sealed class CameraWay
     {
         private readonly IPlayback playback;
+        private readonly bool isInSpace;
         private Eye[] before = new Eye[CutsceneLimits.ACTORS];
         private Eye[] now = new Eye[CutsceneLimits.ACTORS];
 
@@ -20,9 +21,11 @@ namespace Overdue.Scenes
         // What the camera saw then.
         private Eye last;
 
-        public CameraWay(IPlayback playback)
+        /// <param name="isInSpace">Whether all that it sees is in open space.</param>
+        public CameraWay(IPlayback playback, bool isInSpace)
         {
             this.playback = playback;
+            this.isInSpace = isInSpace;
         }
 
         /// <summary>What the camera saw at the tick before the last one.</summary>
@@ -60,7 +63,7 @@ namespace Overdue.Scenes
             Eye to = now[camera];
             return new Eye(
                 Between.Places(from.Place, to.Place, share), Between.Angles(from.Angles, to.Angles, share),
-                Between.Numbers(from.FieldOfView, to.FieldOfView, share));
+                Between.Numbers(from.FieldOfView, to.FieldOfView, share), isInSpace);
         }
 
         private void Read()

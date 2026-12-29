@@ -17,14 +17,16 @@ namespace Overdue.Cutscenes
         private readonly OrderRun sceneOrders;
         private readonly CurveRun angleOfView;
         private readonly ChoiceRun camera;
+        private readonly CommandText commandText;
 
         /// <summary>The commands that came up and have not been taken.</summary>
         private readonly List<Order> orders = new List<Order>();
 
         private int tick;
 
-        public Playback(ScriptPaths paths)
+        public Playback(ScriptPaths paths, CommandText commandText)
         {
+            this.commandText = commandText;
             lastTick = paths.LastTick();
             actors = paths.Actors.Select((actor, number) => new ActorRun(number, actor)).ToArray();
             sceneOrders = new OrderRun(paths.Orders, CutsceneLimits.SCENE);
@@ -85,7 +87,7 @@ namespace Overdue.Cutscenes
             var commands = new List<ICutsceneCommand>();
             foreach (Order order in orders)
             {
-                CommandText.Split(order.Actor, order.Text, commands, warnings);
+                commandText.Split(order.Actor, order.Text, commands, warnings);
             }
 
             orders.Clear();

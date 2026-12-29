@@ -17,17 +17,36 @@ namespace Overdue.Stories
         /// <summary>
         /// The number that stands for a map here, as saves have no name for it. It is made from the letters of the name
         /// but for the last one: maps whose names differ only in that have the same number, and what is gone in one of
-        /// them is gone in the other.
+        /// them is gone in the other. A capital letter is another letter than the small one: a map that is entered under
+        /// two spellings has two numbers, and under each of them what went under the other is back.
         /// </summary>
+        /// <param name="mapName">As it was written by whoever led into the map.</param>
         public static uint NumberOf(string mapName)
         {
             uint number = 0;
             for (int index = 0; index < mapName.Length - 1; index++)
             {
-                number = unchecked((number + char.ToLowerInvariant(mapName[index])) * STEP);
+                number = unchecked((number + mapName[index]) * STEP);
             }
 
             return number;
+        }
+
+        /// <summary>What is gone from a map under one spelling of its name is gone from it under another.</summary>
+        /// <param name="to">Nothing stays under the spelling before.</param>
+        public void Respell(string mapName, string to)
+        {
+            uint before = NumberOf(mapName);
+            uint after = NumberOf(to);
+            for (int index = 0; before != after && index < All.Count; index++)
+            {
+                GoneThings one = All[index];
+                if (one.Map == before)
+                {
+                    All[index] = one.Key == null
+                        ? new GoneThings(after, one.Place) : new GoneThings(after, one.Key, one.Value);
+                }
+            }
         }
     }
 

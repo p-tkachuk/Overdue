@@ -7,7 +7,9 @@ using NUnit.Framework;
 using Overdue.Collision;
 using Overdue.Holding;
 using Overdue.Levels;
+using Overdue.Maps;
 using Overdue.Play;
+using Overdue.Showing;
 using Overdue.Stories;
 
 namespace Overdue.Tests
@@ -91,6 +93,51 @@ namespace Overdue.Tests
             Assert.That(game.Shown.IsVeilAdded, Is.False);
         }
 
+        [Test]
+        public void ADialogsBlackBarsAreUnderAllThatLiesOverTheLevel()
+        {
+            files.All["gameflow/room.ape"] = new DialogFile().Switch("1:1", Command.Line("letterbox 60")).Bytes();
+            Enter();
+            Pass(0.2f);
+
+            Cutout above = game.Shown.Cutouts[0], below = game.Shown.Cutouts[1];
+            Assert.That((above.Third.Place.Y, below.First.Place.Y), Is.EqualTo((60f, 420f)));
+            Assert.That((above.First.Color, below.First.Color), Is.EqualTo((Vector4.UnitW, Vector4.UnitW)));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BlackBarsAreGoneInAnotherStory(bool isOfSave)
+        {
+            files.All["gameflow/room.ape"] = new DialogFile().Switch("1:1", Command.Line("letterbox 60")).Bytes();
+            files.All["maps/yard.bsp"] = new MadeUpMap().ToFile();
+            Enter();
+            Pass(0.2f);
+            Assert.That(game.Shown.BarHeight, Is.EqualTo(60f));
+
+            if (isOfSave)
+            {
+                game.Continue(new MadeSave("yard", NewLevel));
+            }
+            else
+            {
+                game.Begin(new Story());
+                game.Enter(() => NewLevel(new EmptyMap("yard")));
+            }
+
+            FinishLoading();
+            Pass(0.2f);
+            Assert.That(game.Shown.BarHeight, Is.EqualTo(0f));
+        }
+
+        private static Level NewLevel(IMap map)
+        {
+            var level = new Level(map) { Weather = new Weather() };
+            level.Leader = level.Add(new Dictionary<string, string>());
+            level.Space = new Spaces().Enter(level);
+            return level;
+        }
+
         private void Pass(float seconds)
         {
             const float FRAME = 0.05f;
@@ -112,6 +159,11 @@ namespace Overdue.Tests
                 level.Space = new Spaces().Enter(level);
                 return level;
             });
+            FinishLoading();
+        }
+
+        private void FinishLoading()
+        {
             Stopwatch waited = Stopwatch.StartNew();
             while (game.IsLoading)
             {

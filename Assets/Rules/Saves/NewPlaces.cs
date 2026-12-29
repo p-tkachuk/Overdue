@@ -59,7 +59,9 @@ namespace Overdue.Saves
         /// <summary>The yaw of somebody.</summary>
         public const int YAW = 1720;
 
-        /// <summary>Behind <see cref="EntityPlaces.OWN_SPEED"/>.</summary>
+        /// <summary>
+        /// Behind <see cref="EntityPlaces.OWN_SPEED"/>: how fast it gets up to that, and how fast it comes to rest.
+        /// </summary>
         public const int SECOND_SPEED = 1728;
         public const int THIRD_SPEED = 1732;
 
@@ -91,6 +93,7 @@ namespace Overdue.Saves
         {
             (EntityPlaces.FLAGS, WordKeys.FLAGS, null),
             (212, WordKeys.STYLE, null),
+            (216, WordKeys.SOUNDS_OF_WAY, null),
             (220, "count", "gridsize"),
             (HARM, WordKeys.HARM, "lowest"),
             (260, WordKeys.PARTICLE_BITS, null),
@@ -101,6 +104,8 @@ namespace Overdue.Saves
         public static readonly IReadOnlyList<(int At, string Key, string Other)> NUMBER_WORDS = new[]
         {
             (EntityPlaces.OWN_SPEED, WordKeys.SPEED, null),
+            (SECOND_SPEED, WordKeys.GETS_FASTER_BY, null),
+            (THIRD_SPEED, WordKeys.SLOWS_BY, null),
             (EntityPlaces.LOUDNESS, "volume", null),
             (EntityPlaces.GETS_LOST, "attenuation", null),
             (EntityPlaces.WAIT, WordKeys.WAIT, null),

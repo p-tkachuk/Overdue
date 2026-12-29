@@ -29,6 +29,18 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void AThingOfTheSameNameIsNotTheAnswer()
+        {
+            stage.Choices.MendsMisspeltAnswers = true;
+            stage.Level.Switch(
+                "1:1", Command.Line("ask \"Rations\" @rations"), Command.Line("ask \"Stones\" @stones"),
+                Command.If("rations", Command.Line("eat")), Command.If("stones", Command.Line("throw")));
+            stage.Enter().Do("1:1");
+
+            Assert.That(stage.Taken(), Is.EqualTo(new[] { "eat", "throw" }));
+        }
+
+        [Test]
         public void ANameThatTheFileSetsStays()
         {
             stage.Choices.MendsMisspeltAnswers = true;

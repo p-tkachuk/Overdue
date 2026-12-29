@@ -36,8 +36,11 @@ namespace Overdue.Play
 
         /// <param name="ownFolder">Where the program writes settings and saves. It need not be there yet.</param>
         /// <param name="log">Takes a line for the log, on any thread.</param>
-        public Parts(IGameFiles files, IGameTexts texts, string ownFolder, Action<string> log)
+        /// <param name="choices">The player's; null for those at the start.</param>
+        public Parts(
+            IGameFiles files, IGameTexts texts, string ownFolder, Action<string> log, Choices choices = null)
         {
+            Choices = choices ?? new Choices();
             Log = log;
             OwnFolder = ownFolder;
             Files = files;
@@ -48,7 +51,7 @@ namespace Overdue.Play
             Weathers = new Weathers();
             ModelFiles = new ModelFiles(files, texts, pictures.ForReaders);
             models = new Kept<IModel>(ModelFiles.Read, model => model.Size, MODELS_KEPT, log);
-            sounds = new Kept<Sound>(new SoundFiles(files).Read, sound => sound.Size, SOUNDS_KEPT, log);
+            sounds = new Kept<Sound>(new SoundFiles(files, Choices).Read, sound => sound.Size, SOUNDS_KEPT, log);
             ModelLights = new ModelLights();
             Kinds = new KindTable(files);
             Spaces = new Spaces();
@@ -65,6 +68,9 @@ namespace Overdue.Play
             Keys = settings.Keys;
             Console = settings.Console;
         }
+
+        /// <summary>What the player has chosen in the start menu.</summary>
+        public Choices Choices { get; }
 
         public IGameFiles Files { get; }
 

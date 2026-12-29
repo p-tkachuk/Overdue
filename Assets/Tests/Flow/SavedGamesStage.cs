@@ -100,7 +100,8 @@ namespace Overdue.Tests
 
         public byte[] Write(Story story, Level level, string comment) => throw new NotSupportedException();
 
-        public byte[] Write(Story story, Level level, string comment, string line, DateTime written) =>
+        public byte[] Write(
+            Story story, Level level, string comment, string line, DateTime written, bool keepsGone = false) =>
             throw new NotSupportedException();
     }
 

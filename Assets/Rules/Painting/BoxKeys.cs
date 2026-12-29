@@ -1,9 +1,9 @@
 namespace Overdue.Painting
 {
-    /// <summary>What keys do with a box of text.</summary>
+    /// <summary>What keys do with a box of text, and the wheel with a list that it scrolls.</summary>
     internal static class BoxKeys
     {
-        /// <summary>A key goes down while the box has the keys.</summary>
+        /// <summary>A key goes down while the box or the list has the keys.</summary>
         public static void Press(in ScrolledRows rows, string key)
         {
             switch (key)

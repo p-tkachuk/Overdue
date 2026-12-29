@@ -19,13 +19,13 @@ namespace Overdue.Dialogs
         public static void Apply(List<Entry> read)
         {
             List<SwitchCommand> all = read.OfType<SwitchEntry>().SelectMany(one => one.AllCommands()).ToList();
-            HashSet<string> set = ToSet(all.SelectMany(NamesSetBy).Concat(all.SelectMany(WordsOf)));
+            HashSet<string> set = ToSet(all.SelectMany(NamesSetBy).Concat(all.SelectMany(NamesIn)));
             for (int index = 0; index < read.Count; index++)
             {
                 if (read[index] is SwitchEntry entry)
                 {
                     HashSet<string> answers = ToSet(
-                        entry.AllCommands().SelectMany(WordsOf)
+                        entry.AllCommands().SelectMany(NamesIn)
                             .Where(word => word.StartsWith(LEVELS_OWN, StringComparison.Ordinal))
                             .Select(word => word.Substring(LEVELS_OWN.Length)).Where(name => !set.Contains(name)));
                     read[index] = answers.Count == 0 ? entry : Mended(entry, answers);
@@ -39,9 +39,11 @@ namespace Overdue.Dialogs
             return new SwitchEntry(entry.Number, entry.Commands.Select(one => one.Renamed(Rename)).ToArray());
         }
 
-        private static IEnumerable<string> WordsOf(SwitchCommand command) =>
+        // The words of a line that can name an answer. One in quotes is a thing or a goal, which can have the same name.
+        private static IEnumerable<string> NamesIn(SwitchCommand command) =>
             command.Kind == CommandKind.Line && command.Text != null
-                ? LineWord.Part(command.Text).Select(word => word.Text) : Enumerable.Empty<string>();
+                ? LineWord.Part(command.Text).Where(word => !word.IsQuoted).Select(word => word.Text)
+                : Enumerable.Empty<string>();
 
         private static IEnumerable<string> NamesSetBy(SwitchCommand command)
         {

@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Overdue.Painting;
+using Overdue.Showing;
 
 namespace Overdue.Tests
 {
@@ -42,6 +44,18 @@ namespace Overdue.Tests
                 "fill 80,0 80,2: 255 255 255 255",
                 "help _standardthin Done. (255 255 0 255)",
             }));
+        }
+
+        [Test]
+        public void OnlyTheBackGoesToAllSidesOfTheWindow()
+        {
+            var stage = MenuStage.Shown();
+            stage.Asked.Numbers["usefancy2dgraphics"] = 1f;
+            var painted = new List<Cutout>();
+            stage.Menu.Paint(painted);
+
+            Assert.That(painted[1].Sides, Is.EqualTo(WindowSides.All));
+            Assert.That(painted.Where((_, at) => at != 1).Select(one => one.Sides), Is.All.EqualTo(WindowSides.None));
         }
 
         [Test]

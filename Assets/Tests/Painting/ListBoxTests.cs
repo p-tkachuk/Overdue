@@ -98,6 +98,23 @@ namespace Overdue.Tests
             }
         }
 
+        [TestCase("MWHEELUP", 5, 4)]
+        [TestCase("MWHEELDOWN", 5, 6)]
+        [TestCase("MWHEELUP", 0, 0)]
+        [TestCase("MWHEELDOWN", 7, 7)]
+        public void TheWheelScrollsInsteadIfThePlayerWantsIt(string key, int top, int then)
+        {
+            stage.Choices.ScrollsListsByWheel = true;
+            foreach (RowList list in new RowList[] { stage.Pick(12), stage.ListBox(12) })
+            {
+                (list.Chosen, list.Top) = (6, top);
+                stage.Board.WithKeys = list;
+                Assert.That(stage.Board.Press(key), Is.True);
+                Assert.That((list.Top, list.Chosen), Is.EqualTo((then, 6)));
+                Assert.That(stage.Taken(), Is.Empty);
+            }
+        }
+
         [TestCase("UPARROW", 0)]
         [TestCase("UPARROW", -1)]
         [TestCase("DOWNARROW", 11)]

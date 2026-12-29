@@ -13,6 +13,7 @@ namespace Overdue.Unity.Interface
             ReferenceEquals(one.Picture, other.Picture)
             && ReferenceEquals(one.Played, other.Played)
             && one.IsFree == other.IsFree
+            && one.Sides == other.Sides
             && Is(one.PartFrom, other.PartFrom)
             && Is(one.PartTo, other.PartTo)
             && Is(one.First, other.First)

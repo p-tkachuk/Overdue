@@ -118,12 +118,14 @@ namespace Overdue.Orders
             }
         }
 
+        // Whoever a dialog has made or holds would stand on where he is: like a path, following lets him go.
         private static void Follow(EnteredLevel level, Entity who, ICall call)
         {
             Entity first = level.Named(call, 1);
             if (first != null)
             {
                 level.Walks.Follow(who, first, (float)call.Number(2));
+                who.LetGoOn();
             }
         }
 

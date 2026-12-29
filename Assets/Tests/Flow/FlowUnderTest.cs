@@ -1,5 +1,6 @@
 using System;
 using Overdue.Asking;
+using Overdue.Dialogs;
 using Overdue.Files;
 using Overdue.Flow;
 using Overdue.Holding;
@@ -18,10 +19,10 @@ namespace Overdue.Tests
         public static IFlow Create(
             IGameFiles files, IGameTexts texts, IMaps maps, ISaves saves, IPictures pictures, ISettings settings,
             IKeys keys, IConsole console, ICommands commands, IRequests requests, IMachine machine, Holds holds,
-            Clock clock, Func<DateTime> now, string folder, Action<string> log) =>
+            Clock clock, Func<DateTime> now, string folder, IDialogs dialogs, Choices choices, Action<string> log) =>
             new FlowSystem(
                 files, texts, maps, saves, pictures, settings, keys, console, commands, requests, machine, holds, clock,
-                now, folder, log);
+                now, folder, dialogs, choices, log);
 
         public static ISavedGames CreateSavedGames(
             IGameFiles files, ISaves saves, IPictures pictures, ISettings settings, string folder,

@@ -2,9 +2,10 @@ namespace Overdue.Saves
 {
     /// <summary>
     /// The numbers by which a save says what an entity does by itself next, what at the end of its way, and what when
-    /// it is used, when it is touched, and when something is in its way. An older save has others for some of them.
+    /// it is used, when it is touched, and when something is in its way. An older save has others, which nobody but
+    /// <see cref="OlderDeeds"/> knows.
     /// </summary>
-    internal sealed class Deeds
+    internal static class Deeds
     {
         // On the way of a door, a button, a lift and a train.
         public const int GOES_ON = 30;
@@ -31,7 +32,7 @@ namespace Overdue.Saves
         /// <summary>A zone with a line for the console can go off again.</summary>
         public const int LINE_IS_READY = 67;
 
-        // For what was harvested and rests. An older save has neither.
+        // For what was harvested and rests.
         public const int NEST_WAKES_UP = 78;
         public const int FLOWER_WAKES_UP = 80;
 
@@ -58,6 +59,7 @@ namespace Overdue.Saves
         public const int LINE_IS_TOUCHED = 65;
         public const int EXIT_IS_TOUCHED = 70;
         public const int PUSH_IS_TOUCHED = 71;
+        public const int WHEEL_IS_TOUCHED = 48;
 
         // When something is in its way.
         public const int DOOR_IS_STOPPED = 12;
@@ -71,41 +73,28 @@ namespace Overdue.Saves
         public const int COMPANION_BEGINS = 47;
         public const int CALL_BUTTON_BEGINS = 21;
 
-        /// <param name="isOlder">Whether the save is of the older kind.</param>
-        public Deeds(bool isOlder)
-        {
-            None = isOlder ? -1 : 0;
-            ZoneIsReady = isOlder ? 61 : 34;
-            SoundIsHeard = isOlder ? 13 : 53;
-            GoesOff = isOlder ? 16 : 35;
-            FlyerGoesOn = isOlder ? 54 : 23;
-            WalkerIsTouched = isOlder ? 67 : 76;
-            CornerIsTouched = isOlder ? 27 : 38;
-            UseComes = isOlder ? 64 : 11;
-        }
-
         /// <summary>It does nothing, or cannot be used.</summary>
-        public int None { get; }
+        public const int NONE = 0;
 
         /// <summary>A zone can go off again.</summary>
-        public int ZoneIsReady { get; }
+        public const int ZONE_IS_READY = 34;
 
         /// <summary>A sound that has pauses is heard once more.</summary>
-        public int SoundIsHeard { get; }
+        public const int SOUND_IS_HEARD = 53;
 
         /// <summary>For a zone that is used: it goes off.</summary>
-        public int GoesOff { get; }
+        public const int GOES_OFF = 35;
 
         /// <summary>What a flyer does next.</summary>
-        public int FlyerGoesOn { get; }
+        public const int FLYER_GOES_ON = 23;
 
         /// <summary>For somebody with a target who is touched.</summary>
-        public int WalkerIsTouched { get; }
+        public const int WALKER_IS_TOUCHED = 76;
 
         /// <summary>For the corner of a path that is touched.</summary>
-        public int CornerIsTouched { get; }
+        public const int CORNER_IS_TOUCHED = 38;
 
         /// <summary>A use that has waited comes.</summary>
-        public int UseComes { get; }
+        public const int USE_COMES = 11;
     }
 }

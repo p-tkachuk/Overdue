@@ -11,6 +11,18 @@ namespace Overdue.Saves
     /// </summary>
     internal sealed class LeaderWriter
     {
+        /// <summary>
+        /// Where the number of the leader stands in his block, in that of the camera, and in the first block behind its
+        /// names. The first program finds it anew in a frame or two, so that an old one does no harm.
+        /// </summary>
+        public const int NUMBER_IN_OWN = 76;
+        public const int NUMBER_IN_VIEW = 2196;
+        public const int NUMBER_IN_TEXTS = 281952;
+
+        // Two who lead do not walk as the others do.
+        private const string ROLLS = "character_pal";
+        private const string HOVERS = "character_democratus";
+
         // Where the block has what. The first two are three numbers of two bytes each, in parts of a unit.
         private const int PLACE = 142;
         private const int VELOCITY = 148;
@@ -22,6 +34,7 @@ namespace Overdue.Saves
         private const double PARTS_OF_TURN = 65536;
         private const double WHOLE_TURN = 360;
 
+        private readonly Level level;
         private readonly LevelBlocks blocks;
 
         // Null when the level has none, or he is not in the file.
@@ -31,10 +44,12 @@ namespace Overdue.Saves
         private readonly Entity led;
 
         /// <param name="blocks">Get what is about the leader.</param>
-        public LeaderWriter(Level level, LevelBlocks blocks)
+        /// <param name="inFile">Says who is in the file.</param>
+        public LeaderWriter(Level level, LevelBlocks blocks, EntitiesInFile inFile)
         {
+            this.level = level;
             this.blocks = blocks;
-            leader = EntitiesInFile.Has(level.Leader) ? level.Leader : null;
+            leader = inFile.Has(level.Leader) ? level.Leader : null;
             led = level.Entities.FirstOrDefault(entity => entity.Number != SaveContents.WORLD && Led(entity));
             IsAnother = leader != null && !Led(leader);
         }
@@ -55,15 +70,33 @@ namespace Overdue.Saves
                 change.Numbers.Whole(EntityPlaces.LEADS, leads ? 1 : 0);
             }
 
-            if (change.Saved.Walk != null)
-            {
-                WriteWhoMovesHim(change, isOther);
-            }
-
+            WriteWhoMovesHim(change, isOther);
             if (leads && blocks.Has(BlockKinds.LEADER))
             {
                 WriteBlock(change.Saved);
             }
+        }
+
+        /// <summary>Writes who leads into the blocks of the level that name him, when that is somebody else.</summary>
+        /// <param name="texts">What the first of the blocks says.</param>
+        public void WriteNumber(SavedTexts texts)
+        {
+            if (!IsAnother)
+            {
+                return;
+            }
+
+            if (blocks.Has(BlockKinds.LEADER))
+            {
+                blocks.Change(BlockKinds.LEADER).Whole(NUMBER_IN_OWN, leader.Number);
+            }
+
+            if (blocks.Find(BlockKinds.CAMERA) is Piece view && view.Length >= NUMBER_IN_VIEW + Piece.NUMBER_SIZE)
+            {
+                blocks.Change(BlockKinds.CAMERA).Whole(NUMBER_IN_VIEW, leader.Number);
+            }
+
+            blocks.Change(BlockKinds.TEXTS).Whole(texts.BehindNames + NUMBER_IN_TEXTS, leader.Number);
         }
 
         private static bool Led(Entity entity) => entity.Unread != null && Led(SavedEntity.Of(entity.Unread));
@@ -78,14 +111,45 @@ namespace Overdue.Saves
             bool leads = change.Now == leader;
             bool isHeld = leads && Talks(change.Now);
             bool wasHeld = change.Now == led && Talks(change.Was);
-            if (isHeld != wasHeld)
+            if (isOther)
+            {
+                WritePassed(change, isHeld);
+            }
+            else if (isHeld != wasHeld)
             {
                 change.Numbers.Bits(EntityPlaces.STATE_BITS, EntityBits.IS_HELD, isHeld);
             }
 
-            if (isHeld != wasHeld || isOther)
+            if (change.Saved.Walk != null && (isHeld != wasHeld || isOther))
             {
                 change.Walk.Bits(WalkPlaces.BITS, WalkPlaces.IS_PLAYED, leads && !isHeld);
+            }
+        }
+
+        // What the first program does to the two when the lead goes from one to the other: who gets it is free and
+        // moves as a leader, and who gave it and comes along behind is held until he leads again.
+        private void WritePassed(EntityChange change, bool isHeld)
+        {
+            Draft numbers = change.Numbers;
+            if (change.Now == leader)
+            {
+                numbers.Bits(EntityPlaces.STATE_BITS, EntityBits.IS_KEPT_BACK, false);
+                numbers.Bits(EntityPlaces.STATE_BITS, EntityBits.IS_HELD, isHeld);
+                numbers.Whole(NewPlaces.MOVES, change.Class switch
+                {
+                    ROLLS => SavedMoves.AS_ROLLER,
+                    HOVERS => SavedMoves.AS_HOVERER,
+                    _ => SavedMoves.BEHIND_LEADER,
+                });
+            }
+            else if (change.Now.Walk != null && WalkWriter.FollowsLeader(change.Now.Walk, level))
+            {
+                numbers.Bits(EntityPlaces.STATE_BITS, EntityBits.IS_HELD, true);
+                numbers.Whole(NewPlaces.MOVES, SavedMoves.BEHIND_LEADER);
+            }
+            else
+            {
+                numbers.Bits(EntityPlaces.STATE_BITS, EntityBits.IS_HELD, false);
             }
         }
 

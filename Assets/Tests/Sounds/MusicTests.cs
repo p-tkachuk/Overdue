@@ -52,6 +52,22 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void ATrackWaitsUntilItGoesOnOrAnotherBegins()
+        {
+            stage.Music.Pause();
+            Assert.That(stage.Music.IsPaused, Is.False, "without a track");
+            stage.Music.Play("town");
+            stage.Music.Pause();
+            Assert.That(stage.Music.IsPaused, Is.True, "at once");
+            stage.Music.Resume();
+            Assert.That(stage.Music.IsPaused, Is.False);
+            stage.Music.Pause();
+            stage.Music.Play("harbour");
+            Assert.That(stage.Music.IsPaused, Is.False, "with another one");
+            Assert.That(stage.Music.Pauses, Is.EqualTo(3), "all that were asked for");
+        }
+
+        [Test]
         public void ItGoesFromAsLoudAsItIs()
         {
             stage.Music.Play("town");

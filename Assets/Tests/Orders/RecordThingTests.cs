@@ -83,6 +83,19 @@ namespace Overdue.Tests
             Assert.That(stage.Ask("is_equipped hat v"), Is.EqualTo(0), "carried");
         }
 
+        [Test]
+        public void TellsWhatThePartyHasWhoeverWearsIt()
+        {
+            var stage = new RecordStage();
+            stage.Carry("Hat");
+            stage.Cy.Worn.Add(new Thing("Ring"));
+            stage.Dee.Worn.Add(new Thing("Coat"));
+            Assert.That(stage.Ask("is_owned hat v"), Is.EqualTo(1));
+            Assert.That(stage.Ask("is_owned ring v"), Is.EqualTo(1));
+            Assert.That(stage.Ask("is_owned coat v"), Is.EqualTo(1), "worn by one who is not in the party");
+            Assert.That(stage.Ask("is_owned rope v"), Is.EqualTo(0));
+        }
+
         [TestCase("set_money 30", 30)]
         [TestCase("set_money 30.5", 31)]
         [TestCase("add_money 30", 130)]

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Overdue.Cutscenes;
 using Overdue.Holding;
@@ -28,10 +29,11 @@ namespace Overdue.Scenes
         private readonly CommandBook commands;
 
         /// <param name="veil">What is over the view, in each level the same one.</param>
+        /// <param name="letterbox">The black bars, in each level the same ones.</param>
         /// <param name="beginning">Told of each scene before it begins.</param>
         public LevelScenes(
             Surroundings around, Level level, IMoversRun movers, ILeaderViewRun leaderView, Veil veil,
-            Action<ICutscene, string> beginning)
+            Letterbox letterbox, Action<ICutscene, string> beginning)
         {
             this.around = around;
             this.level = level;
@@ -39,7 +41,7 @@ namespace Overdue.Scenes
             var hold = new SceneHold(around.Holds);
             playing = new PlayingScripts(level, hold);
             viewBeside = new ViewBeside(around.Views, hold, level, leaderView);
-            Effects = new LevelEffects(around, level, veil);
+            Effects = new LevelEffects(around, level, veil, letterbox);
             casting = new Casting(level, playing, around, Effects);
             placer = new Placer(level, casting, around);
             endings = new Endings(around, level, leaderView, playing, viewBeside, casting, Chains, Effects);
@@ -82,6 +84,7 @@ namespace Overdue.Scenes
             }
 
             playing.Clear();
+            Effects.Music.Leave();
         }
 
         /// <returns>Null when it is not played.</returns>
@@ -195,7 +198,7 @@ namespace Overdue.Scenes
         private ScriptRun Begin(SceneOrder order, ICutscene script)
         {
             Effects.Settle();
-            Effects.ReadAhead(script);
+            IReadOnlyList<ICutsceneCommand> all = Effects.ReadAhead(script);
             if (!order.IsAmbient)
             {
                 beginning(script, order.Script);
@@ -210,6 +213,7 @@ namespace Overdue.Scenes
             Eye from = viewBeside.Start;
             var run = new ScriptRun(this, order, script.Play());
             playing.Add(run);
+            Effects.Music.Begin(run, all);
             run.Begin(new Eye(from.Place, from.Angles, around.Lens.Angle));
             return run;
         }

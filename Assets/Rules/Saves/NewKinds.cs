@@ -1,4 +1,7 @@
+using System.Numerics;
+using Overdue.Collision;
 using Overdue.Levels;
+using Overdue.Maps;
 
 namespace Overdue.Saves
 {
@@ -8,14 +11,19 @@ namespace Overdue.Saves
     /// </summary>
     internal sealed class NewKinds
     {
-        private readonly Level level;
-        private readonly Deeds deeds;
+        // How far below somebody the ground is looked for, and how steep it may be: by so much its side has to face
+        // upwards.
+        private const float GROUND_BELOW = 4f;
+        private const float LEAST_UPWARDS = 0.7f;
 
-        /// <param name="deeds">Those of the save that is written.</param>
-        public NewKinds(Level level, Deeds deeds)
+        // What holds somebody, of the map and of the bodies.
+        private const Matter HOLDS = Matter.Solid | Matter.Window | Matter.PlayerFence | Matter.CharacterFence;
+
+        private readonly Level level;
+
+        public NewKinds(Level level)
         {
             this.level = level;
-            this.deeds = deeds;
         }
 
         /// <param name="block">Of one with a kind. It has all that its words say.</param>
@@ -26,20 +34,26 @@ namespace Overdue.Saves
             Nature nature = entity.Kind.Nature;
             bool follows = entity.Walk != null && WalkWriter.FollowsLeader(entity.Walk, level);
             bool hasGait = WalkMaker.Walks(entity.Kind);
-            numbers.Whole(NewPlaces.MOVES, follows ? SavedMoves.BEHIND_LEADER : MoveOf(nature));
-            numbers.Whole(
-                NewPlaces.STOPPED_BY, NewWalk.IsFor(entity.Kind) ? SavedMoves.AS_PEOPLE : SavedMoves.BY_NOTHING);
+            int moves = follows ? SavedMoves.BEHIND_LEADER : MoveOf(nature);
+            numbers.Whole(NewPlaces.MOVES, moves);
+            numbers.Whole(NewPlaces.STOPPED_BY, NewWalk.IsFor(entity.Kind) ? SavedMoves.AS_PEOPLE : StoppedBy(nature));
             numbers.Bits(EntityPlaces.STATE_BITS, StateOf(nature), true);
             numbers.Bits(EntityPlaces.SEEN_BITS, EntityBits.IS_SOMEBODY, hasGait);
-            numbers.Bits(NewPlaces.KIND_BITS, EntityBits.HAS_KIND, nature != Nature.Nest);
+            numbers.Bits(NewPlaces.KIND_BITS, EntityBits.HAS_KIND, nature != Nature.Nest && nature != Nature.Sprite);
             numbers.Bits(NewPlaces.KIND_BITS, EntityBits.IS_FLYER, nature == Nature.Flyer);
+            numbers.Bits(NewPlaces.KIND_BITS, EntityBits.IS_SPRITE, nature == Nature.Sprite);
             numbers.Bits(NewPlaces.KIND_BITS, EntityBits.HAS_SHADOW, entity.Kind.HasShadow);
+            if (moves == SavedMoves.AS_WALKER)
+            {
+                WriteGround(entity, numbers);
+            }
+
             bool isTouched = hasGait && block.Has(WordKeys.TARGET);
-            numbers.Whole(NewPlaces.DEED_WHEN_STOPPED, deeds.None);
-            numbers.Whole(NewPlaces.DEED_WHEN_TOUCHED, isTouched ? deeds.WalkerIsTouched : deeds.None);
-            numbers.Whole(EntityPlaces.DEED_WHEN_USED, deeds.None);
-            numbers.Whole(EntityPlaces.NEXT_DEED, nature == Nature.Flyer ? deeds.FlyerGoesOn : deeds.None);
-            if (hasGait)
+            numbers.Whole(NewPlaces.DEED_WHEN_STOPPED, Deeds.NONE);
+            numbers.Whole(NewPlaces.DEED_WHEN_TOUCHED, isTouched ? Deeds.WALKER_IS_TOUCHED : Deeds.NONE);
+            numbers.Whole(EntityPlaces.DEED_WHEN_USED, Deeds.NONE);
+            numbers.Whole(EntityPlaces.NEXT_DEED, nature == Nature.Flyer ? Deeds.FLYER_GOES_ON : Deeds.NONE);
+            if (hasGait || nature is Nature.Floater or Nature.Hoverer or Nature.Roller)
             {
                 WriteGait(entity, numbers);
             }
@@ -51,8 +65,21 @@ namespace Overdue.Saves
             Nature.Character => SavedMoves.AS_WALKER,
             Nature.Member => SavedMoves.AS_WALKER,
             Nature.Scavenger => SavedMoves.AS_WALKER,
+            Nature.KeyItem => SavedMoves.AS_WALKER,
             Nature.Flyer => SavedMoves.AS_FLYER,
+            Nature.Sprite => SavedMoves.AS_SPRITE,
+            Nature.Floater => SavedMoves.AS_FLOATER,
+            Nature.Hoverer => SavedMoves.AS_HOVERER,
+            Nature.Roller => SavedMoves.AS_ROLLER,
             _ => SavedMoves.NOT,
+        };
+
+        // For those who have no block about how they walk. The others are stopped as people are.
+        private static int StoppedBy(Nature nature) => nature switch
+        {
+            Nature.Floater => SavedMoves.AS_FLOATERS,
+            Nature.Sprite => SavedMoves.AS_SPRITES,
+            _ => SavedMoves.BY_NOTHING,
         };
 
         private static int StateOf(Nature nature) => nature switch
@@ -63,6 +90,30 @@ namespace Overdue.Saves
             Nature.Flyer => EntityBits.CAN_FLY,
             _ => 0,
         };
+
+        // The first program looks for the ground of everybody who walks before it ever saves, a little below him.
+        // On a slope that is too steep nobody stands; who is in something counts as standing, but on nothing.
+        private void WriteGround(Entity entity, Draft numbers)
+        {
+            if (level.Space == null)
+            {
+                return;
+            }
+
+            var obstacles = new Obstacles(HOLDS, HOLDS | Matter.Somebody, entity);
+            Meeting meeting = level.Space.Move(
+                entity.Place, entity.Place - Vector3.UnitZ * GROUND_BELOW, entity.Lowest, entity.Highest, obstacles);
+            if (meeting.Normal.Z < LEAST_UPWARDS && !meeting.BeginsInside)
+            {
+                return;
+            }
+
+            numbers.Bits(NewPlaces.KIND_BITS, EntityBits.IS_ON_GROUND, true);
+            if (!meeting.BeginsInside)
+            {
+                numbers.Whole(NewPlaces.STANDS_ON, meeting.Entity?.Number ?? SaveContents.WORLD);
+            }
+        }
 
         private static void WriteGait(Entity entity, Draft numbers)
         {

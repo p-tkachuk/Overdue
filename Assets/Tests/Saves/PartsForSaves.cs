@@ -138,22 +138,51 @@ namespace Overdue.Tests
         public void Advance(Weather weather, float seconds) => throw new NotSupportedException();
     }
 
-    /// <summary>Gives nothing to bump into, and keeps what the level had when it was asked.</summary>
+    /// <summary>
+    /// Gives nothing to bump into but a floor, if a test lays one, and keeps what the level had when it was asked.
+    /// </summary>
     internal sealed class EmptySpaces : ICollision
     {
         /// <summary>How many entities, how many open passages, and whether there was a leader, each time.</summary>
         public List<(int Entities, int Passages, bool HasLeader)> Asked { get; } = new List<(int, int, bool)>();
 
+        /// <summary>How high a flat floor lies that holds what comes down onto it; null for none.</summary>
+        public float? Floor { get; set; }
+
+        /// <summary>The number of the entity that the floor is; null for the map's own.</summary>
+        public int? FloorIs { get; set; }
+
         public ISpace Enter(Level level)
         {
             Asked.Add((level.Entities.Count, level.OpenPassages.Count, level.Leader != null));
-            return new Nothing();
+            return new FloorAlone(this, level);
         }
 
-        private sealed class Nothing : ISpace
+        private sealed class FloorAlone : ISpace
         {
-            public Meeting Move(Vector3 from, Vector3 to, Vector3 lowest, Vector3 highest, in Obstacles obstacles) =>
-                throw new NotSupportedException();
+            private readonly EmptySpaces spaces;
+            private readonly Level level;
+
+            public FloorAlone(EmptySpaces spaces, Level level)
+            {
+                this.spaces = spaces;
+                this.level = level;
+            }
+
+            public Meeting Move(Vector3 from, Vector3 to, Vector3 lowest, Vector3 highest, in Obstacles obstacles)
+            {
+                float above = from.Z + lowest.Z - (spaces.Floor ?? float.NegativeInfinity);
+                float way = from.Z - to.Z;
+                if (above < 0f || above >= way)
+                {
+                    return new Meeting(1f, to, Vector3.Zero, 0f, null, Matter.None, null, false, null, false);
+                }
+
+                Entity floor = spaces.FloorIs is int number ? level.Find(number) : null;
+                return new Meeting(
+                    above / way, Vector3.Lerp(from, to, above / way), Vector3.UnitZ, spaces.Floor.Value, floor,
+                    Matter.Solid, null, false, null, false);
+            }
 
             public Matter At(Vector3 point) => throw new NotSupportedException();
 

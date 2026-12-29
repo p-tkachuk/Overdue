@@ -202,6 +202,9 @@ namespace Overdue.Tests
         /// <summary>The keys that every save has that is read.</summary>
         public IReadOnlyList<IReadOnlyList<string>> Keys { get; set; } = new IReadOnlyList<string>[0];
 
+        /// <summary>The file of dialogs that is open in every save that is read; null for none.</summary>
+        public string OpenFile { get; set; }
+
         public static byte[] FileOf(string mapName, string comment, double mark = 0) =>
             GameText.ENCODING.GetBytes($"{FIRST}\n{mapName}\n{mark:0}\n{comment}");
 
@@ -221,15 +224,22 @@ namespace Overdue.Tests
 
             string[] lines = GameText.ENCODING.GetString(file).Split(new[] { '\n' }, 4);
             return lines.Length == 4 && lines[0] == FIRST
-                ? new FlowSave(lines[1], lines[3], double.Parse(lines[2]), Keys)
+                ? new FlowSave(lines[1], lines[3], double.Parse(lines[2]), Keys) { OpenFile = OpenFile }
                 : throw new InvalidDataException("It is no save.");
         }
 
         public byte[] Write(Story story, Level level, string comment) =>
             FileOf(level.Map.Name, comment, story.Variables.Number("mark"));
 
-        public byte[] Write(Story story, Level level, string comment, string line, DateTime written) =>
-            FileOfStory(line, comment, written, story.Variables.Number("mark"));
+        /// <summary>Whether the last save of a story alone was to have what is gone.</summary>
+        public bool KeptGone { get; private set; }
+
+        public byte[] Write(
+            Story story, Level level, string comment, string line, DateTime written, bool keepsGone = false)
+        {
+            KeptGone = keepsGone;
+            return FileOfStory(line, comment, written, story.Variables.Number("mark"));
+        }
     }
 
     internal sealed class FlowSave : ISave
@@ -252,6 +262,8 @@ namespace Overdue.Tests
 
         public string Comment { get; }
 
+        public string OpenFile { get; set; }
+
         /// <summary>A second for each that the number "mark" says.</summary>
         public long Played => (long)mark * 1000;
 
@@ -261,6 +273,11 @@ namespace Overdue.Tests
         {
             var story = new Story();
             story.Variables.Set("mark", mark);
+            if (OpenFile != null)
+            {
+                story.Open.Files.Add(OpenFile);
+            }
+
             return story;
         }
 

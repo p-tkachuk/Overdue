@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Overdue.Asking;
+using Overdue.Dialogs;
 using Overdue.Files;
 using Overdue.Holding;
 using Overdue.Levels;
@@ -69,11 +70,13 @@ namespace Overdue.Flow
         /// <param name="holds">Asked who has the leader.</param>
         /// <param name="now">The clock on the wall, in UTC.</param>
         /// <param name="folder">Where the program writes. It need not be there yet.</param>
+        /// <param name="dialogs">Asked which scenes follow each other.</param>
+        /// <param name="choices">What the player has chosen in the start menu.</param>
         /// <param name="log">Takes a line for whoever looks for a mistake.</param>
         public FlowSystem(
             IGameFiles files, IGameTexts texts, IMaps maps, ISaves saves, IPictures pictures, ISettings settings,
             IKeys keys, IConsole console, ICommands commands, IRequests requests, IMachine machine, Holds holds,
-            Clock clock, Func<DateTime> now, string folder, Action<string> log)
+            Clock clock, Func<DateTime> now, string folder, IDialogs dialogs, Choices choices, Action<string> log)
         {
             this.requests = requests;
             var ownFiles = new OwnFiles(folder, log);
@@ -81,13 +84,13 @@ namespace Overdue.Flow
             mapNumbers = new MapNumbers(texts);
             saveReader = new SaveReader(files, ownFiles, saves, settings, log);
             photographFiles = new PhotographFiles(files, ownFiles, pictures, log);
-            saveWriter = new SaveWriter(ownFiles, photographFiles, saves, settings, log);
+            saveWriter = new SaveWriter(ownFiles, photographFiles, saves, settings, choices, log);
             saveRule = new SaveRule(settings, holds);
             storySaver = new StorySaver(saveWriter, settings, now);
             storyKeys = new StoryKeys(keys);
             seenList = new SeenList(files, ownFiles, log);
             sceneKeeper = new SceneKeeper(ownFiles, saves, seenList, log);
-            watch = new SceneWatch(console, holds, clock);
+            watch = new SceneWatch(console, holds, clock, new SceneChain(dialogs), choices);
             new FlowLines(this, next, console, machine, log).AddTo(commands);
         }
 

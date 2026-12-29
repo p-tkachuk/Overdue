@@ -26,6 +26,9 @@ namespace Overdue.Saves
             FormatGuard.Require(rows.Length == (long)count * ROW_SIZE, "The table of corners has not its size.");
         }
 
+        /// <summary>A table without any corner, for a save that has no table.</summary>
+        public static SavedCorners None => new SavedCorners(new Piece(new byte[HEAD_SIZE], 0, HEAD_SIZE));
+
         /// <summary>The number of a corner's entity; null when the table has none there, or it is not used.</summary>
         /// <param name="place">From 0 on.</param>
         public int? NumberOf(int place)

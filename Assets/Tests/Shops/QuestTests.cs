@@ -67,6 +67,17 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void WithTheMendAQuestTakesUpItsPartsThatWereGivenBefore()
+        {
+            Choices.MendsGoals = true;
+            Quests.Give(Story.Quests, "Find Oil");
+            Quests.Give(Story.Quests, "Mend The Lamp");
+
+            Assert.That(Given, Is.EqualTo(new[] { "Find Oil", "Mend The Lamp", "Find A Wick" }));
+            Assert.That(Story.Quests.All[1].Parts, Is.EqualTo(new[] { "Find Oil", "Find A Wick" }));
+        }
+
+        [Test]
         public void AQuestWithoutARecordIsRemembered()
         {
             Quests.Give(Story.Quests, "Nothing Known");

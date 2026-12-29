@@ -30,8 +30,6 @@ namespace Overdue.Sounds
 
         // How much of its volume it has, from 0 to 1.
         private float share;
-        private bool isPaused;
-
         // Whether it waits with nothing left of it.
         private bool isStill;
 
@@ -47,6 +45,12 @@ namespace Overdue.Sounds
             this.secondsToCome = secondsToCome;
             this.secondsToGo = secondsToGo;
         }
+
+        /// <inheritdoc/>
+        public bool IsPaused { get; private set; }
+
+        /// <inheritdoc/>
+        public int Pauses { get; private set; }
 
         private bool ComesAtOnce => secondsToCome <= 0f;
 
@@ -108,19 +112,20 @@ namespace Overdue.Sounds
         /// <inheritdoc/>
         public void Pause()
         {
+            Pauses++;
             if (number == 0)
             {
                 return;
             }
 
-            isPaused = true;
+            IsPaused = true;
             StandStillAtNothing();
         }
 
         /// <inheritdoc/>
         public void Resume()
         {
-            isPaused = false;
+            IsPaused = false;
             if (isStill)
             {
                 isStill = false;
@@ -137,7 +142,7 @@ namespace Overdue.Sounds
         public void Frame(Halt halt)
         {
             ForgetIfOver();
-            float goal = isPaused ? 0f : 1f;
+            float goal = IsPaused ? 0f : 1f;
             if (halt == Halt.All || number == 0 || share == goal)
             {
                 return;
@@ -145,7 +150,7 @@ namespace Overdue.Sounds
 
             // One that comes at once is never on its way up here.
             float seconds = Math.Min(clock.RealSeconds, LONGEST_FRAME);
-            Take(isPaused
+            Take(IsPaused
                 ? Math.Max(share - seconds / secondsToGo, 0f)
                 : Math.Min(share + seconds / secondsToCome, 1f));
             StandStillAtNothing();
@@ -170,7 +175,7 @@ namespace Overdue.Sounds
 
         private void StandStillAtNothing()
         {
-            if (isPaused && !isStill && share <= 0f)
+            if (IsPaused && !isStill && share <= 0f)
             {
                 isStill = true;
                 sounds.Bend(number, 0f, 0f, 0f);
@@ -191,7 +196,7 @@ namespace Overdue.Sounds
             number = 0;
             track = null;
             share = 0f;
-            isPaused = false;
+            IsPaused = false;
             isStill = false;
         }
     }

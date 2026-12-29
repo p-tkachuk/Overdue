@@ -105,10 +105,11 @@ namespace Overdue.Tests
             Assert.That(
                 (written.Entity(2).Whole(1708), written.Entity(2).Whole(184), written.Walk(2).Float(6 * 4), written.Walk(2).Whole(8)),
                 Is.EqualTo((1, 0, 0.5f, 0x40)));
+            Assert.That((written.Entity(2).Whole(204), written.Entity(2).Whole(208)), Is.EqualTo((4, 0x10000)));
             Assert.That((Camera(written).Whole(2196), written.Find(GAME, 2).Whole(76), written.Find(GAME, 2).Whole(72)),
                 Is.EqualTo((2, 2, 3)));
             var state = new UnpackedSave.SavedNumbers(written.Find(ENGINE, 0).Bytes.Skip(22).ToArray());
-            Assert.That((state.Whole(281948), state.Whole(281952)), Is.EqualTo((1, 2)));
+            Assert.That((state.Whole(281948), state.Whole(281952)), Is.EqualTo((0, 2)));
         }
 
         [Test]

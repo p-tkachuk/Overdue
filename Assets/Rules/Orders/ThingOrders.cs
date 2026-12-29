@@ -22,6 +22,9 @@ namespace Overdue.Orders
                 call.Answer(1, story.Party.Carried(call.Text(0))?.Count ?? 0));
             book.Add("is_equipped", 2, (story, call) => call.AnswerYes(1, IsWorn(story.Party, call.Text(0))));
             book.Add("equip_item", 1, PutOnLeader);
+
+            // Ours, for mended dialogs: carried or worn, also by somebody who is not in the party now.
+            book.Add("is_owned", 2, (story, call) => call.AnswerYes(1, story.Party.Owned(call.Text(0)) > 0));
         }
 
         private static int CountIn(ICall call) => call.Count > 1 ? call.Whole(1) : 1;

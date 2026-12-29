@@ -15,6 +15,16 @@ namespace Overdue.Saves
         public const int WHEEL_TURNS_BY_ROLL = 0x4;
         public const int WHEEL_TURNS_BY_PITCH = 0x8;
 
+        /// <summary>A wheel with this one is touched while it turns.</summary>
+        public const int WHEEL_IS_TOUCHED = 0x10;
+
+        /// <summary>What is in its way stops a wheel with this one, as it stops a button.</summary>
+        public const int WHEEL_IS_HELD_UP = 0x20;
+
+        /// <summary>For each of these two a wheel has a bit of its own, see <see cref="EntityBits"/>.</summary>
+        public const int WHEEL_HAS_FIRST_BIT = 0x40;
+        public const int WHEEL_HAS_SECOND_BIT = 0x80;
+
         public const int TRAIN_IS_SET_GOING = 0x1;
         public const int TRAIN_DOES_NO_HARM = 0x4;
 

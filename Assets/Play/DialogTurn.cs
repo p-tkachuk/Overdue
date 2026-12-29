@@ -52,7 +52,7 @@ namespace Overdue.Play
                 parts.Files, parts.Settings, parts.Console, parts.DialogCommands, parts.ConsoleCommands,
                 acting, parts.Dice, clock, holds, pointer, choices, parts.Log);
             painter = new Painter(parts.Pictures, parts.Dice);
-            board = new ControlBoard(painter, pointer, clock, machine.MovePointer);
+            board = new ControlBoard(painter, pointer, clock, machine.MovePointer, choices);
             windows = new DialogWindows(painter, parts.Settings, holds, pointer, board);
             drawing = new DrawingWatch(parts.DialogCommands);
             controls = new DialogControls(drawing, board, windows, painter, parts.Files, clock);

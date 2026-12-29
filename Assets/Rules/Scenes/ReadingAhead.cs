@@ -39,19 +39,23 @@ namespace Overdue.Scenes
             };
         }
 
-        public void Read(ICutscene script)
+        /// <returns>All commands that the script has.</returns>
+        public IReadOnlyList<ICutsceneCommand> Read(ICutscene script)
         {
             // A second playing that nobody sees, all in one step.
             IPlayback playback = script.Play();
             playback.StartBesideTheGame();
             playback.Step(WHOLE);
-            foreach (ICutsceneCommand command in playback.TakeCommands(null))
+            IReadOnlyList<ICutsceneCommand> commands = playback.TakeCommands(null);
+            foreach (ICutsceneCommand command in commands)
             {
                 if (readers.TryGetValue(command.Name, out Action<ICutsceneCommand> read))
                 {
                     read(command);
                 }
             }
+
+            return commands;
         }
 
         private void AheadForBeam(ICutsceneCommand command)

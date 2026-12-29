@@ -111,6 +111,54 @@ namespace Overdue.Tests
             screen.AssertAt(380, 125, 'r');
         }
 
+        // ---- The sides of the window
+
+        // The game's screen is half as large there, with 40 pixels on either side, or 30 above and below.
+        [TestCase(400, 240, WindowSides.None, 340, 40, 350, 50)]
+        [TestCase(400, 240, WindowSides.Right, 380, 40, 390, 50)]
+        [TestCase(400, 240, WindowSides.All, 375, 40, 387, 50)]
+        [TestCase(320, 300, WindowSides.Right, 300, 70, 310, 80)]
+        [TestCase(320, 300, WindowSides.All, 300, 50, 310, 62)]
+        public void ItGoesToItsSides(int width, int height, WindowSides sides, int left, int top, int right, int bottom)
+        {
+            screen = new DrawnScreen(width, height);
+            InterfaceViewUnderTest.SetGoesToSides(screen.View, true);
+            Add(600, 80, 620, 100, sides);
+            screen.Draw();
+            AssertCovers(left, top, right, bottom);
+        }
+
+        [TestCase(WindowSides.Right)]
+        [TestCase(WindowSides.All)]
+        public void ItStaysOnTheScreenWhenNobodyHasChosenOtherwise(WindowSides sides)
+        {
+            screen = new DrawnScreen(400, 240);
+            Add(600, 80, 620, 100, sides);
+            screen.Draw();
+            AssertCovers(340, 40, 350, 50);
+        }
+
+        [TestCase(400, 240)]
+        [TestCase(320, 300)]
+        public void WhatIsAsLargeAsTheScreenFillsTheWindow(int width, int height)
+        {
+            screen = new DrawnScreen(width, height);
+            InterfaceViewUnderTest.SetGoesToSides(screen.View, true);
+            Add(0, 0, 640, 480, WindowSides.All);
+            screen.Draw();
+            Assert.That(screen.Level.Count(IsRed), Is.EqualTo(width * height));
+        }
+
+        [Test]
+        public void WhatHasGoneToASideIsCutOffWhereTheScreenWouldEnd()
+        {
+            screen = new DrawnScreen(400, 240);
+            InterfaceViewUnderTest.SetGoesToSides(screen.View, true);
+            Add(-60, 0, 700, 100, WindowSides.Right);
+            screen.Draw();
+            AssertCovers(80, 0, 400, 50);
+        }
+
         // ---- Shapes and colours
 
         [Test]
@@ -243,6 +291,12 @@ namespace Overdue.Tests
             screen.Cutouts.Add(Cutout.OverAll(DrawnScreen.RED));
             screen.Draw();
             Assert.That(screen.Level.Count(IsRed), Is.EqualTo(width * height));
+        }
+
+        private void Add(float left, float top, float right, float bottom, WindowSides sides)
+        {
+            screen.Add(left, top, right, bottom, DrawnScreen.RED);
+            Cutout.Send(screen.Cutouts, screen.Cutouts.Count - 1, sides);
         }
 
         private void AddFree(float left, float top, float right, float bottom) => screen.Cutouts.Add(new Cutout(

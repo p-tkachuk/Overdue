@@ -5,6 +5,7 @@ using System.Numerics;
 using Overdue.Battles;
 using Overdue.Levels;
 using Overdue.Parties;
+using Overdue.Settings;
 using Overdue.Stories;
 
 namespace Overdue.Tests
@@ -33,11 +34,15 @@ namespace Overdue.Tests
             Level = new Level(null);
             Level.Add(Words("classname", "worldspawn"));
             Turns = TurnsUnderTest.Make(
-                Doings, Doings, Others, Others, Others, Others, Others, Others, Others, line => Logged.Add(line));
+                Doings, Doings, Others, Others, Others, Others, Others, Others, Others, Choices,
+                line => Logged.Add(line));
             Begin();
         }
 
         public ITurns Turns { get; }
+
+        /// <summary>All as in the game, unless a test turns something on.</summary>
+        public Choices Choices { get; } = new Choices();
 
         public Story Story { get; } = new Story();
 

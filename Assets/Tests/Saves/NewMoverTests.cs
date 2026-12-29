@@ -50,6 +50,22 @@ namespace Overdue.Tests
             Assert.That((door.Whole(252), door.Float(1760), door.Float(1984), door.Whole(1700)), Is.EqualTo((9, -1f, -1f, 18)));
         }
 
+        [Test]
+        public void ADoorCanGetFasterAndSlowerInItsOwnWay()
+        {
+            UnpackedSave.SavedNumbers door = Door("speed", "40", "accel", "10", "decel", "20");
+
+            Assert.That(Floats(door, 1724, 1728, 1732, 1968, 1972, 1976), Is.EqualTo(new[] { 40f, 10f, 20f, 10f, 40f, 20f }));
+        }
+
+        [Test]
+        public void ADoorThatIsToldSoMakesNoSoundOnItsWay()
+        {
+            UnpackedSave.SavedNumbers door = Door("noise", "a.wav;b.wav", "noise2", "c.wav", "sounds", "1");
+
+            Assert.That(new[] { 216, 1944, 1948, 1956 }.Select(door.Whole), Is.EqualTo(new[] { 1, 0, 0, 0 }));
+        }
+
         [TestCase("targetname")]
         [TestCase("message")]
         public void OnlyWithANameAndAMessageADoorIsTouched(string word) => Assert.That(Door(word, "gate").Whole(1700), Is.Zero);
@@ -158,6 +174,22 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void InATeamWhatIsNotTheSpeedChangesByAsMuchAsTheSpeed()
+        {
+            // Their ways are 90 and 45 long, and the first goes 30 in a second: both take 1.5 seconds, at 60 and 30.
+            UnpackedSave written = Written(level =>
+            {
+                Box(Add(level, "classname", "func_door", "team", "gate", "angle", "-1", "speed", "30", "accel", "15"));
+                Box(Add(level, "classname", "func_door", "team", "gate", "angle", "-1", "lip", "53", "speed", "500", "decel", "250"));
+            });
+
+            Assert.That(Enumerable.Range(2, 2).SelectMany(number => Floats(written.Entity(number), 1968, 1972, 1976)),
+                Is.EqualTo(new[] { 30f, 60f, 60f, 30f, 30f, 15f }).Within(0.0001f));
+            Assert.That(Enumerable.Range(2, 2).SelectMany(number => Floats(written.Entity(number), 1728, 1732)),
+                Is.EqualTo(new[] { 15f, 30f, 500f, 250f }));
+        }
+
+        [Test]
         public void ATeamWithOneThatGoesNowhereKeepsItsSpeeds()
         {
             UnpackedSave written = Written(level =>
@@ -214,6 +246,39 @@ namespace Overdue.Tests
             UnpackedSave.SavedNumbers lift = Made(one => one.Mover = new Motion(), "classname", "func_plat", "height", "9", "speed", "150");
 
             Assert.That((lift.Float(1724), lift.Float(1972)), Is.EqualTo((15f, 15f)));
+        }
+
+        [Test]
+        public void ALiftGetsFasterAndSlowerByATenthOfItsWords()
+        {
+            UnpackedSave.SavedNumbers lift = Made(Box, "classname", "func_plat", "height", "9", "accel", "30", "decel", "70");
+
+            Assert.That(Floats(lift, 1728, 1732, 1968, 1976), Is.EqualTo(new[] { 3f, 7f, 3f, 7f }));
+        }
+
+        [TestCase(null, -90f)]
+        [TestCase("18", -80f)]
+        public void ALiftWithoutAHeightGoesDownByItsOwnLessALip(string lip, float down)
+        {
+            UnpackedSave.SavedNumbers lift = Made(
+                Box, lip == null ? new[] { "classname", "func_plat" } : new[] { "classname", "func_plat", "lip", lip });
+
+            Assert.That(lift.Three(1848), Is.EqualTo(new Vector3(0f, 0f, down)));
+        }
+
+        [TestCase("0", false, 2, 0, 0)]
+        [TestCase("32", false, 3, 0, 0)]
+        [TestCase("64", false, 2, 0x1000, 0)]
+        [TestCase("128", false, 2, 0x2000, 0)]
+        [TestCase("16", false, 2, 0, 0)]
+        [TestCase("17", true, 2, 0, 48)]
+        [TestCase("1", true, 2, 0, 0)]
+        public void ATurningBodyHasItsFlagsInItsNumbers(string flags, bool isOn, int moves, int bits, int touched)
+        {
+            UnpackedSave.SavedNumbers wheel = Made(
+                one => one.Mover = new Motion { IsOn = isOn }, "classname", "func_rotating", "spawnflags", flags);
+
+            Assert.That((wheel.Whole(204), wheel.Whole(100) & 0x3000, wheel.Whole(1700)), Is.EqualTo((moves, bits, touched)));
         }
 
         [TestCase("0", null, 2f, 0f, 0f, 0f, 0f, 0f)]

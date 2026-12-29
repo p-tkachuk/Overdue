@@ -24,7 +24,6 @@ namespace Overdue.Play
         private readonly LevelTurn turn;
         private readonly ScreenTurn screens;
         private readonly PauseTurn pause;
-        private readonly Choices choices;
 
         // What is seen while a level is on its way.
         private readonly IWaitPicture wait;
@@ -42,28 +41,25 @@ namespace Overdue.Play
         private ComingLevel coming;
 
         /// <param name="view">Null as long as nothing draws a level.</param>
-        /// <param name="choices">The player's; null for those at the start.</param>
         /// <param name="over">Null as long as nothing draws what lies over the level.</param>
         /// <param name="output">Null as long as nobody listens.</param>
-        public Game(
-            Parts parts, ILevelView view, Choices choices = null, IInterfaceView over = null, ISoundOutput output = null)
+        public Game(Parts parts, ILevelView view, IInterfaceView over = null, ISoundOutput output = null)
         {
             this.parts = parts;
-            this.choices = choices ?? new Choices();
             picture = new PictureTurn(
                 Shown, new Brightness(parts.Settings, parts.ConsoleCommands), view, over);
-            turn = new LevelTurn(this, parts, this.choices, output);
+            turn = new LevelTurn(this, parts, parts.Choices, output);
             pause = new PauseTurn(
                 new Pause(turn.Painter, parts.ConsoleCommands, () => screens.HasMenu, turn.Machine.Quit), Holds,
                 () => screens.HasMenu);
             keys = new KeyDesk(parts.Keys, Holds, turn.Press, () => screens.Open, pause);
             Saves = new SaveFiles(
                 parts.Kinds, parts.ModelLights, parts.Weathers, parts.Spaces, turn.Animations, parts.Keys, parts.Texts,
-                parts.Party.Records, parts.Magic.Bugs, parts.Magic.Devices);
+                parts.Party.Records, parts.Magic.Bugs, parts.Magic.Devices, parts.Files.Folder);
             Flow = new FlowSystem(
                 parts.Files, parts.Texts, parts.Maps, Saves, parts.PictureFiles, parts.Settings, parts.Keys,
                 parts.Console, parts.ConsoleCommands, turn.Requests, turn.Machine, Holds, Clock,
-                () => DateTime.UtcNow, parts.OwnFolder, parts.Log);
+                () => DateTime.UtcNow, parts.OwnFolder, turn.Dialogs, parts.Choices, parts.Log);
             SavedGames = new SavedGames(
                 parts.Files, Saves, parts.PictureFiles, parts.Settings, parts.OwnFolder, parts.Log);
             wait = new WaitPicture(turn.Painter, parts.Texts, Clock);
@@ -145,7 +141,8 @@ namespace Overdue.Play
         public void Continue(ISave save, string entry = null)
         {
             TakeUp(save);
-            Enter(() => Entering.Make(parts, save), isNew: false, entry);
+            string mapName = Entering.NameOf(parts, save.MapName, Story);
+            Enter(() => Entering.Make(parts, save, mapName), isNew: false, entry);
         }
 
         // The story of a save goes on. What was played before is dropped.
@@ -182,6 +179,7 @@ namespace Overdue.Play
             // First, as only then the story has its one party again.
             Leave();
             turn.GiveUpSavedLevel();
+            mapName = Entering.NameOf(parts, mapName, Story);
             if (Story != null)
             {
                 Flow.Announce(mapName);
@@ -191,7 +189,7 @@ namespace Overdue.Play
             var arrival = new Arrival
             {
                 Gone = Story?.Gone, Leader = leaderClass,
-                Entrance = choices.MendsStuckDoor ? LostStart.Mended(mapName, start) : start, Variable = turn.Number,
+                Entrance = parts.Choices.MendsStuckDoor ? LostStart.Mended(mapName, start) : start, Variable = turn.Number,
             };
             Enter(() => Entering.Make(parts, mapName, arrival), isBetweenScenes: isBetweenScenes);
         }

@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Overdue.Play;
+using Overdue.Settings;
 
 namespace Overdue.Tests
 {
@@ -9,7 +10,9 @@ namespace Overdue.Tests
     {
         /// <param name="log">Gets the lines one at a time, though the parts have several threads.</param>
         /// <param name="tables">Null for a game without any.</param>
-        public static Parts Of(MadeUpFiles files, Action<string> log, MadeUpTables tables = null)
+        /// <param name="choices">The player's; null for those at the start.</param>
+        public static Parts Of(
+            MadeUpFiles files, Action<string> log, MadeUpTables tables = null, Choices choices = null)
         {
             string nowhere = Path.Combine(Path.GetTempPath(), "overdue-play-" + Guid.NewGuid().ToString("N"));
             var oneAtATime = new object();
@@ -19,7 +22,7 @@ namespace Overdue.Tests
                 {
                     log(line);
                 }
-            });
+            }, choices);
         }
     }
 }

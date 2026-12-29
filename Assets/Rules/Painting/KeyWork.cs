@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Overdue.Settings;
 
 namespace Overdue.Painting
 {
@@ -10,16 +11,19 @@ namespace Overdue.Painting
         private readonly KeyHolder keys;
         private readonly PressedButton pressed;
         private readonly SliderWork sliders;
+        private readonly Choices choices;
 
         /// <param name="controls">Those of the board, in the order in which they were added.</param>
         public KeyWork(
-            IPainter painter, List<Control> controls, KeyHolder keys, PressedButton pressed, SliderWork sliders)
+            IPainter painter, List<Control> controls, KeyHolder keys, PressedButton pressed, SliderWork sliders,
+            Choices choices)
         {
             this.painter = painter;
             this.controls = controls;
             this.keys = keys;
             this.pressed = pressed;
             this.sliders = sliders;
+            this.choices = choices;
         }
 
         /// <summary>A key goes down. What is asked then can change everything.</summary>
@@ -109,7 +113,7 @@ namespace Overdue.Painting
             }
             else if (ScrolledRows.TryOf(control, painter, out ScrolledRows rows))
             {
-                if (control is RowList list)
+                if (control is RowList list && !(choices.ScrollsListsByWheel && OfferedKeys.IsWheel(key)))
                 {
                     ListWorker.Press(list, rows, key);
                 }

@@ -39,6 +39,7 @@ namespace Overdue.App
         private TemporaryFolder unpackedSounds;
         private ArchivesAhead archives;
         private Controls controls;
+        private WindowFill windowFill;
 
         /// <summary>The game; null before <see cref="Open"/>.</summary>
         public Game Game { get; private set; }
@@ -65,7 +66,8 @@ namespace Overdue.App
         public void Open()
         {
             Close();
-            Parts = new Parts(new GameFiles(Folder.Data), Folder.Texts, Application.persistentDataPath, Debug.Log);
+            Parts = new Parts(
+                new GameFiles(Folder.Data), Folder.Texts, Application.persistentDataPath, Debug.Log, Choices);
             var models = new ModelSource(
                 Parts.ModelFiles, Parts.Models, Parts.ModelLights, condition => Game.IsMet(condition), POINTER);
             levelView = new LevelView(
@@ -73,11 +75,12 @@ namespace Overdue.App
             interfaceView = new InterfaceView(levelCamera, interfaceShaders);
             soundOutput = new SoundOutput(unpackedSounds.Place, Debug.LogWarning);
             CarryOutChoices();
-            Game = new Game(Parts, levelView, Choices, interfaceView, soundOutput);
+            Game = new Game(Parts, levelView, interfaceView, soundOutput);
             controls = new Controls();
 
             // Only now every part has added its commands, which the game's own lines call.
             Parts.Settings.Load(LastUser.Find(Parts.Settings, Folder.Data, Application.persistentDataPath));
+            windowFill = new WindowFill(Parts.Settings, WindowFill.Fill);
             Game game = Game;
             archives = new ArchivesAhead(Folder.Data, () => game.IsLoading);
         }
@@ -110,6 +113,7 @@ namespace Overdue.App
             }
 
             Game.Frame(controls.Read(Time.unscaledDeltaTime));
+            windowFill.Follow();
             if (Game.IsOver)
             {
                 Quit();
@@ -155,6 +159,12 @@ namespace Overdue.App
             if (interfaceView != null)
             {
                 interfaceView.IsFine = Choices.HasSmoothPictures;
+                interfaceView.GoesToSides = Choices.HasSmoothPictures;
+            }
+
+            if (levelView != null)
+            {
+                levelView.FitsSpace = Choices.HasSmoothPictures;
             }
         }
 

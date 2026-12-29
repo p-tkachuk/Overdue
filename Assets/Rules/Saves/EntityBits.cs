@@ -31,6 +31,18 @@ namespace Overdue.Saves
         /// <summary>For the leader: the player does not move him, as while he talks. Others can have it too.</summary>
         public const int IS_HELD = 0x8000;
 
+        /// <summary>
+        /// Goes from somebody with <see cref="IS_HELD"/> when he gets the lead. Nobody knows what it says.
+        /// </summary>
+        public const int IS_KEPT_BACK = 0x80000;
+
+        /// <summary>
+        /// For a member who has joined, or was made to come along as a map was entered. The first program writes such
+        /// a one only while he leads, and makes him anew from the party when it reads a save. A new block never has
+        /// it: one who is made as a save is read has none either, and is written. Nor has one who has left the party.
+        /// </summary>
+        public const int HAS_JOINED = 0x100000;
+
         public const int IS_NOT_FIRST_OF_TEAM = 0x400;
 
         // In KIND_BITS. The first one goes with every kind but the nests.
@@ -38,6 +50,16 @@ namespace Overdue.Saves
         public const int IS_FLYER = 0x20000000;
         public const int HAS_SHADOW = 0x20;
         public const int IS_BUTTON = 0x400;
+        public const int IS_SPRITE = 0x4002000;
+
+        // Also in KIND_BITS: two that a wheel has by its flags. Nobody knows what they say.
+        public const int FIRST_OF_WHEEL = 0x1000;
+        public const int SECOND_OF_WHEEL = 0x2000;
+
+        /// <summary>
+        /// Also in KIND_BITS: somebody who walks stands on something, or is in something that he does not get out of.
+        /// </summary>
+        public const int IS_ON_GROUND = 0x40000000;
 
         // In IS_ASKED. The second one changes each time that something else is asked for.
         public const int HAS_ANY = 0x1;

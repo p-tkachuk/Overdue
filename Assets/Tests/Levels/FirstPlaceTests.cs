@@ -87,6 +87,18 @@ namespace Overdue.Tests
         public void ALiftBeginsDown() =>
             Assert.That(EnterLift().Find(2).Place, Is.EqualTo(new Vector3(0f, 0f, -90f)));
 
+        // The box of the body reaches 1 beyond what it is made of, and so it is 18 high.
+        [TestCase(null, -10f)]
+        [TestCase("3", -15f)]
+        public void ALiftWithoutAHeightBeginsDownByItsOwnLessALip(string lip, float down)
+        {
+            WrittenMap map = new WrittenMap().WithBody(Vector3.Zero, new Vector3(200f, 150f, 16f));
+            map = lip == null ? map.With("classname", "func_plat", "model", "*2")
+                : map.With("classname", "func_plat", "model", "*2", "lip", lip);
+
+            Assert.That(Enter(map).Find(2).Place, Is.EqualTo(new Vector3(0f, 0f, down)));
+        }
+
         [Test]
         public void TheZoneOfALiftReachesFromBelowToAbove()
         {

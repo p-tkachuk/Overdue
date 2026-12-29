@@ -9,7 +9,7 @@ using Overdue.Stories;
 namespace Overdue.Flow
 {
     /// <summary>
-    /// The photographs beside the save of a slot. Each place has two files: the picture, and the list of who is seen in
+    /// The photographs beside a save. Each place has two files: the picture, and the list of who is seen in
     /// it.
     /// </summary>
     internal sealed class PhotographFiles

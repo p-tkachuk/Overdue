@@ -91,6 +91,13 @@ namespace Overdue.Animations
         {
             Line before = line;
             line = bearing.Read(track, seconds, out double way, out double round);
+            if (line == Line.Running && repertoire.Run == null && forwards != null && choices.MendsQuests)
+            {
+                // In the game he glides along as he stands.
+                line = Line.Forwards;
+                round = bearing.Gait;
+            }
+
             if (line != before)
             {
                 steps = 0;

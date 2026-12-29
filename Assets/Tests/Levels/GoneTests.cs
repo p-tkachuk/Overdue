@@ -73,6 +73,28 @@ namespace Overdue.Tests
             Assert.That(Left("64 0 8"), Is.Empty);
         }
 
+        [Test]
+        public void UnderAnotherSpellingOfTheMapsNameItIsThere()
+        {
+            gone.All.Add(new GoneThings(Gone.NumberOf("Harbour"), new Vector3(64f, 0f, 8f)));
+
+            Assert.That(Left("64 0 8"), Has.Length.EqualTo(1));
+        }
+
+        [Test]
+        public void WhatIsGoneUnderOneSpellingCanGoAlongToAnother()
+        {
+            gone.All.Add(new GoneThings(Gone.NumberOf("market"), new Vector3(64f, 0f, 8f)));
+            gone.All.Add(new GoneThings(Gone.NumberOf("Harbour"), new Vector3(128f, 0f, 8f)));
+            gone.All.Add(new GoneThings(Gone.NumberOf("Harbour"), "battlegroupname", "Rats"));
+            gone.Respell("Harbour", MAP);
+
+            Assert.That(Left("64 0 8", "128 0 8"), Is.EqualTo(new[] { "64 0 8" }));
+            Assert.That(
+                gone.All.Select(one => (one.Map == Gone.NumberOf(MAP), one.Key, one.Value)),
+                Is.EqualTo(new[] { (false, null, null), (true, null, null), (true, "battlegroupname", "Rats") }));
+        }
+
         private string[] Left(params string[] places)
         {
             var map = new WrittenMap(MAP);

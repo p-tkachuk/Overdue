@@ -9,7 +9,7 @@ namespace Overdue.Tests
     /// <summary>What a kind gives to a new block, and the block about how somebody walks.</summary>
     internal sealed class NewKindTests : NewTestBase
     {
-        private const int ALWAYS = int.MinValue, PEOPLE = 0x2030003;
+        private const int ALWAYS = int.MinValue, PEOPLE = 0x2030003, ON_GROUND = 0x40000000;
 
         [TestCase("thing", 0, 0, 0, 0, ALWAYS, 0)]
         [TestCase("pickup", 0, 0, 0x2000, 0, ALWAYS, 0)]
@@ -21,6 +21,11 @@ namespace Overdue.Tests
         [TestCase("member", 5, PEOPLE, 0x10000, 4, ALWAYS, 0)]
         [TestCase("scavenger", 5, PEOPLE, 0, 0, ALWAYS, 0)]
         [TestCase("flyer", 6, PEOPLE, 1, 4, ALWAYS | 0x20000000, 23)]
+        [TestCase("floater", 10, 0x2030023, 0, 0, ALWAYS, 0)]
+        [TestCase("hoverer", 11, 0, 0, 0, ALWAYS, 0)]
+        [TestCase("roller", 12, 0, 0, 0, ALWAYS, 0)]
+        [TestCase("keyitem", 5, PEOPLE, 0, 0, ALWAYS, 0)]
+        [TestCase("sprite", 8, 0x2000003, 0, 0, 0x4002000, 0)]
         public void ItsNatureIsInNumbersAndBits(string name, int moves, int stoppedBy, int bits, int kind, int look, int next)
         {
             UnpackedSave.SavedNumbers one = Made("classname", name);
@@ -48,6 +53,44 @@ namespace Overdue.Tests
             }, "classname", "runner");
 
             Assert.That((runner.Float(40), runner.Float(44), runner.Float(1724), runner.Float(1720)), Is.EqualTo((80f, 180f, 8f, 77.5f)));
+        }
+
+        [TestCase("floater")]
+        [TestCase("hoverer")]
+        [TestCase("roller")]
+        public void WhoFloatsHoversOrRollsHasHisSpeedAndHisYaw(string name)
+        {
+            UnpackedSave.SavedNumbers one = Made(some => some.PutAt(default, new Vector3(0f, 77.5f, 0f)), "classname", name);
+
+            Assert.That((one.Float(1724), one.Float(1720)), Is.EqualTo((5f, 77.5f)));
+        }
+
+        [TestCase("character", null, 0)]
+        [TestCase("member", null, 0)]
+        [TestCase("scavenger", null, 0)]
+        [TestCase("keyitem", null, 0)]
+        [TestCase("character", 1, 1)]
+        public void WhoWalksStandsOnWhatIsRightBelowHim(string name, int? floorIs, int standsOn)
+        {
+            Parts.Collision.Floor = 0f;
+            Parts.Collision.FloorIs = floorIs;
+
+            UnpackedSave.SavedNumbers one = Made(some => some.PutAt(new Vector3(0f, 0f, 3f), default), "classname", name);
+
+            Assert.That((one.Whole(100) & ON_GROUND, one.Whole(1652)), Is.EqualTo((ON_GROUND, standsOn)));
+        }
+
+        [TestCase("character", 5f)]
+        [TestCase("flyer", 3f)]
+        [TestCase("crate", 3f)]
+        [TestCase("floater", 3f)]
+        public void NobodyElseStandsOnAnything(string name, float above)
+        {
+            Parts.Collision.Floor = 0f;
+
+            UnpackedSave.SavedNumbers one = Made(some => some.PutAt(new Vector3(0f, 0f, above), default), "classname", name);
+
+            Assert.That((one.Whole(100) & ON_GROUND, one.Whole(1652)), Is.EqualTo((0, NOBODY)));
         }
 
         [TestCase("crate")]

@@ -91,26 +91,13 @@ namespace Overdue.Dialogs
                 return false;
             }
 
-            Mend(name, read);
+            AllMends.Apply(name, read, around.Choices);
             foreach (Entry entry in read)
             {
                 entries.Put(entry, Lasts(name));
             }
 
             return true;
-        }
-
-        private void Mend(string name, List<Entry> read)
-        {
-            if (around.Choices.MendsTowerDoor)
-            {
-                TowerDoorMend.Apply(name, read);
-            }
-
-            if (around.Choices.MendsMisspeltAnswers)
-            {
-                AnswerMend.Apply(read);
-            }
         }
     }
 }

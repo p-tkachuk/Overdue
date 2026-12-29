@@ -20,7 +20,7 @@ namespace Overdue.Levels
         private const float UP = -1f;
         private const float DOWN = -2f;
 
-        // What of a door stays where it was when nothing else is written.
+        // What of a door or a lift stays where it was when nothing else is written.
         private const float USUAL_LIP = 8f;
 
         private const float DEGREES_OF_HALF_A_TURN = 180f;
@@ -121,13 +121,26 @@ namespace Overdue.Levels
         private static void PutLift(Entity lift, Entity zone)
         {
             Vector3 up = lift.Place;
-            Vector3 down = up - new Vector3(0, 0, lift.Words.ReadNumber(MapKeys.HEIGHT));
+            Vector3 down = up - new Vector3(0, 0, WayOfLift(lift));
             lift.PutAt(down, lift.Angles);
             zone.Lowest = new Vector3(
                 up.X + lift.Lowest.X + ZONE_LESS, up.Y + lift.Lowest.Y + ZONE_LESS, down.Z + lift.Highest.Z);
             zone.Highest = new Vector3(
                 up.X + lift.Highest.X - ZONE_LESS, up.Y + lift.Highest.Y - ZONE_LESS,
                 up.Z + lift.Highest.Z + ZONE_OVER);
+        }
+
+        // Without a height it goes down by its own, of which its lip is left.
+        private static float WayOfLift(Entity lift)
+        {
+            float height = lift.Words.ReadNumber(MapKeys.HEIGHT);
+            if (height != 0)
+            {
+                return height;
+            }
+
+            float lip = lift.Words.ReadNumber(MapKeys.LIP);
+            return lift.Highest.Z - lift.Lowest.Z - (lip != 0 ? lip : USUAL_LIP);
         }
     }
 }

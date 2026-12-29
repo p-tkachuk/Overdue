@@ -36,6 +36,11 @@ namespace Overdue.Saves
             return null;
         }
 
+        /// <summary>Whether an entity is of the class of somebody in the party, or in one that waits.</summary>
+        public bool AreIn(Party party, Entity entity) =>
+            party.Members.Select(one => one.Name).Concat(party.Waiting.SelectMany(one => one.Members))
+                .Any(name => IsOf(entity, ClassOf(name)));
+
         /// <summary>Finds those who follow the leader among the entities of a new level.</summary>
         /// <param name="level">Has all its entities and its leader.</param>
         /// <param name="party">That of the same save.</param>
@@ -53,15 +58,15 @@ namespace Overdue.Saves
         // The first of the class is it or nobody.
         private Entity FindByClass(Member member, Level level)
         {
-            string name = records.Find(member.Name)?.Text(WordKeys.CLASS);
-            if (string.IsNullOrEmpty(name))
-            {
-                return null;
-            }
-
-            Entity first = level.Entities.FirstOrDefault(
-                one => string.Equals(one.Words.Find(WordKeys.CLASS), name, StringComparison.OrdinalIgnoreCase));
+            string name = ClassOf(member.Name);
+            Entity first = level.Entities.FirstOrDefault(one => IsOf(one, name));
             return first != null && first != level.Leader && first.Place == member.Place ? first : null;
         }
+
+        // Null or empty for one of whom the game has no record.
+        private string ClassOf(string member) => records.Find(member)?.Text(WordKeys.CLASS);
+
+        private static bool IsOf(Entity entity, string name) => !string.IsNullOrEmpty(name)
+            && string.Equals(entity.Words.Find(WordKeys.CLASS), name, StringComparison.OrdinalIgnoreCase);
     }
 }

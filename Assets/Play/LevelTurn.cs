@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using Overdue.Animations;
 using Overdue.Cutscenes;
+using Overdue.Dialogs;
 using Overdue.Holding;
 using Overdue.Leading;
 using Overdue.Levels;
@@ -59,7 +61,7 @@ namespace Overdue.Play
                 entry => dialogs.Run(entry), (with, entry) => dialogs.Talk(with, entry), thing => skills.PickUp(thing),
                 words => battles.Begin(words));
             sounds = new SoundTurn(parts, game.Clock, game.Holds, game.Heard, () => game.Level, output,
-                () => game.IsStill);
+                () => game.IsStill, choices);
             Machine = new Machine(sounds.Sounds, game.Pointer);
             particles = new ParticleMaker(
                 parts.Files, parts.Texts, parts.Models, parts.ModelFiles, parts.Pictures, game.Clock, parts.Dice,
@@ -84,18 +86,18 @@ namespace Overdue.Play
                     parts.ConsoleCommands, Requests));
             Animations = new SequencePlayer(parts.Models, parts.ModelFiles, parts.Texts, game.Clock, choices);
             models = new ModelsAhead(parts, game.IsMet);
-            var cutscenes = new CutsceneSystem();
+            var cutscenes = new CutsceneSystem(choices);
             var player = new ScenePlayer(
                 cutscenes, parts.Files, parts.Levels, Animations, game.Clock, game.Holds, game.Views,
                 leaderView.Lens, Requests, parts.ConsoleCommands, parts.DialogCommands,
-                SceneEffects.Of(parts, sounds, particles), parts.Log)
+                SceneEffects.Of(parts, sounds, particles), parts.Log, choices)
             {
                 Beginning = (script, name) => game.Flow.Note(script.Id, script.Title, name),
             };
             scenes = player;
             scenesAhead = new ScenesAhead(parts, dialogs.Dialogs, cutscenes, models);
             battles = new BattleTurn(
-                game, parts, this, player, leaderView.Lens, sounds, dialogs, models, scenesAhead);
+                game, parts, this, player, leaderView.Lens, sounds, dialogs, models, scenesAhead, choices);
             skip = new SceneSkip(
                 scenes, choices, game.Holds, parts.Keys, dialogs.Painter,
                 () => battles.IsFought || dialogs.HasDrawn);
@@ -114,6 +116,9 @@ namespace Overdue.Play
         /// <summary>Paints all that lies over the level.</summary>
         public IPainter Painter => dialogs.Painter;
 
+        /// <summary>For who looks into the files of the dialogs.</summary>
+        public IDialogs Dialogs => dialogs.Dialogs;
+
         /// <summary>Whether the mouse only turns the view of the leader while he walks.</summary>
         public bool IsMouseTurning => leader.TurnsWithTheMouse;
 
@@ -131,6 +136,7 @@ namespace Overdue.Play
         {
             records.Begin(story);
             dialogs.Begin(story);
+            scenes.BeginStory();
         }
 
         /// <summary>A story of a save goes on. No level is there.</summary>
@@ -138,6 +144,8 @@ namespace Overdue.Play
         {
             records.Begin(story);
             dialogs.TakeUp(story);
+            sounds.TakeUp();
+            scenes.BeginStory();
         }
 
         /// <summary>The party of a story that was saved between two levels is one again. No level is there.</summary>
@@ -304,6 +312,13 @@ namespace Overdue.Play
         /// <summary>Adds what lies over the level.</summary>
         public void Paint(List<Cutout> to)
         {
+            float bars = game.Shown.BarHeight;
+            if (bars > 0f)
+            {
+                to.Add(Cutout.Above(bars, Vector4.UnitW));
+                to.Add(Cutout.Below(Cutout.SCREEN_HEIGHT - bars, Vector4.UnitW));
+            }
+
             camera.Paint(to);
             battles.Paint(to);
             dialogs.Paint(to);

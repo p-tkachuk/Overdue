@@ -26,6 +26,12 @@ namespace Overdue.Showing
         /// </summary>
         public bool IsVeilAdded { get; set; }
 
+        /// <summary>
+        /// How high the black bars are above and below the level, on a screen that is 480 high; 0 for none. They are
+        /// over the level and under all other <see cref="Cutouts"/>, and Play adds them there.
+        /// </summary>
+        public float BarHeight { get; set; }
+
         /// <summary>How much a quake raises the waves of water; 0 for not at all.</summary>
         public float WaterSwell { get; set; }
 
@@ -69,11 +75,13 @@ namespace Overdue.Showing
     {
         /// <param name="angles">Pitch, yaw and roll in degrees; a positive pitch looks down.</param>
         /// <param name="fieldOfView">In degrees, from side to side of a picture of 4 by 3.</param>
-        public Eye(Vector3 place, Vector3 angles, float fieldOfView)
+        /// <param name="isInSpace">Whether it looks through open space.</param>
+        public Eye(Vector3 place, Vector3 angles, float fieldOfView, bool isInSpace = false)
         {
             Place = place;
             Angles = angles;
             FieldOfView = fieldOfView;
+            IsInSpace = isInSpace;
         }
 
         public Vector3 Place { get; }
@@ -81,5 +89,11 @@ namespace Overdue.Showing
         public Vector3 Angles { get; }
 
         public float FieldOfView { get; }
+
+        /// <summary>
+        /// Whether it looks through open space. For the player who has chosen that, a wide window then shows no more at
+        /// its sides than a picture of 4 by 3 does, and less above and below.
+        /// </summary>
+        public bool IsInSpace { get; }
     }
 }

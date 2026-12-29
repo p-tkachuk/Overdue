@@ -95,6 +95,8 @@ namespace Overdue.Tests
 
         public IReadOnlyCollection<GameRecord> All => throw new NotSupportedException();
 
+        public void BeginStory() => throw new NotSupportedException();
+
         public void Enter(Level level, IMoversRun movers, ILeaderViewRun view) => throw new NotSupportedException();
 
         public void Leave() => throw new NotSupportedException();
@@ -159,6 +161,10 @@ namespace Overdue.Tests
         public void Resume() => diary.Add(whose + " goes on");
 
         // Nobody asks for the rest.
+        public bool IsPaused => throw new NotSupportedException();
+
+        public int Pauses => throw new NotSupportedException();
+
         public void Enter(Level level) => throw new NotSupportedException();
 
         public void Leave() => throw new NotSupportedException();

@@ -29,6 +29,10 @@ namespace Overdue.Saves
         {
             block.Numbers.Number(EntityPlaces.OWN_SPEED, block.Number(WordKeys.SPEED, USUAL_SPEED));
             block.Numbers.Whole(NewPlaces.HARM, block.Whole(WordKeys.HARM, HARM_OF_WHEEL));
+            block.Numbers.Bits(
+                NewPlaces.KIND_BITS, EntityBits.FIRST_OF_WHEEL, block.HasFlag(FlagBits.WHEEL_HAS_FIRST_BIT));
+            block.Numbers.Bits(
+                NewPlaces.KIND_BITS, EntityBits.SECOND_OF_WHEEL, block.HasFlag(FlagBits.WHEEL_HAS_SECOND_BIT));
             block.Numbers.Three(
                 EntityPlaces.HEADING,
                 DrawnWay.AxisOf(block.Flags, FlagBits.WHEEL_TURNS_BY_ROLL, FlagBits.WHEEL_TURNS_BY_PITCH));

@@ -8,6 +8,15 @@ namespace Overdue.Sounds
     /// </summary>
     public interface IMusic
     {
+        /// <summary>Whether a track waits for <see cref="Resume"/>, or is on its way there.</summary>
+        bool IsPaused { get; }
+
+        /// <summary>
+        /// How often <see cref="Pause"/> was asked. Who has asked and finds a higher number later knows that somebody
+        /// else wants the silence too.
+        /// </summary>
+        int Pauses { get; }
+
         /// <summary>
         /// Takes up a level, whose <see cref="Level.Music"/> this place then keeps. Not asked for a battle's.
         /// </summary>

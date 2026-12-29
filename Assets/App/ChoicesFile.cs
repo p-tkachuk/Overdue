@@ -97,6 +97,23 @@ namespace Overdue.App
             yield return ("mend_misspelt_answers", each => each.MendsMisspeltAnswers,
                 (each, isOn) => each.MendsMisspeltAnswers = isOn);
             yield return ("mend_stuck_door", each => each.MendsStuckDoor, (each, isOn) => each.MendsStuckDoor = isOn);
+            yield return ("mend_quests", each => each.MendsQuests, (each, isOn) => each.MendsQuests = isOn);
+            yield return ("mend_goals", each => each.MendsGoals, (each, isOn) => each.MendsGoals = isOn);
+            yield return ("mend_messages", each => each.MendsMessages, (each, isOn) => each.MendsMessages = isOn);
+            yield return ("tell_of_gifts", each => each.TellsOfGifts, (each, isOn) => each.TellsOfGifts = isOn);
+            yield return ("mend_missing_sounds", each => each.MendsMissingSounds,
+                (each, isOn) => each.MendsMissingSounds = isOn);
+            yield return ("mend_scene_music", each => each.MendsSceneMusic,
+                (each, isOn) => each.MendsSceneMusic = isOn);
+            yield return ("mend_scene_commands", each => each.MendsSceneCommands,
+                (each, isOn) => each.MendsSceneCommands = isOn);
+            yield return ("mend_battles", each => each.MendsBattles, (each, isOn) => each.MendsBattles = isOn);
+            yield return ("keep_all_in_autosaves", each => each.KeepsAllInAutosaves,
+                (each, isOn) => each.KeepsAllInAutosaves = isOn);
+            yield return ("play_whole_cinematics", each => each.PlaysWholeCinematics,
+                (each, isOn) => each.PlaysWholeCinematics = isOn);
+            yield return ("scroll_lists_by_wheel", each => each.ScrollsListsByWheel,
+                (each, isOn) => each.ScrollsListsByWheel = isOn);
             yield return ("wait_for_screen", each => each.WaitsForScreen, (each, isOn) => each.WaitsForScreen = isOn);
         }
     }

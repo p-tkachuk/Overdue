@@ -15,6 +15,7 @@ namespace Overdue.Saves
 
         // A lift has this where all others have their speed.
         private const float LIFT_NUMBER = 5f;
+        private const double PARTS_OF_LIFT_NUMBER = 10;
 
         private readonly Level level;
         private readonly NewSounds sounds;
@@ -42,7 +43,9 @@ namespace Overdue.Saves
             block.Numbers.Whole(EntityPlaces.STAGE, SavedNames.NumberOf(Stage.Home));
             if (block.Class == Classes.LIFT)
             {
-                WriteSpeeds(block.Numbers, way.Speed, LIFT_NUMBER, way.Speed, LIFT_NUMBER);
+                float faster = OfLift(block, WordKeys.GETS_FASTER_BY);
+                float slower = OfLift(block, WordKeys.SLOWS_BY);
+                WriteSpeeds(block.Numbers, (way.Speed, faster, slower), (way.Speed, faster, slower));
                 WriteOther(block, number + 1, Classes.LIFT_ZONE);
                 WriteHarm(block);
                 sounds.Write(block, WordKeys.SOUND, NewPlaces.SOUNDS);
@@ -52,7 +55,8 @@ namespace Overdue.Saves
                 block.Numbers.Number(EntityPlaces.WAIT, block.Number(WordKeys.WAIT, STAYS_AWAY));
                 if (block.Class == Classes.BUTTON)
                 {
-                    WriteSpeeds(block.Numbers, way.Speed, way.Speed, way.Speed, way.Speed);
+                    (float, float, float) own = OwnSpeeds(block, way);
+                    WriteSpeeds(block.Numbers, own, own);
                     block.Numbers.Bits(NewPlaces.KIND_BITS, EntityBits.IS_BUTTON, true);
                 }
                 else
@@ -90,13 +94,16 @@ namespace Overdue.Saves
             Draft numbers = block.Numbers;
             numbers.Number(NewPlaces.LENGTH_OF_WAY, way.Length);
             WriteHarm(block);
-            sounds.Write(block, WordKeys.SOUND, NewPlaces.SOUNDS);
-            sounds.Write(block, WordKeys.OTHER_SOUND, NewPlaces.OTHER_SOUNDS);
+            if (block.Whole(WordKeys.SOUNDS_OF_WAY) != WordKeys.NO_SOUNDS_OF_WAY)
+            {
+                sounds.Write(block, WordKeys.SOUND, NewPlaces.SOUNDS);
+                sounds.Write(block, WordKeys.OTHER_SOUND, NewPlaces.OTHER_SOUNDS);
+            }
 
             int number = block.Entity.Number;
             DoorTeam team = teams.Of(block.Entity);
-            float speed = team == null ? way.Speed : team.SpeedOf(way);
-            WriteSpeeds(numbers, way.Speed, way.Speed, speed, speed);
+            (float Speed, float Faster, float Slower) own = OwnSpeeds(block, way);
+            WriteSpeeds(numbers, own, team == null ? own : InTeam(own, team.SpeedOf(way)));
             numbers.Whole(NewPlaces.FIRST_OF_TEAM, team == null ? number : team.First);
             if (team != null)
             {
@@ -105,18 +112,42 @@ namespace Overdue.Saves
             }
         }
 
-        /// <param name="own">What it goes by itself.</param>
-        /// <param name="behindOwn">What stands in the two places behind that.</param>
-        /// <param name="speed">What it goes on its way.</param>
-        /// <param name="aroundSpeed">What stands before and behind that.</param>
-        private static void WriteSpeeds(Draft numbers, float own, float behindOwn, float speed, float aroundSpeed)
+        // The speed of a door or a button, how fast it gets up to it and how fast it comes to rest. Without a word
+        // of their own the last two are the speed.
+        private static (float Speed, float Faster, float Slower) OwnSpeeds(NewBlock block, DrawnWay way) => (
+            way.Speed, (float)block.Number(WordKeys.GETS_FASTER_BY, way.Speed),
+            (float)block.Number(WordKeys.SLOWS_BY, way.Speed));
+
+        // A door of a team goes so that it arrives with the others. What was the same as its speed stays the same
+        // as that, and what was not changes by as much as the speed does.
+        private static (float Speed, float Faster, float Slower) InTeam(
+            (float Speed, float Faster, float Slower) own, float speed)
         {
-            numbers.Number(EntityPlaces.OWN_SPEED, own);
-            numbers.Number(NewPlaces.SECOND_SPEED, behindOwn);
-            numbers.Number(NewPlaces.THIRD_SPEED, behindOwn);
-            numbers.Number(NewPlaces.SPEED_BEFORE, aroundSpeed);
-            numbers.Number(EntityPlaces.SPEED, speed);
-            numbers.Number(EntityPlaces.SLOWS_BY, aroundSpeed);
+            float times = speed / own.Speed;
+            return (
+                speed, own.Faster == own.Speed ? speed : times * own.Faster,
+                own.Slower == own.Speed ? speed : times * own.Slower);
+        }
+
+        // A lift has such a word in tenths, as it has its speed.
+        private static float OfLift(NewBlock block, string key)
+        {
+            double number = block.Number(key);
+            return number == 0 ? LIFT_NUMBER : (float)(number / PARTS_OF_LIFT_NUMBER);
+        }
+
+        /// <param name="own">What it goes by itself, with how fast it gets there and comes to rest.</param>
+        /// <param name="onWay">The same on its way, which is something else in a team of doors.</param>
+        private static void WriteSpeeds(
+            Draft numbers, (float Speed, float Faster, float Slower) own,
+            (float Speed, float Faster, float Slower) onWay)
+        {
+            numbers.Number(EntityPlaces.OWN_SPEED, own.Speed);
+            numbers.Number(NewPlaces.SECOND_SPEED, own.Faster);
+            numbers.Number(NewPlaces.THIRD_SPEED, own.Slower);
+            numbers.Number(NewPlaces.SPEED_BEFORE, onWay.Faster);
+            numbers.Number(EntityPlaces.SPEED, onWay.Speed);
+            numbers.Number(EntityPlaces.SLOWS_BY, onWay.Slower);
         }
 
         private static void WriteHarm(NewBlock block) =>

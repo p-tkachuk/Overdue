@@ -30,6 +30,14 @@ namespace Overdue.Tests
                 .With("classname", "func_train", "noise2", "rails.wav")), Is.EqualTo(new[] { "lift.wav" }));
 
         [Test]
+        public void ADoorOrATrainThatIsToldSoHasNoSoundsOfItsWay() =>
+            Assert.That(SoundsOf(new SavedMap().With("classname", "func_door", "noise", "open.wav", "noise2", "lock.wav", "sounds", "1")
+                .With("classname", "func_door_rotating", "noise", "creak.wav", "sounds", "1")
+                .With("classname", "func_train", "noise", "rails.wav", "sounds", "1")
+                .With("classname", "func_plat", "noise", "lift.wav", "sounds", "1")
+                .With("classname", "func_door", "noise", "gate.wav", "sounds", "2")), Is.EqualTo(new[] { "lift.wav", "gate.wav" }));
+
+        [Test]
         public void AnybodyWithTheBitOneIsHeardFromTheBeginning() =>
             Assert.That(SoundsOf(new SavedMap().With("classname", "crate", "noise", "buzz.wav", "spawnflags", "3")
                 .With("classname", "crate", "noise", "silent.wav", "spawnflags", "2")

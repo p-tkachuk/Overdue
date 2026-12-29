@@ -146,6 +146,41 @@ namespace Overdue.Tests
             Assert.That((on.Waiting, on.Battle.Stops), Is.EqualTo(("Ora Attack Vex", 2)));
         }
 
+        [TestCase(true, 0)]
+        [TestCase(false, 1)]
+        public void WhoComesWhileTheLastOneFallsFindsTheTimeStandingUnlessItIsMended(bool isMended, int stops)
+        {
+            on.Choices.MendsBattles = isMended;
+            on.Turns.Remove(on.Nib);
+            on.Kill(on.Gnaw);
+            on.Tick();
+            on.Add("Late", Side.Enemy, 5);
+            on.Tick();
+
+            Assert.That(on.Battle.Stops, Is.EqualTo(stops));
+        }
+
+        [Test]
+        public void WithTheMendTheTimeStillStandsUntilTheLastOneHasFallen()
+        {
+            on.Choices.MendsBattles = true;
+            on.Turns.Remove(on.Nib);
+            on.Kill(on.Gnaw);
+            on.Turns.Choose(Turn.Strike(on.Vex, on.Ora));
+            on.Tick();
+            on.Doings.End("Vex Attack Ora");
+            on.Tick(3);
+            Assert.That(on.Battle.Stops, Is.EqualTo(1));
+
+            // Entries can take a stop away that is not theirs.
+            on.Battle.Stops = 0;
+            on.Tick();
+            Assert.That(on.Battle.Stops, Is.EqualTo(1));
+            on.Doings.End("fall Gnaw");
+            on.Tick();
+            Assert.That(on.Told("end"), Is.EqualTo("end Won"));
+        }
+
         [TestCase("nobody", 0)]
         [TestCase("one enemy", 0)]
         [TestCase("all enemies", 1)]

@@ -16,6 +16,8 @@ namespace Overdue.Tests
 
         public static void SetFine(IInterfaceView view, bool isFine) => ((InterfaceView)view).IsFine = isFine;
 
+        public static void SetGoesToSides(IInterfaceView view, bool goes) => ((InterfaceView)view).GoesToSides = goes;
+
         public static void End(IInterfaceView view) => ((IDisposable)view).Dispose();
 
         private static Shader Load(string name) => AssetDatabase.LoadAssetAtPath<Shader>($"{FOLDER}{name}.shader");

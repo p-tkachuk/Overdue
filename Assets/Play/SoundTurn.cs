@@ -3,6 +3,7 @@ using Overdue.Animations;
 using Overdue.Asking;
 using Overdue.Holding;
 using Overdue.Levels;
+using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Sounds;
 using Overdue.Timing;
@@ -21,17 +22,23 @@ namespace Overdue.Play
 
         private readonly Holds holds;
         private readonly Func<bool> isStill;
+        private readonly Choices choices;
         private readonly SoundCommands commands;
         private readonly Heard heard;
         private readonly ISoundOutput output;
 
+        // Whether the music that plays is from before a save that goes on now.
+        private bool isOfBefore;
+
         /// <param name="level">Gives the one being played; null for none.</param>
         /// <param name="output">Null as long as nobody listens.</param>
         /// <param name="isStill">Whether there is a pause.</param>
+        /// <param name="choices">What the player has chosen in the start menu.</param>
         public SoundTurn(
             Parts parts, Clock clock, Holds holds, Heard heard, Func<Level> level, ISoundOutput output,
-            Func<bool> isStill)
+            Func<bool> isStill, Choices choices)
         {
+            this.choices = choices;
             this.holds = holds;
             this.isStill = isStill;
             this.heard = heard;
@@ -61,9 +68,20 @@ namespace Overdue.Play
         private Halt Halt =>
             isStill() ? Halt.All : holds.Of(Things.Time) >= Holder.Menu ? Halt.Game : Halt.Nothing;
 
+        /// <summary>The story of a save goes on, in the level that comes next.</summary>
+        public void TakeUp() => isOfBefore = true;
+
         public void Enter(Level level, IAnimationsRun animations)
         {
             Sounds.Enter(level, animations);
+
+            // From map to map a track goes on where the next one has none. That of another story does not.
+            if (isOfBefore && choices.PlaysWholeCinematics && string.IsNullOrEmpty(level.Music))
+            {
+                Music.End();
+            }
+
+            isOfBefore = false;
             Music.Enter(level);
         }
 

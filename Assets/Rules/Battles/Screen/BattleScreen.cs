@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Overdue.Painting;
 using Overdue.Parties;
+using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Stories;
 using Overdue.Timing;
@@ -26,12 +27,13 @@ namespace Overdue.Battles
         /// <param name="choice">How the player chooses. Nobody else hands on to it.</param>
         /// <param name="records">For what the skills cost.</param>
         /// <param name="clock">For the bars, the marks and the news.</param>
+        /// <param name="choices">What the player has chosen in the start menu.</param>
         public BattleScreen(
-            IPlayersChoice choice, IPainter painter, IPanels panels, IGameRecords records, Clock clock)
+            IPlayersChoice choice, IPainter painter, IPanels panels, IGameRecords records, Clock clock, Choices choices)
         {
             this.choice = choice;
             this.clock = clock;
-            plaques = new PlaqueRow(painter, records);
+            plaques = new PlaqueRow(painter, records, choices);
             marks = new ScreenMarks(choice, painter, clock);
             news = new ScreenNews(clock);
             line = new ScreenHelpLine(news, painter, panels);

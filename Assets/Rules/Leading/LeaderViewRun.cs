@@ -48,8 +48,6 @@ namespace Overdue.Leading
         private bool isInHisEyes;
         private bool isFirstInHisEyes;
 
-        private bool isFromHisEyes;
-
         public LeaderViewRun(
             Level level, Clock clock, Holds holds, Views views, Pointer pointer, ViewVariables variables,
             ViewSettings settings, Lens lens)
@@ -72,6 +70,12 @@ namespace Overdue.Leading
                 Begin(level.Leader);
             }
 
+            if (level.IsSeenFromHisEyes)
+            {
+                // A level of a save goes on as it was seen.
+                isFirstInHisEyes = true;
+            }
+
             Write();
         }
 
@@ -83,24 +87,24 @@ namespace Overdue.Leading
 
         public bool IsFromHisEyes
         {
-            get => isFromHisEyes;
+            get => level.IsSeenFromHisEyes;
             set
             {
-                if (value && !isFromHisEyes)
+                if (value && !level.IsSeenFromHisEyes)
                 {
                     isFirstInHisEyes = true;
                     bounds.Reset();
                 }
 
-                isFromHisEyes = value;
+                level.IsSeenFromHisEyes = value;
             }
         }
 
         /// <summary>From now on he looks only so far to the sides. From behind it does nothing.</summary>
-        public void KeepYaw(Arc arc) => bounds.Yaws = isFromHisEyes ? arc : bounds.Yaws;
+        public void KeepYaw(Arc arc) => bounds.Yaws = IsFromHisEyes ? arc : bounds.Yaws;
 
         /// <summary>The same up and down.</summary>
-        public void KeepPitch(Arc arc) => bounds.Pitches = isFromHisEyes ? arc : bounds.Pitches;
+        public void KeepPitch(Arc arc) => bounds.Pitches = IsFromHisEyes ? arc : bounds.Pitches;
 
         public void Frame(bool isLed)
         {
@@ -163,7 +167,7 @@ namespace Overdue.Leading
 
             CatchUp(him);
             before = WhoHasIt();
-            if (isFromHisEyes)
+            if (IsFromHisEyes)
             {
                 LookOutOfHisEyes(him);
             }
@@ -184,7 +188,7 @@ namespace Overdue.Leading
         // What has ended since the last frame: that he looked out of his own eyes, and that somebody else had the view.
         private void CatchUp(Entity him)
         {
-            if (isInHisEyes && !isFromHisEyes)
+            if (isInHisEyes && !IsFromHisEyes)
             {
                 isInHisEyes = false;
                 look = new Gaze(look.Angles).Within(FARTHEST_PITCH);

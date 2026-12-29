@@ -3,6 +3,7 @@ using Overdue.Files;
 using Overdue.Mystech;
 using Overdue.Parties;
 using Overdue.Scenes;
+using Overdue.Settings;
 
 namespace Overdue.Tests
 {
@@ -11,8 +12,9 @@ namespace Overdue.Tests
     {
         public static IBattleSpells Make(
             IScenes scenes, IField field, IBlows blows, IFighterEffects effects, ISpells spells, IDevices devices,
-            IBugs bugs, IThings things, IGameRecords records, IBattleView view, IGameTexts texts, IGameFiles files) =>
+            IBugs bugs, IThings things, IGameRecords records, IBattleView view, IGameTexts texts, IGameFiles files,
+            Choices choices) =>
             new BattleSpells(
-                scenes, field, blows, effects, spells, devices, bugs, things, records, view, texts, files);
+                scenes, field, blows, effects, spells, devices, bugs, things, records, view, texts, files, choices);
     }
 }

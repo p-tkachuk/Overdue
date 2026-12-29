@@ -72,6 +72,9 @@ namespace Overdue.Saves
         /// <param name="sound">From 1 to <see cref="LAST_SOUND"/>.</param>
         public int PlaceOfSound(int sound) => PlaceOf(SOUNDS + sound);
 
+        /// <summary>Where a field begins, by its number among all of them, from 0 on.</summary>
+        public int PlaceOfField(int field) => PlaceOf(field);
+
         /// <summary>The text in the field that begins there; empty for none.</summary>
         public string TextAt(int place) => content.Field(place, FIELD_SIZE);
 

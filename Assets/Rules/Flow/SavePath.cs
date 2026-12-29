@@ -57,6 +57,16 @@ namespace Overdue.Flow
                 ? $"{save.Substring(0, end)}/photos/{FILE}{TextOf(slot)}" : null;
         }
 
+        /// <summary>The same for the save of a story alone, which has some only when we have written it.</summary>
+        /// <returns>Null for a save that is not called like one.</returns>
+        public static string OfPhotographsOfStory(string save)
+        {
+            int end = save.LastIndexOf(BEHIND_FOLDER);
+            string file = save.Substring(end + 1);
+            return IsOfStory(file)
+                ? $"{save.Substring(0, end)}/photos/{file.Substring(0, file.Length - ENDING.Length)}" : null;
+        }
+
         /// <summary>The path of the save of a story alone.</summary>
         /// <param name="written">By the clock on the wall, in UTC.</param>
         public static string OfStory(string owner, DateTime written)

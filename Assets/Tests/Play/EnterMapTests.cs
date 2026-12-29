@@ -7,6 +7,7 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 using NUnit.Framework;
+using Overdue.Collision;
 using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Play;
@@ -92,6 +93,35 @@ namespace Overdue.Tests
             Assert.That(game.Level.Entities.Select(entity => entity.Number), Is.EqualTo(new[] { 0 }));
         }
 
+        [TestCase(false, "Room", 2)]
+        [TestCase(true, "room", 1)]
+        public void WithQuestsMendedAMapHasOneSpellingByWhateverWayOneComesIn(bool isMended, string name, int later)
+        {
+            parts.Choices.MendsQuests = isMended;
+            game.Begin(StoryWithRoomTaken());
+            game.EnterMap("Room");
+            FinishLoading();
+            Assert.That((game.Level.Map.Name, game.Level.Entities.Count()), Is.EqualTo((name, 1)));
+
+            game.EnterMap("room");
+            FinishLoading();
+            Assert.That(game.Level.Entities.Count(), Is.EqualTo(later));
+        }
+
+        [TestCase(false, "Room", 2)]
+        [TestCase(true, "room", 1)]
+        public void SoHasTheMapOfASave(bool isMended, string name, int later)
+        {
+            parts.Choices.MendsQuests = isMended;
+            game.Continue(new MadeSave("Room", LevelOf, StoryWithRoomTaken()));
+            FinishLoading();
+            Assert.That(game.Level.Map.Name, Is.EqualTo(name));
+
+            game.EnterMap("room");
+            FinishLoading();
+            Assert.That(game.Level.Entities.Count(), Is.EqualTo(later));
+        }
+
         [Test]
         public void ALevelWaitsForTheModelsThatWereAskedForAhead()
         {
@@ -169,6 +199,22 @@ namespace Overdue.Tests
             game.EnterMap("room");
             FinishLoading();
             Assert.That(game.Level.Map.Name, Is.EqualTo("room"));
+        }
+
+        // What stands in the room was taken by somebody who came in under a capital letter.
+        private static Story StoryWithRoomTaken()
+        {
+            var story = new Story();
+            story.Gone.All.Add(new GoneThings(Gone.NumberOf("Room"), new Vector3(8, 16, 24)));
+            return story;
+        }
+
+        private static Level LevelOf(IMap map)
+        {
+            var level = new Level(map) { Weather = new Weather() };
+            level.Leader = level.Add(new Dictionary<string, string>());
+            level.Space = new Spaces().Enter(level);
+            return level;
         }
 
         private void FinishLoading()

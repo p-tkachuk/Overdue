@@ -1,4 +1,5 @@
 using Overdue.Parties;
+using Overdue.Settings;
 
 namespace Overdue.Shops
 {
@@ -8,9 +9,10 @@ namespace Overdue.Shops
     /// </summary>
     public sealed class ShopSystem
     {
-        public ShopSystem(IGameRecords records, IMembers members, IThings things)
+        /// <param name="choices">They may change at any time.</param>
+        public ShopSystem(IGameRecords records, IMembers members, IThings things, Choices choices)
         {
-            Quests = new QuestRules(records, members);
+            Quests = new QuestRules(records, members, choices);
             Shops = new ShopRules(records, things);
         }
 

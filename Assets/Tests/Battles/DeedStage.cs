@@ -7,6 +7,7 @@ using Overdue.Chance;
 using Overdue.Levels;
 using Overdue.Parties;
 using Overdue.Scenes;
+using Overdue.Settings;
 using Overdue.Stories;
 
 namespace Overdue.Tests
@@ -49,7 +50,7 @@ namespace Overdue.Tests
             Dice = new Dice(seed);
             Deeds = DeedsUnderTest.Make(
                 Scenes, Ground, Ground, Blows, Blows, Ground, Ground, Data, Data, Data, new SoundsNoted(Diary), Dice,
-                line => Log.Add(line));
+                Files, Choices, line => Log.Add(line));
             Deeds.Begin(new Story(), Battle, Course, Course);
             Vex = Add("Vex", Side.Party, "character_vex", 1);
             Gnaw = Add("Gnaw", Side.Enemy, "monster_rat", 2);
@@ -77,6 +78,11 @@ namespace Overdue.Tests
         public BlowsOnCall Blows { get; }
 
         public DeedData Data { get; } = new DeedData();
+
+        /// <summary>The scripts that there are, for who asks before he plays one.</summary>
+        public MadeUpFiles Files { get; } = new MadeUpFiles();
+
+        public Choices Choices { get; } = new Choices();
 
         public DeedCourse Course { get; }
 

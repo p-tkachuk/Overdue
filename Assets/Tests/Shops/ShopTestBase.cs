@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Overdue.Parties;
+using Overdue.Settings;
 using Overdue.Shops;
 using Overdue.Stories;
 
@@ -24,8 +25,11 @@ namespace Overdue.Tests
 
         private protected Member Rho { get; private set; }
 
+        /// <summary>All as in the game, unless a test turns something on.</summary>
+        private protected Choices Choices { get; private set; }
+
         // Made when a test first asks for it, so that it can add records before.
-        private ShopsUnderTest Made => made ??= new ShopsUnderTest(Records, Rules);
+        private ShopsUnderTest Made => made ??= new ShopsUnderTest(Records, Rules, Choices);
 
         [SetUp]
         public void Make()
@@ -35,6 +39,7 @@ namespace Overdue.Tests
             Records.Add(RecordKind.Npc, "Paco", "classname", "npc_paco");
             Rules = new MadeUpRules(Records);
             made = null;
+            Choices = new Choices();
             Story = new Story();
             Rho = new Member("Rho");
             Story.Party.Members.Add(Rho);

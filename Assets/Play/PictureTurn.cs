@@ -74,6 +74,7 @@ namespace Overdue.Play
             shown.Patches.Clear();
             shown.Veil = default;
             shown.IsVeilAdded = false;
+            shown.BarHeight = 0f;
             shown.WaterSwell = 0f;
             level?.Drop();
         }

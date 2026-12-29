@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Overdue.Animations;
 using Overdue.Levels;
+using Overdue.Stories;
 
 namespace Overdue.Saves
 {
@@ -11,14 +12,18 @@ namespace Overdue.Saves
         private readonly EntityMaker entities;
         private readonly WorldLamp lamps;
         private readonly ActWriter acts;
+        private readonly Companions companions;
 
-        public EntitiesWriter(EntityMaker entities, WorldLamp lamps, IAnimations animations)
+        public EntitiesWriter(
+            EntityMaker entities, WorldLamp lamps, IAnimations animations, Companions companions)
         {
+            this.companions = companions;
             this.entities = entities;
             this.lamps = lamps;
             acts = new ActWriter(animations);
         }
 
+        /// <param name="party">That of the story which is written with the level.</param>
         /// <param name="texts">What the first of the level's blocks says.</param>
         /// <param name="blocks">Get the names of new sounds, and what is about the leader.</param>
         /// <param name="camera">For a level that comes from no save; null for any other.</param>
@@ -26,23 +31,23 @@ namespace Overdue.Saves
         /// The blocks of each entity that is in the file, by its number: its own, and then that about how it walks.
         /// </returns>
         public IReadOnlyDictionary<int, byte[]> Write(
-            Level level, SavedTexts texts, LevelBlocks blocks, EnteredCamera camera)
+            Level level, Party party, SavedTexts texts, LevelBlocks blocks, EnteredCamera camera)
         {
+            var inFile = new EntitiesInFile(level, party, companions);
             var corners = new SavedCorners(blocks.Find(BlockKinds.CORNERS).Value);
             var trainCorners = new TrainCorners(level);
-            var deeds = new Deeds(blocks.Has(BlockKinds.OLDER_DEEDS) && !blocks.Has(BlockKinds.DEEDS));
             var reader = new EntityReader(level, entities, corners, trainCorners);
             var sounds = new SoundNames(blocks, texts);
-            var maker = new NewEntityMaker(level, deeds, sounds);
+            var maker = new NewEntityMaker(level, sounds);
             var hums = new HumWriter(sounds);
-            var movers = new MoverWriter(level, deeds, trainCorners);
+            var movers = new MoverWriter(level, trainCorners);
             var walkers = new WalkWriter(level, corners);
-            var talkers = new TalkWriter(level);
-            var leaders = new LeaderWriter(level, blocks);
+            var talkers = new TalkWriter(level, inFile);
+            var leaders = new LeaderWriter(level, blocks, inFile);
             var written = new SortedDictionary<int, byte[]>();
             foreach (Entity entity in level.Entities)
             {
-                if (!EntitiesInFile.Has(entity))
+                if (!inFile.Has(entity))
                 {
                     continue;
                 }
@@ -61,7 +66,7 @@ namespace Overdue.Saves
 
                 var change = new EntityChange(entity, reader.Read(entity, saved), saved, now);
                 bool isLeader = entity == level.Leader;
-                EntityWriter.Write(change, isLeader, deeds, level.Lamp);
+                EntityWriter.Write(change, isLeader, level.Lamp);
                 if (!isNew)
                 {
                     WordWriter.Write(change);
@@ -84,6 +89,15 @@ namespace Overdue.Saves
             {
                 // Nothing goes on with them, so that there is nothing to lay over their blocks.
                 written.Add(entity.Number, maker.Make(entity));
+            }
+
+            leaders.WriteNumber(texts);
+            if (OlderDeeds.AreIn(blocks))
+            {
+                foreach (byte[] one in written.Values)
+                {
+                    OlderDeeds.Write(one);
+                }
             }
 
             return written;

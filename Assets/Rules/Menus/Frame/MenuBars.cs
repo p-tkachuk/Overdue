@@ -15,7 +15,7 @@ namespace Overdue.Menus
 
         private const int LEFT = 58, TOP = 43, WIDTH = 97, HEIGHT = 16;
 
-        // The settings that the player can choose without putting them to use, each with the variable that is in use.
+        // The settings that can be chosen without being put to use, each with the variable that is in use.
         private static readonly IReadOnlyList<(string Chosen, string Used)> WAITING = new[]
         {
             ("u_gl_mode", "gl_mode"), ("u_vid_fullscreen", "vid_fullscreen"),

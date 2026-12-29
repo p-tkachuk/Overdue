@@ -82,6 +82,17 @@ namespace Overdue.Tests
             stage.Pass(1f, () => Assert.That(stage.NameOf(clerk), Is.EqualTo("walk_a")));
         }
 
+        [TestCase(true, "walk_a")]
+        [TestCase(false, "amb_a")]
+        public void WhoHasToRunAndHasNoMovementForItWalksIfThePlayerWantsIt(bool isMended, string expected)
+        {
+            stage.Choices.MendsQuests = isMended;
+            (Entity miner, _) = stage.With(MadeUpStage.Kind(Nature.Character), ("amb_a", 6), ("walk_a", 12));
+            stage.Move(miner, new Vector3(160f, 0f, 0f));
+            stage.Pass(0.4f);
+            stage.Pass(1f, () => Assert.That(stage.NameOf(miner), Is.EqualTo(expected)));
+        }
+
         [Test]
         public void WhoHardlyMovesStands()
         {

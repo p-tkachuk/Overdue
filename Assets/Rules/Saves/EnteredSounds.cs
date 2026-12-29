@@ -28,16 +28,19 @@ namespace Overdue.Saves
             return (thing.Whole(WordKeys.FLAGS) & IS_HEARD_AT_FIRST) != 0 ? names.Append(sound) : names;
         }
 
-        private static IEnumerable<string> NamesOfClass(IReadOnlyDictionary<string, string> thing, string sound) =>
-            thing.Find(WordKeys.CLASS).ToLowerInvariant() switch
+        private static IEnumerable<string> NamesOfClass(IReadOnlyDictionary<string, string> thing, string sound)
+        {
+            bool isHeard = thing.Whole(WordKeys.SOUNDS_OF_WAY) != WordKeys.NO_SOUNDS_OF_WAY;
+            return thing.Find(WordKeys.CLASS).ToLowerInvariant() switch
             {
                 Classes.SPEAKER => new[] { sound },
                 Classes.LIFT => NewSounds.NamesIn(sound),
-                Classes.TRAIN => NewSounds.NamesIn(sound),
-                Classes.DOOR => NamesOfDoor(thing, sound),
-                Classes.TURNING_DOOR => NamesOfDoor(thing, sound),
+                Classes.TRAIN when isHeard => NewSounds.NamesIn(sound),
+                Classes.DOOR when isHeard => NamesOfDoor(thing, sound),
+                Classes.TURNING_DOOR when isHeard => NamesOfDoor(thing, sound),
                 _ => Enumerable.Empty<string>(),
             };
+        }
 
         private static IEnumerable<string> NamesOfDoor(IReadOnlyDictionary<string, string> thing, string sound) =>
             NewSounds.NamesIn(sound).Concat(NewSounds.NamesIn(thing.Find(WordKeys.OTHER_SOUND)));

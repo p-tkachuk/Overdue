@@ -86,6 +86,7 @@ namespace Overdue.Scenes
             run.End();
             playing.Remove(run);
             effects.ScriptEnded();
+            effects.Music.End(run);
             if (!run.Order.IsAmbient)
             {
                 viewBeside.SceneEnded();
@@ -101,8 +102,9 @@ namespace Overdue.Scenes
                 Then = run.Order.Then,
                 Source = run.Order.Source,
                 Target = run.Order.Target,
+                StandIn = run.Order.StandIn,
             };
-            effects.ReadAhead(script);
+            IReadOnlyList<ICutsceneCommand> all = effects.ReadAhead(script);
             ScriptRun next = run.Next(order, script.Play());
             next.Playback.StartAfter(run.Playback);
             IReadOnlyList<Role> others = next.Cast.TakeOver(run.Cast, next.Playback.IsUsed);
@@ -113,6 +115,7 @@ namespace Overdue.Scenes
                 casting.LetGo(role);
             }
 
+            effects.Music.HandOver(run, next, all);
             next.BeginAfter(run);
         }
 

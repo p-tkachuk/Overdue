@@ -41,9 +41,9 @@ namespace Overdue.Tests
 
         [TestCase(0f, "Windowed", 1, "FullScreen", "FullScreenModeSelected")]
         [TestCase(1f, "FullScreen", 0, "Windowed", "WindowedModeSelected")]
-        public void TheWindowWaitsForTheMenuToClose(float number, string text, int next, string then, string said) =>
-            Choose(VIDEO, "u_vid_fullscreen", number, text, then, $"u_vid_fullscreen {next}",
-                $"{OKAY}; say {said}AppliedAfterExitingTheMenu for 2");
+        public void TheWindowChangesAtOnce(float number, string text, int next, string then, string said) =>
+            Choose(VIDEO, "u_vid_fullscreen", number, text, then,
+                $"u_vid_fullscreen {next}; vid_fullscreen {next}", $"{OKAY}; say {said} for 2");
 
         [Test]
         public void WhatIsInUseAgainDoesNotWait()

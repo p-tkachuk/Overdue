@@ -46,6 +46,16 @@ namespace Overdue.Unity.Levels
             gamma = new Gamma(this.camera, shaders.Gamma);
         }
 
+        /// <summary>
+        /// Whether a wide window shows no more of open space at its sides (<see cref="Eye.IsInSpace"/>) than the usual
+        /// picture does, and less above and below. Otherwise it shows more at the sides, as everywhere.
+        /// </summary>
+        public bool FitsSpace
+        {
+            get => camera.FitsSpace;
+            set => camera.FitsSpace = value;
+        }
+
         public bool Prepare(Level level, float milliseconds)
         {
             if (scene?.Level != level)

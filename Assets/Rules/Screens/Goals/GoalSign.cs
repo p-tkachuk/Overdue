@@ -77,7 +77,9 @@ namespace Overdue.Screens
         {
             if (isRaised && !isWaiting)
             {
+                int first = to.Count;
                 painter.Picture(to, PICTURE, PLACE, null, new Vector4(Vector3.One, Alpha));
+                Cutout.Send(to, first, WindowSides.Right);
             }
         }
     }

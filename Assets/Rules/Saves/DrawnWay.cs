@@ -12,6 +12,7 @@ namespace Overdue.Saves
         // By how much it stops short when its word says nothing.
         private const float LIP_OF_DOOR = 8f;
         private const float LIP_OF_BUTTON = 4f;
+        private const float LIP_OF_LIFT = 8f;
 
         // In degrees.
         private const int USUAL_TURN = 90;
@@ -108,7 +109,12 @@ namespace Overdue.Saves
         private static DrawnWay OfLift(Entity entity)
         {
             Vector3 upper = PlaceOf(entity);
-            Vector3 lower = upper - Vector3.UnitZ * (float)entity.Words.Number(WordKeys.HEIGHT);
+
+            // Without a height it goes down by its own, of which its lip is left.
+            float height = (float)entity.Words.Number(WordKeys.HEIGHT);
+            float way = height != 0
+                ? height : entity.Highest.Z - entity.Lowest.Z - entity.Words.Number(WordKeys.LIP, LIP_OF_LIFT);
+            Vector3 lower = upper - Vector3.UnitZ * way;
             double speed = entity.Words.Number(WordKeys.SPEED) / PARTS_OF_LIFT_SPEED;
             return new DrawnWay(upper, lower, Vector3.Zero, 0f, speed != 0 ? (float)speed : SPEED_OF_LIFT);
         }

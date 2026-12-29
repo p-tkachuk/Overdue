@@ -56,6 +56,8 @@ namespace Overdue.Tests
             }
         }
 
+        public void BeginStory() => throw new NotSupportedException();
+
         public void Enter(Level level, IMoversRun movers, ILeaderViewRun view) => throw new NotSupportedException();
 
         public void Leave() => throw new NotSupportedException();

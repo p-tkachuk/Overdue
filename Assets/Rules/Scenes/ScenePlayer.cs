@@ -7,6 +7,7 @@ using Overdue.Holding;
 using Overdue.Leading;
 using Overdue.Levels;
 using Overdue.Movers;
+using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Timing;
 
@@ -20,6 +21,7 @@ namespace Overdue.Scenes
     {
         private readonly Surroundings around;
         private readonly Veil veil;
+        private readonly Letterbox letterbox;
 
         // Null while there is no level.
         private LevelScenes scenes;
@@ -29,10 +31,11 @@ namespace Overdue.Scenes
         /// <param name="dialogs">The commands of dialogs.</param>
         /// <param name="effects">The parts that are asked for what one hears and sees for a moment.</param>
         /// <param name="log">Gets a line for each trouble, and not the same one twice.</param>
+        /// <param name="choices">The player's; null for those at the start.</param>
         public ScenePlayer(
             ICutscenes cutscenes, IGameFiles files, ILevels levels, IAnimations animations, Clock clock, Holds holds,
             Views views, ILens lens, IRequests requests, ICommands console, ICommands dialogs, EffectParts effects,
-            Action<string> log)
+            Action<string> log, Choices choices = null)
         {
             var logOnce = new LogOnce(log);
             around = new Surroundings
@@ -49,8 +52,10 @@ namespace Overdue.Scenes
                 Effects = effects,
                 Console = console,
                 Log = logOnce,
+                Choices = choices ?? new Choices(),
             };
             veil = new Veil(clock);
+            letterbox = new Letterbox(clock);
             var lines = new SceneLines(requests);
             var ofDialogs = new LevelTable(dialogs, () => scenes);
             lines.AddToDialogs(ofDialogs);
@@ -74,11 +79,13 @@ namespace Overdue.Scenes
             set => around.Fight = value;
         }
 
+        public void BeginStory() => letterbox.Clear();
+
         public void Enter(Level level, IMoversRun movers, ILeaderViewRun view)
         {
             Leave();
             scenes = new LevelScenes(
-                around, level, movers, view, veil, (script, name) => Beginning?.Invoke(script, name));
+                around, level, movers, view, veil, letterbox, (script, name) => Beginning?.Invoke(script, name));
             scenes.Begin();
         }
 

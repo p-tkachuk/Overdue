@@ -33,7 +33,8 @@ namespace Overdue.Saves
             EnteredCamera camera = level.Unread.Count == 0 ? new EnteredCamera(level) : null;
             var blocks = new LevelBlocks(camera == null ? level.Unread : entered.Make(level, camera));
             var texts = new SavedTexts(blocks.Find(BlockKinds.TEXTS).Value);
-            IReadOnlyDictionary<int, byte[]> written = entities.Write(level, texts, blocks, camera);
+            IReadOnlyDictionary<int, byte[]> written = entities.Write(
+                level, story.Party, texts, blocks, camera);
             levels.Write(level, texts, blocks, new HashSet<int>(written.Keys));
             return Packing.Pack(
                 BlockOrder.Of(ofStory.Concat(blocks.All), written.Values)

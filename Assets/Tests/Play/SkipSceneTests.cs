@@ -41,8 +41,8 @@ namespace Overdue.Tests
             files.All["scripts/long.s"] = new ScriptText()
                 .Stands(0, Vector3.Zero).Stands(1, Vector3.UnitX).Camera((0f, 0)).Lasts(60f).ToBytes();
             choices = new Choices { CanSkipScenes = true };
-            parts = MadeUpParts.Of(files, _ => { });
-            game = new Game(parts, null, choices);
+            parts = MadeUpParts.Of(files, _ => { }, choices: choices);
+            game = new Game(parts, null);
             game.Begin(new Story());
         }
 
@@ -67,6 +67,15 @@ namespace Overdue.Tests
             Assert.That(Bars(), Is.Empty);
             Pass(WAY_BACK);
             Assert.That(Over, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TheBarBelongsToTheRightSideOfTheWindow()
+        {
+            Enter();
+            Frame(new KeyChange(KEY, true));
+            Assert.That(
+                Bars().Select(one => one.Sides), Is.EqualTo(new[] { WindowSides.Right, WindowSides.Right }));
         }
 
         [Test]

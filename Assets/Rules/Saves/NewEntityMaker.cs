@@ -21,12 +21,11 @@ namespace Overdue.Saves
         private readonly NewClasses classes;
         private readonly NewKinds kinds;
 
-        /// <param name="deeds">Those of the save that is written.</param>
         /// <param name="sounds">Get those that the new ones make.</param>
-        public NewEntityMaker(Level level, Deeds deeds, SoundNames sounds)
+        public NewEntityMaker(Level level, SoundNames sounds)
         {
-            classes = new NewClasses(level, deeds, sounds);
-            kinds = new NewKinds(level, deeds);
+            classes = new NewClasses(level, sounds);
+            kinds = new NewKinds(level);
         }
 
         /// <summary>

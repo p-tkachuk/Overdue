@@ -11,7 +11,7 @@ namespace Overdue.Flow
         // Another scene can follow the last one so long after it, in seconds of the game's time.
         private const double LONGEST_PAUSE = 2.0;
 
-        private const string PLAY = "ui_playscene ";
+        private const string PLAY = "ui_playscene ", CHAIN = "ui_chainscripts ";
 
         // Numbers of the story: the dialogs go by the first, and are to find none of the three afterwards.
         private const string WATCHING = "anox_viewing_a_cinematic";
@@ -21,6 +21,8 @@ namespace Overdue.Flow
         private readonly IConsole console;
         private readonly Holds holds;
         private readonly Clock clock;
+        private readonly SceneChain chain;
+        private readonly Choices choices;
 
         // Null while none is watched.
         private SeenScene scene;
@@ -33,11 +35,13 @@ namespace Overdue.Flow
         private bool hasBegun;
         private double pause;
 
-        public SceneWatch(IConsole console, Holds holds, Clock clock)
+        public SceneWatch(IConsole console, Holds holds, Clock clock, SceneChain chain, Choices choices)
         {
             this.console = console;
             this.holds = holds;
             this.clock = clock;
+            this.chain = chain;
+            this.choices = choices;
         }
 
         public bool IsOn => scene != null;
@@ -65,6 +69,11 @@ namespace Overdue.Flow
             {
                 isBefore = false;
                 story.Variables.Set(WATCHING, 1.0);
+                if (choices.PlaysWholeCinematics && chain.From(story.Open.Files, scene.Script) is string all)
+                {
+                    console.Add(CHAIN + all);
+                }
+
                 console.Add(PLAY + scene.Script);
             }
         }

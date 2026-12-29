@@ -145,6 +145,26 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void WhatIsGoneStandsBehindAllElseWhenItIsWanted()
+        {
+            Story story = Lived();
+            story.Gone.All.Add(new GoneThings(17, "targetname", "crate"));
+            story.Gone.All.Add(new GoneThings(4, "targetname", "gate"));
+            Level level = Read(SaveOf()).Level(MAP);
+            byte[] without = Unpacked(Written(story));
+
+            byte[] file = Saves().Write(story, level, COMMENT, LINE, WRITTEN, keepsGone: true);
+
+            byte[] plain = Unpacked(file);
+            Assert.That(plain.Take(without.Length), Is.EqualTo(without), "The rest is what it was.");
+            Assert.That(Kinds(plain, without.Length), Is.EqualTo(new[] { (GAME, 7u), (GAME, 7u) }));
+            Assert.That(
+                Saves().Read(file).Story().Gone.All.Select(one => (one.Map, one.Key, one.Value)),
+                Is.EqualTo(new[] { (17u, "targetname", "crate"), (4u, "targetname", "gate") }));
+            Assert.That(Saves().Read(Written(story)).Story().Gone.All, Is.Empty);
+        }
+
+        [Test]
         public void ALongCommentStaysWhole()
         {
             string comment = "The Yard|" + new string('b', 900);

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Overdue.Parties;
+using Overdue.Settings;
 using Overdue.Stories;
 
 namespace Overdue.Shops
@@ -13,11 +14,13 @@ namespace Overdue.Shops
         private readonly IMembers members;
         private readonly GoalList goals;
         private readonly WorthRules worths;
+        private readonly Choices choices;
 
-        public QuestRules(IGameRecords records, IMembers members)
+        public QuestRules(IGameRecords records, IMembers members, Choices choices)
         {
             this.records = records;
             this.members = members;
+            this.choices = choices;
             goals = new GoalList(records);
             worths = new WorthRules(records, members);
         }
@@ -27,7 +30,7 @@ namespace Overdue.Shops
             if (quests != null && !string.IsNullOrEmpty(name))
             {
                 var given = new QuestsByName(quests);
-                Walk.Down(name, one => GiveOne(given, one));
+                Walk.Down(name, one => GiveOne(quests, given, one));
             }
         }
 
@@ -67,7 +70,7 @@ namespace Overdue.Shops
         }
 
         // Returns the names of the quests that are to be given next.
-        private IEnumerable<string> GiveOne(QuestsByName given, string name)
+        private IEnumerable<string> GiveOne(Quests quests, QuestsByName given, string name)
         {
             if (given.Find(name) != null)
             {
@@ -80,6 +83,11 @@ namespace Overdue.Shops
                 ? given.Find(record.Text(RecordWords.PARENT))
                 : null;
             var quest = new Quest(record?.Name ?? name);
+            if (choices.MendsGoals)
+            {
+                TakeParts(quest, quests);
+            }
+
             given.Add(quest);
             if (parent != null && !parent.Parts.Contains(quest.Name, StringComparer.OrdinalIgnoreCase))
             {
@@ -90,6 +98,19 @@ namespace Overdue.Shops
                 ? Array.Empty<string>()
                 : record.Text(RecordWords.GIVEN_WITH).Split(RecordWords.BETWEEN)
                     .Select(one => one.Trim()).Where(one => one.Length > 0);
+        }
+
+        // In the game a quest that was given before the one that it belongs to never becomes its part, and is not seen.
+        private void TakeParts(Quest quest, Quests quests)
+        {
+            foreach (Quest one in quests.All)
+            {
+                string parent = records.Find(one.Name)?.Text(RecordWords.PARENT);
+                if (string.Equals(parent, quest.Name, StringComparison.OrdinalIgnoreCase))
+                {
+                    quest.Parts.Add(one.Name);
+                }
+            }
         }
 
         // Returns the names of the quests that are to be done next.

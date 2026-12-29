@@ -26,7 +26,8 @@ namespace Overdue.Scenes
         private readonly ReadingAhead readingAhead;
 
         /// <param name="veil">It is the same one in the next level.</param>
-        public LevelEffects(Surroundings around, Level level, Veil veil)
+        /// <param name="letterbox">So is this.</param>
+        public LevelEffects(Surroundings around, Level level, Veil veil, Letterbox letterbox)
         {
             this.around = around;
             this.level = level;
@@ -43,15 +44,22 @@ namespace Overdue.Scenes
             paints = new BeamPaints(parts.Pictures, parts.Texts);
             Beams = new Beams(level, clock, spots, paints, parts.Dice);
             readingAhead = new ReadingAhead(around.Cutscenes, parts, paints);
+            Music = new SceneMusic(around);
+            Letterbox = letterbox;
         }
 
         public Veil Veil { get; }
+
+        public Letterbox Letterbox { get; }
 
         public Hands Hands { get; }
 
         public Lamps Lamps { get; }
 
         public Beams Beams { get; }
+
+        /// <summary>What scenes do with the music of the level beside their commands.</summary>
+        public SceneMusic Music { get; }
 
         public void AddTo(CommandBook book, Casting casting, Finder finder)
         {
@@ -83,7 +91,8 @@ namespace Overdue.Scenes
         }
 
         /// <summary>Has all read that a script will ask for.</summary>
-        public void ReadAhead(ICutscene script) => readingAhead.Read(script);
+        /// <returns>All commands that it has.</returns>
+        public IReadOnlyList<ICutsceneCommand> ReadAhead(ICutscene script) => readingAhead.Read(script);
 
         /// <summary>
         /// A scene begins, in which the party is seen whatever they looked like before. Only what is just going over
@@ -148,6 +157,7 @@ namespace Overdue.Scenes
             quake.Show(shown);
             Beams.Show(shown);
             Veil.Show(shown);
+            Letterbox.Show(shown);
         }
 
         private static void ShowWhole(Entity entity)

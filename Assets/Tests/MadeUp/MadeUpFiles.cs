@@ -11,7 +11,8 @@ namespace Overdue.Tests
         public Dictionary<string, byte[]> All { get; } =
             new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
 
-        public string Folder => throw new NotSupportedException();
+        /// <summary>Nothing lies there: who asks only wants to name it.</summary>
+        public string Folder => "D:\\Games\\Made Up\\data";
 
         public bool TryRead(string path, out byte[] file) =>
             All.TryGetValue(path.Replace('\\', '/').TrimStart('/'), out file);

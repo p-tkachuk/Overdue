@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Overdue.Basics;
 using Overdue.Collision;
 using Overdue.Levels;
@@ -36,6 +37,7 @@ namespace Overdue.Saves
                 Music = save.Music,
                 Weather = weathers.Of(map),
                 Lamp = lamps.Read(map, save.Entities[0]),
+                IsSeenFromHisEyes = SavedView.IsFromHisEyes(save.Blocks.Find(BlockKinds.CAMERA)),
             };
             level.Lights.Step = level.Ticks;
             foreach (Piece block in save.Blocks.OfLevel)
@@ -49,12 +51,32 @@ namespace Overdue.Saves
             }
 
             AddEntities(level, save);
+            if (save.Blocks.Find(BlockKinds.CORNERS) == null)
+            {
+                AddWalks(level);
+            }
+
             SavedPlumes.Read(level, save.Blocks.Find(BlockKinds.PLUMES));
             SetGoing(level, save);
             Switches.Read(level, save.Texts);
             companions.Put(level, save.Story.MakeParty());
             level.Space = collision.Enter(level);
             return level;
+        }
+
+        // A save without a table of corners says of nobody how he walks, and the first program would walk nobody. So
+        // the level gets the table, and everybody what he has when he is new, for the next save.
+        private static void AddWalks(Level level)
+        {
+            level.Unread.Add(new EnteredCorners(level).Make());
+            foreach (Entity entity in level.Entities)
+            {
+                bool hasNone = entity.Unread != null && entity.Unread.Length == Block.HEAD_SIZE + EntityPlaces.SIZE;
+                if (hasNone && NewWalk.IsFor(entity.Kind))
+                {
+                    entity.Unread = entity.Unread.Concat(NewWalk.Make(entity)).ToArray();
+                }
+            }
         }
 
         // All have to be there before any is set going, as some go by others.

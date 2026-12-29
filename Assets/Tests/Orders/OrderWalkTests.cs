@@ -55,6 +55,19 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void WhoeverIsHeldIsLetGoToFollow()
+        {
+            stage.Say("AI_GrabEntity guard g");
+            Assert.That(guard.Walk.IsKept, Is.True);
+
+            stage.Say("AI_FollowRigid guard nowhere 80");
+            Assert.That(guard.Walk.IsKept, Is.True);
+
+            stage.Say("AI_FollowRigid guard gate 80");
+            Assert.That(guard.Walk.IsKept, Is.False);
+        }
+
+        [Test]
         public void HeGoesToTheNearestPlaceOfANameAndTurnsAsItDoes()
         {
             stage.Add("gate", new Vector3(100f, 0f, 400f), "angle", "1").PutAt(new Vector3(100f, 20f, 400f),

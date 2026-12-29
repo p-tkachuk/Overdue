@@ -18,7 +18,7 @@ namespace Overdue.Scenes
             this.scenes = scenes;
             Order = order;
             Playback = playback;
-            camera = order.IsAmbient ? null : new CameraWay(playback);
+            camera = order.IsAmbient ? null : new CameraWay(playback, SpaceScenes.Has(order.Script));
             Once = order.IsAmbient || order.Loops ? null : new OnceHeard();
         }
 

@@ -152,8 +152,10 @@ namespace Overdue.Menus
             to.Add(Cutout.OverAll(BLACK));
             if (tools.Settings.Number(FANCY) != 0f)
             {
+                int first = to.Count;
                 var screen = new Vector2(Cutout.SCREEN_WIDTH, Cutout.SCREEN_HEIGHT);
                 tools.Painter.Picture(to, BACK, Vector2.Zero, screen, Vector4.One);
+                Cutout.Send(to, first, WindowSides.All);
             }
 
             pages.PaintWay(to);

@@ -6,6 +6,7 @@ using Overdue.Battles;
 using Overdue.Levels;
 using Overdue.Mystech;
 using Overdue.Parties;
+using Overdue.Settings;
 using Overdue.Stories;
 
 namespace Overdue.Tests
@@ -39,7 +40,7 @@ namespace Overdue.Tests
             Before.Battle = Battle;
             Scenes.Fight = Before;
             Spells = CastUnderTest.Make(
-                Scenes, Ground, Magic, Magic, Magic, Magic, Magic, Data, Data, Ground, Data, Data);
+                Scenes, Ground, Magic, Magic, Magic, Magic, Magic, Data, Data, Ground, Data, Data, Choices);
             Spells.Begin(Story, Battle, Ground);
         }
 
@@ -69,6 +70,8 @@ namespace Overdue.Tests
         public CastMagic Magic { get; }
 
         public CastData Data { get; } = new CastData();
+
+        public Choices Choices { get; } = new Choices();
 
         public List<string> Diary { get; } = new List<string>();
 

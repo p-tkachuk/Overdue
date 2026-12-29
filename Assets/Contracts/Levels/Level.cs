@@ -101,6 +101,12 @@ namespace Overdue.Levels
         /// </summary>
         public string Music { get; set; }
 
+        /// <summary>
+        /// Whether the player sees through the eyes of the leader, and not him from behind. Kept by the part Leading; a
+        /// level that is made with it, as from a save, begins so.
+        /// </summary>
+        public bool IsSeenFromHisEyes { get; set; }
+
         /// <summary>The blocks of a save about the level that no part understands, written back as they were.</summary>
         public IList<byte[]> Unread { get; } = new List<byte[]>();
 

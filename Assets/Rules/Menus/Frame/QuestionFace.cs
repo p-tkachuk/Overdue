@@ -33,13 +33,15 @@ namespace Overdue.Menus
             this.tools = tools;
         }
 
-        /// <summary>Adds the black and the face.</summary>
+        /// <summary>Adds the black, which hides the menu's back wherever that goes, and the face.</summary>
         /// <param name="grown">From 0, as it begins, to 1.</param>
         public void PaintBack(List<Cutout> to, float grown)
         {
+            int first = to.Count;
             to.Add(new Cutout(
                 Vector2.Zero, new Vector2(Cutout.SCREEN_WIDTH, Cutout.SCREEN_HEIGHT),
                 new Vector4(BACK, BACK, BACK, Alpha(grown))));
+            Cutout.Send(to, first, WindowSides.All);
             PaintFace(to, FACE, grown, 1f);
         }
 

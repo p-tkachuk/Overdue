@@ -35,8 +35,12 @@ namespace Overdue.Saves
         /// <param name="comment">See <see cref="ISave.Comment"/>. It is kept whole.</param>
         /// <param name="line">See <see cref="ISave.Line"/>.</param>
         /// <param name="written">See <see cref="ISave.Written"/>.</param>
+        /// <param name="keepsGone">
+        /// Whether it has <see cref="Story.Gone"/> too, which the game's own never has. One that has it gives it back.
+        /// </param>
         /// <returns>The whole file.</returns>
-        byte[] Write(Story story, Level level, string comment, string line, DateTime written);
+        byte[] Write(
+            Story story, Level level, string comment, string line, DateTime written, bool keepsGone = false);
     }
 
     /// <summary>

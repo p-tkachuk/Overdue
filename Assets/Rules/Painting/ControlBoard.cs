@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Timing;
 
@@ -22,14 +23,16 @@ namespace Overdue.Painting
         private readonly WayWork wayWork;
 
         /// <param name="movePointer">Puts the pointer on a place of the screen of 640 by 480.</param>
-        public ControlBoard(IPainter painter, Pointer pointer, Clock clock, Action<Vector2> movePointer)
+        /// <param name="choices">The player's: what the wheel does with a list.</param>
+        public ControlBoard(
+            IPainter painter, Pointer pointer, Clock clock, Action<Vector2> movePointer, Choices choices)
         {
             this.painter = painter;
             this.clock = clock;
             controlPainter = new ControlPainter(painter);
             var sliders = new SliderWork(controls);
             pointerWork = new PointerWork(painter, pointer, controls, keys, pressed, sliders);
-            keyWork = new KeyWork(painter, controls, keys, pressed, sliders);
+            keyWork = new KeyWork(painter, controls, keys, pressed, sliders, choices);
             wayWork = new WayWork(controls, keys, keyWork, movePointer);
         }
 

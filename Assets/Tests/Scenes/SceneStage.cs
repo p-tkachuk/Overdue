@@ -7,6 +7,7 @@ using Overdue.Holding;
 using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Scenes;
+using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Timing;
 
@@ -49,12 +50,15 @@ namespace Overdue.Tests
             Views[Holder.Walking] = ATFIRST;
             var makers = new SceneMakers();
             Scenes = ScenesUnderTest.Create(
-                Files, makers, makers, Clock, Holds, Views, Lens, Requests, Console, Dialogs, Kit.Parts, Log.Add);
+                Files, makers, makers, Clock, Holds, Views, Lens, Requests, Console, Dialogs, Kit.Parts, Log.Add,
+                Choices);
         }
 
         public Level Level { get; private set; }
 
         public Entity Leader { get; private set; }
+
+        public Choices Choices { get; } = new Choices();
 
         public SceneFiles Files { get; } = new SceneFiles();
 

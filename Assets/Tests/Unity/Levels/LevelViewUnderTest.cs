@@ -21,6 +21,8 @@ namespace Overdue.Tests
                 Load("Surface"), Load("Sky"), Load("FogBody"), Load("Gamma"), Load("Model"), Load("Patch")),
             new Dice(1), models);
 
+        public static void SetFitsSpace(ILevelView view, bool fits) => ((LevelView)view).FitsSpace = fits;
+
         public static void End(ILevelView view) => ((IDisposable)view).Dispose();
 
         private static Shader Load(string name) => AssetDatabase.LoadAssetAtPath<Shader>($"{FOLDER}{name}.shader");

@@ -16,6 +16,7 @@ namespace Overdue.Unity.Interface
         private static readonly int EDGES = Shader.PropertyToID("_Edges");
         private static readonly int WINDOW = Shader.PropertyToID("_Window");
         private static readonly int SCREEN = Shader.PropertyToID("_Screen");
+        private static readonly int GOES_TO_SIDES = Shader.PropertyToID("_GoesToSides");
 
         private readonly PieceList list;
         private readonly Material material;
@@ -30,6 +31,9 @@ namespace Overdue.Unity.Interface
         /// <summary>As <see cref="InterfaceView.IsFine"/> says.</summary>
         public bool IsFine { get; set; }
 
+        /// <summary>As <see cref="InterfaceView.GoesToSides"/> says.</summary>
+        public bool GoesToSides { get; set; }
+
         public void Draw(RasterCommandBuffer commands, in DrawnWindow window)
         {
             IReadOnlyList<PieceRun> runs = list.Runs;
@@ -41,7 +45,8 @@ namespace Overdue.Unity.Interface
             var screen = new GameScreen(window.Width, window.Height);
             properties.SetBuffer(PIECES, list.Buffer);
             properties.SetVector(WINDOW, new Vector4(window.Width, window.Height, window.IsTurned ? -1 : 1));
-            properties.SetVector(SCREEN, new Vector4(screen.Left, screen.Top, screen.Scale));
+            properties.SetVector(SCREEN, new Vector4(screen.Left, screen.Top, screen.Scale, screen.Right));
+            properties.SetInteger(GOES_TO_SIDES, GoesToSides ? 1 : 0);
             for (int index = 0; index < runs.Count; index++)
             {
                 PieceRun run = runs[index];

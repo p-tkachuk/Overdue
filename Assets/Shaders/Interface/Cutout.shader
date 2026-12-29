@@ -41,6 +41,10 @@ Shader "Overdue/Interface/Cutout"
             // Keeps from dividing by nothing where a part has no size.
             #define LEAST_REACH 1e-6
 
+            // As WindowSides in Cutout.cs has them.
+            #define TO_RIGHT 1
+            #define TO_ALL 2
+
             // As Piece.cs has them.
             struct Corner
             {
@@ -54,6 +58,7 @@ Shader "Overdue/Interface/Cutout"
                 float2 partFrom;
                 float2 partTo;
                 float isFree;
+                float sides;
             };
 
             StructuredBuffer<Piece> _Pieces;
@@ -64,8 +69,12 @@ Shader "Overdue/Interface/Cutout"
             // The size of the window in pixels, and 1 where its upper rim is that of the clip space, else -1.
             float3 _Window;
 
-            // The pixels of the window to the left of the game's screen and above it, and its scale.
-            float3 _Screen;
+            // The pixels of the window to the left of the game's screen and above it, its scale, and the pixels to the
+            // right of it.
+            float4 _Screen;
+
+            // Whether pieces go to their sides of the window; 0 when all stay on the game's screen.
+            int _GoesToSides;
 
             struct Seen
             {
@@ -76,7 +85,7 @@ Shader "Overdue/Interface/Cutout"
                 float2 inPicture : TEXCOORD0;
                 nointerpolation float4 part : TEXCOORD1;
 
-                // Less than 0 beyond a side of the game's screen.
+                // Less than 0 beyond a side of the game's screen, or of where that would be.
                 float4 inside : SV_ClipDistance;
             };
 
@@ -90,12 +99,25 @@ Shader "Overdue/Interface/Cutout"
                 return float4(first, last);
             }
 
+            // Where a place of a piece is in the window, in pixels from its upper left corner.
+            float2 InWindow(Piece piece, float2 place)
+            {
+                int sides = _GoesToSides ? (int)piece.sides : 0;
+                if (sides == TO_ALL)
+                {
+                    return place / SCREEN * _Window.xy;
+                }
+
+                float2 onScreen = _Screen.xy + place * _Screen.z;
+                return sides == TO_RIGHT ? onScreen + float2(_Screen.w, 0) : onScreen;
+            }
+
             Seen Vertex(uint number : SV_VertexID)
             {
                 Piece piece = _Pieces[_First + number / CORNERS_DRAWN];
                 uint index = CORNERS[number % CORNERS_DRAWN];
                 Corner corner = piece.corners[index];
-                float2 inWindow = (_Screen.xy + corner.place * _Screen.z - ASIDE) / _Window.xy;
+                float2 inWindow = (InWindow(piece, corner.place) - ASIDE) / _Window.xy;
 
                 Seen seen;
                 seen.place = float4(inWindow.x * 2 - 1, (1 - inWindow.y * 2) * _Window.z, 0.5, 1);

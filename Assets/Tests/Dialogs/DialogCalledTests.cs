@@ -68,6 +68,19 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void ACallCanBeAskedForAsAWhole()
+        {
+            stage.Add(FILE, new DialogFile().Switch(
+                "1:1", Command.Line("wave one & \"two words\""), Command.Line("Wave one & \"two words\""),
+                Command.Line("wave name$ two"), Command.Line("bow one"), Command.Console("wave there"),
+                Command.Line("wave")));
+
+            string[] calls = stage.Dialogs.CallsOf("yard", "WAVE").Select(words => string.Join("|", words)).ToArray();
+            Assert.That(calls, Is.EqualTo(new[] { "one|&|two words", "one|&|two words", string.Empty }));
+            Assert.That(stage.Dialogs.CallsOf("nowhere", "wave"), Is.Empty);
+        }
+
+        [Test]
         public void AFileThatIsNotThereOrBrokenHasNothing()
         {
             stage.Add("gameflow/broken.ape", new byte[] { 1, 2, 3 });

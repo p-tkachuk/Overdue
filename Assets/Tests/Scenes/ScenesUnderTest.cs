@@ -8,6 +8,7 @@ using Overdue.Holding;
 using Overdue.Leading;
 using Overdue.Levels;
 using Overdue.Scenes;
+using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Timing;
 
@@ -19,10 +20,10 @@ namespace Overdue.Tests
         public static IScenes Create(
             IGameFiles files, ILevels levels, IAnimations animations, Clock clock, Holds holds, Views views,
             ILens lens, IRequests requests, ICommands console, ICommands dialogs, EffectParts effects,
-            Action<string> log) =>
+            Action<string> log, Choices choices = null) =>
             new ScenePlayer(
                 Cutscenes(), files, levels, animations, clock, holds, views, lens, requests, console, dialogs,
-                effects, log);
+                effects, log, choices);
 
         public static ICutscenes Cutscenes() => new CutsceneSystem();
 

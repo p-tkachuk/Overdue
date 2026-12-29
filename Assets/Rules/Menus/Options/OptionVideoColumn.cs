@@ -80,10 +80,12 @@ namespace Overdue.Menus
             Say(isHigh ? "HighResolutionSelected" : "LowResolutionSelected", MODE);
         }
 
+        // Not only after the menu, as the resolution: he sees at once what he has chosen.
         private void TurnWindow()
         {
             bool isFull = Numbers.Wanted(FULL) == 0f;
             Numbers.Want(FULL, isFull ? 1f : 0f);
+            Numbers.Use(FULL);
             Say(isFull ? "FullScreenModeSelected" : "WindowedModeSelected", FULL);
         }
 

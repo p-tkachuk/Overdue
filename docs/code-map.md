@@ -4,7 +4,7 @@
 now: which folder holds what, which class is the way in to each part, where it is made, and where to look for a given
 kind of change. Read the architecture first if you have not; this page uses its words.
 
-Sizes are of 2026-12-29: about 106,000 lines of rules in 28 parts, 140,000 lines of tests, 10,492 tests without Unity.
+Sizes are of 2026-12-29: about 108,000 lines of rules in 28 parts, 143,000 lines of tests, 10,736 tests without Unity.
 
 ## Words used here and in the code
 
@@ -136,7 +136,7 @@ everything else in a part is `internal`. In a part with one flat folder, start f
 | Pictures | The game's picture files, and pictures that move | `PictureFiles` | `Parts.cs` | `Still/`, `Jpg/`, `Moving/` |
 | Maps | A map's faces, light, fog, sky, weather, solids, and what is in sight from where | `MapFiles`, `Weathers` | `Parts.cs` | `File/`, `Shapes/`, `Bodies/`, `Space/`, `Looks/`, `Light/`, `Fog/`, `Sky/`, `Sight/`, `Weathers/` |
 | Models | Model files: shapes frame by frame, bones, faces, looks, light | `ModelFiles`, `ModelLights` | `Parts.cs` | `Shapes/`, `Bones/`, `Faces/`, `Looks/`, `Light/` |
-| Sounds | Which sound, from where and how loud; steps, speakers, music, voices and lips | `SoundSystem`, `SoundFiles`, `VoiceSystem`, `FaceSystem`, `SoundCommands` | `SoundTurn.cs`, `Parts.cs` | flat, 32 files |
+| Sounds | Which sound, from where and how loud; steps, speakers, music, voices and lips | `SoundSystem`, `SoundFiles`, `VoiceSystem`, `FaceSystem`, `SoundCommands` | `SoundTurn.cs`, `Parts.cs` | flat, 33 files |
 | Cutscenes | Reads scripts of scenes and says, tick by tick, where everybody is and where the camera looks. Its contract is finished | `CutsceneSystem` | `LevelTurn.cs` | `Reading/`, `Script/`, `Playing/`, `Commands/`, `Views/`, `Beams/` |
 | Saves | The game's save files, both halves, byte for byte | `SaveFiles` | `Game.cs` | flat, 125 files |
 
@@ -151,7 +151,7 @@ everything else in a part is `internal`. In a part with one flat folder, start f
 | Walks | People on their paths, finding a way, giving way, errands | `Walkers` | `PeopleTurn.cs` | flat, 44 files |
 | Animations | Which frame of its model each one shows | `SequencePlayer` | `LevelTurn.cs` | flat, 15 files |
 | Particles | Smoke, sparks, rain | `ParticleMaker` | `LevelTurn.cs` | flat, 43 files |
-| Scenes | Plays scripts in the level: actors, camera, commands, beams, and what somebody holds in a hand | `ScenePlayer` | `LevelTurn.cs` | flat, 67 files |
+| Scenes | Plays scripts in the level: actors, camera, commands, beams, and what somebody holds in a hand | `ScenePlayer` | `LevelTurn.cs` | flat, 70 files |
 
 ### The story
 
@@ -160,12 +160,12 @@ everything else in a part is `internal`. In a part with one flat folder, start f
 | Settings | The game's settings, bound keys, the console and its lines | `SettingsSystem` | `Parts.cs` | `Player/`, `Keys/`, `Lines/`, `Variables/` |
 | Parties | The game's records; members and their figures; things carried, worn and used | `PartySystem` | `Parts.cs` | `Records/`, `Members/`, `Things/` |
 | Shops | Quests, what experience is worth, buying and selling | `ShopSystem` | `StoryTurn.cs` | `Quests/`, `Shops/` |
-| Dialogs | Dialog files, variables, windows and their text, controls over them | `DialogSystem`, `DialogWindows`, `DialogControls` | `DialogTurn.cs` | flat, 64 files |
+| Dialogs | Dialog files, variables, windows and their text, controls over them | `DialogSystem`, `DialogWindows`, `DialogControls` | `DialogTurn.cs` | root, and `Mends/`: what we put right in the files as they are read |
 | Orders | What dialogs and console lines tell characters and things; the party behind its leader; what dialogs change of the story | `OrderSystem`, `StoryOrders`, `AimOrders` | `PeopleTurn.cs`, `StoryTurn.cs` | flat, 69 files |
 | Talks | Who faces whom, and where a talk is seen from | `TalkSystem`, `TalkView` | `PeopleTurn.cs`, `TalkTurn.cs` | flat, 22 files |
 | Skills | Pickups, chests, harvesting, the photo camera | `SkillSystem`, `DropTable`, `PhotoCamera` | `SkillTurn.cs`, `Parts.cs`, `LevelTurn.cs` | root and `Photos/` |
 | Mystech | Devices, bugs, and what devices do in a battle | `MystechSystem`, `Spells` | `Parts.cs` | flat, 27 files |
-| Flow | Which level is played with which story: the start, new and saved games, ways between maps, the pause, the wait | `FlowSystem`, `SavedGames`, `Pause`, `WaitPicture` | `Game.cs` | flat, 32 files |
+| Flow | Which level is played with which story: the start, new and saved games, ways between maps, the pause, the wait | `FlowSystem`, `SavedGames`, `Pause`, `WaitPicture` | `Game.cs` | flat, 33 files |
 
 ### What lies over the level
 
@@ -177,7 +177,7 @@ everything else in a part is `internal`. In a part with one flat folder, start f
 
 ### Battles
 
-The largest part: 220 files in 14 folders, all made in `Play/BattleTurn.cs`. Every piece goes by one record,
+The largest part: 221 files in 14 folders, all made in `Play/BattleTurn.cs`. Every piece goes by one record,
 `Contracts/Battles/Battle.cs`.
 
 | Folder | Does | Way in |
@@ -207,7 +207,7 @@ It reads the records and `Shown` after every frame and draws them. It decides no
 | `Unity/Interface` | `IInterfaceView` | `InterfaceView` | Draws cutouts and the veil over the level's camera. Shaders in `Assets/Shaders/Interface` |
 | `Unity/Sounds` | `ISoundOutput` | `SoundOutput` | Plays `Heard` with Unity's sources and clips |
 | `Unity/Space` | | | The only place that turns map space (Z up, inches) into Unity's |
-| `App` | | `Program` | The one `MonoBehaviour` that runs the game. `Controls.cs` gathers keys and mouse into a `FrameInput`; `GameFolder.cs` finds the copy; `TextPlaces.txt` lists where texts and tables lie in the game's programs (names and positions, for Steam 1.02 build 46) |
+| `App` | | `Program` | The one `MonoBehaviour` that runs the game. `Controls.cs` gathers keys and mouse into a `FrameInput`; `GameFolder.cs` finds the copy; `WindowFill.cs` fills the screen or not, as the game's setting says; `TextPlaces.txt` lists where texts and tables lie in the game's programs (names and positions, for Steam 1.02 build 46) |
 
 `App` writes `choices.txt` and `game-folder.txt` into Unity's `Application.persistentDataPath`, and hands that folder
 to `Parts` as the place where the program writes settings and saves. The installed files are only read (`IGameFiles`).
@@ -218,7 +218,7 @@ to `Parts` as the place where the program writes settings and saves. The install
 
 | Folder | Way in | In scene | What |
 |---|---|---|---|
-| `StartMenu/` | `StartMenuOpener` | Main | The game's folder, a switch for each of the `Choices`, start |
+| `StartMenu/` | `StartMenuOpener` | Main | The game's folder, start, and a switch for each of the `Choices`: our additions on the first page, all mends on the second (`FixesPage`). `StartSwitches.cs` has their names and what is said about them |
 | `Flying/` | `MapFlight` | MapInspector | A list of maps; walking or flying through one |
 | `DebugMenu/` | `DebugMenuOpener` | Main | Party, characters, inventory, MysTech; the key left of 1. `Characters/`, `Changes/`, `Mystech/` |
 | `Npcs/` | `NpcViewer` | NpcViewer | Everybody and everything with a model, in an empty room |
@@ -259,7 +259,10 @@ them with warnings as errors, C# 9, .NET Standard 2.1. `Runner.cs` runs the test
 | Something drawn right from a wrong record | The part that writes that field. The contract's comment names it |
 | Keys and the mouse | `App/Controls.cs` and `App/KeyPlaces.cs`, then `Play/KeyDesk.cs`, then `Rules/Settings/Keys` |
 | A window, a button, a list | `Rules/Painting`; the screen that uses it is in `Dialogs`, `Menus`, `Screens` or `Battles/Screen` |
-| What the player can turn on | `Contracts/Settings/Choices.cs`, `App/ChoicesFile.cs`, `Tools/StartMenu` |
+| What the player can turn on | `Contracts/Settings/Choices.cs`, `App/ChoicesFile.cs`, `Tools/StartMenu/StartSwitches.cs` |
+| A mistake in the game's own dialogs | `Rules/Dialogs/Mends`. `AllMends.cs` says which mend goes with which choice; each knows its files and entries, and changes nothing that is not just as it is known |
+| A name or a command that the game's data misspells | `Rules/Sounds/SoundNameMend.cs`, `Rules/Cutscenes/Commands/CommandMend.cs`; for the name of a map `NameOf` in `Play/Entering.cs` |
+| What a window that is wider than 4 by 3 shows | `Cutout.Sides` and `Eye.IsInSpace` say what goes to its sides, for "Improved graphics"; `Unity/Interface/GameScreen.cs` and `Unity/Levels/LevelCamera.cs` do it. Which scenes are in space says `Rules/Scenes/SpaceScenes.cs` |
 | Who may refer to whom | The `.asmdef`, and the lists in `Tests/Rules/AssemblyTests.cs` |
 
 To find who keeps an interface and who asks it, read the first comment of its file in `Contracts`: each one says

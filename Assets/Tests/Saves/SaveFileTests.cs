@@ -90,7 +90,6 @@ namespace Overdue.Tests
         [TestCase(WrittenSave.ENGINE, 0u)]
         [TestCase(WrittenSave.GAME, 3u)]
         [TestCase(WrittenSave.GAME, 6u)]
-        [TestCase(WrittenSave.WALKS, 0u)]
         public void WhatHasToBeThereMakesTheSave(uint module, uint kind)
         {
             var save = new WrittenSave(MAP);
@@ -148,6 +147,22 @@ namespace Overdue.Tests
                 return changed.Length == 0 ? changed : WrittenSave.Block(module, kind, changed.Skip(12).ToArray());
             });
             return WrittenSave.Pack(WrittenSave.Joined(blocks.Prepend(save.Header())));
+        }
+
+        [Test]
+        public void ATableOfCornersThatIsCutShortIsNoSave() => IsNoSave(
+            WithBlock(new WrittenSave(MAP), WrittenSave.WALKS, 0u, block => block.Take(block.Length - 1).ToArray()));
+
+        [Test]
+        public void WithoutATableOfCornersASaveIsReadAndWrittenWithOne()
+        {
+            ISaves saves = SavesUnderTest.Create(Parts);
+            ISave read = saves.Read(WithBlock(new WrittenSave(MAP), WrittenSave.WALKS, 0u, _ => null));
+
+            var written = new UnpackedSave(saves.Write(read.Story(), read.Level(MAP), "Again"));
+
+            Assert.That(written.Blocks.Count(one => one.Module == WrittenSave.WALKS && one.Kind == 0), Is.EqualTo(1));
+            Assert.That((written.Walk(1).Whole(0), written.Walk(1).Whole(4)), Is.EqualTo((1, 1)), "who walks has his block");
         }
 
         private void IsNoSave(byte[] file) =>

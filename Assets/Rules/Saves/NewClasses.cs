@@ -28,11 +28,10 @@ namespace Overdue.Saves
         private readonly NewSounds sounds;
         private readonly NewWays ways;
 
-        /// <param name="deeds">Those of the save that is written.</param>
-        public NewClasses(Level level, Deeds deeds, SoundNames sounds)
+        public NewClasses(Level level, SoundNames sounds)
         {
             this.level = level;
-            this.deeds = new NewDeeds(level, deeds);
+            deeds = new NewDeeds(level);
             this.sounds = new NewSounds(sounds);
             ways = new NewWays(level, this.sounds);
         }
@@ -53,7 +52,11 @@ namespace Overdue.Saves
                     break;
                 case Classes.TRAIN:
                     NewWheels.WriteTrain(block);
-                    sounds.Write(block, WordKeys.SOUND, NewPlaces.SOUNDS);
+                    if (block.Whole(WordKeys.SOUNDS_OF_WAY) != WordKeys.NO_SOUNDS_OF_WAY)
+                    {
+                        sounds.Write(block, WordKeys.SOUND, NewPlaces.SOUNDS);
+                    }
+
                     break;
                 case Classes.WHEEL:
                     NewWheels.WriteWheel(block);

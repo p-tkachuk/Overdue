@@ -24,9 +24,20 @@ namespace Overdue.Tests
                 (ENGINE, 0), (ENGINE, 1), (GAME, 6), (GAME, 11), (GAME, 2), (GAME, 0), (GAME, 1), (GAME, 1), (WALKS, 1), (GAME, 1),
                 (GAME, 1), (GAME, 1), (GAME, 1), (GAME, 3), (GAME, 8), (GAME, 10), (MUSIC, 0), (WALKS, 0),
                 (PARTY, 654324), (PARTY, 654321), (PARTY, 654323), (PARTY, 654326), (PARTY, 654326), (PARTY, 654326), (PARTY, 654326),
-                (PARTY, 654326), (PARTY, 654326), (PARTY, 654326), (PARTY, 654326), (PARTY, 654326),
+                (PARTY, 654326), (PARTY, 654326), (PARTY, 654326), (PARTY, 654326), (PARTY, 654326), (SCENES, 0),
                 (WINDOWS, 1), (WINDOWS, 9), (WINDOWS, 10), (WINDOWS, 5), (WINDOWS, 7), (WINDOWS, 12), (WINDOWS, 11), (VIEW, 0), (VIEW, 1),
             }));
+        }
+
+        [Test]
+        public void NoSceneOfSeventyPlaysByItselfAndTheFoldersOfTheGameAreNamed()
+        {
+            byte[] block = Written(new SavedMap()).Find(SCENES, 0).Bytes;
+
+            Assert.That(Enumerable.Range(0, 72).Select(index => BitConverter.ToInt32(block, index * 4)),
+                Is.EqualTo(new[] { -1, 70 }.Concat(Enumerable.Repeat(-1, 70))));
+            Assert.That(Encoding.ASCII.GetString(block, 288, block.Length - 288),
+                Is.EqualTo(SavesUnderTest.FOLDER + "/scripts\0" + SavesUnderTest.FOLDER + "/plugins\\\0"));
         }
 
         [Test]
@@ -74,6 +85,36 @@ namespace Overdue.Tests
             Assert.That((again.Find(2).Kind.Name, Word(again.Find(2), "targetname")), Is.EqualTo(("crate", "box")));
         }
 
+        [Test]
+        public void TheFirstBlockHasWhatTheWorldSaysOfItself()
+        {
+            UnpackedSave written = Written(Enter(
+                new SavedMap("message", "The Harbour", "sky", "dusk", "skyrotate", "-2", "skyaxis", "0 1 0.5")));
+
+            Assert.That(new[] { 0, 1, 2, 3, 4, 8 }.Select(written.Field), Is.EqualTo(new[]
+            {
+                "The Harbour", "0", "dusk", "0.000000 1.000000 0.500000", "-2.000000", "maps/harbour.bsp",
+            }));
+        }
+
+        [TestCase(false, 1)]
+        [TestCase(true, 4)]
+        public void HowTheLeaderIsLookedAtIsWrittenAndReadAgain(bool isFromHisEyes, int kind)
+        {
+            var map = new SavedMap();
+            Level level = Enter(map);
+            level.IsSeenFromHisEyes = isFromHisEyes;
+            ISaves saves = SavesUnderTest.Create(Parts);
+
+            byte[] file = saves.Write(new Story(), level, "New");
+
+            Assert.That(new UnpackedSave(file).Find(VIEW, 0).Whole(0), Is.EqualTo(kind));
+            Level again = saves.Read(file).Level(map);
+            Assert.That(again.IsSeenFromHisEyes, Is.EqualTo(isFromHisEyes));
+            again.IsSeenFromHisEyes = !isFromHisEyes;
+            Assert.That(new UnpackedSave(saves.Write(new Story(), again, "Again")).Find(VIEW, 0).Whole(0), Is.EqualTo(5 - kind));
+        }
+
         [TestCase(500, 49650)]
         [TestCase(4, 50)]
         [TestCase(3, 0)]
@@ -85,7 +126,7 @@ namespace Overdue.Tests
             Assert.That(block.Take(22), Is.EqualTo(name.Concat(name)));
             var state = new UnpackedSave.SavedNumbers(block.Skip(22).ToArray());
             Assert.That(state.Bytes.Length, Is.EqualTo(281972));
-            Assert.That(new[] { 0, 4, 1068, 1112, 281948, 281952 }.Select(state.Whole), Is.EqualTo(new[] { 1, 1, clock, 1, 1, 1 }));
+            Assert.That(new[] { 0, 4, 1068, 1112, 281948, 281952 }.Select(state.Whole), Is.EqualTo(new[] { 1, 1, clock, 1, 0, 1 }));
             Assert.That(Enumerable.Range(2, 1372 / 4 - 2).Where(at => state.Whole(at * 4) != 0).Select(at => at * 4),
                 Is.EqualTo(clock == 0 ? new[] { 1112 } : new[] { 1068, 1112 }));
         }

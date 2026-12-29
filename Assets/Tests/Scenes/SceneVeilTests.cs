@@ -88,6 +88,28 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void BlackBarsGrowOverTheLevelAndStay()
+        {
+            EffectStage stage = new EffectStage().Play();
+            stage.Stage.Dialogs.Say("letterbox 20 100 2000");
+            Assert.That(stage.Tick(10).Shown.BarHeight, Is.EqualTo(60f).Within(0.5f));
+            Assert.That(stage.Tick(30).Shown.BarHeight, Is.EqualTo(100f));
+            stage.Stage.Dialogs.Say("letterbox 7 8");
+            Assert.That(stage.Tick().Shown.BarHeight, Is.EqualTo(100f));
+            stage.Stage.Dialogs.Say("letterbox 0");
+            Assert.That(stage.Tick().Shown.BarHeight, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void BlackBarsAreStillThereInTheNextLevel()
+        {
+            EffectStage stage = new EffectStage().Play();
+            stage.Stage.Dialogs.Say("letterbox 100");
+            stage.Stage.Enter();
+            Assert.That(stage.Tick().Shown.BarHeight, Is.EqualTo(100f));
+        }
+
+        [Test]
         public void TheVeilIsAddedUntilItIsSaidOtherwise()
         {
             var stage = new EffectStage().SayOfTheScene("flashstyle=1").Play().Tick(3);

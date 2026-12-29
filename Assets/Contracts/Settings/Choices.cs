@@ -31,7 +31,66 @@ namespace Overdue.Settings
         /// <summary>Whether the screens that show advertisements play them, and do not stand still.</summary>
         public bool HasMovingBillboards { get; set; }
 
-        /// <summary>Whether everything is drawn finer: edges, pictures and letters are smoothed.</summary>
+        /// <summary>
+        /// Whether the dialogs that give a thing twice or not at all, teach again what is known, or hold somebody to what
+        /// is over, do what they are there for; whether a map is entered under one spelling of its name, so that
+        /// what is gone from it is not back; and whether one who has to run and cannot is seen to walk.
+        /// </summary>
+        public bool MendsQuests { get; set; }
+
+        /// <summary>Whether goals that the data never gives or never closes come and go as they should.</summary>
+        public bool MendsGoals { get; set; }
+
+        /// <summary>Whether messages and captions that tell something wrong tell what is so.</summary>
+        public bool MendsMessages { get; set; }
+
+        /// <summary>Whether a message tells of a thing that the party gets and of which the game says nothing.</summary>
+        public bool TellsOfGifts { get; set; }
+
+        /// <summary>
+        /// Whether sounds are heard that the game's data leaves silent: one whose name is misspelt is found, and
+        /// somebody who comes and goes with sounds everywhere does so also in the one place where the dialogs leave
+        /// them out.
+        /// </summary>
+        public bool MendsMissingSounds { get; set; }
+
+        /// <summary>
+        /// Whether the music of a level is silent under a scene that has its own, and comes back after one that has
+        /// silenced it.
+        /// </summary>
+        public bool MendsSceneMusic { get; set; }
+
+        /// <summary>Whether commands of the scenes that are misspelt or lack a number are carried out.</summary>
+        public bool MendsSceneCommands { get; set; }
+
+        /// <summary>
+        /// Whether what battles show wrongly is shown rightly: a state without its picture, a blow without its movement,
+        /// a light that stays, somebody else in a spell, a bar that is too long; and whether a battle goes on for one
+        /// who joins it as the last enemy falls.
+        /// </summary>
+        public bool MendsBattles { get; set; }
+
+        /// <summary>
+        /// Whether the saves that the program makes by itself keep what is gone from the levels, and the pictures taken.
+        /// </summary>
+        public bool KeepsAllInAutosaves { get; set; }
+
+        /// <summary>
+        /// Whether a scene that is watched again from the menu goes on with those that belong to it, and without the
+        /// music of before.
+        /// </summary>
+        public bool PlaysWholeCinematics { get; set; }
+
+        /// <summary>
+        /// Whether the mouse's wheel scrolls the lists of the menus, and does not choose the row before or after.
+        /// </summary>
+        public bool ScrollsListsByWheel { get; set; }
+
+        /// <summary>
+        /// Whether everything is drawn finer: edges, pictures and letters are smoothed. A wide window is then used to its
+        /// sides too: by what belongs there (<see cref="Showing.Cutout.Sides"/>), and by a scene in open space
+        /// (<see cref="Showing.Eye.IsInSpace"/>).
+        /// </summary>
         public bool HasSmoothPictures { get; set; }
 
         /// <summary>

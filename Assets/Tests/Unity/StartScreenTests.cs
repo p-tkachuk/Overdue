@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -15,6 +16,8 @@ namespace Overdue.Tests
     /// <summary>The start menu, built with a made-up game.</summary>
     public sealed class StartScreenTests
     {
+        private const string ALL = "Enable all";
+
         private GameObject parent;
         private string folder;
         private GameFolder gameFolder;
@@ -79,29 +82,85 @@ namespace Overdue.Tests
         public void ASwitchChangesItsChoiceAndHasItKept()
         {
             var choices = new Choices();
+            string[] before = On(choices);
             int kept = 0;
             StartScreen.Create(parent.transform, gameFolder, choices, () => kept++, null);
-            Toggle[] switches = parent.GetComponentsInChildren<Toggle>();
+            Toggle[] switches = Switches().Where(one => one.name != ALL).ToArray();
 
-            Array.ForEach(switches, one => one.isOn = !one.isOn);
+            foreach (Toggle one in switches)
+            {
+                string[] on = On(choices);
+                one.isOn = !one.isOn;
+                Assert.That(on.Except(On(choices)).Concat(On(choices).Except(on)).Count(), Is.EqualTo(1), one.name);
+            }
 
-            Assert.That(
-                (choices.CanSkipScenes, choices.HasSmoothPictures, choices.WaitsForScreen),
-                Is.EqualTo((true, true, false)));
-            Assert.That(
-                (choices.HasMovingBillboards, choices.MendsStuckDoor, choices.MendsTowerDoor,
-                    choices.MendsMisspeltAnswers),
-                Is.EqualTo((true, true, true, true)));
+            Assert.That(On(choices), Is.EquivalentTo(
+                typeof(Choices).GetProperties().Select(one => one.Name).Except(before)));
             Assert.That(kept, Is.EqualTo(switches.Length));
         }
 
         [Test]
-        public void ThereIsASwitchForEveryChoice()
+        public void ThereIsASwitchForEveryChoiceAndOneForAllFixes()
         {
             StartScreen.Create(parent.transform, gameFolder, new Choices(), () => { }, null);
 
-            Assert.That(
-                parent.GetComponentsInChildren<Toggle>(), Has.Length.EqualTo(typeof(Choices).GetProperties().Length));
+            Assert.That(Switches(), Has.Length.EqualTo(typeof(Choices).GetProperties().Length + 1));
+            Assert.That(Switches().Select(one => one.name), Is.Unique);
+        }
+
+        [Test]
+        public void AllFixesAreTurnedAtOnceAndNothingElse()
+        {
+            var choices = new Choices();
+            int kept = 0;
+            StartScreen.Create(parent.transform, gameFolder, choices, () => kept++, null);
+
+            Switch(ALL).isOn = true;
+            Assert.That(typeof(Choices).GetProperties().Select(one => one.Name).Except(On(choices)),
+                Is.EquivalentTo(new[] { nameof(Choices.CanSkipScenes), nameof(Choices.HasSmoothPictures) }));
+            Assert.That(kept, Is.EqualTo(1));
+
+            Switch(ALL).isOn = false;
+            Assert.That(On(choices), Is.EqualTo(new[] { nameof(Choices.WaitsForScreen) }));
+            Assert.That(Switches().Count(one => one.isOn), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TheSwitchForAllIsOnOnlyWhileAllAre()
+        {
+            StartScreen.Create(parent.transform, gameFolder, new Choices(), () => { }, null);
+            string[] basics = { ALL, "Skippable cinematics", "Improved graphics", "V-sync" };
+            Toggle[] fixes = Switches().Where(one => !basics.Contains(one.name)).ToArray();
+
+            foreach (Toggle one in fixes)
+            {
+                Assert.That(Switch(ALL).isOn, Is.False);
+                one.isOn = true;
+            }
+
+            Assert.That(Switch(ALL).isOn, Is.True);
+            fixes[0].isOn = false;
+            Assert.That(Switch(ALL).isOn, Is.False);
+            Assert.That(fixes.Count(one => one.isOn), Is.EqualTo(fixes.Length - 1));
+        }
+
+        [Test]
+        public void TheFixesHaveAPageOfTheirOwn()
+        {
+            StartScreen.Create(parent.transform, gameFolder, new Choices { MendsTowerDoor = true }, () => { }, null);
+            Assert.That(IsSeen("Tower door"), Is.False);
+            Assert.That(IsSeen("V-sync"), Is.True);
+            Assert.That(Texts(), Has.Some.StartsWith("1 of "));
+
+            Find("Fixes").onClick.Invoke();
+            Assert.That(IsSeen("Tower door"), Is.True);
+            Assert.That(IsSeen("V-sync"), Is.False);
+
+            Switch("Lab building exit").isOn = true;
+            Find("Back").onClick.Invoke();
+            Assert.That(IsSeen("Tower door"), Is.False);
+            Assert.That(IsSeen("V-sync"), Is.True);
+            Assert.That(Texts(), Has.Some.StartsWith("2 of "));
         }
 
         [Test]
@@ -109,25 +168,37 @@ namespace Overdue.Tests
         {
             StartScreen.Create(parent.transform, gameFolder, new Choices(), () => { }, () => { });
 
-            Assert.That(parent.GetComponentsInChildren<Button>().Select(one => one.name),
-                Is.SubsetOf(new[] { "Browse...", "Check", "Quit", "Start Game" }));
+            Assert.That(parent.GetComponentsInChildren<Button>(true).Select(one => one.name),
+                Is.SubsetOf(new[] { "Browse...", "Check", "Quit", "Start Game", "Fixes", "Back" }));
         }
 
         [Test]
         public void TheArrowsGoAcrossFromASwitchToTheOneBesideIt()
         {
             StartScreen.Create(parent.transform, gameFolder, new Choices(), () => { }, null);
-            Toggle Switch(string name) => parent.GetComponentsInChildren<Toggle>().Single(one => one.name == name);
 
-            Assert.That(
-                Switch("Enhanced graphics").navigation.selectOnRight, Is.SameAs(Switch("Lab building exit")));
-            Assert.That(Switch("Lab building exit").navigation.selectOnLeft, Is.SameAs(Switch("Enhanced graphics")));
-            Assert.That(Switch("Skill books").navigation.selectOnLeft, Is.SameAs(Switch("V-sync")));
+            Assert.That(Switch("Improved graphics").navigation.selectOnRight, Is.SameAs(Find("Fixes")));
+            Assert.That(Find("Fixes").navigation.selectOnLeft, Is.SameAs(Switch("Improved graphics")));
+            Assert.That(Switch("Tower door").navigation.selectOnRight, Is.SameAs(Switch("Missing sounds")));
+            Assert.That(Switch("Missing sounds").navigation.selectOnLeft, Is.SameAs(Switch("Tower door")));
+            Assert.That(Switch(ALL).navigation.selectOnDown, Is.SameAs(Switch("Lab building exit")));
         }
+
+        private static string[] On(Choices choices) => typeof(Choices).GetProperties()
+            .Where(one => (bool)one.GetValue(choices)).Select(one => one.Name).ToArray();
+
+        // Those of the page that is not shown too.
+        private Toggle[] Switches() => parent.GetComponentsInChildren<Toggle>(true);
+
+        private Toggle Switch(string name) => Switches().Single(one => one.name == name);
+
+        private bool IsSeen(string name) => Switch(name).gameObject.activeInHierarchy;
+
+        private IEnumerable<string> Texts() => parent.GetComponentsInChildren<Text>().Select(one => one.text);
 
         private GameFolder FolderWith(string textPlaces, string install) => new GameFolder(
             Path.Combine(folder, "game-folder.txt"), textPlaces, new[] { GameInstall.COMMAND_LINE_SWITCH, install });
 
-        private Button Find(string name) => parent.GetComponentsInChildren<Button>().Single(one => one.name == name);
+        private Button Find(string name) => parent.GetComponentsInChildren<Button>(true).Single(one => one.name == name);
     }
 }

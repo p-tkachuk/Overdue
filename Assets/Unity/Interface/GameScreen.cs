@@ -17,6 +17,7 @@ namespace Overdue.Unity.Interface
             Scale = tooWide > 0 ? height / Cutout.SCREEN_HEIGHT : width / Cutout.SCREEN_WIDTH;
             Left = RestBefore(tooWide, Cutout.SCREEN_HEIGHT);
             Top = RestBefore(-tooWide, Cutout.SCREEN_WIDTH);
+            Right = Mathf.Round(width - Left - Cutout.SCREEN_WIDTH * Scale);
         }
 
         /// <summary>How many pixels of the picture one of the game's screen is wide and high.</summary>
@@ -24,6 +25,9 @@ namespace Overdue.Unity.Interface
 
         /// <summary>Whole pixels of the picture on the left of it.</summary>
         public float Left { get; }
+
+        /// <summary>Whole pixels of the picture on the right of it.</summary>
+        public float Right { get; }
 
         /// <summary>Whole pixels of the picture above it.</summary>
         public float Top { get; }

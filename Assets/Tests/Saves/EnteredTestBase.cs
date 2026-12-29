@@ -11,7 +11,8 @@ namespace Overdue.Tests
     /// <summary>What the tests of the fourth piece have in common: a level that was entered, and comes from no save.</summary>
     internal abstract class EnteredTestBase : SaveTestBase
     {
-        protected const uint ENGINE = 0, GAME = 1, WALKS = 772845304, MUSIC = 1228461089, VIEW = 73834835, WINDOWS = 1253;
+        protected const uint ENGINE = 0, GAME = 1, WALKS = 772845304, MUSIC = 1228461089, VIEW = 73834835, WINDOWS = 1253,
+            SCENES = 92939792;
 
         /// <summary>What an entity has where it names none.</summary>
         protected const int NOBODY = 16777215;

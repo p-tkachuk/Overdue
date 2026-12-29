@@ -95,12 +95,15 @@ namespace Overdue.Tests
         public void Add(string path, byte[] file) => files[path] = file;
 
         /// <summary>Begins a story and enters the level, whose file is written now.</summary>
-        public DialogStage Enter()
+        public DialogStage Enter() => Enter(LEVEL);
+
+        /// <summary>The same for a level of another name.</summary>
+        public DialogStage Enter(string name)
         {
-            Add($"gameflow/{LEVEL}.ape", Level);
+            Add($"gameflow/{name}.ape", Level);
             Begin(Story);
             Run.Leave();
-            Run.Enter(LEVEL);
+            Run.Enter(name);
             return this;
         }
 

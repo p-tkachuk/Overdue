@@ -70,6 +70,26 @@ namespace Overdue.Dialogs
             return CopyWith(Text, values, Expression?.Renamed(rename), one => one.Renamed(rename));
         }
 
+        /// <summary>What stands in place of this one after a change.</summary>
+        /// <param name="change">Gets the command once all that it holds is changed.</param>
+        public IEnumerable<SwitchCommand> Changed(Func<SwitchCommand, IEnumerable<SwitchCommand>> change)
+        {
+            var copy = new SwitchCommand(Kind, Text, Values, Expression);
+            copy.held.AddRange(held.SelectMany(one => one.Changed(change)));
+            copy.otherwise.AddRange(otherwise.SelectMany(one => one.Changed(change)));
+            return change(copy);
+        }
+
+        /// <summary>The same with other commands in place of each row that hangs on it, at every depth.</summary>
+        /// <param name="change">Gets a row once all that hangs on its commands is changed.</param>
+        public SwitchCommand WithRows(Func<IList<SwitchCommand>, IEnumerable<SwitchCommand>> change)
+        {
+            var copy = new SwitchCommand(Kind, Text, Values, Expression);
+            copy.held.AddRange(change(held.ConvertAll(one => one.WithRows(change))));
+            copy.otherwise.AddRange(change(otherwise.ConvertAll(one => one.WithRows(change))));
+            return copy;
+        }
+
         private SwitchCommand CopyWith(
             string text, IReadOnlyList<Operand> values, Operand expression, Func<SwitchCommand, SwitchCommand> below)
         {

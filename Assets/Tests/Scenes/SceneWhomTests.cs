@@ -127,6 +127,35 @@ namespace Overdue.Tests
             Assert.That(both[1 - expected].Driver, Is.EqualTo(Driver.Nobody));
         }
 
+        [Test]
+        public void ForAStandInTheSourceItselfIsTakenAsWhenAskedFor()
+        {
+            (Entity clerk, SceneStage stage) = PlayedBetween("relent=source,1,2", null);
+            Vector3 at = stage.Eye.Place;
+            Assert.That(clerk.Driver, Is.EqualTo(Driver.Scene));
+            int count = stage.Level.Entities.Count;
+
+            (clerk, stage) = PlayedBetween("newent=clerk_two", "Clerk_two");
+            Assert.That(clerk.Driver, Is.EqualTo(Driver.Scene));
+            Assert.That(stage.Level.Entities.Count, Is.EqualTo(count), "Nobody is made.");
+            Assert.That(stage.Eye.Place, Is.EqualTo(at));
+
+            (clerk, stage) = PlayedBetween("newent=clerk_two", null);
+            Assert.That(clerk.Driver, Is.EqualTo(Driver.Nobody));
+            Assert.That(stage.Level.Entities.Count, Is.EqualTo(count + 1));
+
+            (clerk, stage) = PlayedBetween("newent=clerk_three", "clerk_two");
+            Assert.That(clerk.Driver, Is.EqualTo(Driver.Nobody), "Another one is meant as he is.");
+        }
+
+        private static (Entity Source, SceneStage Stage) PlayedBetween(string order, string standIn)
+        {
+            SceneStage stage = Stage(order);
+            Entity clerk = stage.Add("9:1", "clerk", THERE);
+            stage.Scenes.Play(new SceneOrder("first") { IsAmbient = true, Source = clerk, StandIn = standIn });
+            return (clerk, stage);
+        }
+
         [TestCase("source", true)]
         [TestCase("target", false)]
         public void OneOfTheTwoAloneIsFoundToo(string which, bool isFound)

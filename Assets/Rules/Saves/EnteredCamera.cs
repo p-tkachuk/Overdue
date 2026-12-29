@@ -20,10 +20,8 @@ namespace Overdue.Saves
 
         // The block about how it looks, and where that has what.
         private const int SIZE = 2300;
-        private const int IN_USE = 0;
         private const int FOLLOWS = 2100;
         private const int THE_FOLLOWING = 2;
-        private const int LEADER = 2196;
         private const int LEADER_HEIGHT = 2256;
         private static readonly int[] PLACES = { 2104, 2140 };
         private static readonly int[] ANGLES = { 2116, 2152 };
@@ -74,7 +72,7 @@ namespace Overdue.Saves
         {
             byte[] block = BlockBuilder.Empty(BlockKinds.CAMERA, SIZE);
             var draft = new Draft(block, Block.HEAD_SIZE);
-            draft.Whole(IN_USE, 1);
+            draft.Whole(SavedView.KIND, SavedView.FOLLOWS);
             draft.Whole(FOLLOWS, THE_FOLLOWING);
             Array.ForEach(PLACES, at => draft.Three(at, Entities[0].Place));
             Array.ForEach(ANGLES, at => draft.Three(at, Entities[0].Angles));
@@ -83,7 +81,7 @@ namespace Overdue.Saves
                 draft.Whole(NUMBERS[index], Entities[index].Number);
             }
 
-            draft.Whole(LEADER, leader?.Number ?? 0);
+            draft.Whole(LeaderWriter.NUMBER_IN_VIEW, leader?.Number ?? 0);
             foreach ((int at, float number) in ALWAYS)
             {
                 draft.Number(at, number);

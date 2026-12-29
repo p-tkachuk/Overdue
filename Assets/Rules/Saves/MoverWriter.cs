@@ -8,14 +8,11 @@ namespace Overdue.Saves
     internal sealed class MoverWriter
     {
         private readonly Level level;
-        private readonly Deeds deeds;
         private readonly TrainWriter trains;
 
-        /// <param name="deeds">Those of the save that is written.</param>
-        public MoverWriter(Level level, Deeds deeds, TrainCorners corners)
+        public MoverWriter(Level level, TrainCorners corners)
         {
             this.level = level;
-            this.deeds = deeds;
             trains = new TrainWriter(corners);
         }
 
@@ -68,6 +65,8 @@ namespace Overdue.Saves
                     float speed = change.Saved.Numbers.Number(EntityPlaces.OWN_SPEED);
                     numbers.Three(
                         EntityPlaces.TURNING, isOn ? speed * change.Saved.Three(EntityPlaces.HEADING) : Vector3.Zero);
+                    bool isTouched = isOn && change.Saved.Has(EntityPlaces.FLAGS, FlagBits.WHEEL_IS_TOUCHED);
+                    numbers.Whole(NewPlaces.DEED_WHEN_TOUCHED, isTouched ? Deeds.WHEEL_IS_TOUCHED : Deeds.NONE);
                     break;
                 case Classes.LAMP:
                     numbers.Bits(EntityPlaces.FLAGS, FlagBits.LAMP_IS_OUT, !isOn);
@@ -77,7 +76,7 @@ namespace Overdue.Saves
                     numbers.Bits(EntityPlaces.FLAGS, FlagBits.SPEAKER_IS_OFF, !isOn);
                     if (LeadingNumber.Of(change.Now.Words.Find(WordKeys.WAIT)) != 0)
                     {
-                        change.Plan(isOn ? level.Ticks + 1 : 0, deeds.SoundIsHeard);
+                        change.Plan(isOn ? level.Ticks + 1 : 0, Deeds.SOUND_IS_HEARD);
                     }
 
                     break;
@@ -89,13 +88,13 @@ namespace Overdue.Saves
             switch (change.Class)
             {
                 case Classes.ZONE:
-                    change.Plan(due > level.Ticks ? due : 0, deeds.ZoneIsReady);
+                    change.Plan(due > level.Ticks ? due : 0, Deeds.ZONE_IS_READY);
                     break;
                 case Classes.ZONE_WITH_LINE:
                     // As long as it has the first of the deeds it rests, whatever its time is.
                     int leader = level.Leader?.Number ?? EntityBits.NOBODY;
                     change.Numbers.Number(EntityPlaces.NEXT, SavedTime.Of(due));
-                    change.Numbers.Whole(EntityPlaces.NEXT_DEED, due != 0 ? Deeds.LINE_IS_READY : deeds.None);
+                    change.Numbers.Whole(EntityPlaces.NEXT_DEED, due != 0 ? Deeds.LINE_IS_READY : Deeds.NONE);
                     change.Numbers.Whole(EntityPlaces.SET_OFF_BY, due != 0 ? leader : EntityBits.NOBODY);
                     break;
                 case Classes.WAITING_USE:

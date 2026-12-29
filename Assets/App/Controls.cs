@@ -38,6 +38,9 @@ namespace Overdue.App
         private Vector2 leftAt;
         private bool isAway;
 
+        // Whether the window filled the screen in the frame before.
+        private bool wasFull = Screen.fullScreen;
+
         /// <summary>Puts the pointer away, so that the mouse only turns something, or brings it back where it was.</summary>
         /// <param name="isSeen">
         /// Whether the system shows one that is not put away. The game paints its own, and there are not to be two.
@@ -97,6 +100,7 @@ namespace Overdue.App
         public FrameInput Read(float seconds)
         {
             changes.Clear();
+            KeepPointer();
             ReadKeys(Keyboard.current);
             repeated.Add(changes, seconds);
             string letters = typed.Take(Keyboard.current, changes);
@@ -138,6 +142,17 @@ namespace Overdue.App
         private static int ButtonsOf(Mouse mouse) =>
             (mouse.leftButton.isPressed ? 1 : 0) + (mouse.rightButton.isPressed ? 2 : 0)
             + (mouse.middleButton.isPressed ? 4 : 0);
+
+        // When the window begins or ceases to fill the screen, the mouse is at another place of the game's screen, and
+        // nobody has moved it. The pointer stays on what it was on, as that may be the button that has done it.
+        private void KeepPointer()
+        {
+            if (Screen.fullScreen != wasFull)
+            {
+                wasFull = Screen.fullScreen;
+                MovePointer(pointer);
+            }
+        }
 
         private void ReadKeys(Keyboard keyboard)
         {

@@ -136,6 +136,24 @@ namespace Overdue.Tests
             Assert.That(leader.Place.Z, Is.EqualTo(OVER).Within(HALF));
         }
 
+        // It is 10 high.
+        [Test]
+        public void WithoutAHeightItGoesByItsOwnLessALip()
+        {
+            var other = new MoverLevel();
+            Entity low = other.AddPlatform("func_plat", "origin", "0 0 6", "lip", "4");
+            low.PutAt(Vector3.Zero, Vector3.Zero);
+            Entity zone = other.Add("lift_zone");
+            zone.Lowest = new Vector3(-26f, -26f, 1f);
+            zone.Highest = new Vector3(26f, 26f, 98f);
+            zone.Stops = Stops.Zone;
+            other.AddLeader(new Vector3(0f, 0f, OVER));
+
+            other.Stay(30);
+
+            AssertNear(low.Place, new Vector3(0f, 0f, 6f));
+        }
+
         [Test]
         public void AUseDoesNothing()
         {

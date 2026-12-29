@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Overdue.Holding;
 using Overdue.Screens;
+using Overdue.Showing;
 using Overdue.Stories;
 using Overdue.Timing;
 
@@ -40,6 +42,16 @@ namespace Overdue.Tests
 
             Assert.That(Painted, Is.Empty);
             Assert.That(machine.Heard(), Is.Empty);
+        }
+
+        [Test]
+        public void ANewGoalIsAtTheRightSideOfTheWindowAndANewLevelIsNot()
+        {
+            orders.HasNews = true;
+            Pass(1);
+            var painted = new List<Cutout>();
+            signs.Paint(painted);
+            Assert.That(painted.Select(one => one.Sides), Is.EqualTo(new[] { WindowSides.Right }));
         }
 
         [Test]

@@ -115,8 +115,23 @@ namespace Overdue.Tests
         [TestCase("scavenger", Nature.Scavenger)]
         [TestCase("charfly", Nature.Flyer)]
         [TestCase("lottobot", Nature.Character)]
+        [TestCase("bipidri", Nature.Character)]
+        [TestCase("floater", Nature.Floater)]
+        [TestCase("charhover", Nature.Hoverer)]
+        [TestCase("charroll", Nature.Roller)]
+        [TestCase("keyitem", Nature.KeyItem)]
+        [TestCase("sprite", Nature.Sprite)]
         public void AWordSaysWhatItIs(string word, Nature nature) =>
             Assert.That(MadeUpTable.Read(MadeUpTable.Line("it", word)).Find("it").Nature, Is.EqualTo(nature));
+
+        [Test]
+        public void ASpriteHasNoBox()
+        {
+            EntityKind kind = MadeUpTable.Read(MadeUpTable.Line("it", "sprite", box: "-8|-8|0|8|8|16")).Find("it");
+
+            Assert.That(kind.Lowest, Is.EqualTo(Vector3.Zero));
+            Assert.That(kind.Highest, Is.EqualTo(Vector3.Zero));
+        }
 
         [Test]
         public void OneWithoutAModelIsNotDrawn() =>
@@ -125,7 +140,12 @@ namespace Overdue.Tests
         [TestCase("char", true)]
         [TestCase("playerchar", true)]
         [TestCase("charfly", true)]
+        [TestCase("bipidri", true)]
+        [TestCase("floater", true)]
+        [TestCase("charhover", true)]
+        [TestCase("charroll", true)]
         [TestCase("scavenger", false)]
+        [TestCase("keyitem", false)]
         [TestCase("general", false)]
         [TestCase("noclip", false)]
         [TestCase("lottobot", false)]

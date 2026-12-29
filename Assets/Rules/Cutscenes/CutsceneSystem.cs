@@ -1,18 +1,27 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using Overdue.Settings;
 
 namespace Overdue.Cutscenes
 {
     /// <summary>The way in to the cutscene system: hands each request to the part that knows about it.</summary>
     public sealed class CutsceneSystem : ICutscenes
     {
-        public ICutscene Read(byte[] file) => ScriptReader.Read(file);
+        private readonly CommandText commandText;
+
+        /// <param name="choices">The player's; null for those at the start.</param>
+        public CutsceneSystem(Choices choices = null)
+        {
+            commandText = new CommandText(choices ?? new Choices());
+        }
+
+        public ICutscene Read(byte[] file) => ScriptReader.Read(file, commandText);
 
         public IReadOnlyList<ICutsceneCommand> Split(int actor, string text, ICollection<string> warnings)
         {
             var commands = new List<ICutsceneCommand>();
-            CommandText.Split(actor, text, commands, warnings);
+            commandText.Split(actor, text, commands, warnings);
             return commands;
         }
 

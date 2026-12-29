@@ -123,9 +123,22 @@ namespace Overdue.Tests
 
         public NotedMusic(EffectNotes notes) => this.notes = notes;
 
-        public void Pause() => notes.Add($"music pauses");
+        public bool IsPaused { get; private set; }
 
-        public void Resume() => notes.Add($"music goes on");
+        public int Pauses { get; private set; }
+
+        public void Pause()
+        {
+            Pauses++;
+            IsPaused = true;
+            notes.Add($"music pauses");
+        }
+
+        public void Resume()
+        {
+            IsPaused = false;
+            notes.Add($"music goes on");
+        }
 
         public void Enter(Level level) => throw new NotSupportedException();
 

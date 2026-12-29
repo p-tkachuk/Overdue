@@ -25,13 +25,16 @@ namespace Overdue.Saves
 
         /// <summary>The save of a story alone.</summary>
         /// <param name="level">The one that the party stands in.</param>
+        /// <param name="keepsGone">Whether what is gone from the levels stands behind all else.</param>
         /// <returns>The whole file.</returns>
-        public byte[] Write(Story story, Level level, string comment, string line, DateTime written)
+        public byte[] Write(
+            Story story, Level level, string comment, string line, DateTime written, bool keepsGone)
         {
-            IEnumerable<byte[]> blocks = BlocksOf(story, level).Where(block => BlockKinds.GoesAlone(new Block(block)));
+            byte[][] blocks = BlocksOf(story, level).ToArray();
+            IEnumerable<byte[]> gone = blocks.Where(block => keepsGone && new Block(block).Is(BlockKinds.GONE));
             return Packing.Pack(
-                BlockOrder.Of(blocks, Array.Empty<byte[]>())
-                    .Prepend(new StoryHeader(comment, line, story.Played, written).Write()));
+                BlockOrder.Of(blocks.Where(block => BlockKinds.GoesAlone(new Block(block))), Array.Empty<byte[]>())
+                    .Prepend(new StoryHeader(comment, line, story.Played, written).Write()).Concat(gone));
         }
 
         /// <summary>All blocks of a story as it is now, each with its head, in no order that counts.</summary>

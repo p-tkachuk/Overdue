@@ -22,7 +22,7 @@ namespace Overdue.Play
         public StoryTurn(
             Game game, Parts parts, IRequests requests, IPainter painter, IMachine machine, Func<bool> isAnswerWanted)
         {
-            var shops = new ShopSystem(parts.Party.Records, parts.Party.Members, parts.Party.Things);
+            var shops = new ShopSystem(parts.Party.Records, parts.Party.Members, parts.Party.Things, parts.Choices);
             Orders = new StoryOrders(
                 parts.Party.Records, parts.Party.Members, parts.Party.Things, shops.Quests, shops.Shops, requests,
                 () => game.Level, parts.DialogCommands, parts.ConsoleCommands, parts.Log);

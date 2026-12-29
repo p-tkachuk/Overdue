@@ -48,8 +48,10 @@ namespace Overdue.Animations
 
         private bool IsOnFoot => Nature is Nature.Character or Nature.Member or Nature.Scavenger;
 
-        // In units a second; 0 for one who has none.
-        private double Gait => entity.Kind.WalkSpeed * entity.Look.Scale.Y;
+        /// <summary>
+        /// How fast he walks, in units a second, which is also how far a round of it is; 0 for one who has no gait.
+        /// </summary>
+        public double Gait => entity.Kind.WalkSpeed * entity.Look.Scale.Y;
 
         /// <summary>What he does in the first frame, before it can be seen how he moves.</summary>
         /// <param name="isNew">Whether he did not do before what he was asked for.</param>

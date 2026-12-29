@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Overdue.Settings;
 
 namespace Overdue.Cutscenes
 {
     /// <summary>Splits the text of a command node into its commands.</summary>
-    internal static class CommandText
+    internal sealed class CommandText
     {
         private const char END_OF_COMMAND = ';';
 
@@ -13,10 +14,14 @@ namespace Overdue.Cutscenes
         private static readonly char[] ENDS_OF_ARGUMENT = { ',', '=' };
         private static readonly char[] BLANKS = { ' ', '\t' };
 
+        private readonly Choices choices;
+
+        public CommandText(Choices choices) => this.choices = choices;
+
         /// <summary>
         /// Adds the commands of a text. What is wrong is left out and told in the warnings, if any are wanted.
         /// </summary>
-        public static void Split(
+        public void Split(
             int actor, string text, ICollection<ICutsceneCommand> commands, ICollection<string> warnings)
         {
             foreach (string part in text.Split(END_OF_COMMAND))
@@ -25,6 +30,11 @@ namespace Overdue.Cutscenes
                 if (command.Length == 0)
                 {
                     continue;
+                }
+
+                if (choices.MendsSceneCommands)
+                {
+                    command = CommandMend.Of(command);
                 }
 
                 if (TryRead(actor, command, out ICutsceneCommand read, out string fault))

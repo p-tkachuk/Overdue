@@ -22,11 +22,12 @@ namespace Overdue.Saves
         private const string LITTER = "item_trash";
 
         /// <summary>
-        /// Whether one of a kind has such a block: a scavenger too, although nothing else is known of how he walks.
+        /// Whether one of a kind has such a block: a scavenger too, although nothing else is known of how he walks, and
+        /// what the first program moves as it moves who walks.
         /// </summary>
         /// <param name="kind">Null for none.</param>
         public static bool IsFor(EntityKind kind) =>
-            WalkMaker.Walks(kind) || (kind != null && kind.Nature == Nature.Scavenger);
+            WalkMaker.Walks(kind) || (kind != null && kind.Nature is Nature.Scavenger or Nature.KeyItem);
 
         /// <param name="entity">Of one of these kinds.</param>
         /// <returns>With its head.</returns>

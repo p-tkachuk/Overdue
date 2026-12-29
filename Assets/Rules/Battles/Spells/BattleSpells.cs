@@ -3,6 +3,7 @@ using Overdue.Files;
 using Overdue.Mystech;
 using Overdue.Parties;
 using Overdue.Scenes;
+using Overdue.Settings;
 using Overdue.Stories;
 
 namespace Overdue.Battles
@@ -33,7 +34,8 @@ namespace Overdue.Battles
 
         public BattleSpells(
             IScenes scenes, IField field, IBlows blows, IFighterEffects effects, ISpells spells, IDevices devices,
-            IBugs bugs, IThings things, IGameRecords records, IBattleView view, IGameTexts texts, IGameFiles files)
+            IBugs bugs, IThings things, IGameRecords records, IBattleView view, IGameTexts texts, IGameFiles files,
+            Choices choices)
         {
             this.scenes = scenes;
             this.field = field;
@@ -43,7 +45,7 @@ namespace Overdue.Battles
             this.bugs = bugs;
             this.view = view;
             this.texts = texts;
-            scripts = new SpellScripts(scenes, files);
+            scripts = new SpellScripts(scenes, files, choices);
             worn = new WornSpells(spells, devices, things, records);
         }
 

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Overdue.Painting;
 using Overdue.Parties;
+using Overdue.Settings;
 using Overdue.Showing;
 
 namespace Overdue.Battles
@@ -16,15 +17,17 @@ namespace Overdue.Battles
 
         private readonly IPainter painter;
         private readonly IGameRecords records;
+        private readonly Choices choices;
         private readonly PlaqueGauge gauge = new PlaqueGauge();
         private readonly PlaqueEffects effects;
         private readonly List<Plaque> plaques = new List<Plaque>();
 
-        public PlaqueRow(IPainter painter, IGameRecords records)
+        public PlaqueRow(IPainter painter, IGameRecords records, Choices choices)
         {
             this.painter = painter;
             this.records = records;
-            effects = new PlaqueEffects(painter);
+            this.choices = choices;
+            effects = new PlaqueEffects(painter, choices);
         }
 
         /// <summary>All begins anew: they come from below, and their bars are where they belong at once.</summary>
@@ -36,7 +39,7 @@ namespace Overdue.Battles
             {
                 var home = new Vector2(PlaquePlaces.Left(at, party.Count), PlaquePlaces.TOP);
                 plaques.Add(new Plaque(
-                    party[at], new PlaqueSlide(PlaquePlaces.Start(at), home), painter, records));
+                    party[at], new PlaqueSlide(PlaquePlaces.Start(at), home), painter, records, choices));
             }
         }
 

@@ -5,6 +5,7 @@ using Overdue.Cutscenes;
 using Overdue.Holding;
 using Overdue.Leading;
 using Overdue.Levels;
+using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Timing;
 
@@ -38,6 +39,9 @@ namespace Overdue.Scenes
         public ICommands Console { get; set; }
 
         public LogOnce Log { get; set; }
+
+        /// <summary>What the player has chosen.</summary>
+        public Choices Choices { get; set; }
 
         /// <summary>The battle that goes on now, which can change in the middle of a script; null for none.</summary>
         public ISceneFight Fight { get; set; }

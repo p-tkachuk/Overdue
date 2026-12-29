@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Overdue.Dialogs;
 using Overdue.Files;
+using Overdue.Settings;
 using Overdue.Stories;
 
 namespace Overdue.Battles
@@ -31,10 +32,12 @@ namespace Overdue.Battles
         // What effects have done in a frame.
         private readonly List<EffectTick> worked = new List<EffectTick>();
 
+        /// <param name="choices">What the player has chosen in the start menu.</param>
         /// <param name="log">Gets what is wrong in the game's data.</param>
         public BattleTurns(
             IDeeds deeds, IBattleSpells spells, IFighterEffects effects, ITactician tactician, IStage stage,
-            IFighters fighters, IBattleView view, IBattleFiles files, IGameTexts texts, Action<string> log)
+            IFighters fighters, IBattleView view, IBattleFiles files, IGameTexts texts, Choices choices,
+            Action<string> log)
         {
             this.deeds = deeds;
             this.spells = spells;
@@ -43,7 +46,7 @@ namespace Overdue.Battles
             this.view = view;
             waiting = new WaitingTurns(state, effects);
             decision = new Decision(state);
-            casualties = new Casualties(state, decision, waiting, deeds, spells, stage, fighters);
+            casualties = new Casualties(state, decision, waiting, deeds, spells, stage, fighters, choices);
             own = new OwnTurns(state, waiting, tactician, files, log);
             inHand = new TurnInHand(state, casualties, waiting, own, deeds, spells, stage, view, texts);
             players = new PlayersTurns(state, waiting, spells);
@@ -53,6 +56,7 @@ namespace Overdue.Battles
         {
             state.Begin(story, battle, course, dialogs);
             decision.Begin();
+            casualties.Begin();
             own.Begin();
             inHand.Begin();
         }
@@ -206,6 +210,8 @@ namespace Overdue.Battles
         // What comes in a tick between the deeds and the spells.
         private void TakeCourse()
         {
+            casualties.LookAgain();
+
             // For all of this tick, whoever stops the time in it or lets it go on.
             bool goesOn = !state.Battle.IsStill;
             if (goesOn)

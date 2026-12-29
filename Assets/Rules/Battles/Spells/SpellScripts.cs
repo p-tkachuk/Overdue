@@ -2,6 +2,7 @@ using System;
 using Overdue.Files;
 using Overdue.Levels;
 using Overdue.Scenes;
+using Overdue.Settings;
 
 namespace Overdue.Battles
 {
@@ -20,13 +21,18 @@ namespace Overdue.Battles
         // These lie between the letters and the figures, and no file can have one in its name.
         private const string NEVER_IN_NAMES = "<>:?\\|";
 
+        // One script makes somebody of this class where the others ask for the one who casts.
+        private const string STAND_IN = "character_boots_com";
+
         private readonly IScenes scenes;
         private readonly IGameFiles files;
+        private readonly Choices choices;
 
-        public SpellScripts(IScenes scenes, IGameFiles files)
+        public SpellScripts(IScenes scenes, IGameFiles files, Choices choices)
         {
             this.scenes = scenes;
             this.files = files;
+            this.choices = choices;
         }
 
         /// <summary>Where the scripts are that are played on somebody: some have their own.</summary>
@@ -61,7 +67,11 @@ namespace Overdue.Battles
         /// </param>
         /// <returns>Null when it cannot be played.</returns>
         public IScene PlayWithView(string name, Entity from, Entity to, Action ended) =>
-            scenes.Play(new SceneOrder(name) { GlidesBack = true, Source = from, Target = to, Then = ended });
+            scenes.Play(new SceneOrder(name)
+            {
+                GlidesBack = true, Source = from, Target = to, StandIn = choices.MendsBattles ? STAND_IN : null,
+                Then = ended,
+            });
 
         /// <summary>Plays a script beside the game.</summary>
         /// <param name="ended">As for one with the view; null when nobody waits for it.</param>

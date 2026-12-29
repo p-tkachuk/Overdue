@@ -2,6 +2,7 @@ using System;
 using NUnit.Framework;
 using Overdue.Levels;
 using Overdue.Models;
+using Overdue.Saves;
 
 namespace Overdue.Tests
 {
@@ -26,6 +27,25 @@ namespace Overdue.Tests
             Entity one = OnlyMade(new WrittenEntity(2, name).Whole(NEXT_DEED, deed).Float(NEXT_TIME, seconds));
 
             Assert.That(one.RestsUntil, Is.EqualTo(tick));
+        }
+
+        [TestCase("crate", 74, 625, 74)]
+        [TestCase("pickup", 72, 625, 72)]
+        [TestCase("crate", OF_NEST, 0, -1)]
+        [TestCase("crate", 33, 0, -1)]
+        [TestCase("crate", -1, 0, -1)]
+        public void AnOlderSaveHasOtherNumbersForIt(string name, int deed, long tick, int written)
+        {
+            var map = new SavedMap();
+            WrittenSave save = new WrittenSave(map).With(
+                new WrittenEntity(2, name).Whole(NEXT_DEED, deed).Float(NEXT_TIME, 62.5f));
+            save.Between.Add((UnpackedSave.GAME, 5, new byte[40]));
+            ISaves saves = SavesUnderTest.Create(Parts);
+            ISave read = saves.Read(save.File());
+            Level level = read.Level(map);
+
+            Assert.That(level.Find(2).RestsUntil, Is.EqualTo(tick));
+            Assert.That(new UnpackedSave(saves.Write(read.Story(), level, "Again")).Entity(2).Whole(NEXT_DEED), Is.EqualTo(written));
         }
 
         [TestCase("crate", OF_NEST)]

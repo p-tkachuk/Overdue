@@ -6,6 +6,7 @@ using NUnit.Framework;
 using Overdue.Flow;
 using Overdue.Holding;
 using Overdue.Levels;
+using Overdue.Settings;
 using Overdue.Stories;
 using Overdue.Timing;
 
@@ -37,7 +38,7 @@ namespace Overdue.Tests
             Flow = FlowUnderTest.Create(
                 Files, Texts, new FlowMaps("Black", "Hall", "Yard"), Saves, new FlowPictures(),
                 new FlowSettings(Settings, () => User), Keys, Console, Commands, Asked, Asked, Holds, Clock, () => Now,
-                folder, Log.Add);
+                folder, Dialogs, Choices, Log.Add);
             User = USER;
             if (mapName != null)
             {
@@ -55,6 +56,10 @@ namespace Overdue.Tests
         public FlowSaves Saves { get; } = new FlowSaves();
 
         public FlowKeys Keys { get; } = new FlowKeys();
+
+        public FlowDialogs Dialogs { get; } = new FlowDialogs();
+
+        public Choices Choices { get; } = new Choices();
 
         public FlowCommands Commands { get; } = new FlowCommands();
 

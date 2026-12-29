@@ -117,5 +117,22 @@ namespace Overdue.Levels
 
         /// <summary>Somebody who flies.</summary>
         Flyer,
+
+        /// <summary>
+        /// Somebody who floats, hovers or rolls. The first program moves each of the three in a way of its own. Here
+        /// nobody moves them yet: they stay where they are put, and only a save tells them apart.
+        /// </summary>
+        Floater,
+        Hoverer,
+        Roller,
+
+        /// <summary>
+        /// Something that the first program moves as it moves who walks, though it is nobody. Here it stays where it is
+        /// put.
+        /// </summary>
+        KeyItem,
+
+        /// <summary>A flat picture that stands in the level. It has no box.</summary>
+        Sprite,
     }
 }

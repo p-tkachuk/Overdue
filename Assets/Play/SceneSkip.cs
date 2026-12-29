@@ -89,11 +89,13 @@ namespace Overdue.Play
                 return;
             }
 
+            int first = to.Count;
             var from = new Vector2(LEFT, TOP);
             to.Add(new Cutout(from, from + new Vector2(WIDTH, HEIGHT), GROOVE));
             to.Add(new Cutout(from, from + new Vector2(WIDTH * held / SECONDS, HEIGHT), Vector4.One));
             IFont font = painter.Font(FONT);
             font?.Line(to, TEXT, (int)LEFT, (int)TOP - font.Height - TEXT_GAP, Vector4.One);
+            Cutout.Send(to, first, WindowSides.Right);
         }
     }
 }

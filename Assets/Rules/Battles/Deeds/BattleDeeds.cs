@@ -4,6 +4,7 @@ using Overdue.Dialogs;
 using Overdue.Files;
 using Overdue.Parties;
 using Overdue.Scenes;
+using Overdue.Settings;
 using Overdue.Sounds;
 using Overdue.Stories;
 
@@ -27,6 +28,8 @@ namespace Overdue.Battles
         private readonly IGameTexts texts;
         private readonly ISounds sounds;
         private readonly Dice dice;
+        private readonly BlowScripts blowScripts;
+        private readonly Choices choices;
         private readonly Action<string> log;
 
         // Of the battle that goes on. Null before the first one.
@@ -42,11 +45,13 @@ namespace Overdue.Battles
         private SpotDeeds spotDeeds;
         private EntranceDeeds entranceDeeds;
 
+        /// <param name="files">For which scripts there are.</param>
+        /// <param name="choices">What the player has chosen in the start menu.</param>
         /// <param name="log">Gets a line for each record that tactics name and the data does not have.</param>
         public BattleDeeds(
             IScenes scenes, IStage stage, IField field, IBlows blows, IFighterEffects effects, ITactician tactician,
             IBattleView view, IThings things, IGameRecords records, IGameTexts texts, ISounds sounds, Dice dice,
-            Action<string> log)
+            IGameFiles files, Choices choices, Action<string> log)
         {
             this.scenes = scenes;
             this.stage = stage;
@@ -60,6 +65,8 @@ namespace Overdue.Battles
             this.texts = texts;
             this.sounds = sounds;
             this.dice = dice;
+            blowScripts = new BlowScripts(files, choices);
+            this.choices = choices;
             this.log = log;
         }
 
@@ -73,7 +80,7 @@ namespace Overdue.Battles
             var entries = new ShotEntries(course);
             var waiting = new WaitingBodies(battle.Level);
             ring = new BlowRing(deeds, numbers, sounds);
-            plans = new BlowPlans(things, new DeedWeapons(things, records));
+            plans = new BlowPlans(things, new DeedWeapons(things, records), blowScripts);
             blowDeeds = new BlowDeeds(
                 battle, deeds, new BlowWork(story, battle, field, blows, effects), numbers, scripts,
                 new BlowEnd(battle, deeds, numbers, ring, entries, scripts, end, texts), view);
@@ -88,7 +95,7 @@ namespace Overdue.Battles
                 battle, deeds, plans, blowDeeds,
                 new GiftDeeds(battle, deeds, things, effects, scripts, end, texts), lookDeeds);
             spotDeeds = new SpotDeeds(course, dialogs, deeds);
-            entranceDeeds = new EntranceDeeds(deeds, scripts, waiting);
+            entranceDeeds = new EntranceDeeds(deeds, scripts, waiting, choices);
             scenes.Fight = new DeedsForScripts(battle, numbers, ring, waiting);
         }
 

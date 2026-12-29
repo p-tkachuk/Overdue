@@ -38,6 +38,16 @@ namespace Overdue.Unity.Interface
             set => pieces.IsFine = value;
         }
 
+        /// <summary>
+        /// Whether cutouts go to their sides of the window (<see cref="Cutout.Sides"/>). Otherwise all of them stay on the
+        /// game's screen in the middle of it.
+        /// </summary>
+        public bool GoesToSides
+        {
+            get => pieces.GoesToSides;
+            set => pieces.GoesToSides = value;
+        }
+
         public void Show(Shown shown)
         {
             veil.Take(shown.Veil, shown.IsVeilAdded);

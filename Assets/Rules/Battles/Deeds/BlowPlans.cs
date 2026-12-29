@@ -21,11 +21,13 @@ namespace Overdue.Battles
 
         private readonly IThings things;
         private readonly DeedWeapons weapons;
+        private readonly BlowScripts scripts;
 
-        public BlowPlans(IThings things, DeedWeapons weapons)
+        public BlowPlans(IThings things, DeedWeapons weapons, BlowScripts scripts)
         {
             this.things = things;
             this.weapons = weapons;
+            this.scripts = scripts;
         }
 
         /// <summary>What somebody does with his weapon, or with what he has instead.</summary>
@@ -46,7 +48,7 @@ namespace Overdue.Battles
         /// <param name="isBeat">As for a plain one.</param>
         public BlowPlan Special(Fighter by, Spot spot, bool isBeat, GameRecord record)
         {
-            string script = DeedClass.Script(by, record.Text(isBeat ? BEAT : SHOT));
+            string script = scripts.Of(by, record.Text(isBeat ? BEAT : SHOT));
             return new BlowPlan(by, spot, new Blow(things.Effects(record.Text(isBeat ? BEAT_EFFECTS : SHOT_EFFECTS))))
             {
                 Script = script,

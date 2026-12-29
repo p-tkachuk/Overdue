@@ -11,7 +11,8 @@ namespace Overdue.Flow
         {
             Save = save;
             IsOurs = isOurs;
-            PhotographFolder = save.Line == null ? SavePath.OfPhotographs(path) : null;
+            PhotographFolder = save.Line == null
+                ? SavePath.OfPhotographs(path) : SavePath.OfPhotographsOfStory(path);
         }
 
         public ISave Save { get; }
@@ -20,8 +21,8 @@ namespace Overdue.Flow
         public bool IsOurs { get; }
 
         /// <summary>
-        /// The path of the folder with its photographs, in the same one of the two; null for a save that never has any,
-        /// as that of a story alone. The folder need not be there.
+        /// The path of the folder with its photographs, in the same one of the two; null for a save that never has any.
+        /// The folder need not be there.
         /// </summary>
         public string PhotographFolder { get; }
     }

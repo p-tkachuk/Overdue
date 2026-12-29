@@ -2,7 +2,7 @@
 // clipping), with two additions of ours:
 // - Each piece samples only inside its own part of the picture (TEXCOORD1, the centres of its outer pixels), so that
 //   a smoothed character or frame piece takes nothing from what lies beside it in the sheet.
-// - With _Sharp at 1 (the choice "Enhanced graphics"), smoothing keeps each pixel of the picture one even block
+// - With _Sharp at 1 (the choice "Improved graphics"), smoothing keeps each pixel of the picture one even block
 //   and blends only across the one screen pixel where two of them meet, instead of across the whole pixel.
 Shader "Hidden/Overdue/Interface"
 {

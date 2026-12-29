@@ -12,6 +12,7 @@ namespace Overdue.Movers
     {
         private const string ORIGIN = "origin";
         private const string HEIGHT = "height";
+        private const double USUAL_LIP = 8;
         private const double STAYS_UP = 3;
         private const double STAYS_AFTER_HIM = 1;
 
@@ -28,7 +29,11 @@ namespace Overdue.Movers
         {
             this.around = around;
             up = Wording.PlaceOf(entity, ORIGIN);
-            down = up - new Vector3(0, 0, (float)Wording.NumberOf(entity, HEIGHT));
+
+            // Without a height it gives way by its own, of which its lip is left.
+            double height = Wording.NumberOf(entity, HEIGHT);
+            down = up - Vector3.UnitZ
+                * (height == 0 ? Straight.LengthOf(entity, Vector3.UnitZ, USUAL_LIP) : (float)height);
         }
 
         private Motion Motion => Entity.Mover;

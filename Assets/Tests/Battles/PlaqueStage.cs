@@ -6,6 +6,7 @@ using System.Numerics;
 using Overdue.Battles;
 using Overdue.Levels;
 using Overdue.Parties;
+using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Stories;
 using Overdue.Timing;
@@ -43,7 +44,7 @@ namespace Overdue.Tests
         {
             lefts = new[] { new[] { 220 }, new[] { 115, 325 }, new[] { 10, 220, 430 } }[members - 1];
             Choice = new MadeChoice(to => Painter.Note(to, "choice"));
-            Screen = new BattleScreen(Choice, Painter, Painter, this, clock);
+            Screen = new BattleScreen(Choice, Painter, Painter, this, clock, Choices);
             foreach (string name in new[] { "Oda", "Vex", "Tam" }.Take(members))
             {
                 Fighter one = Somebody(name, Side.Party);
@@ -64,6 +65,9 @@ namespace Overdue.Tests
         {
             Phase = Phase.Fighting,
         };
+
+        /// <summary>The player's, from the start menu.</summary>
+        public Choices Choices { get; } = new Choices();
 
         public MadeChoice Choice { get; }
 

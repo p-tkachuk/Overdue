@@ -31,22 +31,33 @@ namespace Overdue.Dialogs
         {
             var called = new HashSet<string>(commands, StringComparer.OrdinalIgnoreCase);
             var found = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (string line in Read(file).OfType<SwitchEntry>().SelectMany(entry => entry.AllCommands())
-                .Select(LineOf).Where(line => line != null))
+            foreach (LineWord[] words in CallsIn(file, called))
             {
-                List<LineWord> words = LineWord.Part(line);
-                if (words.Count > 0 && called.Contains(words[0].Text))
+                LineWord word = words.ElementAtOrDefault(argument);
+                if (!string.IsNullOrEmpty(word.Text) && !word.IsNameOfText)
                 {
-                    LineWord word = words.Skip(1).ElementAtOrDefault(argument);
-                    if (!string.IsNullOrEmpty(word.Text) && !word.IsNameOfText)
-                    {
-                        found.Add(word.Text);
-                    }
+                    found.Add(word.Text);
                 }
             }
 
             return found;
         }
+
+        /// <summary>All words behind a command, for each call that has no name of a text in it.</summary>
+        /// <param name="file">As dialogs name one.</param>
+        /// <param name="command">Its name, in any case.</param>
+        /// <returns>None for a file that is not there or is broken.</returns>
+        public IReadOnlyList<IReadOnlyList<string>> CallsOf(string file, string command) =>
+            CallsIn(file, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { command })
+                .Where(words => !words.Any(word => word.IsNameOfText))
+                .Select(words => words.Select(word => word.Text).ToArray()).ToArray();
+
+        // What stands behind the commands, call by call.
+        private IEnumerable<LineWord[]> CallsIn(string file, HashSet<string> commands) =>
+            Read(file).OfType<SwitchEntry>().SelectMany(entry => entry.AllCommands())
+                .Select(LineOf).Where(line => line != null).Select(LineWord.Part)
+                .Where(words => words.Count > 0 && commands.Contains(words[0].Text))
+                .Select(words => words.Skip(1).ToArray());
 
         // The call that a command of a switch makes, with the name of what it calls before the arguments. Null for one
         // that calls nothing.

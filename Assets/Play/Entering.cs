@@ -2,6 +2,7 @@ using System.IO;
 using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Saves;
+using Overdue.Stories;
 
 namespace Overdue.Play
 {
@@ -11,6 +12,23 @@ namespace Overdue.Play
     /// </summary>
     internal static class Entering
     {
+        /// <summary>
+        /// The name under which a map is entered: that by which it was asked for, or for the player who has quests
+        /// mended the same in small letters, by whatever way one comes in. What is gone from the map goes along.
+        /// </summary>
+        /// <param name="story">Null for none.</param>
+        public static string NameOf(Parts parts, string mapName, Story story)
+        {
+            if (!parts.Choices.MendsQuests)
+            {
+                return mapName;
+            }
+
+            string name = mapName.ToLowerInvariant();
+            story?.Gone.Respell(mapName, name);
+            return name;
+        }
+
         /// <exception cref="InvalidDataException">The map cannot be read.</exception>
         /// <exception cref="FileNotFoundException">There is no such map.</exception>
         public static Level Make(Parts parts, string mapName, Arrival arrival)
@@ -21,11 +39,12 @@ namespace Overdue.Play
         }
 
         /// <summary>The level of a save, in which all goes on from where it stood.</summary>
+        /// <param name="mapName">That of the save, as <see cref="NameOf"/> gives it.</param>
         /// <exception cref="InvalidDataException">The map cannot be read, or the save was made in another.</exception>
         /// <exception cref="FileNotFoundException">There is no such map.</exception>
-        public static Level Make(Parts parts, ISave save)
+        public static Level Make(Parts parts, ISave save, string mapName)
         {
-            Level level = save.Level(MapOf(parts, save.MapName));
+            Level level = save.Level(MapOf(parts, mapName));
             AskAhead(parts, level);
             return level;
         }

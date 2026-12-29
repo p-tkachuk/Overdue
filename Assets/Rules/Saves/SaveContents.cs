@@ -34,14 +34,14 @@ namespace Overdue.Saves
             Header = SaveHeader.Read(reader);
             Blocks = new SavedBlocks(reader, parts);
             Texts = new SavedTexts(Need(BlockKinds.TEXTS, "map"));
-            Corners = new SavedCorners(Need(BlockKinds.CORNERS, "table of corners"));
+            Corners = Blocks.Find(BlockKinds.CORNERS) is Piece corners ? new SavedCorners(corners) : SavedCorners.None;
             time = Need(BlockKinds.TIME, "time", TIME_SIZE);
             mapNumber = Need(BlockKinds.MAP_NUMBER, "number of the map", Piece.NUMBER_SIZE);
             Keys = SavedKeys.Read(Blocks.Find(BlockKinds.KEYS));
             Music = SavedMusic.Read(Blocks.Find(BlockKinds.MUSIC));
             Scenes = SavedScenes.Read(Blocks.WithRecord);
             Story = new SavedStory(parts, Blocks);
-            Entities = InOrder(Blocks.Entities);
+            Entities = InOrder(OlderDeeds.AreIn(Blocks) ? Blocks.Entities.Select(OlderDeeds.Read) : Blocks.Entities);
             Leader = FindLeader(Entities);
         }
 
@@ -51,6 +51,9 @@ namespace Overdue.Saves
 
         public SavedTexts Texts { get; }
 
+        /// <summary>
+        /// Without any corner for a save that has no table of them, as some have that this program did not write.
+        /// </summary>
         public SavedCorners Corners { get; }
 
         /// <summary>By their numbers. The first one is the world.</summary>

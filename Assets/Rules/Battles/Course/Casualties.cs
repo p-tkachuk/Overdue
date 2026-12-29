@@ -1,4 +1,5 @@
 using System.Linq;
+using Overdue.Settings;
 
 namespace Overdue.Battles
 {
@@ -16,10 +17,14 @@ namespace Overdue.Battles
         private readonly IBattleSpells spells;
         private readonly IStage stage;
         private readonly IFighters fighters;
+        private readonly Choices choices;
+
+        // Whether the time stands still because the battle seemed to be decided.
+        private bool hasStopped;
 
         public Casualties(
             CourseState state, Decision decision, WaitingTurns waiting, IDeeds deeds, IBattleSpells spells,
-            IStage stage, IFighters fighters)
+            IStage stage, IFighters fighters, Choices choices)
         {
             this.state = state;
             this.decision = decision;
@@ -28,11 +33,16 @@ namespace Overdue.Battles
             this.spells = spells;
             this.stage = stage;
             this.fighters = fighters;
+            this.choices = choices;
         }
+
+        /// <summary>Another battle begins.</summary>
+        public void Begin() => hasStopped = false;
 
         /// <summary>
         /// Looks for those who have died and has them fall. The time is stopped when the battle seems to be decided, so
-        /// that nobody begins anything while the last one falls. That stop stays.
+        /// that nobody begins anything while the last one falls. That stop stays, unless <see cref="LookAgain"/> takes it
+        /// away.
         /// </summary>
         public void Look()
         {
@@ -49,9 +59,24 @@ namespace Overdue.Battles
                 }
             }
 
-            if (decision.SeemsMade())
+            // In the game each look adds a stop. One that is to be taken away has to be alone.
+            if (decision.SeemsMade() && !(choices.MendsBattles && hasStopped && state.Battle.IsStill))
             {
+                hasStopped = true;
                 state.StopTime();
+            }
+        }
+
+        /// <summary>
+        /// Lets the time go on if the battle does not seem to be decided any more, as somebody has come or lives again.
+        /// In the game it stands still for ever then.
+        /// </summary>
+        public void LookAgain()
+        {
+            if (hasStopped && choices.MendsBattles && !decision.SeemsMade())
+            {
+                hasStopped = false;
+                state.LetTimeGoOn();
             }
         }
 

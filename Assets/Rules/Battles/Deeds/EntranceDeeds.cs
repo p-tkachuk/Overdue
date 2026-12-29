@@ -1,3 +1,7 @@
+using Overdue.Levels;
+using Overdue.Models;
+using Overdue.Settings;
+
 namespace Overdue.Battles
 {
     /// <summary>Shows how somebody comes into the battle, and how he falls in it.</summary>
@@ -11,20 +15,22 @@ namespace Overdue.Battles
         private readonly RunningDeeds deeds;
         private readonly DeedScripts scripts;
         private readonly WaitingBodies waiting;
+        private readonly Choices choices;
 
         /// <param name="waiting">Gives a body to who comes without one.</param>
-        public EntranceDeeds(RunningDeeds deeds, DeedScripts scripts, WaitingBodies waiting)
+        public EntranceDeeds(RunningDeeds deeds, DeedScripts scripts, WaitingBodies waiting, Choices choices)
         {
             this.deeds = deeds;
             this.scripts = scripts;
             this.waiting = waiting;
+            this.choices = choices;
         }
 
         public void Bring(RunningDeed deed, Fighter who, string script) =>
             scripts.Play(deed, script, hasView: true, (null, null), () =>
             {
                 // Not before the end: until then the script can still make the one whom he is to have.
-                who.Body ??= waiting.Take();
+                who.Body ??= TakeWaiting();
                 deeds.End(deed);
             });
 
@@ -43,6 +49,19 @@ namespace Overdue.Battles
             }
 
             scripts.Play(deed, script, hasView: false, (who.Body, who.Body), () => deeds.End(deed));
+        }
+
+        // The light that the script has given him was meant for the picture of his coming.
+        private Entity TakeWaiting()
+        {
+            Entity body = waiting.Take();
+            if (choices.MendsBattles && body != null)
+            {
+                Lighting his = body.Look.Lighting;
+                body.Look.Lighting = new Lighting(Lighting.BY_MAP, his.Color, his.Lamp);
+            }
+
+            return body;
         }
     }
 }

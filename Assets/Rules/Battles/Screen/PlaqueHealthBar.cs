@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Numerics;
 using Overdue.Painting;
+using Overdue.Settings;
 
 namespace Overdue.Battles
 {
@@ -26,16 +27,18 @@ namespace Overdue.Battles
 
         private readonly Fighter who;
         private readonly IPainter painter;
+        private readonly Choices choices;
         private readonly PlaqueRunningValue shown;
 
         // The shown health as it is written, kept from frame to frame.
         private int number;
         private string text;
 
-        public PlaqueHealthBar(Fighter who, IPainter painter)
+        public PlaqueHealthBar(Fighter who, IPainter painter, Choices choices)
         {
             this.who = who;
             this.painter = painter;
+            this.choices = choices;
             shown = new PlaqueRunningValue(who.Member.Health);
             number = Rounded();
             text = Written();
@@ -55,17 +58,24 @@ namespace Overdue.Battles
         public void Paint(in PlaqueBarPen pen)
         {
             pen.Ground();
-            float health = shown.Value, most = who.Member.MostHealth;
+            float health = shown.Value, told = who.ToldHealth, most = who.Member.MostHealth;
             if (most <= 0f || health <= 0f)
             {
                 return;
+            }
+
+            if (choices.MendsBattles)
+            {
+                // Dialogs can give somebody more than he can have. The number alone tells of that.
+                health = Math.Min(health, most);
+                told = Math.Min(told, most);
             }
 
             int open = (int)(most - HEALTH_OF_SHIELD * who.Member.Shields);
             PlaqueShade shade = ShadeOf(health, open);
             pen.Strip(1, PlaqueBarPen.Pixels(Math.Min(health, open), most) - 2, shade);
             PaintShields(pen, health, open, most);
-            PaintChange(pen, PlaqueBarPen.Pixels(who.ToldHealth, most), PlaqueBarPen.Pixels(health, most));
+            PaintChange(pen, PlaqueBarPen.Pixels(told, most), PlaqueBarPen.Pixels(health, most));
             PaintNumber(pen, PlaqueBarPen.Share(health, most), shade.Upper);
         }
 

@@ -23,6 +23,9 @@ namespace Overdue.Scenes
 
         private const float USUAL_DISTANCE = 100f;
 
+        // Who is given in place of a stand-in has the second actor before him, as in the scripts that ask for him.
+        private const int ACTOR_AHEAD = 1;
+
         private const string SOURCE = "source";
         private const string TARGET = "target";
 
@@ -45,7 +48,7 @@ namespace Overdue.Scenes
             book.Add("linkclass", LinkByClass);
             book.Add("relent", LinkOneOfTwo);
             book.AddForBattle("linkbattle", LinkByNumber);
-            book.Add("newent", (run, command) => Make(run, command.Actor, command.Text(0)));
+            book.Add("newent", MakeOrTakeSource);
             book.Add("dupent", MakeAnother);
             book.Add("unlink", (run, command) => casting.LetGo(run.Cast[command.Actor]));
         }
@@ -125,12 +128,31 @@ namespace Overdue.Scenes
         // Another actor, if the command names one, is put before him, the way he faces.
         private void PutAhead(ScriptRun run, ICutsceneCommand command, Entity entity, int shift = 0)
         {
-            int actor = command.Whole(AHEAD + shift) - 1;
+            float distance = command.Real(DISTANCE + shift);
+            PutAhead(run, command.Whole(AHEAD + shift) - 1, distance > 0f ? distance : USUAL_DISTANCE, entity);
+        }
+
+        private void PutAhead(ScriptRun run, int actor, float distance, Entity entity)
+        {
             if (Cast.IsActor(actor))
             {
-                float distance = command.Real(DISTANCE + shift);
                 Vector3 ahead = around.Cutscenes.DirectionOf(new Vector3(0f, entity.Angles.Y, 0f));
-                run.Playback.Put(actor, entity.Place + ahead * (distance > 0f ? distance : USUAL_DISTANCE));
+                run.Playback.Put(actor, entity.Place + ahead * distance);
+            }
+        }
+
+        private void MakeOrTakeSource(ScriptRun run, ICutsceneCommand command)
+        {
+            string name = command.Text(0);
+            Entity source = run.Order.Source;
+            if (run.Order.StandIn == null || !Finder.IsSame(name, run.Order.StandIn) || !level.Has(source))
+            {
+                Make(run, command.Actor, name);
+            }
+            else if (casting.TryGive(run, command.Actor, source, Way.Pair))
+            {
+                run.Playback.Anchor(command.Actor, source.Place, true);
+                PutAhead(run, ACTOR_AHEAD, USUAL_DISTANCE, source);
             }
         }
 

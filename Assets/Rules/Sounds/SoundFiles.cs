@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using Overdue.Basics;
 using Overdue.Files;
+using Overdue.Settings;
 
 namespace Overdue.Sounds
 {
@@ -7,16 +9,24 @@ namespace Overdue.Sounds
     public sealed class SoundFiles : ISoundFiles
     {
         private readonly IGameFiles files;
+        private readonly Choices choices;
 
-        public SoundFiles(IGameFiles files)
+        /// <param name="choices">The player's; null for those at the start.</param>
+        public SoundFiles(IGameFiles files, Choices choices = null)
         {
             this.files = files;
+            this.choices = choices ?? new Choices();
         }
 
         /// <inheritdoc/>
-        public Sound Read(string name)
+        public Sound Read(string name) =>
+            ReadFirst(SoundPath.Of(name))
+            ?? (choices.MendsMissingSounds ? ReadFirst(SoundNameMend.Of(SoundPath.Of(name))) : null);
+
+        // Null when there is none of them.
+        private Sound ReadFirst(IEnumerable<string> paths)
         {
-            foreach (string path in SoundPath.Of(name))
+            foreach (string path in paths)
             {
                 if (files.TryRead(path, out byte[] file))
                 {

@@ -59,5 +59,8 @@ namespace Overdue.Dialogs
         public IReadOnlyCollection<string> CalledWith(
             string file, IReadOnlyCollection<string> commands, int argument) =>
             calledWords.Of(file, commands, argument);
+
+        public IReadOnlyList<IReadOnlyList<string>> CallsOf(string file, string command) =>
+            calledWords.CallsOf(file, command);
     }
 }

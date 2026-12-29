@@ -32,8 +32,9 @@ namespace Overdue.Cutscenes
         {
         }
 
+        /// <param name="commandText">Splits the commands while the script is played.</param>
         /// <exception cref="InvalidDataException">The file is one that has to be refused.</exception>
-        public static Cutscene Read(byte[] file)
+        public static Cutscene Read(byte[] file, CommandText commandText)
         {
             var reader = new ScriptReader();
             foreach (string line in LinesOf(file))
@@ -41,7 +42,7 @@ namespace Overdue.Cutscenes
                 reader.ReadLine(new ScriptLine(line));
             }
 
-            return new Cutscene(reader.heading, reader.played ?? new ScriptPaths());
+            return new Cutscene(reader.heading, reader.played ?? new ScriptPaths(), commandText);
         }
 
         private static IEnumerable<string> LinesOf(byte[] file)

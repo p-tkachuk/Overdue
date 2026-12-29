@@ -10,19 +10,16 @@ namespace Overdue.Saves
     internal sealed class NewDeeds
     {
         private readonly Level level;
-        private readonly Deeds deeds;
 
-        /// <param name="deeds">Those of the save that is written.</param>
-        public NewDeeds(Level level, Deeds deeds)
+        public NewDeeds(Level level)
         {
             this.level = level;
-            this.deeds = deeds;
         }
 
         public void Write(NewBlock block)
         {
             Draft numbers = block.Numbers;
-            numbers.Whole(NewPlaces.MOVES, MoveOf(block.Class));
+            numbers.Whole(NewPlaces.MOVES, MoveOf(block));
             numbers.Whole(NewPlaces.STOPPED_BY, StoppedBy(block.Class));
             numbers.Whole(NewPlaces.DEED_WHEN_STOPPED, WhenStopped(block.Class));
             numbers.Whole(NewPlaces.DEED_WHEN_TOUCHED, WhenTouched(block));
@@ -32,14 +29,14 @@ namespace Overdue.Saves
             numbers.Number(EntityPlaces.NEXT, SavedTime.Of(tick));
         }
 
-        private static int MoveOf(string name) => name switch
+        private static int MoveOf(NewBlock block) => block.Class switch
         {
             Classes.DOOR => SavedMoves.AS_BODY,
             Classes.TURNING_DOOR => SavedMoves.AS_BODY,
             Classes.BUTTON => SavedMoves.AS_BUTTON,
             Classes.LIFT => SavedMoves.AS_BODY,
             Classes.TRAIN => SavedMoves.AS_BODY,
-            Classes.WHEEL => SavedMoves.AS_BODY,
+            Classes.WHEEL => block.HasFlag(FlagBits.WHEEL_IS_HELD_UP) ? SavedMoves.AS_BUTTON : SavedMoves.AS_BODY,
             Classes.COMPANION => SavedMoves.AS_BODY,
             _ => SavedMoves.NOT,
         };
@@ -59,7 +56,7 @@ namespace Overdue.Saves
             Classes.LIFT => Deeds.LIFT_IS_STOPPED,
             Classes.TRAIN => Deeds.TRAIN_IS_STOPPED,
             Classes.WHEEL => Deeds.WHEEL_IS_STOPPED,
-            _ => deeds.None,
+            _ => Deeds.NONE,
         };
 
         private int WhenTouched(NewBlock block)
@@ -69,9 +66,9 @@ namespace Overdue.Saves
                 case Classes.DOOR:
                 case Classes.TURNING_DOOR:
                     // It says what it has to say to who runs into it.
-                    return block.Has(WordKeys.NAME) && block.Has(WordKeys.MESSAGE) ? Deeds.DOOR_IS_TOUCHED : deeds.None;
+                    return block.Has(WordKeys.NAME) && block.Has(WordKeys.MESSAGE) ? Deeds.DOOR_IS_TOUCHED : Deeds.NONE;
                 case Classes.BUTTON:
-                    return block.Has(WordKeys.NAME) ? deeds.None : Deeds.BUTTON_IS_TOUCHED;
+                    return block.Has(WordKeys.NAME) ? Deeds.NONE : Deeds.BUTTON_IS_TOUCHED;
                 case Classes.LIFT_ZONE:
                     return Deeds.LIFT_ZONE_IS_TOUCHED;
                 case Classes.ZONE:
@@ -84,9 +81,9 @@ namespace Overdue.Saves
                 case Classes.ZONE_THAT_PUSHES:
                     return Deeds.PUSH_IS_TOUCHED;
                 case Classes.CORNER:
-                    return deeds.CornerIsTouched;
+                    return Deeds.CORNER_IS_TOUCHED;
                 default:
-                    return deeds.None;
+                    return Deeds.NONE;
             }
         }
 
@@ -108,7 +105,7 @@ namespace Overdue.Saves
                     return Deeds.WHEEL_IS_USED;
                 case Classes.WALL:
                     bool isGone = isOff && !block.HasFlag(FlagBits.WALL_CAN_COME_BACK | FlagBits.WALL_STAYS_USED);
-                    return isGone ? deeds.None : Deeds.WALL_IS_USED;
+                    return isGone ? Deeds.NONE : Deeds.WALL_IS_USED;
                 case Classes.PARTICLES:
                     return Deeds.PARTICLES_ARE_USED;
                 case Classes.SPEW:
@@ -117,15 +114,15 @@ namespace Overdue.Saves
                     return Deeds.PASSAGE_IS_USED;
                 case Classes.ZONE:
                 case Classes.ZONE_FOR_ONCE:
-                    return isOff ? Deeds.ZONE_IS_SWITCHED_ON : deeds.GoesOff;
+                    return isOff ? Deeds.ZONE_IS_SWITCHED_ON : Deeds.GOES_OFF;
                 case Classes.RELAY:
                     return Deeds.RELAY_IS_USED;
                 case Classes.SPEAKER:
-                    return block.Has(WordKeys.SOUND) ? Deeds.SPEAKER_IS_USED : deeds.None;
+                    return block.Has(WordKeys.SOUND) ? Deeds.SPEAKER_IS_USED : Deeds.NONE;
                 case Classes.LAMP:
-                    return block.Whole(WordKeys.STYLE) >= Lights.FIRST_SWITCHED ? Deeds.LAMP_IS_USED : deeds.None;
+                    return block.Whole(WordKeys.STYLE) >= Lights.FIRST_SWITCHED ? Deeds.LAMP_IS_USED : Deeds.NONE;
                 default:
-                    return deeds.None;
+                    return Deeds.NONE;
             }
         }
 
@@ -143,11 +140,11 @@ namespace Overdue.Saves
                 case Classes.CALL_BUTTON:
                     return (Deeds.CALL_BUTTON_BEGINS, nextTick);
                 case Classes.WAITING_USE:
-                    return (deeds.UseComes, block.Entity.Mover?.Due ?? 0);
+                    return (Deeds.USE_COMES, block.Entity.Mover?.Due ?? 0);
                 case Classes.SPEAKER when block.Has(WordKeys.SOUND) && block.Number(WordKeys.WAIT) != 0:
-                    return (deeds.SoundIsHeard, block.HasFlag(FlagBits.SPEAKER_IS_ON) ? nextTick : 0);
+                    return (Deeds.SOUND_IS_HEARD, block.HasFlag(FlagBits.SPEAKER_IS_ON) ? nextTick : 0);
                 default:
-                    return (deeds.None, 0);
+                    return (Deeds.NONE, 0);
             }
         }
     }

@@ -61,6 +61,32 @@ namespace Overdue.Tests
             Assert.That(down / (double)height, Is.EqualTo(partDown).Within(0.012));
         }
 
+        // The red wall fills the usual picture. 16 by 9 shows all of it across, and three quarters of its height, so that
+        // the green bar near its top is seen and the blue one above that is not. A wider window cuts off no more, and one
+        // that is hardly wider than the usual picture very little.
+        [TestCase(192, 108, true, true, 0.995, false)]
+        [TestCase(252, 108, true, true, 0.762, false)]
+        [TestCase(192, 108, true, false, 0.75, true)]
+        [TestCase(192, 108, false, true, 0.75, true)]
+        [TestCase(166, 120, true, true, 0.995, true)]
+        [TestCase(160, 120, true, true, 0.995, true)]
+        [TestCase(120, 160, true, true, 0.995, true)]
+        public void OpenSpaceFillsAWideWindowFromSideToSide(
+            int width, int height, bool isInSpace, bool fits, double partAcross, bool isTopSeen)
+        {
+            using var level = new DrawnLevel(width, height);
+            LevelViewUnderTest.SetFitsSpace(level.View, fits);
+            level.Map.Add(DrawnLevel.Look(level.Paint("red", 255, 0, 0)), DrawnLevel.Wall(100));
+            level.Map.Add(DrawnLevel.Look(level.Paint("green", 0, 255, 0)), DrawnLevel.Wall(99.5f, 90, -90, 60, 50));
+            level.Map.Add(DrawnLevel.Look(level.Paint("blue", 0, 0, 255)), DrawnLevel.Wall(99.5f, 90, -90, 75, 60));
+            level.Shown.Eye = new Eye(Vector3.Zero, Vector3.Zero, 90, isInSpace);
+            level.Draw();
+            int across = Enumerable.Range(0, width).Count(column => level.At(column, height / 2).r > 128);
+            Assert.That(across / (double)width, Is.EqualTo(partAcross).Within(0.012));
+            Assert.That(level.Count(color => color.g > 128), Is.GreaterThan(0));
+            Assert.That(level.Count(color => color.b > 128) > 0, Is.EqualTo(isTopSeen));
+        }
+
         [Test]
         public void ItDrawsFromTwoUnitsOnToTheFarEndOfTheMap()
         {

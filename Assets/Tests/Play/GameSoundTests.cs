@@ -209,7 +209,7 @@ namespace Overdue.Tests
         }
 
         // Silence with 16 bits a sample.
-        private static byte[] Wave(int rate, int samples)
+        internal static byte[] Wave(int rate, int samples)
         {
             var file = new MemoryStream();
             var writer = new BinaryWriter(file, Encoding.ASCII);

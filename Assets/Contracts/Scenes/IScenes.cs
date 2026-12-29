@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Overdue.Cutscenes;
 using Overdue.Leading;
 using Overdue.Levels;
@@ -42,6 +43,12 @@ namespace Overdue.Scenes
         ISceneFight Fight { get; set; }
 
         /// <summary>
+        /// Another story begins, or that of a save goes on: the black bars that a dialog has left are gone. Asked while
+        /// there is no level.
+        /// </summary>
+        void BeginStory();
+
+        /// <summary>
         /// Takes up a level, one just made or one of a save, whose <see cref="Level.AmbientScenes"/> then begin again.
         /// </summary>
         /// <param name="movers">For the things that a script uses by their name.</param>
@@ -75,9 +82,9 @@ namespace Overdue.Scenes
 
         /// <summary>
         /// One frame, of the clock's length, of what scenes and dialogs let one see for a moment: writes
-        /// <see cref="Shown.Veil"/>, <see cref="Shown.IsVeilAdded"/> and <see cref="Shown.WaterSwell"/>, has
-        /// <see cref="Shown.Eye"/> shake, adds beams to <see cref="Shown.Patches"/>, and writes into the
-        /// <see cref="Look"/> of entities. Asked after <see cref="Frame"/>, when all have moved and show what they show
+        /// <see cref="Shown.Veil"/>, <see cref="Shown.IsVeilAdded"/>, <see cref="Shown.BarHeight"/> and
+        /// <see cref="Shown.WaterSwell"/>, has <see cref="Shown.Eye"/> shake, adds beams to
+        /// <see cref="Shown.Patches"/>, and writes into the <see cref="Look"/> of entities. Asked after <see cref="Frame"/>, when all have moved and show what they show
         /// (<see cref="Look.Moment"/>), the view of this frame is in <see cref="Shown.Eye"/>, and the patches of the
         /// frame before are gone; and before the part Particles.
         /// </summary>
@@ -85,6 +92,34 @@ namespace Overdue.Scenes
 
         /// <summary>Plays the scenes that <see cref="CanSkip"/> means to their end at once.</summary>
         void Skip();
+    }
+
+    /// <summary>The line with which dialogs have scripts follow each other.</summary>
+    public static class SceneNames
+    {
+        private static readonly char[] ENDS = { ' ', ',', '\t' };
+
+        /// <summary>The scripts that a line names, in their order.</summary>
+        /// <param name="text">Names with blanks, commas or other signs between them, such as "one &amp; two".</param>
+        public static IEnumerable<string> In(string text)
+        {
+            int at = 0;
+            while (at < text.Length)
+            {
+                if (!IsLetter(text[at]))
+                {
+                    at++;
+                    continue;
+                }
+
+                int end = text.IndexOfAny(ENDS, at);
+                end = end < 0 ? text.Length : end;
+                yield return text.Substring(at, end - at);
+                at = end;
+            }
+        }
+
+        private static bool IsLetter(char sign) => (sign >= 'a' && sign <= 'z') || (sign >= 'A' && sign <= 'Z');
     }
 
     /// <summary>One playing of a script, for who has asked for it.</summary>
@@ -131,5 +166,11 @@ namespace Overdue.Scenes
         public Entity Source { get; set; }
 
         public Entity Target { get; set; }
+
+        /// <summary>
+        /// The class of one whom the script makes to stand where <see cref="Source"/> is meant: it gets the source
+        /// instead. Null for a script in which whoever is made is meant.
+        /// </summary>
+        public string StandIn { get; set; }
     }
 }

@@ -33,8 +33,8 @@ namespace Overdue.Play
             {
                 menus,
                 new ShopScreen(
-                    turn.Orders, Board(game, turn), painter, panels, parts.Party.Things, parts.Party.Records, parts.Texts,
-                    turn.Machine, game.Holds, game.Clock, pointer),
+                    turn.Orders, Board(game, parts, turn), painter, panels, parts.Party.Things, parts.Party.Records,
+                    parts.Texts, turn.Machine, game.Holds, game.Clock, pointer),
             };
         }
 
@@ -75,12 +75,12 @@ namespace Overdue.Play
             Cutout.Free(to, first);
         }
 
-        private static IControlBoard Board(Game game, LevelTurn turn) =>
-            new ControlBoard(turn.Painter, game.Pointer, game.Clock, turn.Machine.MovePointer);
+        private static IControlBoard Board(Game game, Parts parts, LevelTurn turn) =>
+            new ControlBoard(turn.Painter, game.Pointer, game.Clock, turn.Machine.MovePointer, parts.Choices);
 
         private static IScreen Menus(Game game, Parts parts, LevelTurn turn, IPanels panels)
         {
-            IControlBoard board = Board(game, turn);
+            IControlBoard board = Board(game, parts, turn);
             var bench = new BenchPainter(
                 turn.Painter, panels, board, parts.Texts, parts.Magic.Devices, parts.Magic.Bugs, parts.Spells,
                 parts.Party.Things, game.Pointer, game.Clock, parts.Dice);
@@ -112,7 +112,7 @@ namespace Overdue.Play
             };
             return new MenuFrame(
                 ofMain, new UsersPanel(turn.Painter, panels, parts.Texts, turn.Machine, parts.Settings), ofParty,
-                board, Board(game, turn), turn.Painter, panels, parts.Texts, parts.Settings, game.Flow, turn.Machine,
+                board, Board(game, parts, turn), turn.Painter, panels, parts.Texts, parts.Settings, game.Flow, turn.Machine,
                 turn.Requests, parts.ConsoleCommands, game.Holds, game.Clock, turn.IsAnswerWanted);
         }
     }

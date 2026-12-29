@@ -8,6 +8,7 @@ using Overdue.Levels;
 using Overdue.Mystech;
 using Overdue.Painting;
 using Overdue.Scenes;
+using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Stories;
 
@@ -37,9 +38,10 @@ namespace Overdue.Play
         /// <param name="lens">The one that the view of the leader has.</param>
         /// <param name="models">For who fights.</param>
         /// <param name="scenesAhead">For the scenes of the battles.</param>
+        /// <param name="choices">What the player has chosen in the start menu.</param>
         public BattleTurn(
             Game game, Parts parts, LevelTurn turn, ScenePlayer scenes, ILens lens, SoundTurn sounds, DialogTurn dialogs,
-            ModelsAhead models, ScenesAhead scenesAhead)
+            ModelsAhead models, ScenesAhead scenesAhead, Choices choices)
         {
             this.game = game;
             this.dialogs = dialogs;
@@ -59,14 +61,15 @@ namespace Overdue.Play
             var tactician = new Tactician(field, name => dialogs.Number(name), parts.Dice, ShareOfTheSecond);
             var deeds = new BattleDeeds(
                 scenes, stage, field, blows, effects, tactician, view, things, records, parts.Texts, sounds.Sounds,
-                parts.Dice, parts.Log);
+                parts.Dice, parts.Files, choices, parts.Log);
             var spells = new BattleSpells(
                 scenes, field, blows, effects, parts.Spells, devices, parts.Magic.Bugs, things, records, view, parts.Texts,
-                parts.Files);
+                parts.Files, choices);
             var choice = new PlayersChoice(
-                new ControlBoard(painter, game.Pointer, game.Clock, turn.Machine.MovePointer), game.Pointer, field,
-                effects, things, records, devices, parts.Spells, view, parts.Texts, turn.Machine, game.Clock);
-            screen = new BattleScreen(choice, painter, new Panels(painter, game.Clock), records, game.Clock);
+                new ControlBoard(painter, game.Pointer, game.Clock, turn.Machine.MovePointer, choices), game.Pointer,
+                field, effects, things, records, devices, parts.Spells, view, parts.Texts, turn.Machine, game.Clock);
+            screen = new BattleScreen(
+                choice, painter, new Panels(painter, game.Clock), records, game.Clock, choices);
             marks = new BattleMarks(choice, painter, game.Clock);
             results = new BattleResults(painter, parts.Texts, members, turn.Machine, game.Clock);
             battles = new BattleSystem(
@@ -74,7 +77,8 @@ namespace Overdue.Play
                 {
                     Files = files, Field = field, Stage = stage, Fighters = fighters, Effects = effects, Deeds = deeds,
                     Turns = new BattleTurns(
-                        deeds, spells, effects, tactician, stage, fighters, view, files, parts.Texts, parts.Log),
+                        deeds, spells, effects, tactician, stage, fighters, view, files, parts.Texts, choices,
+                        parts.Log),
                     Spells = spells, View = view, Choice = choice, Screen = screen, Results = results,
                     Commands = new BattleCommands(
                         parts.DialogCommands, parts.ConsoleCommands, turn.Requests, records, things, effects, view,

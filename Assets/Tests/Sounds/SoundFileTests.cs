@@ -136,7 +136,7 @@ namespace Overdue.Tests
             Assert.That(sound.Seconds, Is.EqualTo(1152f / 44100f).Within(0.0001f));
         }
 
-        private static byte[] Wave(int rate, params short[] samples)
+        internal static byte[] Wave(int rate, params short[] samples)
         {
             if (samples.Length == 0 && rate == 1)
             {

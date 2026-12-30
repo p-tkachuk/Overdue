@@ -59,19 +59,19 @@ namespace Overdue.Tests
                 stage.Enter("hall");
             }
 
-            stage.Flow.Leave();
+            stage.Flow.AwaitFiles();
             Assert.That(File.ReadAllBytes(stage.Place(OTHER_SAVE)), Is.EqualTo(FlowSaves.FileOf("yard", "Then\nb", 9)));
         }
 
         [Test]
-        public void ALevelIsLeftOnlyWhenAllIsWritten()
+        public void WhoWaitsForAllFindsAll()
         {
             stage.Write(SAVE, OLD);
             using (Occupied())
             {
                 stage.Flow.Note(5, "First", "a");
                 stage.Flow.Note(20, "Then", "b");
-                stage.Flow.Leave();
+                stage.Flow.AwaitFiles();
                 Assert.That(Files(), Is.EquivalentTo(new[] { SAVE, OTHER_SAVE, LIST }));
             }
 
@@ -102,7 +102,7 @@ namespace Overdue.Tests
             Assert.That(stage.Log.Count > 0 || seen.Contains(7), "nobody is told of it");
 
             stage.Flow.Note(7, null, "b");
-            stage.Flow.Leave();
+            stage.Flow.AwaitFiles();
         }
 
         [Test]
@@ -121,7 +121,7 @@ namespace Overdue.Tests
                 Assert.That(watch.Elapsed, Is.LessThan(TimeSpan.FromSeconds(10)));
             }
 
-            stage.Flow.Leave();
+            stage.Flow.AwaitFiles();
         }
 
         [Test]
@@ -134,7 +134,7 @@ namespace Overdue.Tests
                 SynchronizationContext.SetSynchronizationContext(new NoNextFrame());
                 stage.Flow.Note(5, "First", "a");
                 stage.Flow.Note(20, "Then", "b");
-                stage.Flow.Leave();
+                stage.Flow.AwaitFiles();
             }) { IsBackground = true };
             level.Start();
 

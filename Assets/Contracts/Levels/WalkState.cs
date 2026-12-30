@@ -20,7 +20,10 @@ namespace Overdue.Levels
         /// </summary>
         public long StandsUntil { get; set; }
 
-        /// <summary>The yaw to which he turns while he waits, in degrees. Null when he keeps the one he has.</summary>
+        /// <summary>
+        /// The yaw to which he turns while he waits, in degrees. Null when he keeps the one he has, and once he faces that
+        /// way.
+        /// </summary>
         public float? TurnsTo { get; set; }
 
         /// <summary>The tick until which he stands before a door that he has used. 0 for none.</summary>

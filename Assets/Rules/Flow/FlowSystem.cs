@@ -47,6 +47,9 @@ namespace Overdue.Flow
         private readonly SceneKeeper sceneKeeper;
         private readonly SceneWatch watch;
 
+        // Writes all files of this part, so what is asked for first is there first.
+        private readonly WorkBehind behind;
+
         // Those that the player is in; null between two levels.
         private Story story;
         private Level level;
@@ -80,16 +83,17 @@ namespace Overdue.Flow
         {
             this.requests = requests;
             var ownFiles = new OwnFiles(folder, log);
+            behind = new WorkBehind(log);
             next = new NextJourney(maps, line => storySaver.SetOut(line, story, level), log);
             mapNumbers = new MapNumbers(texts);
             saveReader = new SaveReader(files, ownFiles, saves, settings, log);
             photographFiles = new PhotographFiles(files, ownFiles, pictures, log);
-            saveWriter = new SaveWriter(ownFiles, photographFiles, saves, settings, choices, log);
+            saveWriter = new SaveWriter(ownFiles, photographFiles, saves, settings, choices, behind, log);
             saveRule = new SaveRule(settings, holds);
             storySaver = new StorySaver(saveWriter, settings, now);
             storyKeys = new StoryKeys(keys);
             seenList = new SeenList(files, ownFiles, log);
-            sceneKeeper = new SceneKeeper(ownFiles, saves, seenList, log);
+            sceneKeeper = new SceneKeeper(ownFiles, saves, seenList, behind);
             watch = new SceneWatch(console, holds, clock, new SceneChain(dialogs), choices);
             new FlowLines(this, next, console, machine, log).AddTo(commands);
         }
@@ -107,7 +111,7 @@ namespace Overdue.Flow
 
         public IReadOnlyList<SeenScene> SeenScenes()
         {
-            sceneKeeper.AwaitFiles();
+            AwaitFiles();
             return seenList.Read();
         }
 
@@ -151,6 +155,8 @@ namespace Overdue.Flow
             this.level = level;
             if (arriving != null)
             {
+                // It can have been saved over since it was read.
+                AwaitFiles();
                 photographFiles.Read(arriving, story.Photographs);
                 arriving = null;
             }
@@ -168,11 +174,11 @@ namespace Overdue.Flow
 
         public void Leave()
         {
-            // The program can end behind this.
-            sceneKeeper.AwaitFiles();
             story = null;
             level = null;
         }
+
+        public void AwaitFiles() => behind.Wait();
 
         public void Note(int number, string title, string script)
         {
@@ -184,13 +190,13 @@ namespace Overdue.Flow
 
         public SaveHindrance WhyNotSave() => level == null ? SaveHindrance.NoGame : saveRule.WhyNot(story.Variables);
 
-        public bool Save(int slot, byte[] picture = null) => saveWriter.Write(story, level, slot, picture);
+        public ISaveOnItsWay Save(int slot, byte[] picture = null) => saveWriter.Write(story, level, slot, picture);
 
         /// <param name="watched">The scene for which it is loaded; null for a game that goes on.</param>
         private bool AskForSave(string name, string entry, SeenScene watched)
         {
-            // It can be that of a scene.
-            sceneKeeper.AwaitFiles();
+            // It can be one that is being written.
+            AwaitFiles();
             FoundSave save = saveReader.Read(name);
             return save != null && next.AskForSave(save, entry, watched);
         }

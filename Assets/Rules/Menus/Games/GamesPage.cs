@@ -91,6 +91,7 @@ namespace Overdue.Menus
                 ReadGames();
             }
 
+            save.Frame();
             int item = wanted;
             wanted = 0;
             GoToWanted(item);

@@ -34,12 +34,19 @@ namespace Overdue.Settings
         /// <summary>
         /// Whether the dialogs that give a thing twice or not at all, teach again what is known, or hold somebody to what
         /// is over, do what they are there for; whether a map is entered under one spelling of its name, so that
-        /// what is gone from it is not back; and whether one who has to run and cannot is seen to walk.
+        /// what is gone from it is not back; whether one who has to run and cannot is seen to walk; and whether a
+        /// photograph counts of somebody who is seen in it through a gap.
         /// </summary>
         public bool MendsQuests { get; set; }
 
         /// <summary>Whether goals that the data never gives or never closes come and go as they should.</summary>
         public bool MendsGoals { get; set; }
+
+        /// <summary>
+        /// Whether somebody who has lost a bracelet can be given it back, by a talk that the dialogs have and never come
+        /// to.
+        /// </summary>
+        public bool MendsBracelet { get; set; }
 
         /// <summary>Whether messages and captions that tell something wrong tell what is so.</summary>
         public bool MendsMessages { get; set; }
@@ -69,6 +76,12 @@ namespace Overdue.Settings
         /// who joins it as the last enemy falls.
         /// </summary>
         public bool MendsBattles { get; set; }
+
+        /// <summary>
+        /// Whether what the player was aiming with is forgotten, with its marks, when his choice is over or is cut off by
+        /// the end of a battle or a change of the party, so that it neither judges nor marks anybody in the next one.
+        /// </summary>
+        public bool MendsLeftoverAim { get; set; }
 
         /// <summary>
         /// Whether the saves that the program makes by itself keep what is gone from the levels, and the pictures taken.

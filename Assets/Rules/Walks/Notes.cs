@@ -46,6 +46,17 @@ namespace Overdue.Walks
         /// <summary>Whether he has not yet been put behind the one whom he follows.</summary>
         public bool IsToBePut { get; set; } = true;
 
+        /// <summary>
+        /// The tick in which he last made a step by himself, also one that was refused, or was to turn, also when he faced
+        /// that way already; null for never. The player's keys do not count.
+        /// </summary>
+        public long? WentIn { get; set; }
+
+        /// <summary>
+        /// That tick of the one whom he follows, once he has gone after him for it; null for none yet.
+        /// </summary>
+        public long? WentAfter { get; set; }
+
         /// <summary>He has another goal from now on.</summary>
         public void ForgetGoal()
         {

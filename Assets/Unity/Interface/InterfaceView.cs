@@ -52,6 +52,10 @@ namespace Overdue.Unity.Interface
         {
             veil.Take(shown.Veil, shown.IsVeilAdded);
             list.Take(shown.Cutouts);
+            if (shown.Soon != null)
+            {
+                list.MakeReady(shown.Soon);
+            }
         }
 
         public void Dispose()

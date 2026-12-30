@@ -31,7 +31,7 @@ namespace Overdue.Tests
                 new Photographed("a_class_with_a_long_name", "a_name_with_a_long_text", "1"));
             stage.Story.Photographs[11] = Photo(6);
 
-            Assert.That(stage.Flow.Save(7), Is.True);
+            Assert.That(stage.Save(7), Is.True);
             Assert.That(stage.Written(), Is.EqualTo(new[]
             {
                 "save/somebody/anoxsave7.sav", FOLDER + "photo01.dat", FOLDER + "photo01.tga", FOLDER + "photo12.dat",
@@ -47,10 +47,10 @@ namespace Overdue.Tests
         {
             stage.Story.Photographs[0] = Photo(5);
             stage.Story.Photographs[1] = Photo(6);
-            stage.Flow.Save(7);
+            stage.Save(7);
             stage.Story.Photographs[0] = null;
             stage.Story.Photographs[1] = Photo(8);
-            stage.Flow.Save(7);
+            stage.Save(7);
 
             Assert.That(stage.Written().Skip(1), Is.EqualTo(new[] { FOLDER + "photo02.dat", FOLDER + "photo02.tga" }));
             Assert.That(stage.Read(FOLDER + "photo02.tga"), Is.EqualTo(FlowPictures.FileOf(8)));
@@ -60,11 +60,11 @@ namespace Overdue.Tests
         public void WithoutTheSaveNothingOfItIsWritten()
         {
             stage.Story.Photographs[0] = Photo(5);
-            stage.Flow.Save(7);
+            stage.Save(7);
             stage.Story.Photographs[0] = Photo(6);
             using (stage.Occupy("save/somebody/anoxsave7.sav"))
             {
-                Assert.That(stage.Flow.Save(7), Is.False);
+                Assert.That(stage.Save(7), Is.False);
             }
 
             Assert.That(stage.Read(FOLDER + "photo01.tga"), Is.EqualTo(FlowPictures.FileOf(5)));
@@ -75,7 +75,7 @@ namespace Overdue.Tests
         {
             stage.Write("save/somebody/photos", new byte[1]);
             stage.Story.Photographs[0] = Photo(5);
-            Assert.That(stage.Flow.Save(7), Is.True);
+            Assert.That(stage.Save(7), Is.True);
             Assert.That(stage.Log, Is.Not.Empty);
         }
 
@@ -109,7 +109,7 @@ namespace Overdue.Tests
         public void ASaveOfOursHasOurs()
         {
             stage.Story.Photographs[2] = Photo(5, new Photographed("guard", "gate", "3:1234"));
-            stage.Flow.Save(7);
+            stage.Save(7);
             stage.Install("somebody/anoxsave7");
             stage.Files.All[FOLDER + "photo01.tga"] = FlowPictures.FileOf(6);
             stage.Story.Photographs[2] = null;

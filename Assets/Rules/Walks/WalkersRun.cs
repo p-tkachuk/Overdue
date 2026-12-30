@@ -66,7 +66,11 @@ namespace Overdue.Walks
             switch (FirstDutyOf(who))
             {
                 case Duty.Wait:
-                    Waits.GoOn(who, level.Ticks);
+                    if (Waits.GoOn(who, level.Ticks))
+                    {
+                        NoteTurn(who);
+                    }
+
                     break;
                 case Duty.Errand:
                     errands.GoOn(who, step);
@@ -188,7 +192,14 @@ namespace Overdue.Walks
         }
 
         /// <inheritdoc/>
-        public bool Turn(Entity who, float yaw) => Turns.Toward(who, yaw);
+        public bool Turn(Entity who, float yaw)
+        {
+            NoteTurn(who);
+            return Turns.Toward(who, yaw);
+        }
+
+        // Who follows him goes after a turn as after a step, also after one by nothing.
+        private void NoteTurn(Entity who) => notebook.Of(who).WentIn = level.Ticks;
 
         // He has something to do from now on.
         private static void Take(Entity who)

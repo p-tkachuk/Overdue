@@ -91,7 +91,8 @@ namespace Overdue.Movers
             return NOBODY;
         }
 
-        // Finds who stands on a body before it goes.
+        // Finds who stands on a body before it goes. Whoever walks behind the leader is in nobody's way, and so he is not
+        // among them: in the game too no lift carries him. He stays where he is until the leader walks on.
         private void TakeOn(in Step step, int index)
         {
             if (step.IsNowhere)

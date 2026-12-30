@@ -32,7 +32,10 @@ namespace Overdue.Walks
         }
 
         /// <summary>A tick of his wait. When it is over he is told, and shows again how he moves.</summary>
-        public static void GoOn(Entity who, long now)
+        /// <returns>
+        /// Whether it was one of his turn. When he faces that way already it is one tick too, in which he turns by nothing.
+        /// </returns>
+        public static bool GoOn(Entity who, long now)
         {
             WalkState walk = who.Walk;
             if (now >= walk.StandsUntil)
@@ -40,11 +43,20 @@ namespace Overdue.Walks
                 BreakOff(walk);
                 walk.Finished++;
                 who.Animation.Clear();
+                return false;
             }
-            else if (walk.TurnsTo != null)
+
+            if (walk.TurnsTo == null)
             {
-                Turns.Toward(who, walk.TurnsTo.Value);
+                return false;
             }
+
+            if (Turns.Toward(who, walk.TurnsTo.Value))
+            {
+                walk.TurnsTo = null;
+            }
+
+            return true;
         }
     }
 }

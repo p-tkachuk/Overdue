@@ -5,7 +5,7 @@ namespace Overdue.Battles
 {
     /// <summary>
     /// What was taken to be done to somebody, one of each kind. Usually there is one alone, but what a choice has taken
-    /// that was cut off is still there in the next one, also in the next battle.
+    /// that was cut off is still there in the next one, also in the next battle, unless that is mended.
     /// </summary>
     internal sealed class ChoiceTaken
     {

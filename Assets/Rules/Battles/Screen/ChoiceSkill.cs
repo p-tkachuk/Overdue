@@ -22,8 +22,6 @@ namespace Overdue.Battles
 
         public override ChoiceKind Kind => ChoiceKind.Skill;
 
-        public override bool HasArea => Record != null && Uses.HasArea(Record);
-
         public override bool IsHeard => false;
 
         public override ChoiceVerdict Judge(Fighter user, Fighter target)

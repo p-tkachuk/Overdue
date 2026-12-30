@@ -24,6 +24,7 @@ namespace Overdue.Skills
         private readonly IConsole console;
         private readonly Views views;
         private readonly Holds holds;
+        private readonly Choices choices;
         private readonly Action<string> log;
 
         private readonly CameraKeys keys;
@@ -47,7 +48,9 @@ namespace Overdue.Skills
         /// <param name="views">Asked from where a picture was taken.</param>
         /// <param name="dialogs">Takes the command that the lines of dialogs have.</param>
         /// <param name="consoleCommands">Takes those of the console.</param>
-        /// <param name="choices">Asked whether the sides of a wide window are covered.</param>
+        /// <param name="choices">
+        /// Asked whether the sides of a wide window are covered, and whether somebody in a gap is found.
+        /// </param>
         /// <param name="log">Takes a line for whoever looks for a mistake.</param>
         public PhotoCamera(
             IPainter painter, IGameTexts texts, IKeys keys, IConsole console, ILens lens, IMachine machine, Views views,
@@ -57,6 +60,7 @@ namespace Overdue.Skills
             this.console = console;
             this.views = views;
             this.holds = holds;
+            this.choices = choices;
             this.log = log;
             this.keys = new CameraKeys(keys, holds);
             screen = new CameraScreen(painter, texts, clock, choices);
@@ -182,7 +186,8 @@ namespace Overdue.Skills
             else if (story.Photographs[place.Number] == null)
             {
                 Eye eye = views[holds.Of(Things.View)];
-                story.Photographs[place.Number] = new Photograph(picture, PhotographedOnes.In(level, eye));
+                story.Photographs[place.Number] = new Photograph(
+                    picture, PhotographedOnes.In(level, eye, choices.MendsQuests));
             }
         }
     }

@@ -34,6 +34,10 @@ namespace Overdue.Menus
         private readonly Action saved;
         private readonly PushButton[] slots;
 
+        // Those that are being written, the one asked for first in front, each with the visit in which that was.
+        private readonly Queue<(ISaveOnItsWay Save, GamesVisit Visit)> onTheirWay =
+            new Queue<(ISaveOnItsWay, GamesVisit)>();
+
         /// <param name="saved">Asked when the game has been saved: the saved games are others now.</param>
         public SaveColumn(
             GamesTools tools, GamesSheet sheet, KeptGames games, ISettings settings, IFlow flow, IPictures pictures,
@@ -74,6 +78,19 @@ namespace Overdue.Menus
             }
         }
 
+        /// <summary>One frame of the page. The player is told of each save when it is written, and not before.</summary>
+        public void Frame()
+        {
+            while (onTheirWay.Count > 0 && onTheirWay.Peek().Save.IsOver)
+            {
+                (ISaveOnItsWay save, GamesVisit visit) = onTheirWay.Dequeue();
+                if (save.IsWritten)
+                {
+                    Tell(visit);
+                }
+            }
+        }
+
         /// <summary>The saved games have been asked for anew.</summary>
         public void Fill()
         {
@@ -96,7 +113,7 @@ namespace Overdue.Menus
             }
 
             Sheet.PaintCurrent(to, Visit, LINE_WIDTH);
-            Sheet.PaintPicture(to, game?.ReadPicture());
+            Sheet.PaintPicture(to, game?.Picture);
         }
 
         // The last line is on the button already.
@@ -151,11 +168,16 @@ namespace Overdue.Menus
         private void Save(int slot)
         {
             Picture photograph = Visit.Photograph;
-            if (flow.Save(slot, photograph == null ? null : pictures.Write(photograph)))
+            onTheirWay.Enqueue((flow.Save(slot, photograph == null ? null : pictures.Write(photograph)), Visit));
+        }
+
+        private void Tell(GamesVisit visit)
+        {
+            saved();
+            if (visit == Visit)
             {
                 Visit.Desk.HasSaved = true;
                 Visit.Desk.Say(Tools.Text("GameSaved"), SAID_SECONDS);
-                saved();
                 Tools.Play(GamesTools.WORK);
             }
         }

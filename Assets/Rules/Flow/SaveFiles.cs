@@ -67,6 +67,10 @@ namespace Overdue.Flow
             return File.Exists(place);
         }
 
+        /// <summary>When the file of its picture was written, in UTC; null when there is none.</summary>
+        public DateTime? WhenPictureWritten(SaveFile save) =>
+            TryFindPicture(save, out string place) ? File.GetLastWriteTimeUtc(place) : (DateTime?)null;
+
         // The game's files are known by names in any case. How one is really written, only its folder on the disk says.
         private IEnumerable<FileInfo> OfGame(string folder)
         {

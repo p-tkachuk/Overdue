@@ -269,6 +269,7 @@ namespace Overdue.Play
             // In the frame in which a level comes in nobody has looked at it yet, so what was seen before stays.
             if (!wasLoading || IsLoading)
             {
+                Shown.Soon = parts.TakeSoon();
                 picture.Show(Clock.Share);
                 picture.Develop(turn.Machine);
             }

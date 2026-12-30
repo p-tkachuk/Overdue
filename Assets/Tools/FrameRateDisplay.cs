@@ -4,8 +4,7 @@ using UnityEngine.InputSystem;
 namespace Overdue.Tools
 {
     /// <summary>
-    /// The frame rate in a corner, which Shift with the backquote shows or hides. In the Editor and in development
-    /// builds only: anywhere else it takes itself away.
+    /// The frame rate in a corner, which Shift with the backquote shows or hides, in a build too. It is hidden at first.
     /// </summary>
     public sealed class FrameRateDisplay : MonoBehaviour
     {
@@ -19,13 +18,8 @@ namespace Overdue.Tools
         private string text = string.Empty;
         private GUIStyle style;
 
-        private void Awake()
-        {
-            if (!Debug.isDebugBuild)
-            {
-                Destroy(this);
-            }
-        }
+        // Nothing here needs Unity's layout, which leaves garbage in every frame, also while this is hidden.
+        private void Awake() => useGUILayout = false;
 
         private void Update()
         {

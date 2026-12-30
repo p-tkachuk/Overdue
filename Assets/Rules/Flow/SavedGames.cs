@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using Overdue.Files;
@@ -13,18 +12,15 @@ namespace Overdue.Flow
     /// <summary>The saved games of the user.</summary>
     public sealed class SavedGames : ISavedGames
     {
-        private readonly IPictures pictures;
         private readonly ISettings settings;
-        private readonly Action<string> log;
-
-        private readonly DiskFiles disk;
         private readonly SaveFiles saveFiles;
         private readonly SaveSummaries summaries;
+        private readonly SavePictures pictures;
 
-        // The file of each game that somebody still has from a list: by then there can be another user, or a save of
-        // ours in the place of the game's.
-        private readonly ConditionalWeakTable<SavedGame, SaveFile> fileOf =
-            new ConditionalWeakTable<SavedGame, SaveFile>();
+        // That of each game that somebody still has from a list: by then there can be another user, or a save of ours in
+        // the place of the game's.
+        private readonly ConditionalWeakTable<SavedGame, SavePicture> pictureOf =
+            new ConditionalWeakTable<SavedGame, SavePicture>();
 
         /// <param name="files">Asked for the saves that were made with the game.</param>
         /// <param name="saves">Reads what is in a save file.</param>
@@ -35,12 +31,11 @@ namespace Overdue.Flow
         public SavedGames(
             IGameFiles files, ISaves saves, IPictures pictures, ISettings settings, string folder, Action<string> log)
         {
-            this.pictures = pictures;
             this.settings = settings;
-            this.log = log;
-            disk = new DiskFiles(log);
+            var disk = new DiskFiles(log);
             saveFiles = new SaveFiles(files, disk, folder);
             summaries = new SaveSummaries(disk, saves, log);
+            this.pictures = new SavePictures(saveFiles, disk, pictures, log);
         }
 
         public IReadOnlyList<SavedGame> All()
@@ -60,34 +55,19 @@ namespace Overdue.Flow
                 }
             }
 
-            return found.OrderByDescending(one => one.Summary.Written).Select(one => GameOf(one.File, one.Summary))
-                .ToArray();
+            found = found.OrderByDescending(one => one.Summary.Written).ToList();
+            IReadOnlyList<SavePicture> itsPictures = pictures.Of(found.Select(one => one.File).ToArray());
+            return found.Select((one, at) => GameOf(one.File, one.Summary, itsPictures[at])).ToArray();
         }
 
-        public Picture PictureOf(SavedGame game)
-        {
-            if (!fileOf.TryGetValue(game, out SaveFile save) || !saveFiles.TryFindPicture(save, out string place)
-                || !disk.TryRead(place, out byte[] content))
-            {
-                return null;
-            }
+        public Picture PictureOf(SavedGame game) =>
+            pictureOf.TryGetValue(game, out SavePicture picture) ? picture.Value : null;
 
-            try
-            {
-                return pictures.Decode(save.PicturePath, content);
-            }
-            catch (Exception problem) when (problem is InvalidDataException || problem is IOException)
-            {
-                log($"{place} is no picture that can be read: {problem.Message}");
-                return null;
-            }
-        }
-
-        private SavedGame GameOf(SaveFile file, SaveSummary summary)
+        private SavedGame GameOf(SaveFile file, SaveSummary summary, SavePicture picture)
         {
             var game = new SavedGame(
                 file.SaveName, file.Slot, summary.Comment, summary.Played, summary.Written.ToLocalTime(), file.Name);
-            fileOf.Add(game, file);
+            pictureOf.Add(game, picture);
             return game;
         }
     }

@@ -1,4 +1,3 @@
-using System;
 using Overdue.Levels;
 using Overdue.Saves;
 using Overdue.Stories;
@@ -7,7 +6,7 @@ namespace Overdue.Flow
 {
     /// <summary>
     /// Keeps the game as it is when a scene begins, so that the scene can be watched once more: as a save, and with a
-    /// place in our list. Both files are written behind the game.
+    /// place in our list.
     /// </summary>
     internal sealed class SceneKeeper
     {
@@ -20,12 +19,13 @@ namespace Overdue.Flow
         private readonly WorkBehind behind;
 
         /// <param name="seenList">Gets each scene whose save was written, from another thread.</param>
-        public SceneKeeper(OwnFiles ownFiles, ISaves saves, SeenList seenList, Action<string> log)
+        /// <param name="behind">Writes both files.</param>
+        public SceneKeeper(OwnFiles ownFiles, ISaves saves, SeenList seenList, WorkBehind behind)
         {
             this.ownFiles = ownFiles;
             this.saves = saves;
             this.seenList = seenList;
-            behind = new WorkBehind(log);
+            this.behind = behind;
         }
 
         /// <summary>
@@ -44,11 +44,5 @@ namespace Overdue.Flow
                 }
             });
         }
-
-        /// <summary>
-        /// Waits until the files of all scenes are written that were kept, or could not be. Before that nobody may look
-        /// for one of them, nor for our list.
-        /// </summary>
-        public void AwaitFiles() => behind.Wait();
     }
 }

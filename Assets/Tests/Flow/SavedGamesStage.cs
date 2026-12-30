@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using NUnit.Framework;
 using Overdue.Files;
 using Overdue.Flow;
@@ -22,13 +23,16 @@ namespace Overdue.Tests
 
         private const int FIRST_YEAR = 2001;
 
+        // The slot of the save that is always the last in the list, and the width of its picture.
+        private const int LAST_SLOT = 5555, LAST_WIDTH = 99;
+
         private readonly string root = Path.Combine(Path.GetTempPath(), "overdue-saved-" + Guid.NewGuid());
 
         public SavedGamesStage()
         {
             Files = new FilesOnDisk(Path.Combine(root, "game"));
             Games = FlowUnderTest.CreateSavedGames(
-                Files, Saves, new PicturesOfOneByte(), new FlowSettings(new Dictionary<string, string>(), () => User),
+                Files, Saves, Pictures, new FlowSettings(new Dictionary<string, string>(), () => User),
                 OwnFolder, Log.Add);
         }
 
@@ -38,6 +42,8 @@ namespace Overdue.Tests
         public FilesOnDisk Files { get; }
 
         public CountedSaves Saves { get; } = new CountedSaves();
+
+        public PicturesOfOneByte Pictures { get; } = new PicturesOfOneByte();
 
         public string User { get; set; } = USER;
 
@@ -66,6 +72,31 @@ namespace Overdue.Tests
             SavedGame found = Games.All().SingleOrDefault(game => game.Slot == slot);
             Assert.That(found, Is.Not.Null, $"Slot {slot} is not in the list.");
             return found;
+        }
+
+        /// <summary>The width of the picture of the one in a slot when all have been read; null for none.</summary>
+        public int? WidthIn(int slot)
+        {
+            // They are read in the order of the list. This one is another each time, and so it is read anew.
+            string place = PlaceOfOurs($"{USER}/anoxsave{LAST_SLOT}.sav");
+            int longer = File.Exists(place) ? (int)new FileInfo(place).Length : 1;
+            Ours($"{USER}/anoxsave{LAST_SLOT}.sav", FlowSaves.FileOf("yard", new string('.', longer)), 1);
+            Ours($"{USER}/photos/anoxsaveshot{LAST_SLOT}.tga", new byte[] { LAST_WIDTH }, 1);
+            File.SetLastWriteTime(place, Day(1).AddYears(-1));
+
+            IReadOnlyList<SavedGame> all = Games.All();
+            Assert.That(all[all.Count - 1].Slot, Is.EqualTo(LAST_SLOT));
+            Assert.That(WaitForPicture(Games, all[all.Count - 1]).Width, Is.EqualTo(LAST_WIDTH));
+            return Games.PictureOf(all.Single(game => game.Slot == slot))?.Width;
+        }
+
+        /// <summary>The picture of a game, which there has to be, as soon as it has been read.</summary>
+        public static Picture WaitForPicture(ISavedGames games, SavedGame game)
+        {
+            Assert.That(
+                SpinWait.SpinUntil(() => games.PictureOf(game) != null, TimeSpan.FromSeconds(10)), Is.True,
+                $"The picture of slot {game.Slot} does not come.");
+            return games.PictureOf(game);
         }
 
         public void Dispose()
@@ -147,8 +178,16 @@ namespace Overdue.Tests
         public IReadOnlyList<string> Folders(string folder) => throw new NotSupportedException();
     }
 
+    /// <summary>Reads made-up pictures, counts how many, and can be told to wait before each.</summary>
     internal sealed class PicturesOfOneByte : IPictures
     {
+        private int reads;
+
+        public int Reads => Volatile.Read(ref reads);
+
+        /// <summary>As long as this is not set, none is read.</summary>
+        public ManualResetEventSlim MayRead { get; } = new ManualResetEventSlim(true);
+
         public Picture Missing => throw new NotSupportedException();
 
         public Picture Read(string name) => throw new NotSupportedException();
@@ -156,6 +195,8 @@ namespace Overdue.Tests
         public Picture Decode(string path, byte[] file)
         {
             Assert.That(path, Does.EndWith(".tga").IgnoreCase);
+            MayRead.Wait(TimeSpan.FromSeconds(10));
+            Interlocked.Increment(ref reads);
             return file[0] > 0
                 ? new Picture(file[0], 1, new byte[file[0] * Picture.PIXEL_SIZE], false)
                 : throw new InvalidDataException("It is no picture.");

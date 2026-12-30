@@ -46,7 +46,7 @@ namespace Overdue.Tests
         public void DeleteFolder() => Directory.Delete(folder, true);
 
         [Test]
-        public void ItsSaveIsWholeWhenTheGameHasBeenLeft()
+        public void ItsSaveIsWholeWhenTheProgramEnds()
         {
             // Another program has the first file open, so for a quarter of a second nothing gets further.
             Directory.CreateDirectory(Saves);
@@ -57,6 +57,7 @@ namespace Overdue.Tests
                 game.Flow.Note(4, "Held up", "a");
                 game.Flow.Note(5, "Last", "b");
                 game.Leave();
+                game.Flow.AwaitFiles();
                 parts.Dispose();
                 Assert.That(
                     Directory.GetFiles(Saves).Select(Path.GetFileName),

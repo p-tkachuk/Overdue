@@ -96,6 +96,37 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void TracedLettersStayHoweverLongTheyAreNotSeen()
+        {
+            Picture letters = Traced();
+            screen.Add(letters, 0, 0, 640, 480);
+            screen.Draw();
+            HashSet<int> before = Pictures();
+            screen.Cutouts.Clear();
+            ShowOften(1100);
+            screen.Add(letters, 0, 0, 640, 480);
+            screen.Draw();
+            Assert.That(Pictures().Except(before), Is.Empty);
+        }
+
+        [Test]
+        public void WhatIsWantedSoonIsMadeBeforeItIsSeen()
+        {
+            screen.Draw();
+            HashSet<int> before = Pictures();
+            Picture letters = Traced();
+            screen.Shown.Soon = letters;
+            screen.View.Show(screen.Shown);
+            HashSet<int> ready = Pictures();
+            Assert.That(ready.Except(before).Count(), Is.EqualTo(1));
+            screen.Shown.Soon = null;
+            screen.Add(letters, 0, 0, 640, 480);
+            screen.Draw();
+            Assert.That(Pictures().Except(ready), Is.Empty);
+            screen.AssertAt(200, 120, 'r');
+        }
+
+        [Test]
         public void NothingIsLeftInTheEnd()
         {
             screen.Dispose();
@@ -155,6 +186,12 @@ namespace Overdue.Tests
 
             TestContext.WriteLine($"{fastest:0.00} ms");
             Assert.That(fastest, Is.LessThan(MOST_FOR_A_FULL_SCREEN));
+        }
+
+        private static Picture Traced()
+        {
+            Picture plain = MadeUpPictures.Plain(new Color32(255, 0, 0, 255));
+            return new Picture(plain.Width, plain.Height, plain.Pixels, true, isTraced: true);
         }
 
         // Letters of five fonts, which take turns.

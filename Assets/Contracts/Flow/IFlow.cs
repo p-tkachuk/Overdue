@@ -10,6 +10,8 @@ namespace Overdue.Flow
     /// that are watched once more. Kept by the part Flow, one for the program. Play asks it where the player goes, and
     /// takes him there; menus ask it for the rest. The lines of the console about all this are commands of this part.
     /// On some of the ways into a map it saves the story by itself, as the player leaves the level that he is in.
+    /// All that it writes it writes while the game goes on, as a hard disk takes some tenths of a second for a save.
+    /// Whoever asks this part for something of that finds it.
     /// All is asked from the thread that the level runs on.
     /// </summary>
     public interface IFlow
@@ -80,9 +82,13 @@ namespace Overdue.Flow
         void Leave();
 
         /// <summary>
+        /// Waits until all is written that is being written, or could not be. The program must not end before that.
+        /// </summary>
+        void AwaitFiles();
+
+        /// <summary>
         /// A scene begins, and nothing of it has been done yet: keeps the game as it is now, so that the scene can be
-        /// watched once more. Asked for each that the part Scenes tells of as it begins. The files are written while the
-        /// game goes on. Whoever asks this part for them finds them, and when <see cref="Leave"/> is done they are there.
+        /// watched once more. Asked for each that the part Scenes tells of as it begins.
         /// </summary>
         /// <param name="title">What its script is called in a list.</param>
         /// <param name="script">The name that it was asked for by.</param>
@@ -98,9 +104,25 @@ namespace Overdue.Flow
         /// Saves the game as it is now into a slot of the user, with the photographs of its story, whatever
         /// <see cref="WhyNotSave"/> says.
         /// </summary>
-        /// <param name="picture">The file of the picture that the list of saves shows for it; null for none.</param>
-        /// <returns>False when it could not be written. Then the slot has what it had.</returns>
-        bool Save(int slot, byte[] picture = null);
+        /// <param name="picture">
+        /// The file of the picture that the list of saves shows for it; null for none. Nobody changes it any more.
+        /// </param>
+        /// <returns>Tells when it is written. Never null.</returns>
+        ISaveOnItsWay Save(int slot, byte[] picture = null);
+    }
+
+    /// <summary>
+    /// A save from when it is asked for until its files are written. It never waits, so it can be asked in every frame.
+    /// </summary>
+    public interface ISaveOnItsWay
+    {
+        /// <summary>Whether all of it is written, or could not be.</summary>
+        bool IsOver { get; }
+
+        /// <summary>
+        /// Whether it is over and the slot has it now. If it is over and this is false, the slot has what it had.
+        /// </summary>
+        bool IsWritten { get; }
     }
 
     /// <summary>Where the player goes: into a map, or on with a saved game.</summary>

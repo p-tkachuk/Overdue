@@ -114,7 +114,7 @@ namespace Overdue.Tests
         {
             GoAfter(0);
             stage.Now = stage.Now.AddSeconds(500);
-            stage.Flow.Save(1);
+            stage.Save(1);
 
             GoAfter(400);
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -36,7 +37,7 @@ namespace Overdue.Play
         private static readonly IReadOnlyList<string> FONTS = new[]
         {
             "_standardthin", "_main12", "_anox10", "_anox6", "_anoxthin", "prochars", "standardbg2", "_message",
-            "prochars2", "_battle", "shopbig", "_anox10sub",
+            "prochars2", "_battle", "shopbig", "_anox10sub", "anoxthin",
         };
 
         // Sounds are asked for by the way from their folder.
@@ -48,6 +49,7 @@ namespace Overdue.Play
         private readonly Kept<Sound> sounds;
         private readonly Action last;
         private readonly Kept<Picture> tracedLetters;
+        private readonly ConcurrentQueue<Picture> traced = new ConcurrentQueue<Picture>();
         private readonly Thread thread;
         private volatile bool isOver;
 
@@ -68,6 +70,12 @@ namespace Overdue.Play
             thread.Start();
         }
 
+        /// <summary>
+        /// The next picture of letters that has been traced, each once; null for none. Each has 4 MB, which takes the
+        /// graphics card a good part of a frame.
+        /// </summary>
+        public Picture TakeTraced() => traced.TryDequeue(out Picture picture) ? picture : null;
+
         /// <summary>Ends it, behind the thing that is being read.</summary>
         public void Dispose()
         {
@@ -87,8 +95,7 @@ namespace Overdue.Play
                 if (tracedLetters != null)
                 {
                     // Not every copy has all of them.
-                    Keep(FONTS.Select(name => FONT_FOLDER + name + FONT_ENDING).Where(pictures.IsRead),
-                        tracedLetters.KeepForGood);
+                    Keep(FONTS.Select(name => FONT_FOLDER + name + FONT_ENDING).Where(pictures.IsRead), Trace);
                 }
 
                 if (!isOver)
@@ -99,6 +106,15 @@ namespace Overdue.Play
             catch (Exception problem) when (problem is IOException || problem is UnauthorizedAccessException)
             {
                 // A folder cannot be looked through. Who needs something out of it asks for it by its name.
+            }
+        }
+
+        private void Trace(string path)
+        {
+            tracedLetters.KeepForGood(path);
+            if (tracedLetters.IsRead(path))
+            {
+                traced.Enqueue(tracedLetters.Get(path));
             }
         }
 

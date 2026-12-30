@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Overdue.Levels;
+using Overdue.Pictures;
 
 namespace Overdue.Showing
 {
@@ -68,6 +69,13 @@ namespace Overdue.Showing
         /// What lies over the level, such as windows and menus: each over those before it. Never null.
         /// </summary>
         public IReadOnlyList<Cutout> Cutouts { get; set; } = Array.Empty<Cutout>();
+
+        /// <summary>
+        /// A large picture that is not seen yet and will be wanted for <see cref="Cutouts"/>; null for none. It is brought
+        /// to the graphics card in this frame, so that no later one has to do that with several. Each is here for one
+        /// frame.
+        /// </summary>
+        public Picture Soon { get; set; }
     }
 
     /// <summary>A place to look from, in map space.</summary>

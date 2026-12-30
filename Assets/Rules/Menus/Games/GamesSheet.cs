@@ -84,7 +84,7 @@ namespace Overdue.Menus
         public void PaintPicture(List<Cutout> to, string picture) => tools.Painter.Picture(
             to, GamesTools.PathOf(picture), PictureFrom, PictureTo - PictureFrom, Vector4.One);
 
-        /// <summary>Adds the picture of a saved game over all of the place, or noise when there is none.</summary>
+        /// <summary>Adds the picture of a saved game over all of the place, or noise when there is none, or not yet.</summary>
         public void PaintPicture(List<Cutout> to, Picture picture)
         {
             if (picture == null)

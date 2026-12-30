@@ -15,7 +15,8 @@ namespace Overdue.Battles
         /// <summary>
         /// Begins with a battle as soon as its opening has ended, before anybody has gone to his place, and again,
         /// with the same battle, when the party has changed. What was being chosen is cut off, and neither the course
-        /// nor the view hears of it. Some of it is kept, also for the next battle.
+        /// nor the view hears of it. Some of it is kept, also for the next battle; what was taken to aim with is not
+        /// when <see cref="Settings.Choices.MendsLeftoverAim"/> is on.
         /// </summary>
         void Begin(Battle battle, ICourse course, Party party);
 

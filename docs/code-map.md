@@ -166,7 +166,7 @@ everything else in a part is `internal`. In a part with one flat folder, start f
 | Talks | Who faces whom, and where a talk is seen from | `TalkSystem`, `TalkView` | `PeopleTurn.cs`, `TalkTurn.cs` | flat, 22 files |
 | Skills | Pickups, chests, harvesting, the photo camera | `SkillSystem`, `DropTable`, `PhotoCamera` | `SkillTurn.cs`, `Parts.cs`, `LevelTurn.cs` | root and `Photos/` |
 | Mystech | Devices, bugs, and what devices do in a battle | `MystechSystem`, `Spells` | `Parts.cs` | flat, 27 files |
-| Flow | Which level is played with which story: the start, new and saved games, ways between maps, the pause, the wait | `FlowSystem`, `SavedGames`, `Pause`, `WaitPicture` | `Game.cs` | flat, 32 files |
+| Flow | Which level is played with which story: the start, new and saved games, ways between maps, the pause, the wait | `FlowSystem`, `SavedGames`, `Pause`, `WaitPicture` | `Game.cs` | flat, 33 files |
 
 ### What lies over the level
 
@@ -216,6 +216,10 @@ copy is written. What is ours alone lies in Unity's `Application.persistentDataP
 and the `addons.txt` of the page of small games. `Parts` is given both folders; the parts that write settings and saves
 also read the installed ones through `IGameFiles`, which in the program finds the same files.
 
+Flow writes saves, their pictures and photographs behind the game, one after the other (`WorkBehind`), so that no frame waits
+for the disk. What asks Flow for one of them waits for it there. Whoever ends the program asks `IFlow.AwaitFiles` first,
+as `Program.Close` does.
+
 ## Our own tools
 
 `Assets/Tools`, one assembly. A tool is a `MonoBehaviour` that stands in a scene beside `Program` and refers to it.
@@ -228,7 +232,7 @@ also read the installed ones through `IGameFiles`, which in the program finds th
 | `Npcs/` | `NpcViewer` | NpcViewer | Everybody and everything with a model, in an empty room |
 | `Inspection/` | `MapInspector` | MapInspector | What is where in a map. `Panels/`, `Items/`, `Drawing/` |
 | `Interface/` | | | What the tools' own screens share: lists, rows, layout, style |
-| `FrameRateDisplay.cs` | | Main | The frame rate |
+| `FrameRateDisplay.cs` | | Main | The frame rate; Shift and the key left of 1 |
 
 ## Tests
 
@@ -266,6 +270,7 @@ them with warnings as errors, C# 9, .NET Standard 2.1. `Runner.cs` runs the test
 | How finer letters are made of the game's | `Rules/Painting/Tracing`. `LetterTracer` is the way in, `LetterColors` says which colour lies over which and which pixels belong together, `LetterOutline` which steps are a stair and become a slant: all else stays as the game has it. `LetterSheet` chooses between the game's letters and ours. They are drawn by `MeanOf` in `Shaders/Interface/Cutout.shader` |
 | What the player can turn on | `Contracts/Settings/Choices.cs`, `App/ChoicesFile.cs`, `Tools/StartMenu/StartSwitches.cs` |
 | A mistake in the game's own dialogs | `Rules/Dialogs/Mends`. `AllMends.cs` says which mend goes with which choice; each knows its files and entries, and changes nothing that is not just as it is known |
+| Who counts as seen in a photograph | `Rules/Skills/Photos/PhotographedOnes.cs`: the game's nine points, and with "Quests" on the rows of points that find somebody in a gap |
 | A name or a command that the game's data misspells | `Rules/Sounds/SoundNameMend.cs`, `Rules/Cutscenes/Commands/CommandMend.cs`; for the name of a map `NameOf` in `Play/Entering.cs` |
 | What a window that is wider than 4 by 3 shows | `Cutout.Sides` and `Eye.IsInSpace` say what goes to its sides, for "Improved graphics"; `Unity/Interface/GameScreen.cs` and `Unity/Levels/LevelCamera.cs` do it. Which scenes are in space says `Rules/Scenes/SpaceScenes.cs`. What is beside the photo camera is painted by `Rules/Skills/Photos/CameraSides.cs` |
 | Who may refer to whom | The `.asmdef`, and the lists in `Tests/Rules/AssemblyTests.cs` |

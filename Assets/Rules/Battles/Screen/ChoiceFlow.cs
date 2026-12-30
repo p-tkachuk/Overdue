@@ -1,4 +1,5 @@
 using System.Numerics;
+using Overdue.Settings;
 
 namespace Overdue.Battles
 {
@@ -19,11 +20,12 @@ namespace Overdue.Battles
         private readonly ChoiceAim aim;
         private readonly ChoiceAiming aiming;
         private readonly ChoiceSounds sounds;
+        private readonly Choices choices;
 
         public ChoiceFlow(
             ChoiceState state, ChoiceUp up, ChoiceAsked asked, ChoiceRun run, ChoiceCommands commands,
             ChoiceStart start, ChoiceDevices devices, ChoiceTaken taken, ChoiceAim aim, ChoiceAiming aiming,
-            ChoiceSounds sounds)
+            ChoiceSounds sounds, Choices choices)
         {
             this.state = state;
             this.up = up;
@@ -36,6 +38,7 @@ namespace Overdue.Battles
             this.aim = aim;
             this.aiming = aiming;
             this.sounds = sounds;
+            this.choices = choices;
         }
 
         /// <summary>
@@ -149,8 +152,10 @@ namespace Overdue.Battles
                     sounds.Fail();
                 }
 
+                // What was taken stays, as the targets do: he can try again.
                 run.Fail();
                 aim.Drop();
+                ForgetMarks();
                 return;
             }
 
@@ -200,6 +205,11 @@ namespace Overdue.Battles
 
             aim.Drop();
             aim.WholeSide = null;
+            if (choices.MendsLeftoverAim)
+            {
+                aim.IsKind = false;
+            }
+
             devices.Forget();
         }
 
@@ -214,12 +224,31 @@ namespace Overdue.Battles
             Clear();
         }
 
-        // Nobody is asked until the next frame.
+        // Nobody is asked until the next frame. In the game, what was taken stays when the end of the battle or a change
+        // of the party cuts the choice off: then a strike that is left keeps everybody from stepping, and a skill for a
+        // whole side lets one strike whom he cannot reach. The marks on a whole side stay too, also after a thing that
+        // was used on all, and so does their color.
         private void Clear()
         {
             state.Stage = ChoosingOf.Command;
             state.Asked = null;
             aim.Drop();
+            if (choices.MendsLeftoverAim)
+            {
+                taken.Clear();
+            }
+
+            ForgetMarks();
+        }
+
+        // In the game they stay when nobody is aimed at any more.
+        private void ForgetMarks()
+        {
+            if (choices.MendsLeftoverAim)
+            {
+                aim.WholeSide = null;
+                aim.IsKind = false;
+            }
         }
     }
 }

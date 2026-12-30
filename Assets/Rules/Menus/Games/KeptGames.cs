@@ -49,8 +49,6 @@ namespace Overdue.Menus
     internal sealed class KeptGame
     {
         private readonly ISavedGames source;
-        private Picture picture;
-        private bool hasAsked;
 
         public KeptGame(SavedGame saved, ISavedGames source)
         {
@@ -66,16 +64,7 @@ namespace Overdue.Menus
 
         public IReadOnlyList<string> Lines { get; }
 
-        /// <summary>The picture that belongs to it, which is read at the first time; null for none.</summary>
-        public Picture ReadPicture()
-        {
-            if (!hasAsked)
-            {
-                hasAsked = true;
-                picture = source.PictureOf(Saved);
-            }
-
-            return picture;
-        }
+        /// <summary>The picture that belongs to it; null for none, and as long as it is being read.</summary>
+        public Picture Picture => source.PictureOf(Saved);
     }
 }

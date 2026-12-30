@@ -67,6 +67,7 @@ namespace Overdue.Walks
                 return;
             }
 
+            notebook.Of(who).WentIn = level.Ticks;
             if (!way.IsOver)
             {
                 wayWalking.Go(who, way, who.Walk.IsRunning);

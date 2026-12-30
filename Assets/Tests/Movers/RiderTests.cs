@@ -103,6 +103,21 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void OneWhoWalksBehindTheLeaderStaysAsInTheGame()
+        {
+            Entity lift = level.AddPlatform("func_door", "angle", "-1", "lip", "-88", "wait", "-1");
+            var place = new Vector3(-30f, -30f, OVER);
+            Entity walker = level.AddWalker(place);
+            walker.Stops = Stops.Nothing;
+            walker.Walk = new WalkState { Follows = level.AddLeader(ON_IT) };
+
+            level.Use(lift);
+            level.Pass(20);
+
+            AssertNear(walker.Place, place);
+        }
+
+        [Test]
         public void AThingOnItStays()
         {
             Entity lift = level.AddPlatform("func_door", "angle", "-1", "lip", "-88", "wait", "-1");

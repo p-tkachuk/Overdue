@@ -142,6 +142,7 @@ namespace Overdue.Tests
     internal sealed class GamesFlow : IFlow, ISavedGames
     {
         private readonly List<string> asked;
+        private readonly Queue<Action> toWrite = new Queue<Action>();
 
         public GamesFlow(List<string> asked)
         {
@@ -155,10 +156,11 @@ namespace Overdue.Tests
 
         public bool CanWrite { get; set; } = true;
 
-        /// <summary>How often the saved games were asked for, and how often a picture.</summary>
-        public int Reads { get; private set; }
+        /// <summary>Whether a save is written as soon as it is asked for. Else a test does it, by <see cref="Write"/>.</summary>
+        public bool WritesAtOnce { get; set; } = true;
 
-        public int PictureReads { get; private set; }
+        /// <summary>How often the saved games were asked for.</summary>
+        public int Reads { get; private set; }
 
         /// <summary>
         /// Puts one into the slot that was played for so many milliseconds, and written at 4:05:06 and some minutes on
@@ -180,13 +182,9 @@ namespace Overdue.Tests
             return Games.ToArray();
         }
 
-        public Picture PictureOf(SavedGame game)
-        {
-            PictureReads++;
-            return game.Slot is int slot && Shots.TryGetValue(slot, out int width)
-                ? new Picture(width, 1, new byte[width * 4], false)
-                : null;
-        }
+        public Picture PictureOf(SavedGame game) => game.Slot is int slot && Shots.TryGetValue(slot, out int width)
+            ? new Picture(width, 1, new byte[width * 4], false)
+            : null;
 
         public bool BeginNewGame(Difficulty difficulty)
         {
@@ -200,18 +198,32 @@ namespace Overdue.Tests
             return true;
         }
 
-        public bool Save(int slot, byte[] picture = null)
+        public ISaveOnItsWay Save(int slot, byte[] picture = null)
         {
             asked.Add($"save {slot} with {(picture == null ? "nothing" : string.Join(" ", picture))}");
-            if (CanWrite)
+            var save = new GamesSave();
+            toWrite.Enqueue(() =>
             {
-                Games.RemoveAll(game => game.Slot == slot);
-                Games.Insert(0, new SavedGame(
-                    $"name{slot}", slot, "Here\nNow", 60_000L, new DateTime(2002, 1, 1), $"file{slot}"));
+                if (CanWrite)
+                {
+                    Games.RemoveAll(game => game.Slot == slot);
+                    Games.Insert(0, new SavedGame(
+                        $"name{slot}", slot, "Here\nNow", 60_000L, new DateTime(2002, 1, 1), $"file{slot}"));
+                }
+
+                save.IsWritten = CanWrite;
+                save.IsOver = true;
+            });
+            if (WritesAtOnce)
+            {
+                Write();
             }
 
-            return CanWrite;
+            return save;
         }
+
+        /// <summary>The save is written that was asked for first, or cannot be.</summary>
+        public void Write() => toWrite.Dequeue()();
 
         public SaveHindrance WhyNotSave() => throw new NotSupportedException();
 
@@ -233,7 +245,16 @@ namespace Overdue.Tests
 
         public void Leave() => throw new NotSupportedException();
 
+        public void AwaitFiles() => throw new NotSupportedException();
+
         public void Note(int number, string title, string script) => throw new NotSupportedException();
+    }
+
+    internal sealed class GamesSave : ISaveOnItsWay
+    {
+        public bool IsOver { get; set; }
+
+        public bool IsWritten { get; set; }
     }
 
     /// <summary>Notes sounds and the end, and keeps what wants a photograph until a test gives it.</summary>

@@ -43,7 +43,7 @@ namespace Overdue.Battles
 
         /// <summary>
         /// The side of which all are meant; null for none. It stays when nobody is aimed at any more, also for the next
-        /// battle.
+        /// battle, unless that is mended.
         /// </summary>
         public Side? WholeSide { get; set; }
 
@@ -53,7 +53,8 @@ namespace Overdue.Battles
         public bool IsOpenAtSomebody => IsAtSomebody && judged == Aimed.Open;
 
         /// <summary>
-        /// Whether it does good. It stays when nothing is aimed at any more, also for the next battle.
+        /// Whether it does good. It stays when nothing is aimed at any more, also for the next battle, unless that is
+        /// mended.
         /// </summary>
         public bool IsKind { get; set; }
 

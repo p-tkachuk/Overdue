@@ -158,6 +158,7 @@ namespace Overdue.Walks
         // The end of the way is as good as the place itself.
         private void GoAlong(Entity who, Way way, Errand errand)
         {
+            notebook.Of(who).WentIn = level.Ticks;
             wayWalking.Go(who, way, errand.IsRunning);
             if (way.IsOver && ways.IsOn(who, way))
             {
@@ -174,6 +175,11 @@ namespace Overdue.Walks
 
         private void TurnThere(Entity who, Errand errand)
         {
+            if (errand.Yaw != null)
+            {
+                notebook.Of(who).WentIn = level.Ticks;
+            }
+
             if (errand.Yaw == null || Turns.Toward(who, errand.Yaw.Value))
             {
                 Finish(who);

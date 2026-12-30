@@ -251,9 +251,11 @@ namespace Overdue.Tests
 
         public void Leave() => throw new NotSupportedException();
 
+        public void AwaitFiles() => throw new NotSupportedException();
+
         public void Note(int number, string title, string script) => throw new NotSupportedException();
 
-        public bool Save(int slot, byte[] picture = null) => throw new NotSupportedException();
+        public ISaveOnItsWay Save(int slot, byte[] picture = null) => throw new NotSupportedException();
     }
 
     /// <summary>Notes sounds.</summary>

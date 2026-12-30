@@ -156,6 +156,8 @@ namespace Overdue.Tests
         [TestCase("Salve", GNAW, "Refused kindly Gnaw", "CantUseOn, Oda, Salve, Gnaw")]
         [TestCase("Bomb", 0, "Refused Vex", "CantUseOn, Oda, Bomb, Vex")]
         [TestCase("Bomb", GNAW, "Open Gnaw", "ClickToUseOn, Oda, Bomb, Gnaw")]
+        [TestCase("Quake", 0, "Open Oda Vex", "ClickToUseOn, Oda, Quake, Vex")]
+        [TestCase("Quake", GNAW, "Open Gnaw Nib", "ClickToUseOn, Oda, Quake, Gnaw")]
         [TestCase("Jab", 0, "Refused Vex", "CantDoOn, Oda, Jab, Vex")]
         [TestCase("Jab", GNAW, "Refused Gnaw", "NoLineOfSightToAimed, Oda, Gnaw")]
         [TestCase("Jab", NIB, "Open Nib", "ClickToDoOn, Oda, Jab, Nib")]
@@ -315,11 +317,16 @@ namespace Overdue.Tests
             stage.Data.Add("Rest", "effect=calm:1 use_target=self bouge_cost=0");
             stage.Oda.Member.Skills.Add("Rest");
             stage.Oda.Member.Bouge = 60f;
+            stage.Data.Add("Quake", "type=item effect=hurt:9;radial:2000 use_target=monster");
+            stage.Things.Add(new Stories.Thing("Quake"));
             stage.Begin();
-            int row = System.Array.IndexOf(new[] { "Salve", "Bomb" }, what) + 1;
+            string[] things = { "Salve", "Bomb", "Quake" };
+            int row = System.Array.IndexOf(things, what) + 1;
             bool isThing = row > 0;
             stage.Order(isThing ? 3 : 5);
-            stage.ClickRow(isThing ? row : stage.Oda.Member.Skills.IndexOf(what) + 1, isThing ? 2 : 4);
+            stage.ClickRow(
+                isThing ? row : stage.Oda.Member.Skills.IndexOf(what) + 1,
+                isThing ? things.Length : 4);
         }
 
         private void SetWay(string way)

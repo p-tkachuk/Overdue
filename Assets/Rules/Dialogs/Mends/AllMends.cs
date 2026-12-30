@@ -35,6 +35,11 @@ namespace Overdue.Dialogs
                 GoalMend.Apply(file);
             }
 
+            if (choices.MendsBracelet)
+            {
+                BraceletMend.Apply(file);
+            }
+
             if (choices.MendsMessages)
             {
                 PrizeMend.Apply(file);

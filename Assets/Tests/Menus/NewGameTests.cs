@@ -66,6 +66,7 @@ namespace Overdue.Tests
         {
             stage.Open();
             stage.Slots()[0].Clicked();
+            stage.Frame();
             stage.Taken();
             Assert.That(stage.Desk.HasSaved, "for the other pages too");
 
@@ -97,6 +98,7 @@ namespace Overdue.Tests
             stage.Flow.CanWrite = false;
             stage.Open();
             stage.Slots()[0].Clicked();
+            stage.Frame();
             stage.Taken();
 
             stage.Button("ReallyEasy").Clicked();

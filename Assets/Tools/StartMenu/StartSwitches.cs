@@ -54,15 +54,21 @@ namespace Overdue.Tools.StartMenu
             new StartSwitch(
                 "Quests",
                 "Rukh in Sender Station gives the Flashpak that he speaks of, one helmet is given and not two, " +
-                "Brywelle teaches once, the burgomaster asks for the photograph that is missing, and Julian walks " +
-                "instead of sliding. What you took in the Bricks, the Tours and the hovel is not back when you " +
-                "come in by another way.",
+                "Brywelle teaches once, the burgomaster asks for the missing photograph, and Julian walks instead " +
+                "of sliding. What you took in the Bricks, the Tours and the hovel is not back when you come in by " +
+                "another way. Photographs count of those who stand in a gap.",
                 () => choices.MendsQuests, isOn => choices.MendsQuests = isOn),
             new StartSwitch(
                 "Goals in Fatima",
                 "The goal to find Detta is given, goals that are met before they are given do not stay open, and one " +
                 "that is given before the goal it belongs to is still listed under it.",
-                () => choices.MendsGoals, isOn => choices.MendsGoals = isOn));
+                () => choices.MendsGoals, isOn => choices.MendsGoals = isOn),
+            new StartSwitch(
+                "Valesta's bracelet",
+                "Valesta in Rowdy's can be given the bracelet back that you find at Frank's, if you carry it and " +
+                "nobody wears it. The game has this talk but never comes to it. You can keep the bracelet too: all " +
+                "that she gives for it is a blank slip of paper.",
+                () => choices.MendsBracelet, isOn => choices.MendsBracelet = isOn));
 
         private static SwitchGroup PictureAndSound(Choices choices) => new SwitchGroup(
             "PICTURE AND SOUND",
@@ -92,7 +98,13 @@ namespace Overdue.Tools.StartMenu
                 "Four states show the picture that the game has for them, a goon strikes with his own blow, and " +
                 "Hecatomb shows who casts it. Monsters that join are lit like the place, and a health bar stays " +
                 "inside its frame.",
-                () => choices.MendsBattles, isOn => choices.MendsBattles = isOn));
+                () => choices.MendsBattles, isOn => choices.MendsBattles = isOn),
+            new StartSwitch(
+                "Leftover aim in battles",
+                "What you aim with as a battle ends is forgotten. In the game it is still there in the next one: an " +
+                "attack can keep you from moving, and a skill for all enemies lets anybody strike enemies that are " +
+                "out of reach.",
+                () => choices.MendsLeftoverAim, isOn => choices.MendsLeftoverAim = isOn));
 
         private static SwitchGroup MenusAndMessages(Choices choices) => new SwitchGroup(
             "MENUS AND MESSAGES",

@@ -24,6 +24,10 @@ namespace Overdue.Flow
         // When the story was saved like that or taken from a save, or the player went his first way. Null before.
         private DateTime? last;
 
+        // The save of that time, and what stood there before it, which counts again if it cannot be written.
+        private SaveOnItsWay saving;
+        private DateTime? before;
+
         /// <param name="now">The clock on the wall, in UTC.</param>
         public StorySaver(SaveWriter writer, ISettings settings, Func<DateTime> now)
         {
@@ -40,6 +44,7 @@ namespace Overdue.Flow
         /// <param name="level">The one that he leaves; null for none. Then nothing can be saved.</param>
         public void SetOut(string line, Story story, Level level)
         {
+            ForgetIfNotWritten();
             DateTime time = now();
             string name = settings.Text(NAMED);
             if (!string.IsNullOrEmpty(name))
@@ -58,10 +63,10 @@ namespace Overdue.Flow
 
             void Save(string said)
             {
-                if (writer.WriteStory(story, level, said, line, time))
-                {
-                    last = time;
-                }
+                before = last;
+                last = time;
+                saving = writer.WriteStory(story, level, said, line, time);
+                ForgetIfNotWritten();
             }
         }
 
@@ -72,6 +77,17 @@ namespace Overdue.Flow
         {
             settings.Set(NAMED, string.Empty);
             last = now();
+            saving = null;
+        }
+
+        // One that is still being written counts.
+        private void ForgetIfNotWritten()
+        {
+            if (saving != null && saving.IsOver && !saving.IsWritten)
+            {
+                last = before;
+                saving = null;
+            }
         }
     }
 }

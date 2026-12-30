@@ -89,6 +89,13 @@ namespace Overdue.Tests
             {
                 Assert.That(chosen.TracedLetters.Get(FONT).IsTraced, Is.True);
             }
+
+            // The first frame has them brought to the graphics card, and no other one.
+            var game = new Game(chosen, null);
+            game.Frame(new FrameInput(0f));
+            Assert.That(game.Shown.Soon, Is.SameAs(hasChosen ? chosen.TracedLetters.Get(FONT) : null));
+            game.Frame(new FrameInput(0f));
+            Assert.That(game.Shown.Soon, Is.Null);
         }
 
         // The last of them.

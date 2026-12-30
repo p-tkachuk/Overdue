@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using Overdue.Flow;
+using Overdue.Pictures;
 
 namespace Overdue.Tests
 {
@@ -208,8 +209,8 @@ namespace Overdue.Tests
             stage.TheGames("somebody/anoxsave2.sav", Save(), 2);
             stage.TheGames("somebody/photos/anoxsaveshot2.tga", new byte[] { 12 }, 2);
 
-            Assert.That(stage.Games.PictureOf(stage.In(1)).Width, Is.EqualTo(11));
-            Assert.That(stage.Games.PictureOf(stage.In(2)).Width, Is.EqualTo(12));
+            Assert.That(stage.WidthIn(1), Is.EqualTo(11));
+            Assert.That(stage.WidthIn(2), Is.EqualTo(12));
         }
 
         [Test]
@@ -220,8 +221,8 @@ namespace Overdue.Tests
             stage.TheGames("somebody/anoxsave2.sav", Save(), 2);
             stage.Ours("somebody/photos/anoxsaveshot2.tga", new byte[] { 12 }, 2);
 
-            Assert.That(stage.Games.PictureOf(stage.In(1)), Is.Null);
-            Assert.That(stage.Games.PictureOf(stage.In(2)), Is.Null);
+            Assert.That(stage.WidthIn(1), Is.Null);
+            Assert.That(stage.WidthIn(2), Is.Null);
         }
 
         [Test]
@@ -232,11 +233,52 @@ namespace Overdue.Tests
             stage.Ours("somebody/photos/anoxsaveshot2.tga", new byte[] { 0 }, 2);
             stage.TheGames("somebody/anoxsave3.sav", Save(), 3);
 
-            Assert.That(stage.Games.PictureOf(stage.In(1)), Is.Null);
-            Assert.That(stage.Log, Is.Empty);
-            Assert.That(stage.Games.PictureOf(stage.In(2)), Is.Null);
-            Assert.That(stage.Log, Is.Not.Empty);
-            Assert.That(stage.Games.PictureOf(stage.In(3)), Is.Null);
+            Assert.That(new[] { 1, 2, 3 }.Select(slot => stage.WidthIn(slot)), Is.All.Null);
+            Assert.That(stage.Log, Is.Not.Empty.And.All.Contains("anoxsaveshot2"), "only one is broken");
+        }
+
+        [Test]
+        public void NobodyWaitsForAPicture()
+        {
+            stage.Ours("somebody/anoxsave1.sav", Save(), 1);
+            stage.Ours("somebody/photos/anoxsaveshot1.tga", new byte[] { 11 }, 1);
+            stage.Pictures.MayRead.Reset();
+
+            SavedGame game = stage.In(1);
+            Assert.That(stage.Games.PictureOf(game), Is.Null, "It is being read.");
+
+            stage.Pictures.MayRead.Set();
+            Picture read = SavedGamesStage.WaitForPicture(stage.Games, game);
+            Assert.That(read.Width, Is.EqualTo(11));
+            Assert.That(stage.Games.PictureOf(stage.In(1)), Is.SameAs(read), "nor when the list is made again");
+            Assert.That(stage.Pictures.Reads, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void APictureIsReadAnewWithItsSaveAndWhenItWasNotThere()
+        {
+            stage.Ours("somebody/anoxsave1.sav", Save(), 1);
+            stage.Ours("somebody/photos/anoxsaveshot1.tga", new byte[] { 11 }, 1);
+            stage.Ours("somebody/anoxsave2.sav", Save(), 2);
+            Assert.That((stage.WidthIn(1), stage.WidthIn(2)), Is.EqualTo(((int?)11, (int?)null)));
+
+            stage.Ours("somebody/photos/anoxsaveshot1.tga", new byte[] { 21 }, 3);
+            stage.Ours("somebody/anoxsave1.sav", Save(), 3);
+            stage.Ours("somebody/photos/anoxsaveshot2.tga", new byte[] { 22 }, 3);
+            Assert.That((stage.WidthIn(1), stage.WidthIn(2)), Is.EqualTo(((int?)21, (int?)22)));
+        }
+
+        // The save is written first, and a list can be made before its picture is there too.
+        [Test]
+        public void ThePictureOfTheSaveBeforeDoesNotStay()
+        {
+            stage.Ours("somebody/anoxsave1.sav", Save(), 1);
+            stage.Ours("somebody/photos/anoxsaveshot1.tga", new byte[] { 11 }, 1);
+            stage.Ours("somebody/anoxsave1.sav", Save(), 3);
+            Assert.That(stage.WidthIn(1), Is.EqualTo(11));
+
+            stage.Ours("somebody/photos/anoxsaveshot1.tga", new byte[] { 21 }, 3);
+            Assert.That(stage.WidthIn(1), Is.EqualTo(21));
         }
 
         [Test]
@@ -248,12 +290,12 @@ namespace Overdue.Tests
                 new FlowSettings(flow.Settings, () => flow.User), flow.Place(""), flow.Log.Add);
             flow.Numbers.Set("mark", 8);
             DateTime before = DateTime.Now;
-            flow.Flow.Save(5, new byte[] { 9 });
+            flow.Save(5, new byte[] { 9 });
 
             SavedGame game = games.All().Single();
 
             Assert.That(game.Written, Is.EqualTo(before).Within(TimeSpan.FromMinutes(1)));
-            Assert.That(games.PictureOf(game).Width, Is.EqualTo(9));
+            Assert.That(SavedGamesStage.WaitForPicture(games, game).Width, Is.EqualTo(9));
             Assert.That(flow.Flow.Load(game.Name), Is.True);
             Assert.That(flow.Travel().Save.Played, Is.EqualTo(game.Played));
         }

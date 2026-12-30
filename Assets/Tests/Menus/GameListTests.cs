@@ -83,6 +83,7 @@ namespace Overdue.Tests
         {
             stage.Open();
             stage.Slots()[0].Clicked();
+            stage.Frame();
             stage.Taken();
             stage.List.Chosen = 0;
 

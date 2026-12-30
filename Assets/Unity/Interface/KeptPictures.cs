@@ -7,7 +7,8 @@ namespace Overdue.Unity.Interface
 {
     /// <summary>
     /// The pictures of the interface on the graphics card. Each is made when it is asked for the first time, and let
-    /// go of when it was not seen for long.
+    /// go of when it was not seen for long. Those of traced letters stay: there are few, and each takes a good part of a
+    /// frame to be made again.
     /// </summary>
     internal sealed class KeptPictures : IDisposable
     {
@@ -45,7 +46,7 @@ namespace Overdue.Unity.Interface
             for (int index = all.Count - 1; index >= 0; index--)
             {
                 KeptPicture picture = all[index];
-                if (frame - picture.SeenIn >= LONG)
+                if (!picture.IsTraced && frame - picture.SeenIn >= LONG)
                 {
                     bySource.Remove(picture.Source);
                     all[index] = all[all.Count - 1];

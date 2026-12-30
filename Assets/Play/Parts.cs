@@ -178,6 +178,9 @@ namespace Overdue.Play
         public void ReadUsual(Action last = null) =>
             usual ??= new UsualThings(Files, pictures, sounds, last, Choices.HasSmoothPictures ? tracedLetters : null);
 
+        /// <summary>The next picture for <see cref="Showing.Shown.Soon"/>, each once; null for none.</summary>
+        internal Picture TakeSoon() => usual?.TakeTraced();
+
         public void Dispose()
         {
             usual?.Dispose();

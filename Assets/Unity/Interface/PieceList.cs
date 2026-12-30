@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using Overdue.Pictures;
 using Overdue.Showing;
 using UnityEngine;
 
@@ -54,6 +55,9 @@ namespace Overdue.Unity.Interface
 
             pictures.LetGoOfOld(frame);
         }
+
+        /// <summary>Brings a picture to the graphics card that is not seen yet.</summary>
+        public void MakeReady(Picture picture) => pictures.Get(picture).See(frame);
 
         public void Dispose()
         {

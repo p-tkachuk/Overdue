@@ -4,6 +4,7 @@ using Overdue.Files;
 using Overdue.Mystech;
 using Overdue.Painting;
 using Overdue.Parties;
+using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Stories;
 using Overdue.Timing;
@@ -35,10 +36,11 @@ namespace Overdue.Battles
         /// <param name="board">For this part alone.</param>
         /// <param name="pointer">The same that the board follows.</param>
         /// <param name="clock">For the bars of bouge.</param>
+        /// <param name="choices">Whether what a choice has left that was cut off is forgotten.</param>
         public PlayersChoice(
             IControlBoard board, Pointer pointer, IField field, IFighterEffects effects, IThings things,
             IGameRecords records, IDevices devices, ISpells spells, IBattleView view, IGameTexts texts,
-            IMachine machine, Clock clock)
+            IMachine machine, Clock clock, Choices choices)
         {
             this.board = board;
             this.pointer = pointer;
@@ -63,7 +65,7 @@ namespace Overdue.Battles
             var start = new ChoiceStart(state, places, this.things, skills, this.devices, gear, sight, aiming);
             flow = new ChoiceFlow(
                 state, up, asked, new ChoiceRun(state, view, texts), commands, start, this.devices, taken, aim, aiming,
-                sounds);
+                sounds, choices);
             keys = new ChoiceKeys(state, up, flow, numbers, aim, aiming, words);
             var buttons = new ChoiceButtons(
                 state, up, asked, commands, icons, places, aiming, flow, words, sounds);

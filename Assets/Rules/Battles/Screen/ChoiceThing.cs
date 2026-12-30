@@ -18,8 +18,9 @@ namespace Overdue.Battles
 
         public override ChoiceKind Kind => ChoiceKind.Thing;
 
+        // One for a whole side is refused to nobody whom he points at, whomever it is for, as in the game.
         public override ChoiceVerdict Judge(Fighter user, Fighter target) =>
-            Uses.IsFor(Record, user, target)
+            HasArea || Uses.IsFor(Record, user, target)
                 ? JudgeFirst(user, target)
                 : Say(Aimed.Refused, "CantUseOn", user, target);
 

@@ -82,7 +82,7 @@ namespace Overdue.Tests
 
             stage.User = "another";
             stage.Flow.Load("1");
-            stage.Flow.Save(2);
+            stage.Save(2);
 
             Assert.That(stage.Flow.Take()?.Save?.Comment, Is.EqualTo("comment of another/anoxsave1"));
             Assert.That(stage.Written(), Is.EqualTo(new[] { "save/another/anoxsave2.sav" }));

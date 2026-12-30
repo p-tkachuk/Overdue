@@ -124,8 +124,17 @@ namespace Overdue.Tests
                     .OrderBy(path => path, StringComparer.Ordinal).ToArray();
         }
 
-        // What is written for a scene is there at the latest when somebody asks for the scenes.
-        private void AwaitFiles() => Flow.SeenScenes();
+        /// <summary>Saves into a slot, and waits for the files.</summary>
+        /// <returns>Whether the slot has it now.</returns>
+        public bool Save(int slot, byte[] picture = null)
+        {
+            ISaveOnItsWay save = Flow.Save(slot, picture);
+            AwaitFiles();
+            Assert.That(save.IsOver);
+            return save.IsWritten;
+        }
+
+        private void AwaitFiles() => Flow.AwaitFiles();
 
         /// <summary>A line comes, and the console runs once.</summary>
         public void Line(string line)
@@ -171,6 +180,7 @@ namespace Overdue.Tests
 
         public void Dispose()
         {
+            AwaitFiles();
             if (Directory.Exists(folder))
             {
                 Directory.Delete(folder, true);

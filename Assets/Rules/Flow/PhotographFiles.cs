@@ -34,12 +34,13 @@ namespace Overdue.Flow
 
         /// <summary>
         /// Writes those of a story, in the place of those that an older save has left there. An empty place has no
-        /// files afterwards, nor has one whose picture cannot be written.
+        /// files afterwards, nor has one whose picture cannot be written. May be asked from any thread.
         /// </summary>
         /// <param name="folder">Its path. It need not be there yet.</param>
-        public void Write(string folder, Photographs photographs)
+        /// <param name="photographs">By their places, null for an empty one. Nobody changes the list meanwhile.</param>
+        public void Write(string folder, IReadOnlyList<Photograph> photographs)
         {
-            for (int place = 0; place < Photographs.COUNT; place++)
+            for (int place = 0; place < photographs.Count; place++)
             {
                 string path = PathOf(folder, place);
                 Photograph photograph = photographs[place];

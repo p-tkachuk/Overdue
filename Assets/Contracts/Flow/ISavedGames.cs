@@ -12,12 +12,13 @@ namespace Overdue.Flow
     {
         /// <summary>
         /// Those that are in a slot, and those that the game has made by itself, as they are on the disk now, the last
-        /// written first. A file that cannot be read is left out.
+        /// written first. A file that cannot be read is left out. Their pictures are read behind it.
         /// </summary>
         IReadOnlyList<SavedGame> All();
 
         /// <summary>
-        /// The picture that was saved with one; null when there is none, as for all that the game made by itself.
+        /// The picture that was saved with one; null when there is none, as for all that the game made by itself, and
+        /// as long as it is being read. It never waits, so it can be asked in every frame.
         /// </summary>
         Picture PictureOf(SavedGame game);
     }

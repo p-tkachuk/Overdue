@@ -71,6 +71,51 @@ namespace Overdue.Tests
             Assert.That(Shoot(), Is.EqualTo(seen));
         }
 
+        // The gap is between two blocks 50 ahead, so it shows twice its width of the ship. None of these shows a corner.
+        // The rows of points are at -8, -4, 0, 4 and 8 on the ship, and two of them have to be seen.
+        [TestCase(-3.9f, 3.9f, false, "")]
+        [TestCase(-3.9f, 3.9f, true, "ship")]
+        [TestCase(-0.5f, 0.5f, true, "")]
+        [TestCase(-0.2f, 3.9f, true, "ship")]
+        [TestCase(0.2f, 1.7f, true, "")]
+        public void WhoIsSeenThroughAGapCountsForThePlayerWhoWantsIt(float right, float left, bool isMended, string seen)
+        {
+            stage.Choices.MendsQuests = isMended;
+            stage.Add("ship", new Vector3(100f, 0f, 0f), HALF);
+            stage.Space.Add(new Vector3(49f, left, -90f), new Vector3(51f, 90f, 90f));
+            stage.Space.Add(new Vector3(49f, -90f, -90f), new Vector3(51f, right, 90f));
+            Assert.That(Shoot(), Is.EqualTo(seen));
+        }
+
+        [Test]
+        public void AGapShowsAWideBoxFromItsNarrowSideAndFromAbove()
+        {
+            stage.Choices.MendsQuests = true;
+            stage.Add("sign", new Vector3(100f, 0f, 0f), new Vector3(40f, 10f, 10f));
+            stage.Space.Add(new Vector3(49f, 3.5f, -90f), new Vector3(51f, 90f, 90f));
+            stage.Space.Add(new Vector3(49f, -90f, -90f), new Vector3(51f, -3.5f, 90f));
+            Assert.That(Shoot(), Is.EqualTo("sign"));
+
+            stage.Dispose();
+            SetUp();
+            stage.Choices.MendsQuests = true;
+            stage.Views[Holder.Walking] = new Eye(Vector3.Zero, new Vector3(90f, 0f, 0f), 90f);
+            stage.Add("ship", new Vector3(0f, 0f, -100f), HALF);
+            stage.Space.Add(new Vector3(3.9f, -90f, -51f), new Vector3(90f, 90f, -49f));
+            stage.Space.Add(new Vector3(-90f, -90f, -51f), new Vector3(-3.9f, 90f, -49f));
+            Assert.That(Shoot(), Is.EqualTo("ship"));
+        }
+
+        [Test]
+        public void WhoIsBehindAWallIsNotSeenByLookingCloser()
+        {
+            stage.Choices.MendsQuests = true;
+            stage.Add("ship", new Vector3(100f, 0f, 0f), HALF);
+            stage.Add("beside", new Vector3(100f, 125f, 0f), HALF);
+            stage.Space.Add(new Vector3(49f, -40f, -40f), new Vector3(51f, 40f, 40f));
+            Assert.That(Shoot(), Is.EqualTo(""));
+        }
+
         [TestCase(Matter.Solid, "")]
         [TestCase(Matter.Window, "")]
         [TestCase(Matter.PlayerFence, "ship")]

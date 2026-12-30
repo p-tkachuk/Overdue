@@ -37,6 +37,7 @@ namespace Overdue.Walks
         /// <returns>Whether he was held up: somebody was in his way, or his step was refused.</returns>
         public bool Go(Entity who, Vector2 step, in Goal goal)
         {
+            notebook.Of(who).WentIn = level.Ticks;
             if (goal.IsStraight)
             {
                 GoStraight(who, step, goal);

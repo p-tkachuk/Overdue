@@ -67,7 +67,8 @@ namespace Overdue.Play
                 parts.Files, choices);
             var choice = new PlayersChoice(
                 new ControlBoard(painter, game.Pointer, game.Clock, turn.Machine.MovePointer, choices), game.Pointer,
-                field, effects, things, records, devices, parts.Spells, view, parts.Texts, turn.Machine, game.Clock);
+                field, effects, things, records, devices, parts.Spells, view, parts.Texts, turn.Machine, game.Clock,
+                choices);
             screen = new BattleScreen(
                 choice, painter, new Panels(painter, game.Clock), records, game.Clock, choices);
             marks = new BattleMarks(choice, painter, game.Clock);

@@ -21,6 +21,8 @@ namespace Overdue.Battles
 
         public override bool IsThere => Record != null;
 
+        public override bool HasArea => Record != null && Uses.HasArea(Record);
+
         public override bool IsKindTo(Fighter target) => IsKind;
 
         public override bool ForgetsRefused(Fighter target) => true;

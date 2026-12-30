@@ -227,7 +227,7 @@ namespace Overdue.Tests
             var board = new ChoiceBoard(new Showing.Pointer());
             var choice = new PlayersChoice(
                 board, new Showing.Pointer(), ground, ground, data, data, data, data, ground, data, ground,
-                new Timing.Clock());
+                new Timing.Clock(), new Settings.Choices());
             choice.Frame(true);
             Assert.That(board.WasPointers, Is.False);
             Assert.That(choice.Press("1"), Is.False);

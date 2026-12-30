@@ -823,7 +823,8 @@ records. So a tool, or a page of one, goes in when the parts it shows are writte
 | Tool | Comes in step | In the player's build |
 |---|---|---|
 | Start menu: the game's folder, choices, start | 1 | Yes |
-| Flying about, list of maps, frame rate | 2 | No |
+| Flying about, list of maps | 2 | No |
+| Frame rate | 2 | Yes |
 | List of saves | 3 | Until step 12 |
 | NPC viewer | 4 | No, a scene of its own |
 | Map inspector | 4 | No, a scene of its own |

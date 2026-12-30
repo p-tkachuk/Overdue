@@ -89,7 +89,7 @@ namespace Overdue.Tests
             stage.Numbers.Set("MapLoadDestination$", title);
             stage.Numbers.Set("MapSaveDesc$", more);
 
-            Assert.That(stage.Flow.Save(7), Is.True);
+            Assert.That(stage.Save(7), Is.True);
 
             Assert.That(stage.Written(), Is.EqualTo(new[] { FILE }));
             Assert.That(stage.Read(FILE), Is.EqualTo(FlowSaves.FileOf("yard", comment, 3)));
@@ -99,15 +99,15 @@ namespace Overdue.Tests
         public void ASlotIsWrittenAnewWithItsPicture()
         {
             using var stage = new FlowStage();
-            stage.Flow.Save(7, new byte[] { 1 });
+            stage.Save(7, new byte[] { 1 });
             stage.Numbers.Set("mark", 3);
 
-            Assert.That(stage.Flow.Save(7, SHOT), Is.True);
+            Assert.That(stage.Save(7, SHOT), Is.True);
             Assert.That(stage.Read(FILE), Is.EqualTo(FlowSaves.FileOf("yard", "yard", 3)));
             Assert.That(stage.Read(PICTURE), Is.EqualTo(SHOT));
 
-            stage.Flow.Save(8, SHOT);
-            stage.Flow.Save(7);
+            stage.Save(8, SHOT);
+            stage.Save(7);
             Assert.That(stage.Written(), Is.EqualTo(new[]
             {
                 FILE, "save/somebody/anoxsave8.sav", "save/somebody/photos/anoxsaveshot8.tga",
@@ -119,14 +119,14 @@ namespace Overdue.Tests
         public void WhenItCannotBeWrittenTheOldOneIsStillThere(byte[] picture)
         {
             using var stage = new FlowStage();
-            stage.Flow.Save(7, SHOT);
+            stage.Save(7, SHOT);
             byte[] old = stage.Read(FILE);
             stage.Numbers.Set("mark", 3);
 
             // As long as somebody reads it so, nothing can take its place, though one could write into it.
             using (new FileStream(stage.Place(FILE), FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             {
-                Assert.That(stage.Flow.Save(7, picture), Is.False);
+                Assert.That(stage.Save(7, picture), Is.False);
             }
 
             Assert.That(stage.Read(FILE), Is.EqualTo(old));
@@ -141,7 +141,7 @@ namespace Overdue.Tests
             using var stage = new FlowStage();
             stage.Write("save", SHOT);
 
-            Assert.That(stage.Flow.Save(7), Is.False);
+            Assert.That(stage.Save(7), Is.False);
 
             Assert.That(stage.Written(), Is.EqualTo(new[] { "save" }));
         }
@@ -152,7 +152,7 @@ namespace Overdue.Tests
             using var stage = new FlowStage();
             stage.Write("save/somebody/photos", SHOT);
 
-            Assert.That(stage.Flow.Save(7, SHOT), Is.True);
+            Assert.That(stage.Save(7, SHOT), Is.True);
 
             Assert.That(stage.Read(FILE), Is.EqualTo(FlowSaves.FileOf("yard", "yard")));
             Assert.That(stage.Log, Is.Not.Empty);
@@ -164,7 +164,7 @@ namespace Overdue.Tests
         {
             using var stage = new FlowStage();
 
-            Assert.That(stage.Flow.Save(slot), Is.True);
+            Assert.That(stage.Save(slot), Is.True);
 
             Assert.That(stage.Written(), Is.EqualTo(new[] { $"save/somebody/anoxsave{slot}.sav" }));
         }
@@ -175,7 +175,7 @@ namespace Overdue.Tests
         {
             using var stage = new FlowStage();
 
-            Assert.That(stage.Flow.Save(slot), Is.False);
+            Assert.That(stage.Save(slot), Is.False);
 
             Assert.That(stage.Written(), Is.Empty);
         }
@@ -186,7 +186,7 @@ namespace Overdue.Tests
             using var stage = new FlowStage();
             stage.Flow.Leave();
 
-            Assert.That(stage.Flow.Save(7), Is.False);
+            Assert.That(stage.Save(7), Is.False);
 
             Assert.That(stage.Written(), Is.Empty);
         }

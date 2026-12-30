@@ -180,6 +180,7 @@ namespace Overdue.App
             files?.Dispose();
             files = null;
             Game?.Leave();
+            Game?.Flow.AwaitFiles();
             Game = null;
             controls?.Dispose();
             soundOutput?.Dispose();

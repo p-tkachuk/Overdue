@@ -43,7 +43,7 @@ namespace Overdue.Tests
         }
 
         [Test]
-        public void AnEmptySlotIsWrittenAtOnce()
+        public void AnEmptySlotIsWrittenWithoutAQuestion()
         {
             stage.Open();
             stage.Machine.Taken(new Picture(4, 2, new byte[32], false));
@@ -51,6 +51,7 @@ namespace Overdue.Tests
             stage.Taken();
 
             stage.Slots()[6].Clicked();
+            stage.Frame();
 
             Assert.That(stage.Taken(),
                 Is.EqualTo("sound okay.wav; save 7 with 4 2; say GameSaved for 3; sound processing.wav"));
@@ -78,8 +79,68 @@ namespace Overdue.Tests
             Assert.That(stage.Taken(), Is.EqualTo("sound okay.wav; ask SaveGame"));
             stage.Slots()[0].Clicked();
             stage.Desk.Answer(0);
+            stage.Frame();
             Assert.That(stage.Taken(), Is.EqualTo(
                 "sound okay.wav; ask SaveGame; save 1 with nothing; say GameSaved for 3; sound processing.wav"));
+        }
+
+        [Test]
+        public void ThePlayerIsToldWhenItIsWrittenAndNotBefore()
+        {
+            stage.Flow.WritesAtOnce = false;
+            stage.Open();
+            stage.PointAtColumn(2);
+            stage.Taken();
+
+            stage.Slots()[6].Clicked();
+            stage.Frame();
+            Assert.That(stage.Taken(), Is.EqualTo("sound okay.wav; save 7 with nothing"));
+            Assert.That((stage.Slots()[6].Text, stage.Desk.HasSaved), Is.EqualTo(("EmptySlot", false)));
+
+            stage.Flow.Write();
+            stage.Frame();
+            Assert.That(stage.Taken(), Is.EqualTo("say GameSaved for 3; sound processing.wav"));
+            Assert.That((stage.Slots()[6].Text, stage.Desk.HasSaved), Is.EqualTo(("Now (00:01)", true)));
+
+            stage.Frame();
+            Assert.That(stage.Taken(), Is.Empty, "once");
+        }
+
+        [Test]
+        public void OfTwoInARowEachIsToldOf()
+        {
+            stage.Flow.WritesAtOnce = false;
+            stage.Open();
+            stage.Taken();
+            stage.Slots()[0].Clicked();
+            stage.Slots()[1].Clicked();
+            Assert.That(stage.Taken(), Is.EqualTo(
+                "sound okay.wav; save 1 with nothing; sound okay.wav; save 2 with nothing"));
+
+            stage.Flow.Write();
+            stage.Flow.CanWrite = false;
+            stage.Flow.Write();
+            stage.Frame();
+
+            Assert.That(stage.Taken(), Is.EqualTo("say GameSaved for 3; sound processing.wav"));
+            Assert.That(stage.Slots().Take(2).Select(one => one.Text), Is.EqualTo(new[] { "Now (00:01)", "EmptySlot" }));
+        }
+
+        [Test]
+        public void OneThatIsWrittenInTheNextMenuIsOnlyListedThere()
+        {
+            stage.Flow.WritesAtOnce = false;
+            stage.Open();
+            stage.Slots()[0].Clicked();
+            stage.Page.Hide();
+            stage.Open();
+            stage.Taken();
+
+            stage.Flow.Write();
+            stage.Frame();
+
+            Assert.That(stage.Taken(), Is.Empty);
+            Assert.That((stage.Slots()[0].Text, stage.Desk.HasSaved), Is.EqualTo(("Now (00:01)", false)));
         }
 
         [Test]
@@ -90,6 +151,7 @@ namespace Overdue.Tests
             stage.Taken();
 
             stage.Slots()[1].Clicked();
+            stage.Frame();
 
             Assert.That(stage.Taken(), Is.EqualTo("sound okay.wav; save 2 with nothing"));
             Assert.That(stage.Flow.Reads, Is.EqualTo(1));
@@ -160,27 +222,18 @@ namespace Overdue.Tests
         }
 
         [Test]
-        public void APictureIsAskedForOnceUntilTheSavedGamesAreReadAgain()
+        public void APictureIsSeenAsSoonAsItHasBeenRead()
         {
             stage.Flow.Add(1, "a");
-            stage.Flow.Add(2, "b");
-            stage.Flow.Shots[1] = 5;
             Choose(0);
-            Assert.That(stage.Flow.PictureReads, Is.Zero, "not before it is painted");
-
-            stage.Under(stage.Page);
-            stage.Under(stage.Page);
-            Assert.That(stage.Flow.PictureReads, Is.EqualTo(1));
-            stage.Board.WithKeys = stage.Slots()[1];
-            stage.Under(stage.Page);
-            stage.Under(stage.Page);
-            stage.Board.WithKeys = stage.Slots()[0];
-            stage.Under(stage.Page);
-            Assert.That(stage.Flow.PictureReads, Is.EqualTo(2), "each once, one that is not there too");
+            Assert.That(stage.Under(stage.Page).Last(), Does.StartWith("part textures"), "noise until then");
+            stage.Flow.Shots[1] = 5;
+            Assert.That(stage.Under(stage.Page).Last(), Does.StartWith("shot 5"));
 
             stage.Flow.Shots[1] = 6;
             stage.Slots()[0].Clicked();
             stage.Desk.Answer(0);
+            stage.Frame();
             stage.Board.WithKeys = stage.Slots()[0];
             Assert.That(stage.Under(stage.Page).Last(), Does.StartWith("shot 6"));
         }

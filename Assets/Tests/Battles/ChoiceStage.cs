@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using Overdue.Battles;
 using Overdue.Levels;
+using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Stories;
 using Overdue.Timing;
@@ -40,7 +41,8 @@ namespace Overdue.Tests
             Course = new ChoiceCourse(Battle);
             Board = new ChoiceBoard(pointer);
             Choice = new PlayersChoice(
-                Board, pointer, Ground, Ground, Data, Data, Data, Data, Ground, Data, Ground, clock);
+                Board, pointer, Ground, Ground, Data, Data, Data, Data, Ground, Data, Ground, clock,
+                Choices);
             Gnaw = Enemy("Gnaw", 4);
             Nib = Enemy("Nib", 5);
             Vex = members > 1 ? Friend("Vex", 2) : null;
@@ -71,6 +73,8 @@ namespace Overdue.Tests
         public ChoiceCourse Course { get; }
 
         public ChoiceBoard Board { get; }
+
+        public Choices Choices { get; } = new Choices();
 
         public ChoiceData Data { get; } = new ChoiceData();
 

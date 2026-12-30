@@ -71,6 +71,12 @@ namespace Overdue.Walks
         /// without one it is laid anew, straight behind him. When the two follow each other the other way round, they
         /// change places, and the way is that of the one who is in front now; this comes before others are told to
         /// follow him. A talk of his is over (<see cref="Entity.Talk"/>).
+        /// <para>
+        /// Behind a leader who goes by the player's keys he catches up only a little faster than that one goes, and stands
+        /// while he stands. When the leader is walked or turned by something else, such as a dialog, and behind anybody
+        /// who is not the leader, he is in his place at once, however far it is. A turn counts also when the leader faces
+        /// that way already.
+        /// </para>
         /// </summary>
         /// <param name="whom">Null: he follows nobody any more.</param>
         /// <param name="distance">

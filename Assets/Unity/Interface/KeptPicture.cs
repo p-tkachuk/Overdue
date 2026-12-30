@@ -10,8 +10,9 @@ namespace Overdue.Unity.Interface
     {
         /// <summary>One that stands still.</summary>
         public KeptPicture(Picture picture)
-            : this(picture, picture, PicturePixels.Of(picture), false)
+            : this(picture, picture, picture.IsTraced ? picture.Pixels : PicturePixels.Of(picture), false)
         {
+            IsTraced = picture.IsTraced;
         }
 
         /// <param name="source">What it is known by.</param>
@@ -36,6 +37,9 @@ namespace Overdue.Unity.Interface
 
         /// <summary>With the top row of the picture first.</summary>
         public Texture2D Texture { get; }
+
+        /// <summary>As <see cref="Picture.IsTraced"/> says.</summary>
+        public bool IsTraced { get; }
 
         /// <summary>In which of all frames it was seen last.</summary>
         public long SeenIn { get; private set; }

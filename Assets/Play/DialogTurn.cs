@@ -51,7 +51,7 @@ namespace Overdue.Play
             dialogs = new DialogSystem(
                 parts.Files, parts.Settings, parts.Console, parts.DialogCommands, parts.ConsoleCommands,
                 acting, parts.Dice, clock, holds, pointer, choices, parts.Log);
-            painter = new Painter(parts.Pictures, parts.Dice);
+            painter = new Painter(parts.Pictures, parts.TracedLetters, choices, parts.Dice);
             board = new ControlBoard(painter, pointer, clock, machine.MovePointer, choices);
             windows = new DialogWindows(painter, parts.Settings, holds, pointer, board);
             drawing = new DrawingWatch(parts.DialogCommands);

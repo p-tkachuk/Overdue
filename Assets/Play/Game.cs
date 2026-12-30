@@ -59,9 +59,9 @@ namespace Overdue.Play
             Flow = new FlowSystem(
                 parts.Files, parts.Texts, parts.Maps, Saves, parts.PictureFiles, parts.Settings, parts.Keys,
                 parts.Console, parts.ConsoleCommands, turn.Requests, turn.Machine, Holds, Clock,
-                () => DateTime.UtcNow, parts.OwnFolder, turn.Dialogs, parts.Choices, parts.Log);
+                () => DateTime.UtcNow, parts.SaveFolder, turn.Dialogs, parts.Choices, parts.Log);
             SavedGames = new SavedGames(
-                parts.Files, Saves, parts.PictureFiles, parts.Settings, parts.OwnFolder, parts.Log);
+                parts.Files, Saves, parts.PictureFiles, parts.Settings, parts.SaveFolder, parts.Log);
             wait = new WaitPicture(turn.Painter, parts.Texts, Clock);
             screens = new ScreenTurn(this, parts, turn);
             WeatherLines.Add(parts.ConsoleCommands, parts.Weathers, () => Level);
@@ -109,8 +109,7 @@ namespace Overdue.Play
         /// <summary>
         /// Whether there is no pointer now: the mouse only turns the view of the leader, or a level is on its way.
         /// </summary>
-        public bool IsPointerAway =>
-            IsLoading || (Holds.Of(Things.Pointer) == Holder.Walking && turn.IsMouseTurning);
+        public bool IsPointerAway => IsLoading || turn.IsMouseTurning;
 
         /// <summary>
         /// Where the game wants the pointer, on the screen of 640 by 480; null when it stays. App asks after each frame.

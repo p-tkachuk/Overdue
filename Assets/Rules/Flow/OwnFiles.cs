@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Overdue.Basics;
 
 namespace Overdue.Flow
 {
@@ -9,9 +10,6 @@ namespace Overdue.Flow
     /// </summary>
     internal sealed class OwnFiles
     {
-        // Behind the name of a file that is not whole yet.
-        private const string UNFINISHED = ".new";
-
         private readonly string folder;
         private readonly Action<string> log;
         private readonly DiskFiles disk;
@@ -33,18 +31,17 @@ namespace Overdue.Flow
         public bool TryWrite(string path, byte[] file)
         {
             string place = PlaceOf(path);
-            string unfinished = place + UNFINISHED;
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(place));
-                WriteWhole(unfinished, file);
-                FileSwap.Put(unfinished, place);
+
+                // Not only for the system to write some time, as the old one is gone afterwards.
+                WholeFile.Write(place, file, isAwaited: true);
                 return true;
             }
             catch (Exception problem) when (DiskFiles.IsOfDisk(problem))
             {
                 log($"{path} cannot be written: {problem.Message}");
-                Delete(path + UNFINISHED);
                 return false;
             }
         }
@@ -79,14 +76,6 @@ namespace Overdue.Flow
             {
                 log($"{path} cannot be deleted: {problem.Message}");
             }
-        }
-
-        // Not only for the system to write some time, as the old one is gone afterwards.
-        private static void WriteWhole(string place, byte[] file)
-        {
-            using var stream = new FileStream(place, FileMode.Create, FileAccess.Write, FileShare.None);
-            stream.Write(file, 0, file.Length);
-            stream.Flush(true);
         }
 
         // Not by Path.Combine, which throws for a name with letters that no file can have.

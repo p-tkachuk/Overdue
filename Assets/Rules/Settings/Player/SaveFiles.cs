@@ -8,7 +8,8 @@ using Overdue.Files;
 namespace Overdue.Settings
 {
     /// <summary>
-    /// The files of settings: those that the game has written, which are only read, and ours. Each owner has a folder.
+    /// The files of settings: those among the game's files, and those in the folder where we write. In the program that
+    /// is the same folder, and ours take the place of the game's. Each owner has a folder in it.
     /// </summary>
     internal sealed class SaveFiles
     {
@@ -76,7 +77,9 @@ namespace Overdue.Settings
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(place));
-                File.WriteAllBytes(place, GameText.ENCODING.GetBytes(text));
+
+                // It is written whenever a menu closes, and the game goes on then: the disk is not waited for.
+                WholeFile.Write(place, GameText.ENCODING.GetBytes(text), isAwaited: false);
                 unread.Remove(owner);
             }
             catch (Exception trouble)

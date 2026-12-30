@@ -16,8 +16,10 @@ namespace Overdue.Pictures
         /// <param name="pixels">Red, green, blue and alpha of each pixel, the top row first.</param>
         /// <param name="numbers">For a picture with a palette, one byte a pixel; else null.</param>
         /// <param name="movement">For a picture that moves; else null.</param>
+        /// <param name="isTraced">As <see cref="IsTraced"/> says.</param>
         public Picture(
-            int width, int height, byte[] pixels, bool hasAlpha, byte[] numbers = null, IMovement movement = null)
+            int width, int height, byte[] pixels, bool hasAlpha, byte[] numbers = null, IMovement movement = null,
+            bool isTraced = false)
         {
             if (width <= 0 || height <= 0 || pixels.Length != (long)width * height * PIXEL_SIZE
                 || (numbers != null && numbers.Length != width * height))
@@ -31,6 +33,7 @@ namespace Overdue.Pictures
             HasAlpha = hasAlpha;
             Numbers = numbers;
             Movement = movement;
+            IsTraced = isTraced;
             IsInvisible = hasAlpha && movement == null && IsClear(pixels);
         }
 
@@ -58,6 +61,12 @@ namespace Overdue.Pictures
 
         /// <summary>How it moves; null for a picture that is no moving one.</summary>
         public IMovement Movement { get; }
+
+        /// <summary>
+        /// Whether these are letters that we have drawn finer than the game has them (Painting's LetterTracer). They are
+        /// shown smaller than they are, so each pixel of the window has the mean of all that lies under it.
+        /// </summary>
+        public bool IsTraced { get; }
 
         /// <summary>About how many bytes it takes up.</summary>
         public long Size => Pixels.Length + (Numbers?.Length ?? 0) + (Movement?.Size ?? 0);

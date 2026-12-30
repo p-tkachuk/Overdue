@@ -249,7 +249,7 @@ namespace Overdue.Tests
         }
 
         [Test]
-        public void TheSightIsAskedForTheBoxOfTheThing()
+        public void TheSightIsAskedForTheBoxOfTheThingAndOneUnitAround()
         {
             Entity thing = level.AddThing(MadeUpModel.With(red), new Vector3(AHEAD, 0, 0));
             thing.Lowest = new Vector3(-10, -20, -30);
@@ -364,7 +364,7 @@ namespace Overdue.Tests
         {
             foreach (float one in new[] { by.X, by.Y, by.Z })
             {
-                Assert.That(one, Is.InRange(1f, 8f));
+                Assert.That(one, Is.EqualTo(1f).Within(0.001f));
             }
         }
 

@@ -75,6 +75,22 @@ namespace Overdue.Tests
             }));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ADamagedListOfOursStaysAsItIs(bool canBeUnpacked)
+        {
+            using var stage = new FlowStage();
+            byte[] cut = Record(6, "Second", "hall_cut");
+            byte[] damaged = canBeUnpacked
+                ? Packed(Record(5, "First", "hall_first"), cut.Take(cut.Length - 2).ToArray()) : new byte[] { 1, 2, 3 };
+            stage.Write(LIST, damaged);
+
+            stage.Flow.Note(7, "Third", "c");
+
+            Assert.That(Seen(stage), Is.EqualTo(canBeUnpacked ? new[] { "5 First hall_first" } : new string[0]));
+            Assert.That(stage.Read(LIST), Is.EqualTo(damaged));
+        }
+
         [Test]
         public void ASceneThatBeginsIsSavedAndListed()
         {

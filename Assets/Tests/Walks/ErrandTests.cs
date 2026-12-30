@@ -87,6 +87,18 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void WhoIsSentOntoAThingStopsBeforeItWhereThatIsNearEnough()
+        {
+            var street = new Street();
+            street.Build(new Vector3(210f, -150f, 0f), new Vector3(260f, 150f, 48f));
+            Entity who = street.AddSomebody(null, new Vector3(0f, -60f, 0f));
+            street.Run.Send(who, new Errand { Place = new Vector3(220f, 20f, 50f), Reach = 33f });
+            street.Until(() => who.Walk.Errand == null, 60);
+            Assert.That(who.Place.Z, Is.EqualTo(Street.OVER).Within(0.01f), "On the floor.");
+            Assert.That(who.Place.X, Is.InRange(186f, 194f), "Before it.");
+        }
+
+        [Test]
         public void WithoutAYawHeIsDoneAsHeCame()
         {
             var street = new Street();

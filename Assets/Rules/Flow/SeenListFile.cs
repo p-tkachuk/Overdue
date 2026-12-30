@@ -14,19 +14,23 @@ namespace Overdue.Flow
     internal static class SeenListFile
     {
         /// <summary>The scenes up to the first that is not whole.</summary>
+        /// <param name="isWhole">Whether these are all that is in the file.</param>
         /// <exception cref="InvalidDataException">It cannot be unpacked.</exception>
         /// <exception cref="IOException">The same, as Unity says it.</exception>
-        public static IReadOnlyList<SeenScene> Read(byte[] file)
+        public static IReadOnlyList<SeenScene> Read(byte[] file, out bool isWhole)
         {
             byte[] plain = Unpack(file);
             var scenes = new List<SeenScene>();
             int at = 0;
+            int end = 0;
             while (TryReadNumber(plain, ref at, out int number) && TryReadText(plain, ref at, out string title)
                 && TryReadText(plain, ref at, out string script))
             {
                 scenes.Add(new SeenScene(number, title, script));
+                end = at;
             }
 
+            isWhole = end == plain.Length;
             return scenes;
         }
 

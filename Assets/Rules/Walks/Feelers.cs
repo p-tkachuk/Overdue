@@ -143,6 +143,17 @@ namespace Overdue.Walks
         /// <summary>Whether nothing ends his way for so far that it is worth to turn back.</summary>
         public bool IsOpen(Entity who, Vector2 along) => FindAgainst(who, along, OPEN) == null;
 
+        /// <summary>
+        /// Whether a place is in a wall, or in a thing that he cannot step over, as high as he stands now.
+        /// </summary>
+        public bool IsInWall(Entity who, Vector3 place)
+        {
+            var foot = new Vector3(0f, 0f, Low(who).Z);
+            var head = new Vector3(0f, 0f, who.Highest.Z);
+            var there = new Vector3(place.X, place.Y, who.Place.Z);
+            return space.Move(there, there, foot, head, Barriers.WallsFor(who)).BeginsInside;
+        }
+
         private Wall? FindAgainst(Entity who, Vector2 along, float length)
         {
             Meeting meeting = Feel(who, who.Place, along * length);

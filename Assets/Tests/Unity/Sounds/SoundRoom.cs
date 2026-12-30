@@ -118,6 +118,9 @@ namespace Overdue.Tests
             {
                 double begun = EditorApplication.timeSinceStartup;
                 Output.Play(Heard);
+
+                // The Editor has frames in which Unity's sound does not go on, and what was said now is not heard yet.
+                EditorApplication.QueuePlayerLoopUpdate();
                 yield return null;
                 Longest = Math.Max(Longest, EditorApplication.timeSinceStartup - begun);
                 while (IsPaced && EditorApplication.timeSinceStartup - begun < FRAME)

@@ -67,7 +67,7 @@ namespace Overdue.Unity.Interface
                 return PictureEdges.Squares;
             }
 
-            return IsFine ? PictureEdges.Fine : picture.EdgesOn(screen);
+            return picture.IsTraced ? PictureEdges.Mean : IsFine ? PictureEdges.Fine : picture.EdgesOn(screen);
         }
     }
 }

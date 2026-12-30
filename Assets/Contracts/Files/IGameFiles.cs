@@ -3,8 +3,8 @@ using System.Collections.Generic;
 namespace Overdue.Files
 {
     /// <summary>
-    /// The installed game's files, which are only read. May be asked from any thread. Kept by the part Files; asked by
-    /// every part that reads a kind of file.
+    /// The installed game's files, which are only read through this. May be asked from any thread.
+    /// Kept by the part Files; asked by every part that reads a kind of file.
     /// </summary>
     public interface IGameFiles
     {

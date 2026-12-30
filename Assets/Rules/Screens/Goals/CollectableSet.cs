@@ -12,14 +12,14 @@ namespace Overdue.Screens
             new CollectableSet
             {
                 Name = "TheRedBipidriPhotos", Variable = "KNOW_TO_PHOTOGRAPH_RED_BIPIDRI",
-                Thing = "Credit For Red Bipidri", Most = 8, Picture = "coll_bipidri", Size = new Vector2(38f, 58f),
+                Thing = "Credit For Red Bipidri", Most = 8, Picture = "coll_bipidri", Width = 38,
                 AreaTop = 40, AreaHeight = 97, NameTop = 40, LineTop = 58, LineLeft = 280, PictureTops = new[] { 64 },
                 PlaceInBox = new Vector2(107f, 324f), HelpBefore = "CollectedSoFar", Help = "RedBipidriCreditHelp",
             },
             new CollectableSet
             {
                 Name = "TheAnachronoxSymbols", Variable = "KNOW_TO_PHOTOGRAPH_SIX_SYMBOLS",
-                Thing = "Credit For Anachronox Symbol", Most = 6, Picture = "coll_anox", Size = new Vector2(53f, 53f),
+                Thing = "Credit For Anachronox Symbol", Most = 6, Picture = "coll_anox", Width = 53,
                 AreaTop = 137, AreaHeight = 92, NameTop = 137, LineTop = 155, LineLeft = 276,
                 PictureTops = new[] { 161 }, PlaceInBox = new Vector2(99f, 327f), HelpBefore = "CollectedSoFar",
                 Help = "SymbolCreditHelp",
@@ -27,7 +27,7 @@ namespace Overdue.Screens
             new CollectableSet
             {
                 Name = "Tacos", Variable = "KNOW_TO_COLLECT_TACOS", Thing = "TACO", IsKnownByAny = true, Most = 20,
-                Picture = "coll_taco", Size = new Vector2(37f, 47f), AreaTop = 229, AreaHeight = 138, NameTop = 229,
+                Picture = "coll_taco", Width = 37, AreaTop = 229, AreaHeight = 138, NameTop = 229,
                 LineTop = 247, LineLeft = 204, PictureTops = new[] { 253, 305 }, PlaceInBox = new Vector2(107f, 330f),
                 HelpBefore = "OldCollectiblesHelp", Help = "TacoHelp",
             },
@@ -57,8 +57,11 @@ namespace Overdue.Screens
         /// <summary>What the names of its two pictures begin with.</summary>
         public string Picture { get; private set; }
 
-        /// <summary>Of each of its pictures on the screen.</summary>
-        public Vector2 Size { get; private set; }
+        /// <summary>
+        /// The room that each of its pictures has in a row. The pictures themselves are larger, with nothing at the
+        /// right and at the bottom, and are painted in their own size.
+        /// </summary>
+        public int Width { get; private set; }
 
         /// <summary>Where the player points at it.</summary>
         public int AreaTop { get; private set; }

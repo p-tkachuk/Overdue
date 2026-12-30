@@ -68,7 +68,8 @@ namespace Overdue.App
         {
             Close();
             Parts = new Parts(
-                new GameFiles(Folder.Data), Folder.Texts, Application.persistentDataPath, Debug.Log, Choices);
+                new GameFiles(Folder.Data), Folder.Texts, Folder.Data, Debug.Log, Choices,
+                Application.persistentDataPath);
             var models = new ModelSource(
                 Parts.ModelFiles, Parts.Models, Parts.ModelLights, condition => Game.IsMet(condition), POINTER);
             levelView = new LevelView(
@@ -80,7 +81,7 @@ namespace Overdue.App
             controls = new Controls();
 
             // Only now every part has added its commands, which the game's own lines call.
-            Parts.Settings.Load(LastUser.Find(Parts.Settings, Folder.Data, Application.persistentDataPath));
+            Parts.Settings.Load(LastUser.Find(Parts.Settings, Folder.Data));
             windowFill = new WindowFill(Parts.Settings, WindowFill.Fill);
             Game game = Game;
             files = new FilesAhead(Folder.Data, () => game.IsLoading);

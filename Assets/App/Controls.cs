@@ -29,30 +29,26 @@ namespace Overdue.App
         // Which keys were down in the frame before, and after them which buttons of the mouse.
         private readonly bool[] held = new bool[KeyPlaces.ALL.Length + MOUSE_BUTTONS.Length];
 
+        // Where the pointer is on the game's screen. One that is put away stays where it was, or is brought.
         private MapVector2 pointer = new MapVector2(WIDTH / 2f, HEIGHT / 2f);
 
         // Where in the window the mouse was as the game moved it, until it is anywhere else; null when it is not moved.
         private Vector2? movedFrom;
 
-        // Where in the window the pointer was as it was put away.
-        private Vector2 leftAt;
         private bool isAway;
 
         // Whether the window filled the screen in the frame before.
         private bool wasFull = Screen.fullScreen;
 
-        /// <summary>Puts the pointer away, so that the mouse only turns something, or brings it back where it was.</summary>
+        /// <summary>
+        /// Puts the pointer away, so that the mouse only turns something, or brings it back where it was, or where
+        /// <see cref="MovePointer"/> has brought it meanwhile.
+        /// </summary>
         /// <param name="isSeen">
         /// Whether the system shows one that is not put away. The game paints its own, and there are not to be two.
         /// </param>
         public void PutPointerAway(bool isWanted, bool isSeen)
         {
-            Mouse mouse = Mouse.current;
-            if (isWanted && !isAway && mouse != null)
-            {
-                leftAt = mouse.position.ReadValue();
-            }
-
             CursorLockMode wanted = isWanted ? CursorLockMode.Locked : CursorLockMode.None;
             bool shows = isSeen && !isWanted;
             if (Cursor.lockState != wanted || Cursor.visible != shows)
@@ -61,12 +57,13 @@ namespace Overdue.App
                 Cursor.lockState = wanted;
             }
 
-            if (!isWanted && isAway)
-            {
-                mouse?.WarpCursorPosition(leftAt);
-            }
-
+            // The system keeps a pointer that is put away in the middle of the window.
+            bool isBack = isAway && !isWanted;
             isAway = isWanted;
+            if (isBack)
+            {
+                MovePointer(pointer);
+            }
         }
 
         /// <summary>
@@ -81,16 +78,14 @@ namespace Overdue.App
             }
 
             pointer = place;
-            Vector2 inWindow = ToWindow(place, Screen.width, Screen.height);
             if (isAway)
             {
-                leftAt = inWindow;
                 return;
             }
 
             // The mouse says where it is now only some time later.
             movedFrom = mouse.position.ReadValue();
-            mouse.WarpCursorPosition(inWindow);
+            mouse.WarpCursorPosition(ToWindow(place, Screen.width, Screen.height));
         }
 
         /// <summary>From now on somebody else shows the pointer or not, and it is not moved here.</summary>

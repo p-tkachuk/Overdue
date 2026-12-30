@@ -4,6 +4,7 @@ using System.Numerics;
 using Overdue.Chance;
 using Overdue.Files;
 using Overdue.Pictures;
+using Overdue.Settings;
 using Overdue.Showing;
 
 namespace Overdue.Painting
@@ -13,17 +14,32 @@ namespace Overdue.Painting
     /// </summary>
     public sealed class Painter : IPainter
     {
+        // Where the pictures of letters lie.
+        private const string LETTERS = "graphics/fonts/";
+
         private readonly IKept<Picture> pictures;
+        private readonly IKept<Picture> tracedLetters;
+        private readonly Choices choices;
         private readonly MovingPictures moving;
 
         // Those that there are. One that was not found is looked for again.
         private readonly Dictionary<string, IFont> fonts =
             new Dictionary<string, IFont>(StringComparer.OrdinalIgnoreCase);
 
+        // Those of which somebody paints parts by himself, by their paths.
+        private readonly Dictionary<string, LetterSheet> sheets =
+            new Dictionary<string, LetterSheet>(StringComparer.OrdinalIgnoreCase);
+
+        /// <param name="tracedLetters">
+        /// What <see cref="LetterTracer"/> makes of the pictures of letters, by the same paths.
+        /// </param>
+        /// <param name="choices">They say whether letters are drawn finer.</param>
         /// <param name="dice">For pictures that move by chance.</param>
-        public Painter(IKept<Picture> pictures, Dice dice)
+        public Painter(IKept<Picture> pictures, IKept<Picture> tracedLetters, Choices choices, Dice dice)
         {
             this.pictures = pictures;
+            this.tracedLetters = tracedLetters;
+            this.choices = choices;
             moving = new MovingPictures(dice);
         }
 
@@ -34,8 +50,14 @@ namespace Overdue.Painting
                 return null;
             }
 
-            if (!fonts.TryGetValue(name, out IFont font)
-                && FontSheet.Read(pictures.Get($"graphics/fonts/{name}.pcx"), name) is FontSheet sheet)
+            if (fonts.TryGetValue(name, out IFont font))
+            {
+                return font;
+            }
+
+            string path = $"{LETTERS}{name}.pcx";
+            Picture picture = pictures.Get(path);
+            if (FontSheet.Read(picture, SheetOf(picture, path), name) is FontSheet sheet)
             {
                 font = new SheetFont(sheet);
                 fonts.Add(name, font);
@@ -79,6 +101,18 @@ namespace Overdue.Painting
                 return false;
             }
 
+            if (name.StartsWith(LETTERS, StringComparison.OrdinalIgnoreCase))
+            {
+                if (!sheets.TryGetValue(name, out LetterSheet sheet))
+                {
+                    sheet = SheetOf(picture, name);
+                    sheets.Add(name, sheet);
+                }
+
+                sheet.Paint(to, from, partFrom, size, color ?? Vector4.One);
+                return true;
+            }
+
             to.Add(new Cutout(
                 picture, from, from + size, partFrom, partFrom + size, color ?? Vector4.One,
                 moving.Show(picture)));
@@ -94,5 +128,8 @@ namespace Overdue.Painting
         }
 
         public void Advance(float seconds) => moving.Advance(seconds);
+
+        private LetterSheet SheetOf(Picture picture, string path) =>
+            new LetterSheet(picture, path, tracedLetters, choices);
     }
 }

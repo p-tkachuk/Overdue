@@ -18,11 +18,10 @@ namespace Overdue.App
         /// account on this computer.
         /// </summary>
         /// <param name="data">The folder with the game's data.</param>
-        /// <param name="ours">The folder in which this program writes.</param>
-        public static string Find(ISettings settings, string data, string ours)
+        public static string Find(ISettings settings, string data)
         {
             string last = settings.Users()
-                .Select(name => (Name: name, Time: Later(Written(data, name), Written(ours, name))))
+                .Select(name => (Name: name, Time: Written(data, name)))
                 .Where(user => user.Time > DateTime.MinValue)
                 .OrderByDescending(user => user.Time)
                 .Select(user => user.Name).FirstOrDefault();
@@ -44,7 +43,5 @@ namespace Overdue.App
                 return default;
             }
         }
-
-        private static DateTime Later(DateTime one, DateTime other) => one > other ? one : other;
     }
 }

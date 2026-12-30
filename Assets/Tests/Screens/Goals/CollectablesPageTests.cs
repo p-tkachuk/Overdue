@@ -173,14 +173,14 @@ namespace Overdue.Tests
             {
                 $"_main12 506,40: TheRedBipidriPhotos {CYAN}", "fill 280,58 to 621,60 (1 1 1 to 0 240 255)",
             };
-            wanted.AddRange(Row("bipidri", 281, 64, "38,58", 8, 7));
+            wanted.AddRange(Row("bipidri", 281, 64, 43, 8, 7));
             wanted.Add($"_main12 500,137: TheAnachronoxSymbols {CYAN}");
             wanted.Add("fill 276,155 to 621,157 (1 1 1 to 0 240 255)");
-            wanted.AddRange(Row("anox", 277, 161, "53,53", 6, 1));
+            wanted.AddRange(Row("anox", 277, 161, 58, 6, 1));
             wanted.Add($"_main12 590,229: Tacos {CYAN}");
             wanted.Add("fill 204,247 to 621,249 (1 1 1 to 0 240 255)");
-            wanted.AddRange(Row("taco", 205, 253, "37,47", 10, 10));
-            wanted.AddRange(Row("taco", 205, 305, "37,47", 10, 2));
+            wanted.AddRange(Row("taco", 205, 253, 42, 10, 10));
+            wanted.AddRange(Row("taco", 205, 305, 42, 10, 2));
             Assert.That(painted, Is.EqualTo(wanted));
         }
 
@@ -194,17 +194,17 @@ namespace Overdue.Tests
             Assert.That(Box(40), Is.EqualTo(new[]
             {
                 $"_main12 in the middle of 56,254 size 140,48: TheRedBipidriPhotos {CYAN}",
-                "coll_bipidri_found 107,324 size 38,58", $"_anox10 119,405: 3/8 {CYAN}",
+                "coll_bipidri_found 107,324 size own", $"_anox10 119,405: 3/8 {CYAN}",
             }));
             Assert.That(Box(137), Is.EqualTo(new[]
             {
                 $"_main12 in the middle of 56,254 size 140,48: TheAnachronoxSymbols {CYAN}",
-                "coll_anox_found 99,327 size 53,53", $"_anox10 119,405: 0/6 {CYAN}",
+                "coll_anox_found 99,327 size own", $"_anox10 119,405: 0/6 {CYAN}",
             }));
             Assert.That(Box(229), Is.EqualTo(new[]
             {
                 $"_main12 in the middle of 56,254 size 140,48: Tacos {CYAN}",
-                "coll_taco_found 107,330 size 37,47", $"_anox10 111,405: 123/20 {CYAN}",
+                "coll_taco_found 107,330 size own", $"_anox10 111,405: 123/20 {CYAN}",
             }));
             Assert.That(
                 painter.Read(page.PaintUnder).Count(one => one.Contains("_taco_")), Is.EqualTo(1 + 20),
@@ -219,7 +219,7 @@ namespace Overdue.Tests
             Assert.That(Box(229), Is.EqualTo(new[]
             {
                 $"_main12 in the middle of 56,254 size 140,48: CollectThisThing {CYAN}",
-                "coll_taco_notfound 107,330 size 37,47",
+                "coll_taco_notfound 107,330 size own",
             }));
         }
 
@@ -255,12 +255,9 @@ namespace Overdue.Tests
             return painter.Read(page.PaintUnder).Skip(2).TakeWhile(one => !one.StartsWith("_main12 506,40")).ToArray();
         }
 
-        private static IEnumerable<string> Row(string set, int x, int y, string size, int count, int found)
-        {
-            int step = int.Parse(size.Split(',')[0]) + 5;
-            return Enumerable.Range(0, count)
-                .Select(at => $"coll_{set}_{(at < found ? "found" : "notfound")} {x + at * step},{y} size {size}");
-        }
+        private static IEnumerable<string> Row(string set, int x, int y, int step, int count, int found) =>
+            Enumerable.Range(0, count)
+                .Select(at => $"coll_{set}_{(at < found ? "found" : "notfound")} {x + at * step},{y} size own");
 
         private void Carry(string name, int count) => desk.Story.Party.Things.Add(new Thing(name) { Count = count });
 

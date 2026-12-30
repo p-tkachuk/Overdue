@@ -47,7 +47,10 @@ namespace Overdue.Flow
             return scenes.Values.ToList();
         }
 
-        /// <summary>Puts a scene into our list, instead of one of the same number.</summary>
+        /// <summary>
+        /// Puts a scene into our list, instead of one of the same number. A list that cannot be read to its end stays
+        /// as it is, without the scene.
+        /// </summary>
         public void Add(SeenScene scene)
         {
             var scenes = new SortedDictionary<int, SeenScene>();
@@ -59,26 +62,34 @@ namespace Overdue.Flow
                     return;
                 }
 
-                AddTo(scenes, own);
+                if (!AddTo(scenes, own))
+                {
+                    log($"{PATH} is damaged and stays as it is: scene {scene.Number} is not in it.");
+                    return;
+                }
             }
 
             scenes[scene.Number] = scene;
             ownFiles.TryWrite(PATH, SeenListFile.Write(scenes.Values));
         }
 
-        // One that cannot be unpacked has nothing in it.
-        private void AddTo(SortedDictionary<int, SeenScene> scenes, byte[] file)
+        // One that cannot be unpacked has nothing in it. Gives whether these are all scenes of the file.
+        private bool AddTo(SortedDictionary<int, SeenScene> scenes, byte[] file)
         {
             try
             {
-                foreach (SeenScene scene in SeenListFile.Read(file))
+                IReadOnlyList<SeenScene> read = SeenListFile.Read(file, out bool isWhole);
+                foreach (SeenScene scene in read)
                 {
                     scenes[scene.Number] = scene;
                 }
+
+                return isWhole;
             }
             catch (Exception problem) when (problem is InvalidDataException || problem is IOException)
             {
                 log($"A list of scenes, {PATH}, cannot be unpacked: {problem.Message}");
+                return false;
             }
         }
     }

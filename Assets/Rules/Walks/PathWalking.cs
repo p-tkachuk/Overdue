@@ -63,7 +63,7 @@ namespace Overdue.Walks
             Way way = ways.Of(who);
             if (way == null)
             {
-                GoOver(who, step, Goal.OfPath(who.Walk));
+                GoOver(who, step, Goal.OfPath(who.Walk, paths.Of(who.Walk.Corner)));
                 return;
             }
 

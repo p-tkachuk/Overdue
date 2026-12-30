@@ -87,8 +87,9 @@ namespace Overdue.Settings
         public bool ScrollsListsByWheel { get; set; }
 
         /// <summary>
-        /// Whether everything is drawn finer: edges, pictures and letters are smoothed. A wide window is then used to its
-        /// sides too: by what belongs there (<see cref="Showing.Cutout.Sides"/>), by the frame of the photo camera, and
+        /// Whether everything is drawn finer: edges and pictures are smoothed, and letters are drawn anew with slants in
+        /// place of their stairs (<see cref="Pictures.Picture.IsTraced"/>). A wide window is then used to its sides too:
+        /// by what belongs there (<see cref="Showing.Cutout.Sides"/>), by the frame of the photo camera, and
         /// by a scene in open space (<see cref="Showing.Eye.IsInSpace"/>).
         /// </summary>
         public bool HasSmoothPictures { get; set; }

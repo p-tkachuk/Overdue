@@ -18,6 +18,10 @@ namespace Overdue.Walks
         // Who turns round beside a wall goes away from it meanwhile, by such a share of his way.
         private const float AWAY_TO_TURN = 0.5f;
 
+        // Before a wall he has to be nearer to his goal by this than its reach asks for, so that no rounding keeps him
+        // standing there.
+        private const float SURELY = 1f;
+
         // After a refused step he tries this many degrees to either side of the way to his goal too.
         private static readonly float[] TRIES = { 0f, 20f, -20f };
 
@@ -64,9 +68,25 @@ namespace Overdue.Walks
                 return pace.Steer(step, direction);
             }
 
+            if (IsThereBefore(who, wall.Value, goal))
+            {
+                return UpTo(wall.Value, pace.Steer(step, direction), direction);
+            }
+
             met = Hindrance.Wall;
             return Along(who, pace, step, facing, wall.Value);
         }
+
+        // Whether he has come to his goal when he stands at the wall, as to one that lies in a thing: to go along it
+        // would take him away from there. To one that lies behind it, as behind a thin fence, he goes round.
+        private bool IsThereBefore(Entity who, in Wall wall, in Goal goal) =>
+            wall.Opening == null
+            && Vector2.Distance(Yaws.Ground(who.Place), Yaws.Ground(goal.Place)) - wall.Distance < goal.Reach - SURELY
+            && feelers.IsInWall(who, goal.Place);
+
+        // The step, or a shorter one straight on when he would be in the wall after it.
+        private static Vector2 UpTo(in Wall wall, Vector2 step, Vector2 direction) =>
+            step.Length() > wall.Distance ? direction * wall.Distance : step;
 
         // Right at his goal he goes on as he faces.
         private static Vector2 DirectionTo(Entity who, in Goal goal)

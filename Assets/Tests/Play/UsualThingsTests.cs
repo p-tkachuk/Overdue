@@ -5,6 +5,7 @@ using System.Threading;
 using NUnit.Framework;
 using Overdue.Pictures;
 using Overdue.Play;
+using Overdue.Settings;
 
 namespace Overdue.Tests
 {
@@ -68,6 +69,26 @@ namespace Overdue.Tests
             });
             Assert.That(done.Wait(TimeSpan.FromSeconds(10)), Is.True);
             Assert.That(isThere, Is.True);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TheUsualFontsAreTracedOnlyForThePlayerWhoHasChosenIt(bool hasChosen)
+        {
+            const string FONT = "graphics/fonts/prochars.pcx";
+            const int SHEET = 256;
+            files.All[FONT] = MadeUpPictures.Pcx(SHEET, SHEET, new byte[SHEET * SHEET], new byte[768]);
+            using Parts chosen = MadeUpParts.Of(
+                files, log.Enqueue, choices: new Choices { HasSmoothPictures = hasChosen });
+            using var done = new ManualResetEventSlim();
+            chosen.ReadUsual(done.Set);
+            Assert.That(done.Wait(TimeSpan.FromSeconds(10)), Is.True);
+            Assert.That(chosen.TracedLetters.IsRead(FONT), Is.EqualTo(hasChosen));
+            Assert.That(log, Is.Empty, "nor for the fonts that are not there");
+            if (hasChosen)
+            {
+                Assert.That(chosen.TracedLetters.Get(FONT).IsTraced, Is.True);
+            }
         }
 
         // The last of them.

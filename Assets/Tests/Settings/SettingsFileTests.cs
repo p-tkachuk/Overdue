@@ -223,6 +223,28 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void TheOldFileIsThereUntilTheNewOneIsWhole()
+        {
+            const string OLD = "set u_subtitles 2\n";
+            program.WriteOurs(ANN, OLD);
+            program.For("Ann");
+
+            // The new one is made beside it, which cannot be done now.
+            string beside = Path.Combine(program.Folder, ANN + ".new");
+            Directory.CreateDirectory(beside);
+            program.Settings.Set("u_subtitles", 1f);
+            program.Settings.Save();
+            Assert.That(program.Written(ANN), Is.EqualTo(OLD));
+            Assert.That(program.Log, Is.Not.Empty);
+
+            Directory.Delete(beside);
+            program.Settings.Save();
+            Assert.That(program.Written(ANN), Does.Contain("set u_subtitles \"1"));
+            Assert.That(
+                Directory.GetFiles(Path.GetDirectoryName(beside)), Has.Length.EqualTo(1), "Nothing is left over.");
+        }
+
+        [Test]
         public void FilesThatCannotBeReadAreLinesInTheLog()
         {
             program.Files.Write(ANN, "set u_subtitles 2\n");

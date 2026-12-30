@@ -31,14 +31,16 @@ namespace Overdue.Painting
         private const char UNKNOWN = '?';
 
         private readonly Picture picture;
+        private readonly LetterSheet shown;
         private readonly int[] widths = new int[CELLS];
 
         // The cells in which there is anything to be seen, be it a shadow.
         private readonly bool[] isSeen = new bool[CELLS];
 
-        private FontSheet(Picture picture, bool isShadowed)
+        private FontSheet(Picture picture, LetterSheet shown, bool isShadowed)
         {
             this.picture = picture;
+            this.shown = shown;
             Height = LEAST_HEIGHT;
             for (int cell = 0; cell < CELLS; cell++)
             {
@@ -55,10 +57,11 @@ namespace Overdue.Painting
         /// <summary>The height of all letters.</summary>
         public int Height { get; }
 
+        /// <param name="shown">The same picture, as it is painted.</param>
         /// <returns>Null for a picture that is none of a font, and for null.</returns>
-        public static FontSheet Read(Picture picture, string name) =>
+        public static FontSheet Read(Picture picture, LetterSheet shown, string name) =>
             picture != null && picture.Width == SIZE && picture.Height == SIZE
-                ? new FontSheet(picture, name.StartsWith(SHADOWED, StringComparison.Ordinal)) : null;
+                ? new FontSheet(picture, shown, name.StartsWith(SHADOWED, StringComparison.Ordinal)) : null;
 
         public int WidthOf(char letter) => widths[CellOf(letter)];
 
@@ -68,10 +71,8 @@ namespace Overdue.Painting
             int cell = CellOf(letter);
             if (isSeen[cell])
             {
-                var place = new Vector2(x, y);
                 var part = new Vector2(cell % CELLS_IN_ROW * CELL, cell / CELLS_IN_ROW * CELL);
-                var size = new Vector2(CELL, CELL);
-                to.Add(new Cutout(picture, place, place + size, part, part + size, color));
+                shown.Paint(to, new Vector2(x, y), part, new Vector2(CELL, CELL), color);
             }
         }
 

@@ -7,6 +7,7 @@ using Overdue.Levels;
 using Overdue.Maps;
 using Overdue.Models;
 using Overdue.Mystech;
+using Overdue.Painting;
 using Overdue.Parties;
 using Overdue.Pictures;
 using Overdue.Settings;
@@ -30,22 +31,33 @@ namespace Overdue.Play
         // Unpacked samples take four times the room of most files, and many levels have the same steps and doors.
         private const long SOUNDS_KEPT = 128L << 20;
 
+        // Each font has 4 MB, and the painter keeps those that it has painted with.
+        private const long LETTERS_KEPT = 32L << 20;
+
         private readonly Kept<Picture> pictures;
+        private readonly Kept<Picture> tracedLetters;
         private readonly Kept<IModel> models;
         private readonly Kept<Sound> sounds;
 
         // Null before the program has asked for it.
         private UsualThings usual;
 
-        /// <param name="ownFolder">Where the program writes settings and saves. It need not be there yet.</param>
+        /// <param name="saveFolder">
+        /// The folder under whose "save" the settings and saves are written: the game's own.
+        /// </param>
         /// <param name="log">Takes a line for the log, on any thread.</param>
         /// <param name="choices">The player's; null for those at the start.</param>
+        /// <param name="modsFolder">
+        /// Where the page of small games keeps its own file; null for the folder of the saves.
+        /// </param>
         public Parts(
-            IGameFiles files, IGameTexts texts, string ownFolder, Action<string> log, Choices choices = null)
+            IGameFiles files, IGameTexts texts, string saveFolder, Action<string> log, Choices choices = null,
+            string modsFolder = null)
         {
             Choices = choices ?? new Choices();
             Log = log;
-            OwnFolder = ownFolder;
+            SaveFolder = saveFolder;
+            ModsFolder = modsFolder ?? saveFolder;
             Files = files;
             Texts = texts;
             PictureFiles = new PictureFiles(files, texts);
@@ -53,6 +65,9 @@ namespace Overdue.Play
             // A picture is looked for under every ending, whichever its name has.
             pictures = new Kept<Picture>(
                 PictureFiles.Read, picture => picture.Size, PICTURES_KEPT, log, goesByEnding: false);
+            tracedLetters = new Kept<Picture>(
+                path => LetterTracer.Trace(pictures.ForReaders.Get(path)), picture => picture.Size, LETTERS_KEPT, log,
+                goesByEnding: false);
             Maps = new MapFiles(files, texts, pictures.ForReaders);
             Weathers = new Weathers();
             ModelFiles = new ModelFiles(files, texts, pictures.ForReaders);
@@ -69,7 +84,7 @@ namespace Overdue.Play
             Spells = new Spells(texts, Party.Records, Magic.Bugs, Dice);
             ConsoleCommands = new Commands(log);
             DialogCommands = new Commands(log);
-            var settings = new SettingsSystem(files, texts, ConsoleCommands, ownFolder, log);
+            var settings = new SettingsSystem(files, texts, ConsoleCommands, saveFolder, log);
             Settings = settings.Settings;
             Keys = settings.Keys;
             Console = settings.Console;
@@ -89,6 +104,9 @@ namespace Overdue.Play
 
         /// <summary>The pictures as they are drawn, kept from level to level.</summary>
         public IKept<Picture> Pictures => pictures;
+
+        /// <summary>The pictures of letters, drawn finer than the game has them, by the same paths.</summary>
+        public IKept<Picture> TracedLetters => tracedLetters;
 
         public IMaps Maps { get; }
 
@@ -143,8 +161,11 @@ namespace Overdue.Play
         /// <summary>Takes a line for the log, on any thread.</summary>
         internal Action<string> Log { get; }
 
-        /// <summary>Where the program writes.</summary>
-        internal string OwnFolder { get; }
+        /// <summary>Where settings and saves are written.</summary>
+        internal string SaveFolder { get; }
+
+        /// <summary>Where the page of small games writes. Its file is not the game's of the same name.</summary>
+        internal string ModsFolder { get; }
 
         /// <summary>Whether all that was asked for ahead has been read.</summary>
         internal bool IsReady => pictures.IsReady && models.IsReady && sounds.IsReady;
@@ -154,14 +175,16 @@ namespace Overdue.Play
         /// keeps it. Nobody waits for it.
         /// </summary>
         /// <param name="last">What else is to be done on that thread, behind the rest; null for nothing.</param>
-        public void ReadUsual(Action last = null) => usual ??= new UsualThings(Files, pictures, sounds, last);
+        public void ReadUsual(Action last = null) =>
+            usual ??= new UsualThings(Files, pictures, sounds, last, Choices.HasSmoothPictures ? tracedLetters : null);
 
         public void Dispose()
         {
             usual?.Dispose();
 
-            // The threads that read models ask for pictures.
+            // The threads that read models and those that trace letters ask for pictures.
             models.Dispose();
+            tracedLetters.Dispose();
             pictures.Dispose();
             sounds.Dispose();
         }
@@ -171,6 +194,7 @@ namespace Overdue.Play
         {
             models.EndLevel();
             pictures.EndLevel();
+            tracedLetters.EndLevel();
             sounds.EndLevel();
         }
     }

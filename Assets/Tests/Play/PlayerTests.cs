@@ -68,6 +68,34 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void ThePointerIsInTheMiddleAgainWhenHeStops()
+        {
+            var middle = new Vector2(320f, 240f);
+            Enter();
+            Run(0.2f);
+            game.Frame(new FrameInput(FRAME, pointerPlace: new Vector2(500f, 100f)));
+            Assert.That(game.TakePointerMove(), Is.Null);
+
+            Run(FRAME, new KeyChange(KEY, true));
+            Assert.That(game.FloatingPointer.IsShown, Is.False);
+            Assert.That(game.TakePointerMove(), Is.EqualTo(middle));
+
+            // From here on App says that it is there.
+            for (int frame = 0; frame < 20; frame++)
+            {
+                game.Frame(new FrameInput(FRAME, pointerPlace: middle));
+                Assert.That(game.TakePointerMove(), Is.Null, "It is brought there once.");
+            }
+
+            game.Frame(new FrameInput(FRAME, new[] { new KeyChange(KEY, false) }, middle));
+            Assert.That(game.FloatingPointer.IsShown);
+            Assert.That(game.TakePointerMove(), Is.Null);
+
+            Run(FRAME, new KeyChange(KEY, true));
+            Assert.That(game.TakePointerMove(), Is.EqualTo(middle), "He walks again.");
+        }
+
+        [Test]
         public void TheMouseTurnsTheViewWhileHeWalks()
         {
             foreach (string name in new[] { "sensitivity", "m_yaw", "m_pitch" })

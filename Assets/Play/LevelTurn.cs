@@ -47,6 +47,9 @@ namespace Overdue.Play
         // The level on its way for which the pictures on the party's models have been asked for; null for none.
         private Level pictured;
 
+        // Whether the mouse only turned the view in the frame before.
+        private bool wasMouseTurning;
+
         // Which frame everybody shows; null while there is no level.
         private IAnimationsRun animating;
 
@@ -119,8 +122,9 @@ namespace Overdue.Play
         /// <summary>For who looks into the files of the dialogs.</summary>
         public IDialogs Dialogs => dialogs.Dialogs;
 
-        /// <summary>Whether the mouse only turns the view of the leader while he walks.</summary>
-        public bool IsMouseTurning => leader.TurnsWithTheMouse;
+        /// <summary>Whether the mouse only turns the view of the leader, as while he walks, and there is no pointer.</summary>
+        public bool IsMouseTurning =>
+            leader.TurnsWithTheMouse && game.Holds.Of(Things.Pointer) == Holder.Walking;
 
         /// <summary>Has the shop in which the player is.</summary>
         public IStoryOrders Orders => records.Orders;
@@ -246,6 +250,7 @@ namespace Overdue.Play
             sounds.Leave();
             particles.Leave();
             animating = null;
+            wasMouseTurning = false;
         }
 
         /// <summary>A key goes down while the game has the keys.</summary>
@@ -281,6 +286,7 @@ namespace Overdue.Play
             leader.Frame();
             scenes.Frame();
             battles.Frame();
+            CenterPointer();
             if (game.Story != null && !battles.HasBattle)
             {
                 records.Limit();
@@ -342,6 +348,18 @@ namespace Overdue.Play
         {
             sounds.Frame(game.Shown.Eye);
             reading.Frame();
+        }
+
+        // A pointer that goes away as the mouse begins to turn the view is seen again in the middle of the picture.
+        private void CenterPointer()
+        {
+            bool isTurning = IsMouseTurning;
+            if (isTurning && !wasMouseTurning)
+            {
+                Machine.MovePointer(new Vector2(Cutout.SCREEN_WIDTH, Cutout.SCREEN_HEIGHT) / 2f);
+            }
+
+            wasMouseTurning = isTurning;
         }
 
         // The dialogs of a save are open already. Those of a level that is new have the name of its map.

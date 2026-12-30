@@ -257,6 +257,41 @@ namespace Overdue.Tests
             }, 50);
         }
 
+        // The corner hangs right over a thing as high as a table, less than its reach behind the front.
+        [TestCase(-60f)]
+        [TestCase(0f)]
+        [TestCase(75f)]
+        public void WhoseCornerIsOnAThingStopsBeforeItAndIsNotPutOnIt(float y)
+        {
+            var street = new Street();
+            street.AddCorner("here", new Vector3(316f, 20f, 50f), "target", "home", "wait", "1");
+            street.AddCorner("home", Vector3.Zero, "target", "here");
+            street.Build(new Vector3(310f, -150f, 0f), new Vector3(360f, 150f, 48f));
+            Entity who = street.AddWalker("here", new Vector3(0f, y, 0f));
+            street.Enter();
+            street.Until(() => who.Walk.StandsUntil > 0, 60);
+            Assert.That(who.Place.Z, Is.EqualTo(Street.OVER).Within(0.01f), "On the floor.");
+            Assert.That(who.Place.X, Is.InRange(286f, 294f), "Before it.");
+        }
+
+        // From before the fence it is less than its reach to the corner. The fence ends at 80.
+        [TestCase(8f, "0")]
+        [TestCase(8f, "1")]
+        [TestCase(Street.HALF_WIDTH, "0")]
+        public void WhoseCornerIsRightBehindAThinFenceGoesRoundIt(float halfWidth, string wait)
+        {
+            var street = new Street();
+            street.AddCorner("here", new Vector3(314f, 0f, 0f), "target", "home", "wait", wait);
+            Entity home = street.AddCorner("home", new Vector3(500f, 0f, 0f), "target", "here");
+            street.Build(new Vector3(300f, -400f, 0f), new Vector3(304f, 80f, 100f));
+            Entity who = street.AddWalker("here", Vector3.Zero);
+            who.Lowest = new Vector3(-halfWidth, -halfWidth, 0f);
+            who.Highest = new Vector3(halfWidth, halfWidth, 64f);
+            street.Enter();
+            street.Until(() => who.Walk.Corner == home, 100);
+            Assert.That(who.Place.X, Is.GreaterThan(304f), "Behind the fence.");
+        }
+
         [Test]
         public void WhoIsShutInAppearsAtHisCorner()
         {

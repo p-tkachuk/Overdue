@@ -4,7 +4,7 @@
 now: which folder holds what, which class is the way in to each part, where it is made, and where to look for a given
 kind of change. Read the architecture first if you have not; this page uses its words.
 
-Sizes are of 2026-12-29: about 108,000 lines of rules in 28 parts, 143,000 lines of tests, 10,753 tests without Unity.
+Sizes are of 2026-12-29: about 108,000 lines of rules in 28 parts, 143,000 lines of tests, 10,839 tests without Unity.
 
 ## Words used here and in the code
 
@@ -58,7 +58,7 @@ search from the top finds much that is not the program.
 
 ```
 Assets/
-  Basics/            Overdue.Basics             6 files: bytes, unpacking, the game's numbers and text, rays
+  Basics/            Overdue.Basics             7 files: bytes, unpacking, the game's numbers and text, rays, writing files whole
   Contracts/<Name>/  Overdue.Contracts          34 folders, one namespace each (Overdue.<Name>)
   Rules/<Part>/      Overdue.<Part>             28 parts
   Play/              Overdue.Play               35 files: makes the parts, runs the frame
@@ -166,13 +166,13 @@ everything else in a part is `internal`. In a part with one flat folder, start f
 | Talks | Who faces whom, and where a talk is seen from | `TalkSystem`, `TalkView` | `PeopleTurn.cs`, `TalkTurn.cs` | flat, 22 files |
 | Skills | Pickups, chests, harvesting, the photo camera | `SkillSystem`, `DropTable`, `PhotoCamera` | `SkillTurn.cs`, `Parts.cs`, `LevelTurn.cs` | root and `Photos/` |
 | Mystech | Devices, bugs, and what devices do in a battle | `MystechSystem`, `Spells` | `Parts.cs` | flat, 27 files |
-| Flow | Which level is played with which story: the start, new and saved games, ways between maps, the pause, the wait | `FlowSystem`, `SavedGames`, `Pause`, `WaitPicture` | `Game.cs` | flat, 33 files |
+| Flow | Which level is played with which story: the start, new and saved games, ways between maps, the pause, the wait | `FlowSystem`, `SavedGames`, `Pause`, `WaitPicture` | `Game.cs` | flat, 32 files |
 
 ### What lies over the level
 
 | Part | Does | Way in | Made in | Layout |
 |---|---|---|---|---|
-| Painting | Fonts, pictures, frames; buttons, lists, sliders, a field to type in. Gives cutouts | `Painter`, `ControlBoard`, `Panels` | `DialogTurn.cs`, `ScreenTurn.cs`, `BattleTurn.cs` | flat, 51 files |
+| Painting | Fonts, pictures, frames; buttons, lists, sliders, a field to type in. Gives cutouts | `Painter`, `ControlBoard`, `Panels` | `DialogTurn.cs`, `ScreenTurn.cs`, `BattleTurn.cs`; the traced letters in `Parts.cs` | 51 files at the root, and `Tracing/`: finer letters for "Improved graphics" |
 | Menus | The frame of both menus; the pages of the main menu | `MenuFrame`, `GamesPage`, `OptionsPage`, `ModsPage`, `CreditsPage`, `UsersPanel` | `ScreenTurn.cs` | `Frame/`, `Games/`, `Options/`, `Mods/` |
 | Screens | The pages of the party's menu, the shop's screen, and the signs of a new goal or level | `GoalsPage`, `PartyPage`, `BenchPage`, `CollectablesPage`, `ShopScreen`, `MemberSheets`, `Signs` | `ScreenTurn.cs`, `StoryTurn.cs` | `Goals/`, `Party/`, `Members/`, `Bench/`, and the shop at the root |
 
@@ -210,8 +210,11 @@ It reads the records and `Shown` after every frame and draws them. It decides no
 | `Unity/Space` | | | The only place that turns map space (Z up, inches) into Unity's |
 | `App` | | `Program` | The one `MonoBehaviour` that runs the game. `Controls.cs` gathers keys and mouse into a `FrameInput`; `GameFolder.cs` finds the copy; `WindowFill.cs` fills the screen or not, as the game's setting says; `TextPlaces.txt` lists where texts and tables lie in the game's programs (names and positions, for Steam 1.02 build 46) |
 
-`App` writes `choices.txt` and `game-folder.txt` into Unity's `Application.persistentDataPath`, and hands that folder
-to `Parts` as the place where the program writes settings and saves. The installed files are only read (`IGameFiles`).
+Settings, saves, their pictures and photographs and the list of seen scenes are written into the game's own `SAVE`
+folder, as the game does: a save into a slot takes the place of what the game had there. Nothing else of the installed
+copy is written. What is ours alone lies in Unity's `Application.persistentDataPath`: `choices.txt`, `game-folder.txt`
+and the `addons.txt` of the page of small games. `Parts` is given both folders; the parts that write settings and saves
+also read the installed ones through `IGameFiles`, which in the program finds the same files.
 
 ## Our own tools
 
@@ -260,6 +263,7 @@ them with warnings as errors, C# 9, .NET Standard 2.1. `Runner.cs` runs the test
 | Something drawn right from a wrong record | The part that writes that field. The contract's comment names it |
 | Keys and the mouse | `App/Controls.cs` and `App/KeyPlaces.cs`, then `Play/KeyDesk.cs`, then `Rules/Settings/Keys` |
 | A window, a button, a list | `Rules/Painting`; the screen that uses it is in `Dialogs`, `Menus`, `Screens` or `Battles/Screen` |
+| How finer letters are made of the game's | `Rules/Painting/Tracing`. `LetterTracer` is the way in, `LetterColors` says which colour lies over which and which pixels belong together, `LetterOutline` which steps are a stair and become a slant: all else stays as the game has it. `LetterSheet` chooses between the game's letters and ours. They are drawn by `MeanOf` in `Shaders/Interface/Cutout.shader` |
 | What the player can turn on | `Contracts/Settings/Choices.cs`, `App/ChoicesFile.cs`, `Tools/StartMenu/StartSwitches.cs` |
 | A mistake in the game's own dialogs | `Rules/Dialogs/Mends`. `AllMends.cs` says which mend goes with which choice; each knows its files and entries, and changes nothing that is not just as it is known |
 | A name or a command that the game's data misspells | `Rules/Sounds/SoundNameMend.cs`, `Rules/Cutscenes/Commands/CommandMend.cs`; for the name of a map `NameOf` in `Play/Entering.cs` |

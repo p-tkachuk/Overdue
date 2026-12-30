@@ -34,12 +34,16 @@ Shader "Overdue/Interface/Cutout"
             // As PictureEdges.cs has them.
             #define SMOOTH 1
             #define FINE 2
+            #define MEAN 3
 
             // Within how much of a pixel of the window one square goes over into the next: less than ASIDE.
             #define SHARP (1.0 / 1024)
 
             // Keeps from dividing by nothing where a part has no size.
             #define LEAST_REACH 1e-6
+
+            // Of so many pixels of the picture the mean is taken at most, in each direction.
+            #define MOST_IN_MEAN 8
 
             // As WindowSides in Cutout.cs has them.
             #define TO_RIGHT 1
@@ -129,8 +133,35 @@ Shader "Overdue/Interface/Cutout"
                 return seen;
             }
 
+            // The mean of what lies under a pixel of the window, or of as much as one pixel of the picture if that is more.
+            // What is not seen has no part in the colour.
+            float4 MeanOf(Seen seen)
+            {
+                float2 size = clamp(fwidth(seen.inPicture), 1, MOST_IN_MEAN);
+                float2 from = seen.inPicture - size / 2;
+                float2 to = from + size;
+                float4 sum = 0;
+                for (float y = floor(from.y); y < to.y; y++)
+                {
+                    for (float x = floor(from.x); x < to.x; x++)
+                    {
+                        float2 at = float2(x, y);
+                        float2 under = min(at + 1, to) - max(at, from);
+                        float4 color = _Picture.Load(int3(clamp(at, seen.part.xy, seen.part.zw), 0));
+                        sum += float4(color.rgb * color.a, color.a) * (under.x * under.y);
+                    }
+                }
+
+                return float4(sum.rgb / max(sum.a, LEAST_REACH), sum.a / (size.x * size.y));
+            }
+
             float4 Fragment(Seen seen) : SV_Target
             {
+                if (_Edges == MEAN)
+                {
+                    return MeanOf(seen) * seen.color;
+                }
+
                 // How wide the band is, in pixels of the picture, in which one of them goes over into the next.
                 float2 reach = 1;
                 if (_Edges != SMOOTH)

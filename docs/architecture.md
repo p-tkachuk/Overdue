@@ -58,7 +58,8 @@ Basics  <-  Contracts  <-  Rules/<Part>   <-  Play  <-  App  <-  Tools
   `Overdue.Holding`), and no class bears the name of a part. Otherwise C# takes the class's name for the namespace,
   everywhere below `Overdue`.
 - **`Basics`** has what every reader of the game's files needs: reading bytes with checked bounds, unpacking, numbers
-  and words as the game's texts write them, directions and boxes in map space. It knows nothing of the game.
+  and words as the game's texts write them, directions and boxes in map space. It also writes files that are never seen
+  half written. It knows nothing of the game.
 
 What we leave out on purpose: no container that puts parts together (`Play` does it with `new`, in one place), no bus of
 events (who calls whom has to be readable), no scripting objects or prefabs that hold rules.
@@ -114,7 +115,7 @@ contract, `Contracts/Cutscenes/Contract.cs`.
 ```csharp
 namespace Overdue.Files
 {
-    /// <summary>The installed game's files, which are only read. May be asked from any thread.</summary>
+    /// <summary>The installed game's files, which are only read through this. May be asked from any thread.</summary>
     public interface IGameFiles
     {
         /// <summary>The folder they are in.</summary>
@@ -716,8 +717,9 @@ private void Tick()
 Any other file that is broken or missing is logged once and left out: the thing is not drawn, and the level still loads.
 
 **Threads:** the rules run on one thread. Others only read and decode, in `Files` (`IKept`) and in steps 1 and 3, and
-`Play` has one that reads the windows, fonts and menus once. No other part starts a thread or takes a lock. `App` has two
-beside the game: one has Windows read the game's files into memory, the other has Mono compile our methods.
+`Play` has one that reads the windows, fonts and menus once, and traces finer letters for who has chosen them. No other
+part starts a thread or takes a lock. `App` has two beside the game: one has Windows read the game's files into memory,
+the other has Mono compile our methods.
 
 **No frame waits:** what a frame needs has been read and compiled before. A thing that had to be waited for leaves a line
 in the log, which says who has to ask for it earlier. Music, which is largest, begins when it has been read instead.

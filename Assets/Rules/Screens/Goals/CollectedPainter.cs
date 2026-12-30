@@ -71,8 +71,8 @@ namespace Overdue.Screens
 
             int found = collected.IsKnown ? collected.Count : 0;
             int inRow = set.Most / set.PictureTops.Count;
-            float step = set.Size.X + BETWEEN_PICTURES;
-            float left = RIGHT + BETWEEN_PICTURES - inRow * step;
+            int step = set.Width + BETWEEN_PICTURES;
+            int left = RIGHT + BETWEEN_PICTURES - inRow * step;
             for (int number = 0; number < set.Most; number++)
             {
                 var place = new Vector2(left + number % inRow * step, set.PictureTops[number / inRow]);
@@ -81,7 +81,7 @@ namespace Overdue.Screens
         }
 
         private void PaintPicture(List<Cutout> to, CollectedSet collected, bool isFound, Vector2 place) =>
-            look.Painter.Picture(to, collected.PictureOf(isFound), place, collected.Set.Size, Vector4.One);
+            look.Painter.Picture(to, collected.PictureOf(isFound), place, null, Vector4.One);
 
         // From black at the left to cyan at the right.
         private static void PaintLine(List<Cutout> to, Vector2 from)

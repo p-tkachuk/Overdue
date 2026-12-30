@@ -9,8 +9,9 @@ namespace Overdue.Unity.Levels
     /// <summary>Tells which things can be seen from the eye, whichever way it looks.</summary>
     internal sealed class ThingSight
     {
-        // The box that is asked for is so many units wider on every side.
-        private static readonly Vector3 WIDER = new Vector3(4f);
+        // The box that is asked for is so many units wider on every side, as in the game. With more, what lies just under
+        // a floor, such as pipes that stick out of it, is seen from above, where the game leaves it out.
+        private static readonly Vector3 WIDER = new Vector3(1f);
 
         private readonly Level level;
         private readonly ISight sight;

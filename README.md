@@ -45,6 +45,17 @@ This builds every assembly that needs no Unity, each with only the references in
 Unity.exe -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml -logFile unity.log
 ```
 
+## Build it
+
+File > Build Profiles > Windows > Build. Or with the Editor closed:
+
+```
+Unity.exe -batchmode -quit -projectPath . -activeBuildProfile "Assets/Settings/Build Profiles/Windows.asset" -build builds/Overdue/Overdue.exe -logFile build.log
+```
+
+Each build gets its version by itself: the project's 1.0, and then the number of commits, such as 1.0.120. The start
+menu shows it, and it stands in the log. Commit before you build, as what is not committed does not count.
+
 ## Where things go
 
 [docs/architecture.md](docs/architecture.md) says how the program is built and why. Read it before you change anything.

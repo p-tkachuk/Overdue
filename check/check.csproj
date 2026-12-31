@@ -6,6 +6,9 @@
     <RootNamespace>Overdue.Check</RootNamespace>
     <ImplicitUsings>disable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- .NET would write the commit into what it builds, and stops at the long ids of this repository, which are SHA-256. -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="nunit.framework">

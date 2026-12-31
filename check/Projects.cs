@@ -70,6 +70,8 @@ namespace Overdue.Check
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include=""{SecurityElement.Escape(source.Folder)}/**/*.cs""");

@@ -76,7 +76,8 @@ namespace Overdue.Tools.StartMenu
             var back = UiKit.CreateRect("Background", canvas.transform).gameObject.AddComponent<RawImage>();
             UiKit.Stretch(back.rectTransform);
             main = new StartPage(
-                canvas.transform, "OVERDUE", "Anachronox, played from your own copy of the game", FOOT_TOP);
+                canvas.transform, "OVERDUE",
+                $"Anachronox, played from your own copy of the game. Version {Application.version}", FOOT_TOP);
             back.texture = main.Controls.Gradient(BACK_TOP, BACK_BOTTOM);
             fixes = new FixesPage(canvas.transform, StartSwitches.Fixes(choices), keepChoices, ShowMain);
 

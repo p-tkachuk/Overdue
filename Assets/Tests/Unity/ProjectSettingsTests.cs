@@ -29,6 +29,12 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void TheProjectsVersionHasTwoNumbersAsABuildGetsItsThird()
+        {
+            Assert.That(PlayerSettings.bundleVersion, Does.Match(@"^\d+\.\d+$"));
+        }
+
+        [Test]
         public void OurShadersCompile()
         {
             Shader[] shaders = AssetDatabase.FindAssets("t:Shader", new[] { "Assets/Shaders" })

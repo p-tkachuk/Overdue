@@ -71,6 +71,14 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void TheVersionOfTheProgramIsTold()
+        {
+            StartScreen.Create(parent.transform, gameFolder, new Choices(), () => { }, () => { });
+
+            Assert.That(Texts(), Has.Some.EndsWith("Version " + Application.version));
+        }
+
+        [Test]
         public void ThereIsNoStartAsLongAsThereIsNothingToStart()
         {
             StartScreen.Create(parent.transform, gameFolder, new Choices(), () => { }, null);

@@ -233,6 +233,7 @@ as `Program.Close` does.
 | `Inspection/` | `MapInspector` | MapInspector | What is where in a map. `Panels/`, `Items/`, `Drawing/` |
 | `Interface/` | | | What the tools' own screens share: lists, rows, layout, style |
 | `FrameRateDisplay.cs` | | Main | The frame rate; Shift and the key left of 1 |
+| `Release/` | `BuildNumber` | | Gives a build its version, the project's two numbers and then the count of commits. In the Editor only |
 
 ## Tests
 

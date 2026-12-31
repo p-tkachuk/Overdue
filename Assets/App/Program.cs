@@ -99,6 +99,8 @@ namespace Overdue.App
 
         private void Awake()
         {
+            // The log is what a player sends along with a report.
+            Debug.Log($"Overdue {Application.version}");
             compiled = new CompiledAhead(CompiledAhead.OfTheProgram());
             string ours = Application.persistentDataPath;
             Folder = new GameFolder(

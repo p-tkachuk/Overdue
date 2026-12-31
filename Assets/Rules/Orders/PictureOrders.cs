@@ -89,6 +89,6 @@ namespace Overdue.Orders
         }
 
         // Between two ticks he is on his way from where he was at the last one.
-        private Vector3 Drawn(Entity who) => Vector3.Lerp(who.PlaceBefore, who.Place, clock.Share);
+        private Vector3 Drawn(Entity who) => Vector3.Lerp(who.PlaceBefore, who.PlaceNext, clock.Share);
     }
 }

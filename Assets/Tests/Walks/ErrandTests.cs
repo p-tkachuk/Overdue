@@ -153,6 +153,7 @@ namespace Overdue.Tests
         {
             var street = new Street();
             Entity leader = street.AddLeader(Vector3.Zero);
+            street.HaveLeader();
             street.Run.Send(leader, To(PLACE, 45f));
             Assert.That(leader.Driver, Is.EqualTo(Driver.Walk));
             street.Until(() => leader.Walk.Errand == null);
@@ -328,6 +329,7 @@ namespace Overdue.Tests
         {
             var street = new Street();
             Entity leader = street.AddLeader(Vector3.Zero);
+            street.HaveLeader();
             leader.Animation.Ask(new Act("talk_a", kind));
             street.Run.Send(leader, To(PLACE, 0f));
             street.Pass();
@@ -340,6 +342,7 @@ namespace Overdue.Tests
         {
             var street = new Street();
             Entity leader = street.AddLeader(Vector3.Zero);
+            street.HaveLeader();
             leader.Animation.Ask(new Act("talk_a", ActKind.Once));
             leader.Animation.Finish();
             street.Run.Send(leader, To(PLACE, 0f));
@@ -352,6 +355,7 @@ namespace Overdue.Tests
         {
             var street = new Street();
             Entity leader = street.AddLeader(Vector3.Zero);
+            street.HaveLeader();
             street.Run.Send(leader, To(PLACE, 0f));
             street.Pass(3);
             leader.Animation.Ask(new Act("gest_a", ActKind.Once));

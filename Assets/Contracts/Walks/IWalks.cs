@@ -20,6 +20,12 @@ namespace Overdue.Walks
     /// <summary>
     /// The walkers of one level. It is dropped with the level. Whoever is given something to do has a
     /// <see cref="WalkState"/> then, and is taken by <see cref="Driver.Walk"/> until nothing is left for him to do.
+    /// <para>
+    /// The leader does what he was given only while somebody has him (<see cref="Holding.Things.Leader"/>). When he is
+    /// let go of before he is done, the player moves him, and all of it waits, also whoever waits for him to be done. When
+    /// somebody has him again it goes on: a wait whose time is over meanwhile ends in that tick, and an errand begins
+    /// from where he is then. When nobody has him for ten seconds it counts as done, so that a script goes on.
+    /// </para>
     /// </summary>
     public interface IWalksRun
     {

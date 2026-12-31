@@ -109,6 +109,7 @@ namespace Overdue.Scenes
                 return;
             }
 
+            made.IsOfScript = true;
             made.Take(Driver.Scene);
             role.Grip = Grip.OnMade(made);
         }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using Overdue.Holding;
 using Overdue.Levels;
 using Overdue.Walks;
 
@@ -16,11 +17,13 @@ namespace Overdue.Talks
 
         private readonly Level level;
         private readonly IWalksRun walks;
+        private readonly Holds holds;
 
-        public TalkTicks(Level level, IWalksRun walks)
+        public TalkTicks(Level level, IWalksRun walks, Holds holds)
         {
             this.level = level;
             this.walks = walks;
+            this.holds = holds;
         }
 
         /// <inheritdoc/>
@@ -31,12 +34,19 @@ namespace Overdue.Talks
             for (int index = 0; index < all.Count; index++)
             {
                 Entity who = all[index];
-                if (who.Talk != null && who.Driver <= Driver.Talk)
+                if (IsThePlayers(who))
+                {
+                    who.LetGo(Driver.Talk);
+                }
+                else if (who.Talk != null && who.Driver <= Driver.Talk)
                 {
                     GoOn(who, who.Talk);
                 }
             }
         }
+
+        // A leader of whom another window has let go is walked by the player, whoever talks to him.
+        private bool IsThePlayers(Entity who) => who == level.Leader && holds.Of(Things.Leader) == Holder.Walking;
 
         // The first that he has to do is done, and the rest waits for it.
         private void GoOn(Entity who, TalkState talk)

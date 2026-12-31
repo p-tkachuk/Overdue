@@ -243,6 +243,7 @@ namespace Overdue.Tests
             var street = new Street();
             BuildWall(street);
             Entity leader = street.AddLeader(HERE);
+            street.HaveLeader();
             Entity other = street.AddSomebody(null, HERE + new Vector3(0f, -100f, 0f));
             street.Run.Send(other, To(THERE + new Vector3(0f, -100f, 0f), 0f));
             street.Pass();
@@ -262,6 +263,7 @@ namespace Overdue.Tests
             var street = new Street();
             BuildWall(street);
             Entity leader = street.AddLeader(HERE);
+            street.HaveLeader();
             Errand errand = To(THERE, 90f);
             errand.IsStraight = true;
             street.Run.Send(leader, errand);

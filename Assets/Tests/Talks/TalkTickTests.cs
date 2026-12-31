@@ -1,5 +1,6 @@
 using System.Numerics;
 using NUnit.Framework;
+using Overdue.Holding;
 using Overdue.Levels;
 
 namespace Overdue.Tests
@@ -65,6 +66,23 @@ namespace Overdue.Tests
             stage.Tick();
             Assert.That(stage.Hero.Driver, Is.EqualTo(Driver.Keys));
             Assert.That(stage.Hero.Velocity.Z, Is.EqualTo(-50f));
+        }
+
+        // Another window can close meanwhile, and let go of him.
+        [Test]
+        public void ALeaderOfWhomSomebodyHasLetGoIsNotTakenByHisTalk()
+        {
+            stage.Begin("guard", "PlayerChar0");
+            stage.Hero.Take(Driver.Walk);
+            stage.Hero.Walk = new WalkState { StandsUntil = 500 };
+            stage.Tick();
+            Assert.That(stage.Hero.Driver, Is.EqualTo(Driver.Talk));
+
+            stage.Holds.LetGo(Holder.Talk, Things.Leader);
+            float yaw = stage.Hero.Angles.Y;
+            stage.Tick(3);
+            Assert.That(stage.Hero.Driver, Is.EqualTo(Driver.Walk));
+            Assert.That(stage.Hero.Angles.Y, Is.EqualTo(yaw));
         }
 
         [TestCase("wait")]

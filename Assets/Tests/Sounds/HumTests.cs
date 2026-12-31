@@ -84,6 +84,19 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void ItGoesWithOneWhomADialogMoves()
+        {
+            Entity cart = stage.AddHum("rattle", new Vector3(100f, 0f, 0f));
+            stage.Frame(0.1f);
+            cart.GlideTo(new Vector3(200f, 0f, 0f), Vector3.Zero);
+            stage.Frame(0.04f);
+            SoundStage.AssertNear(stage.Only.Place, new Vector3(100f, 0f, 0f));
+
+            stage.Frame(0.1f);
+            SoundStage.AssertNear(stage.Only.Place, new Vector3(140f, 0f, 0f));
+        }
+
+        [Test]
         public void ItEndsWithWhoHums()
         {
             Entity cart = stage.AddHum("rattle", Vector3.Zero);

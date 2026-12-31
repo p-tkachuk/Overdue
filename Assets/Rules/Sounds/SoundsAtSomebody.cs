@@ -90,7 +90,7 @@ namespace Overdue.Sounds
 
         private void Bend(Begun one)
         {
-            Vector3 drawn = Vector3.Lerp(one.Who.PlaceBefore, one.Who.Place, clock.Share);
+            Vector3 drawn = Vector3.Lerp(one.Who.PlaceBefore, one.Who.PlaceNext, clock.Share);
             float distance = Vector3.Distance(drawn, heard.Ear.Place);
             float speed = ((one.Distance ?? distance) - distance) / clock.RealSeconds;
             one.Distance = distance;

@@ -82,9 +82,10 @@ namespace Overdue.Tools.DebugMenu
         // After the game has set the pointer for itself.
         private void LateUpdate()
         {
-            if (game != null && (!Cursor.visible || Cursor.lockState != CursorLockMode.None))
+            CursorLockMode wanted = Controls.FreePointer;
+            if (game != null && (!Cursor.visible || Cursor.lockState != wanted))
             {
-                Cursor.lockState = CursorLockMode.None;
+                Cursor.lockState = wanted;
                 Cursor.visible = true;
             }
         }

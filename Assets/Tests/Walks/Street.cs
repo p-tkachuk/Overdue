@@ -112,6 +112,12 @@ namespace Overdue.Tests
             return leader;
         }
 
+        /// <summary>A dialog has the leader, so that he goes where he is sent.</summary>
+        public void HaveLeader() => Holds.Take(Holder.Talk, Things.Leader);
+
+        /// <summary>The player has him again.</summary>
+        public void LetGoOfLeader() => Holds.LetGo(Holder.Talk, Things.Leader);
+
         /// <summary>A body of one block, which is where the block is as long as its place is nothing.</summary>
         public Entity AddBody(string name, Vector3 lowest, Vector3 highest, params string[] words)
         {

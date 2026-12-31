@@ -12,14 +12,14 @@ namespace Overdue.Tools.Inspection
         private const float ROUND = 360f;
 
         /// <param name="share">How far the time is from the last tick to the next.</param>
-        public static Vector3 PlaceOf(Entity entity, float share) => entity.PlaceBefore == entity.Place
-            ? entity.Place : Vector3.Lerp(entity.PlaceBefore, entity.Place, share);
+        public static Vector3 PlaceOf(Entity entity, float share) => entity.PlaceBefore == entity.PlaceNext
+            ? entity.PlaceNext : Vector3.Lerp(entity.PlaceBefore, entity.PlaceNext, share);
 
         /// <summary>Its angles, each by its shorter way round.</summary>
         public static Vector3 AnglesOf(Entity entity, float share)
         {
             Vector3 from = entity.AnglesBefore;
-            Vector3 to = entity.Angles;
+            Vector3 to = entity.AnglesNext;
             return from == to ? to : new Vector3(
                 Between(from.X, to.X, share), Between(from.Y, to.Y, share), Between(from.Z, to.Z, share));
         }

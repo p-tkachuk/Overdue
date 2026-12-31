@@ -107,9 +107,10 @@ namespace Overdue.Talks
             return best;
         }
 
-        private Vector3 DrawnPlaceOf(Entity entity) => Vector3.Lerp(entity.PlaceBefore, entity.Place, clock.Share);
+        private Vector3 DrawnPlaceOf(Entity entity) =>
+            Vector3.Lerp(entity.PlaceBefore, entity.PlaceNext, clock.Share);
 
         private float DrawnYawOf(Entity entity) =>
-            ViewMath.Between(entity.AnglesBefore.Y, entity.Angles.Y, clock.Share);
+            ViewMath.Between(entity.AnglesBefore.Y, entity.AnglesNext.Y, clock.Share);
     }
 }

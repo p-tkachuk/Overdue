@@ -31,6 +31,13 @@ namespace Overdue.Walks
             walk.TurnsTo = null;
         }
 
+        /// <summary>His wait is over, and counts as done.</summary>
+        public static void Finish(WalkState walk)
+        {
+            BreakOff(walk);
+            walk.Finished++;
+        }
+
         /// <summary>A tick of his wait. When it is over he is told, and shows again how he moves.</summary>
         /// <returns>
         /// Whether it was one of his turn. When he faces that way already it is one tick too, in which he turns by nothing.
@@ -40,8 +47,7 @@ namespace Overdue.Walks
             WalkState walk = who.Walk;
             if (now >= walk.StandsUntil)
             {
-                BreakOff(walk);
-                walk.Finished++;
+                Finish(walk);
                 who.Animation.Clear();
                 return false;
             }

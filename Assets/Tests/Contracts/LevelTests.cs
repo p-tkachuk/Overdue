@@ -102,6 +102,67 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void AGlideIsDrawnFromTheNextTickToTheOneAfter()
+        {
+            Entity entity = level.Add(NO_WORDS);
+            entity.PutAt(new Vector3(1f), new Vector3(10f));
+            level.Ticks++;
+
+            entity.GlideTo(new Vector3(2f), new Vector3(20f));
+            entity.GlideTo(new Vector3(3f), new Vector3(30f));
+            Assert.That((entity.Place, entity.Angles), Is.EqualTo((new Vector3(3f), new Vector3(30f))), "at once");
+            AssertDrawn(entity, 1f, 1f);
+
+            level.Ticks++;
+            AssertDrawn(entity, 1f, 3f);
+            entity.GlideTo(new Vector3(7f), new Vector3(70f));
+            AssertDrawn(entity, 1f, 3f);
+
+            level.Ticks++;
+            AssertDrawn(entity, 3f, 7f);
+            level.Ticks++;
+            AssertDrawn(entity, 7f, 7f);
+        }
+
+        [Test]
+        public void WhoGlidesAndIsMovedOrPutElsewhereGoesOnFromWhereHeIsDrawn()
+        {
+            Entity entity = level.Add(NO_WORDS);
+            entity.PutAt(new Vector3(1f), new Vector3(10f));
+            level.Ticks++;
+            entity.GlideTo(new Vector3(2f), new Vector3(20f));
+            level.Ticks++;
+
+            entity.MoveTo(new Vector3(5f), new Vector3(50f));
+            AssertDrawn(entity, 1f, 5f);
+            entity.GlideTo(new Vector3(6f), new Vector3(60f));
+            AssertDrawn(entity, 1f, 5f);
+
+            entity.PutAt(new Vector3(9f), new Vector3(90f));
+            AssertDrawn(entity, 9f, 9f);
+        }
+
+        [Test]
+        public void AStepIsDrawnAtOnceOnWhateverWayItIsMade()
+        {
+            Entity entity = level.Add(NO_WORDS);
+            entity.PutAt(new Vector3(1f), new Vector3(10f));
+            level.Ticks++;
+            entity.StepTo(new Vector3(2f), new Vector3(20f));
+            AssertDrawn(entity, 2f, 2f);
+
+            level.Ticks++;
+            entity.MoveTo(new Vector3(4f), new Vector3(40f));
+            entity.StepTo(new Vector3(5f), new Vector3(50f));
+            AssertDrawn(entity, 3f, 5f);
+
+            entity.GlideTo(new Vector3(8f), new Vector3(80f));
+            level.Ticks++;
+            entity.StepTo(new Vector3(9f), new Vector3(90f));
+            AssertDrawn(entity, 6f, 9f);
+        }
+
+        [Test]
         public void ItGrowsFromTheScaleWithWhichTheTickBeganAndOnlyInItsTick()
         {
             Entity entity = level.Add(NO_WORDS);
@@ -119,6 +180,15 @@ namespace Overdue.Tests
             entity.ScaleTo(new Vector3(5f));
             entity.Look.Scale = new Vector3(6f);
             Assert.That(entity.ScaleBefore, Is.EqualTo(new Vector3(6f)), "Whoever writes it himself has it at once");
+        }
+
+        // Its angles are ten times its place in these tests.
+        private static void AssertDrawn(Entity entity, float from, float to)
+        {
+            Assert.That((entity.PlaceBefore, entity.PlaceNext), Is.EqualTo((new Vector3(from), new Vector3(to))));
+            Assert.That(
+                (entity.AnglesBefore, entity.AnglesNext),
+                Is.EqualTo((new Vector3(from * 10f), new Vector3(to * 10f))));
         }
     }
 }

@@ -231,7 +231,7 @@ namespace Overdue.Leading
             else
             {
                 look = bounds.Keep(variables.Turn(look, pointer.Step));
-                if (him.Driver <= Driver.Keys)
+                if (!LeaderWalkRun.IsDriven(him, holds))
                 {
                     him.StepTo(him.Place, new Vector3(0f, look.Yaw, 0f));
                 }
@@ -305,13 +305,13 @@ namespace Overdue.Leading
         }
 
         // The place where he is drawn, on his way from one tick to the next.
-        private Vector3 Drawn(Entity him) => Vector3.Lerp(him.PlaceBefore, him.Place, clock.Share);
+        private Vector3 Drawn(Entity him) => Vector3.Lerp(him.PlaceBefore, him.PlaceNext, clock.Share);
 
         // The look turned the way he faces, as he is drawn too.
         private Gaze AsHeFaces(Entity him)
         {
             Gaze facedBefore = look.Yawed(him.AnglesBefore.Y);
-            return facedBefore.Towards(look.Yawed(him.Angles.Y), clock.Share);
+            return facedBefore.Towards(look.Yawed(him.AnglesNext.Y), clock.Share);
         }
 
         private void FindNear()

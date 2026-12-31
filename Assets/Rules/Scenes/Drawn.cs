@@ -9,11 +9,11 @@ namespace Overdue.Scenes
     {
         /// <param name="share">How far the time is from the last tick to the next, 0 to 1.</param>
         public static Vector3 PlaceOf(Entity entity, float share) =>
-            Between.Places(entity.PlaceBefore, entity.Place, share);
+            Between.Places(entity.PlaceBefore, entity.PlaceNext, share);
 
         /// <summary>How the model of somebody stands there.</summary>
         public static Stance StanceOf(Entity entity, float share) => new Stance(
-            PlaceOf(entity, share), Between.Angles(entity.AnglesBefore, entity.Angles, share),
+            PlaceOf(entity, share), Between.Angles(entity.AnglesBefore, entity.AnglesNext, share),
             Between.Places(entity.ScaleBefore, entity.Look.Scale, share), entity.Look.Offset,
             entity.Look.ScalesWhole);
 

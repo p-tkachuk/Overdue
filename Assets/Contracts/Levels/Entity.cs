@@ -13,10 +13,12 @@ namespace Overdue.Levels
         private const string LOOPED_WORD = "default_anim";
 
         private readonly Level level;
+        // From where to where it is drawn in the tick in which it was moved last. In the next one it is drawn from
+        // there to where it stands, and after that it is drawn where it stands.
         private Vector3 placeBefore;
         private Vector3 anglesBefore;
-
-        // The tick in which it was moved last. Before any other tick it stood where it stands now.
+        private Vector3 placeNext;
+        private Vector3 anglesNext;
         private long movedAt;
 
         // The same for its scale. Whoever writes that of its look himself scales it at once.
@@ -71,10 +73,24 @@ namespace Overdue.Levels
         /// </summary>
         public float HomeYaw { get; set; }
 
-        /// <summary>Where it was at the tick before; between two ticks it is drawn on its way from there.</summary>
-        public Vector3 PlaceBefore => movedAt == level.Ticks ? placeBefore : Place;
+        /// <summary>
+        /// Where it was drawn as the last tick came; until the next one it is drawn on its way from there to
+        /// <see cref="PlaceNext"/>.
+        /// </summary>
+        public Vector3 PlaceBefore =>
+            movedAt == level.Ticks ? placeBefore : movedAt == level.Ticks - 1 ? placeNext : Place;
 
-        public Vector3 AnglesBefore => movedAt == level.Ticks ? anglesBefore : Angles;
+        public Vector3 AnglesBefore =>
+            movedAt == level.Ticks ? anglesBefore : movedAt == level.Ticks - 1 ? anglesNext : Angles;
+
+        /// <summary>
+        /// Where it is drawn as the next tick comes. That is where it stands, but for what was sent somewhere in this
+        /// tick by <see cref="GlideTo"/>. Who draws it, or goes by how it is seen, asks for this and not for
+        /// <see cref="Place"/>.
+        /// </summary>
+        public Vector3 PlaceNext => movedAt == level.Ticks ? placeNext : Place;
+
+        public Vector3 AnglesNext => movedAt == level.Ticks ? anglesNext : Angles;
 
         /// <summary>
         /// The <see cref="Look.Scale"/> it had at the tick before; between two ticks it is drawn growing from that.
@@ -152,6 +168,13 @@ namespace Overdue.Levels
         public IList<Plume> Plumes { get; set; }
 
         /// <summary>
+        /// Whether a script made it, such as a car that flies past. A save leaves it out, as the game's do: the script
+        /// makes another one when it begins again. That goes for one that stays when its script is over, too. Written
+        /// by the part Scenes.
+        /// </summary>
+        public bool IsOfScript { get; set; }
+
+        /// <summary>
         /// The blocks that a save had about it, as they were: what no part understands of them is written back from
         /// here. Null for what was made since. Only the part Saves looks into it.
         /// </summary>
@@ -184,13 +207,19 @@ namespace Overdue.Levels
         /// <summary>Moves it. It is drawn going there until the next tick.</summary>
         public void MoveTo(Vector3 place, Vector3 angles)
         {
-            if (movedAt != level.Ticks)
-            {
-                placeBefore = Place;
-                anglesBefore = Angles;
-                movedAt = level.Ticks;
-            }
+            BeginMove();
+            Place = placeNext = place;
+            Angles = anglesNext = angles;
+        }
 
+        /// <summary>
+        /// Moves it in a frame, for who may do so again in every frame, as dialogs do. It stands there at once, but is
+        /// drawn going there only from the next tick to the one after, evenly: where it is drawn going now does not
+        /// change between two ticks. Of several places in a tick only the last one counts for that.
+        /// </summary>
+        public void GlideTo(Vector3 place, Vector3 angles)
+        {
+            BeginMove();
             Place = place;
             Angles = angles;
         }
@@ -198,8 +227,8 @@ namespace Overdue.Levels
         /// <summary>Puts it somewhere at once.</summary>
         public void PutAt(Vector3 place, Vector3 angles)
         {
-            Place = placeBefore = place;
-            Angles = anglesBefore = angles;
+            Place = placeBefore = placeNext = place;
+            Angles = anglesBefore = anglesNext = angles;
             movedAt = level.Ticks;
             if (!isPlaced)
             {
@@ -214,12 +243,11 @@ namespace Overdue.Levels
         /// </summary>
         public void StepTo(Vector3 place, Vector3 angles)
         {
-            if (movedAt == level.Ticks)
-            {
-                placeBefore += place - Place;
-                anglesBefore += angles - Angles;
-            }
-
+            BeginMove();
+            placeBefore = Along(placeBefore, Place, place);
+            anglesBefore = Along(anglesBefore, Angles, angles);
+            placeNext = Along(placeNext, Place, place);
+            anglesNext = Along(anglesNext, Angles, angles);
             Place = place;
             Angles = angles;
         }
@@ -243,6 +271,22 @@ namespace Overdue.Levels
 
         /// <summary>Lets go of it; who drove it before goes on.</summary>
         public void LetGo(Driver driver) => takenBy &= ~Bit(driver);
+
+        // Notes how it is drawn in this tick as long as nobody moves it, before somebody does.
+        private void BeginMove()
+        {
+            if (movedAt != level.Ticks)
+            {
+                placeBefore = PlaceBefore;
+                anglesBefore = AnglesBefore;
+                placeNext = Place;
+                anglesNext = Angles;
+                movedAt = level.Ticks;
+            }
+        }
+
+        // Takes something along on a step. What is where the step begins is then just where it ends.
+        private static Vector3 Along(Vector3 what, Vector3 from, Vector3 to) => what == from ? to : what + (to - from);
 
         // Nobody has the lowest bit, which says nothing.
         private static int Bit(Driver driver) => 1 << (int)driver;

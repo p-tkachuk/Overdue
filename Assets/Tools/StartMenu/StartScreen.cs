@@ -142,11 +142,22 @@ namespace Overdue.Tools.StartMenu
         private void Update()
         {
             folder.Light();
+            HoldPointer();
             Keyboard keyboard = Keyboard.current;
             (main.IsShown ? main : fixes.Page).Frame(Time.unscaledDeltaTime, keyboard);
             if (fixes.Page.IsShown && keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
                 ShowMain();
+            }
+        }
+
+        // There is no game yet that would do it.
+        private static void HoldPointer()
+        {
+            CursorLockMode wanted = Controls.FreePointer;
+            if (Cursor.lockState != wanted)
+            {
+                Cursor.lockState = wanted;
             }
         }
 

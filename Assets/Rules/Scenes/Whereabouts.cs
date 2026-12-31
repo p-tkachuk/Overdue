@@ -9,6 +9,8 @@ namespace Overdue.Scenes
         private readonly long tick;
         private readonly Vector3 placeBefore;
         private readonly Vector3 anglesBefore;
+        private readonly Vector3 placeNext;
+        private readonly Vector3 anglesNext;
         private readonly Vector3 place;
         private readonly Vector3 angles;
 
@@ -17,6 +19,8 @@ namespace Overdue.Scenes
             this.tick = tick;
             placeBefore = entity.PlaceBefore;
             anglesBefore = entity.AnglesBefore;
+            placeNext = entity.PlaceNext;
+            anglesNext = entity.AnglesNext;
             place = entity.Place;
             angles = entity.Angles;
         }
@@ -30,6 +34,13 @@ namespace Overdue.Scenes
             if (now == tick)
             {
                 entity.PutAt(placeBefore, anglesBefore);
+                entity.MoveTo(placeNext, anglesNext);
+                entity.GlideTo(place, angles);
+            }
+            else if (now == tick + 1)
+            {
+                // One whom a dialog has sent somewhere is drawn going there only now.
+                entity.PutAt(placeNext, anglesNext);
                 entity.MoveTo(place, angles);
             }
             else

@@ -220,6 +220,7 @@ namespace Overdue.Tests
             street.AddZone(new Vector3(100f, -50f, 0f), new Vector3(150f, 50f, 50f));
             Entity who = street.AddWalker("far", Vector3.Zero);
             street.Level.Leader = who;
+            street.HaveLeader();
             street.Pass(30);
             Assert.That(who.Place.X, Is.GreaterThan(200f));
             Assert.That(street.Movers.Touched, Is.Empty);

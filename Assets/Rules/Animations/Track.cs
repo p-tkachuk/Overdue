@@ -41,12 +41,12 @@ namespace Overdue.Animations
         public void Follow(Entity entity, float share)
         {
             Vector3 before = entity.PlaceBefore;
-            Vector3 place = entity.Place;
+            Vector3 place = entity.PlaceNext;
             double nowX = Between(before.X, place.X, share);
             double nowY = Between(before.Y, place.Y, share);
             double nowHeight = Between(before.Z, place.Z, share);
             double yawBefore = entity.AnglesBefore.Y;
-            double yaw = yawBefore + ShorterWay(entity.Angles.Y - yawBefore) * share;
+            double yaw = yawBefore + ShorterWay(entity.AnglesNext.Y - yawBefore) * share;
 
             AlongX = nowX - x;
             AlongY = nowY - y;

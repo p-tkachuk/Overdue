@@ -303,7 +303,7 @@ namespace Overdue.Sounds
         {
             // In this way whoever stands is at just the same place in every frame, which spares the walls.
             Vector3 before = entity.PlaceBefore;
-            return before + (entity.Place - before) * share + (entity.Lowest + entity.Highest) * HALF;
+            return before + (entity.PlaceNext - before) * share + (entity.Lowest + entity.Highest) * HALF;
         }
     }
 }

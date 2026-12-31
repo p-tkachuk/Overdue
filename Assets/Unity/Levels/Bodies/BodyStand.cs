@@ -95,8 +95,8 @@ namespace Overdue.Unity.Levels
 
         private void MoveTo(Entity thing, float share)
         {
-            MapVector at = thing.Place;
-            MapVector turned = thing.Angles;
+            MapVector at = thing.PlaceNext;
+            MapVector turned = thing.AnglesNext;
             MapVector before = thing.PlaceBefore;
             MapVector turnedBefore = thing.AnglesBefore;
             if (at != before || turned != turnedBefore)

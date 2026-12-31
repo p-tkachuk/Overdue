@@ -104,6 +104,39 @@ namespace Overdue.Tests
             Assert.That(game.Holds.Of(Things.View), Is.EqualTo(Holder.Walking));
         }
 
+        [TestCase("+back", 1)]
+        [TestCase("+moveleft", 1)]
+        [TestCase("+moveright", 1)]
+        [TestCase("+back", 2)]
+        [TestCase("+moveleft", 2)]
+        [TestCase("+moveright", 2)]
+        public void AfterTalksWhicheverKeyIsHeldLeadsHimAway(string button, int talks)
+        {
+            for (int talk = 0; talk < talks; talk++)
+            {
+                Click(clerk.Place + new Vector3(0f, 0f, 50f));
+                Pass(0.5f);
+                Assert.That(game.Holds.Of(Things.Leader), Is.EqualTo(Holder.Talk));
+                game.Frame(new FrameInput(FRAME, pointerPlace: INSIDE, mouseButtons: 1));
+                game.Frame(new FrameInput(FRAME, pointerPlace: INSIDE));
+                Assert.That(game.Holds.Of(Things.Leader), Is.EqualTo(Holder.Walking));
+            }
+
+            const int FRAMES_A_SECOND = 144;
+            const string KEY = "x";
+            Entity leader = game.Level.Leader;
+            Vector3 from = leader.Place;
+            parts.Keys.Bind(KEY, button);
+            game.Frame(new FrameInput(1f / FRAMES_A_SECOND, new[] { new KeyChange(KEY, true) }));
+            for (int frame = 0; frame < FRAMES_A_SECOND; frame++)
+            {
+                game.Frame(new FrameInput(1f / FRAMES_A_SECOND));
+            }
+
+            Assert.That(Vector3.Distance(leader.Place, from), Is.GreaterThan(150f));
+            Assert.That(game.Holds.Of(Things.View), Is.EqualTo(Holder.Walking));
+        }
+
         [Test]
         public void WhoLeavesTheLevelInATalkIsFreeInTheNextOne()
         {

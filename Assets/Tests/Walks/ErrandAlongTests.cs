@@ -121,6 +121,7 @@ namespace Overdue.Tests
             var street = new Street();
             street.AddRound(new Vector3(200f, 0f, 20f), new Vector3(200f, 200f, 20f));
             Entity leader = street.AddLeader(Vector3.Zero);
+            street.HaveLeader();
             street.Run.SendAlong(leader, "c0");
             street.Until(() => leader.Walk.Finished == 1);
             street.Pass(10);

@@ -152,6 +152,22 @@ namespace Overdue.Tests
             Assert.That(stage.Clock.Share, Is.InRange(0.2f, 0.8f));
         }
 
+        [Test]
+        public void ItFollowsOneWhomADialogMovesFromTheNextTickOn()
+        {
+            var stage = new TalkViewStage();
+            stage.Say("cam_from hero", "cam_to anna", "cam_set cam_lagfactor 2000", "cam_set cam_movespeed 100000");
+            stage.GoToTick();
+            Vector3 before = stage.Anna.Place;
+            stage.Anna.GlideTo(before + Vector3.UnitY * 100f, Vector3.Zero);
+            stage.Go(2);
+            stage.AssertLooksAt(before + new Vector3(0f, 0f, 72f), within: 1f);
+
+            stage.GoToTick();
+            stage.Go(2);
+            stage.AssertLooksAt(before + new Vector3(0f, 100f * stage.Clock.Share, 72f), within: 1f);
+        }
+
         // Whether it stands there with these in the level.
         private static void AssertStands(float yaw, float pitch, params Solid[] solids)
         {

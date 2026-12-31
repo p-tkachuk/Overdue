@@ -43,6 +43,9 @@ namespace Overdue.Walks
         /// <summary>Whether his errand is new, and he has had no tick for it yet.</summary>
         public bool IsSettingOut { get; set; }
 
+        /// <summary>For so many ticks the player has walked him while he had something to do. It waits so long.</summary>
+        public int Rested { get; set; }
+
         /// <summary>Whether he has not yet been put behind the one whom he follows.</summary>
         public bool IsToBePut { get; set; } = true;
 

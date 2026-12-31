@@ -32,8 +32,8 @@ namespace Overdue.Orders
             AddDistance(book, "AI_DistanceSquared3d", Distance.SquaredInSpace);
         }
 
-        // Dialogs move things in small steps, so each is drawn on its way until the next tick. The leader goes by
-        // frames, and one who was just made must not come flying from where that was.
+        // Dialogs move things in small steps, some of them in every frame, so each is drawn gliding from tick to tick.
+        // The leader goes by frames, and one who was just made must not come flying from where that was.
         private static void Put(EnteredLevel level, Entity who, Vector3 place, Vector3 angles)
         {
             if (level.IsLeader(who))
@@ -46,7 +46,7 @@ namespace Overdue.Orders
             }
             else
             {
-                who.MoveTo(place, angles);
+                who.GlideTo(place, angles);
             }
         }
 

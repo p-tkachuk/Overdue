@@ -102,6 +102,18 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void ItGoesWithOneWhomADialogMoves()
+        {
+            stage.Files.AddScript("mark", "generator : a", "genfollow : 1", "flow : 1000 : 0 : 1000",
+                "alpha : 100 : 0 : 255");
+            stage.Particles.Start(entity, new Plume("mark", null, 9));
+            stage.Pass(0.105f);
+            entity.GlideTo(new Vector3(140f, 200f, 300f), Vector3.Zero);
+            stage.Frame(0.02f);
+            ParticleStage.AssertNear(ParticleStage.MiddleOf(stage.Seen[0]), new Vector3(100f, 200f, 300f));
+        }
+
+        [Test]
         public void ItIsSortedByWhereTheModelIsDrawn()
         {
             entity.Look.Offset = new Vector3(0f, 0f, 50f);

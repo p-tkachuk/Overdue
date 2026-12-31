@@ -41,6 +41,15 @@ namespace Overdue.App
         private bool wasFull = Screen.fullScreen;
 
         /// <summary>
+        /// How the system holds a pointer that is not put away. It stays on the screen that the window fills, and does
+        /// not go over to a second one. In a window, without the focus and in the Editor it goes where it likes.
+        /// </summary>
+        public static CursorLockMode FreePointer =>
+            Screen.fullScreen && Application.isFocused && !Application.isEditor
+                ? CursorLockMode.Confined
+                : CursorLockMode.None;
+
+        /// <summary>
         /// Puts the pointer away, so that the mouse only turns something, or brings it back where it was, or where
         /// <see cref="MovePointer"/> has brought it meanwhile.
         /// </summary>
@@ -49,7 +58,7 @@ namespace Overdue.App
         /// </param>
         public void PutPointerAway(bool isWanted, bool isSeen)
         {
-            CursorLockMode wanted = isWanted ? CursorLockMode.Locked : CursorLockMode.None;
+            CursorLockMode wanted = isWanted ? CursorLockMode.Locked : FreePointer;
             bool shows = isSeen && !isWanted;
             if (Cursor.lockState != wanted || Cursor.visible != shows)
             {

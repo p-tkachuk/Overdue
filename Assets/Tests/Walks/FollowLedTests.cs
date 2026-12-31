@@ -183,6 +183,7 @@ namespace Overdue.Tests
         private void Begin(bool isLeaderFirst = true)
         {
             street = new Street();
+            street.HaveLeader();
             if (isLeaderFirst)
             {
                 leader = street.AddLeader(Vector3.Zero);

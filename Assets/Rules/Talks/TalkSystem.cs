@@ -29,7 +29,7 @@ namespace Overdue.Talks
         {
             talks = new LevelTalks(level, holds, new Names(level, ahead));
             talks.GoOn();
-            return new TalkTicks(level, walks);
+            return new TalkTicks(level, walks, holds);
         }
 
         /// <inheritdoc/>

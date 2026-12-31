@@ -29,9 +29,11 @@ namespace Overdue.Saves
         }
 
         /// <summary>
-        /// Whether one that no save had gets into the file. What is seen with somebody would lie there on its own.
+        /// Whether one that no save had gets into the file. What is seen with somebody would lie there on its own, and
+        /// what a script made would stand there beside the one that the script makes when it begins again.
         /// </summary>
-        public static bool CanMake(Entity entity) => entity.Look.SeenWith == null && entity.Number < END_OF_NUMBERS;
+        public static bool CanMake(Entity entity) =>
+            entity.Look.SeenWith == null && !entity.IsOfScript && entity.Number < END_OF_NUMBERS;
 
         /// <returns>Its own block, and behind it that about how it walks if it can.</returns>
         public byte[] Make(Entity entity)

@@ -109,6 +109,23 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void WhoWasMadeIsOfAScriptAlsoWhenHeStays()
+        {
+            SceneStage stage = new SceneStage().Write("first", new ScriptText()
+                .Stands(1, HERE).Stands(2, THERE).Stands(3, HERE)
+                .Orders(1, (0f, "newent=bird"), (0.3f, "markmonster")).Orders(2, (0f, "newent=cat"))
+                .Orders(3, (0f, "linkent=9:1")).Lasts(1f)).Enter();
+            Entity clerk = stage.Add("9:1", "clerk", THERE);
+            stage.PlayBeside("first");
+            Entity bird = stage.Level.Entities[2], cat = stage.Level.Entities[3];
+            Assert.That((bird.IsOfScript, cat.IsOfScript, clerk.IsOfScript), Is.EqualTo((true, true, false)));
+
+            stage.Tick(12);
+            Assert.That(stage.Level.Entities, Has.Member(bird).And.No.Member(cat));
+            Assert.That((bird.IsOfScript, clerk.IsOfScript), Is.EqualTo((true, false)));
+        }
+
+        [Test]
         public void AnotherScriptIsRefused()
         {
             SceneStage stage = new SceneStage()

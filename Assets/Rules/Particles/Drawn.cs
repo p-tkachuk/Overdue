@@ -11,13 +11,13 @@ namespace Overdue.Particles
 
         /// <param name="share">How far the time is from the last tick to the next.</param>
         public static Vector3 PlaceOf(Entity entity, float share) =>
-            Vector3.Lerp(entity.PlaceBefore, entity.Place, share);
+            Vector3.Lerp(entity.PlaceBefore, entity.PlaceNext, share);
 
         /// <summary>Pitch, yaw and roll, each on the shorter way round.</summary>
         public static Vector3 AnglesOf(Entity entity, float share)
         {
             Vector3 before = entity.AnglesBefore;
-            Vector3 way = entity.Angles - before;
+            Vector3 way = entity.AnglesNext - before;
             return before + share * new Vector3(Shorter(way.X), Shorter(way.Y), Shorter(way.Z));
         }
 

@@ -23,6 +23,7 @@ namespace Overdue.Orders
             Entity who = level.Named(call, 0);
             if (who == null || who.IsKept())
             {
+                // Also a leader of whom a window has let go since: he stays the player's.
                 return who;
             }
 

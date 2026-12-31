@@ -11,7 +11,8 @@ namespace Overdue.Levels
 
         /// <summary>
         /// Ticks of the part Walks: a path of the map's, or an errand on which somebody was sent. It comes after the
-        /// keys, so that a dialog can send the leader too.
+        /// keys, so that a dialog can send the leader too. But that counts only while somebody has him
+        /// (<see cref="Holding.Things.Leader"/>): otherwise the keys move him, whatever he was sent to do.
         /// </summary>
         Walk,
 

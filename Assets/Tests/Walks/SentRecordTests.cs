@@ -100,6 +100,7 @@ namespace Overdue.Tests
             var street = new Street();
             street.Build(new Vector3(300f, -50f, -10f), new Vector3(400f, 50f, 200f));
             Entity leader = street.AddLeader(new Vector3(0f, 400f, 0f));
+            street.HaveLeader();
             Entity one = street.AddSomebody(null, Vector3.Zero);
             Entity other = street.AddSomebody(null, new Vector3(0f, 100f, 0f));
             Entity third = street.AddSomebody(null, new Vector3(0f, 200f, 0f));

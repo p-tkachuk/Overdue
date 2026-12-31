@@ -138,6 +138,22 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void OneWhomADialogMovesIsWhereHeIsDrawnToo()
+        {
+            stage.Hero.PutAt(new Vector3(100f, 0f, 0f), Vector3.Zero);
+            stage.Level.Ticks++;
+            stage.Hero.GlideTo(new Vector3(100f, -40f, 0f), Vector3.Zero);
+            stage.Clock.Advance(0.025f, false, false);
+
+            stage.Say("AI_GetScreenXY hero x y shows");
+            Assert.That(stage.Number("x"), Is.EqualTo(320.0).Within(NEAR));
+
+            stage.Level.Ticks++;
+            stage.Say("AI_GetScreenXY hero x y shows");
+            Assert.That(stage.Number("x"), Is.EqualTo(320.0 + 32.0).Within(NEAR));
+        }
+
+        [Test]
         public void HeIsWhereHeIsDrawnBetweenTwoTicks()
         {
             stage.Hero.PutAt(new Vector3(100f, 0f, 0f), Vector3.Zero);

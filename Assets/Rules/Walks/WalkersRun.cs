@@ -18,6 +18,9 @@ namespace Overdue.Walks
         // How near he has to come to the corner of a path to which he is sent.
         private const float REACH_OF_CORNER = 33f;
 
+        // So many ticks what a leader was given waits for somebody to have him again.
+        private const int LONGEST_REST = 100;
+
         private readonly Level level;
         private readonly Holds holds;
         private readonly Notebook notebook = new Notebook();
@@ -60,6 +63,14 @@ namespace Overdue.Walks
             {
                 return;
             }
+
+            if (IsThePlayers(who))
+            {
+                Rest(who);
+                return;
+            }
+
+            notebook.Of(who).Rested = 0;
 
             Driver driver = who.Driver;
             Vector2 step = TakeLastStep(who);
@@ -187,7 +198,10 @@ namespace Overdue.Walks
             Waits.BreakOff(who.Walk);
             who.Walk.DoorUntil = 0;
             who.Walk.Refused = 0;
-            who.Velocity = who.Driver == Driver.Walk ? Vector3.Zero : who.Velocity;
+
+            // The speed of a leader whom the player walks meanwhile is the player's.
+            bool wentByTicks = who.Driver == Driver.Walk && notebook.Of(who).Rested == 0;
+            who.Velocity = wentByTicks ? Vector3.Zero : who.Velocity;
             LetGoIfDone(who);
         }
 
@@ -202,8 +216,9 @@ namespace Overdue.Walks
         private void NoteTurn(Entity who) => notebook.Of(who).WentIn = level.Ticks;
 
         // He has something to do from now on.
-        private static void Take(Entity who)
+        private void Take(Entity who)
         {
+            notebook.Of(who).Rested = 0;
             who.Walk ??= new WalkState();
             who.Take(Driver.Walk);
         }
@@ -227,6 +242,32 @@ namespace Overdue.Walks
         private bool IsMine(Entity who) =>
             who.Walk != null && (who.Driver == Driver.Walk || who.Driver == Driver.Battle)
             && level.Find(who.Number) == who;
+
+        // A dialog may let go of the leader before he has done what it told him. He goes by the keys then, and all that he
+        // was told waits until somebody has him again.
+        private bool IsThePlayers(Entity who) => who == level.Leader && holds.Of(Things.Leader) == Holder.Walking;
+
+        // The game has no such thing as the end of it: there a script that waits for him stands still until somebody has
+        // him again, which may be never. Here it goes on after a while, and he stays the player's.
+        private void Rest(Entity who)
+        {
+            errands.Rest(who);
+            if (++notebook.Of(who).Rested < LONGEST_REST || level.Ticks < who.Walk.StandsUntil)
+            {
+                return;
+            }
+
+            if (who.Walk.StandsUntil > 0)
+            {
+                Waits.Finish(who.Walk);
+            }
+            else if (who.Walk.Errand != null)
+            {
+                errands.Finish(who);
+            }
+
+            LetGoIfDone(who);
+        }
 
         private Duty FirstDutyOf(Entity who) =>
             Tasks.FirstOf(who.Walk, level.Ticks, holds.Of(Things.Leader) == Holder.Battle);

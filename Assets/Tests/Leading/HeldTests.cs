@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using NUnit.Framework;
 using Overdue.Holding;
@@ -34,6 +35,49 @@ namespace Overdue.Tests
             MadeUpWalk walk = OnOpenGround();
             walk.Holds.Take(Holder.Talk, things);
             Assert.That(walk.Hold(MadeUpWalk.FORWARD).Go(1f).Speed, Is.EqualTo(240f).Within(5f));
+        }
+
+        // The view of a talk stays until he has gone some way, and the player looks then where he faces.
+        [TestCase(MadeUpWalk.FORWARD, 0f)]
+        [TestCase(MadeUpWalk.LEFT, 90f)]
+        [TestCase(MadeUpWalk.RIGHT, -90f)]
+        [TestCase(MadeUpWalk.BACK, 180f)]
+        public void WhileATalkHasTheViewTheKeysSendHimStraightOnAndDoNotTurnHim(string key, float turn)
+        {
+            const float FACES = 30f;
+            MadeUpWalk walk = OnOpenGround();
+            walk.FramesPerSecond = 144;
+            walk.Leader.PutAt(walk.Leader.Place, new Vector3(0f, FACES, 0f));
+            walk.Holds.Take(Holder.Talk, Things.View);
+            walk.Hold(key);
+            for (int frame = 0; frame < walk.FramesPerSecond / 2; frame++)
+            {
+                walk.Yaw = walk.Leader.Angles.Y;
+                walk.Frame();
+            }
+
+            Assert.That(walk.Leader.Angles.Y, Is.EqualTo(FACES));
+            Assert.That(walk.Run.IsLed, Is.True);
+            float way = MathF.Atan2(walk.Leader.Place.Y, walk.Leader.Place.X) * 180f / MathF.PI;
+            Assert.That(MathF.IEEERemainder(way - FACES - turn, 360f), Is.Zero.Within(1f));
+            Assert.That(new Vector2(walk.Leader.Place.X, walk.Leader.Place.Y).Length(), Is.GreaterThan(80f));
+
+            walk.Holds.LetGo(Holder.Talk, Things.View);
+            Assert.That(walk.Go(1f).Leader.Angles.Y - FACES - turn, Is.Zero.Within(1f), "Now they turn him.");
+        }
+
+        [Test]
+        public void AfterATalkHeTurnsFromTheWayHeFacesThen()
+        {
+            MadeUpWalk walk = OnOpenGround();
+            walk.Hold(MadeUpWalk.BACK).Go(1f);
+            Assert.That(walk.Leader.Angles.Y, Is.EqualTo(180f).Within(1f));
+
+            walk.Hold().Holds.Take(Holder.Talk, Things.View);
+            walk.Leader.PutAt(walk.Leader.Place, Vector3.Zero);
+            walk.Go(0.5f).Holds.LetGo(Holder.Talk, Things.View);
+            walk.Hold(MadeUpWalk.BACK).Frame();
+            Assert.That(walk.Leader.Angles.Y, Is.EqualTo(30f).Within(1f), "A sixth of the way, and not all of it.");
         }
 
         // A dialog can let go of him and leave him in what it had him play.
@@ -88,6 +132,7 @@ namespace Overdue.Tests
         {
             MadeUpWalk walk = OnOpenGround();
             walk.Hold(MadeUpWalk.FORWARD).Go(1f);
+            walk.Holds.Take(Holder.Talk, Things.Leader);
             walk.Leader.Take(driver);
             var place = new Vector3(50f, 0f, 300f);
             walk.Leader.PutAt(place, new Vector3(0f, 120f, 0f));
@@ -102,6 +147,22 @@ namespace Overdue.Tests
             walk.Go(0.5f);
             Assert.That(walk.Leader.Place.X, Is.EqualTo(50f).Within(0.2f), "He has not kept his speed from before.");
             Assert.That(walk.Leader.Angles.Y, Is.EqualTo(120f));
+        }
+
+        // A dialog can let go of him before he has done what it told him.
+        [Test]
+        public void WhatHeWasSentToDoKeepsHimOnlyAsLongAsSomebodyHasHim()
+        {
+            MadeUpWalk walk = OnOpenGround();
+            walk.Leader.Take(Driver.Walk);
+            walk.Holds.Take(Holder.Talk, Things.Leader);
+            walk.Hold(MadeUpWalk.FORWARD).Go(0.5f);
+            Assert.That(walk.Leader.Place.X, Is.Zero);
+            Assert.That(walk.Run.IsLed, Is.False);
+
+            walk.Holds.LetGo(Holder.Talk, Things.Leader);
+            Assert.That(walk.Go(1f).Speed, Is.EqualTo(240f).Within(5f));
+            Assert.That(walk.Run.IsLed, Is.True);
         }
 
         [Test]

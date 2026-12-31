@@ -58,6 +58,18 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void WhatAScriptMadeIsLeftOut()
+        {
+            UnpackedSave written = Written(level =>
+            {
+                Add(level, "classname", "crate").IsOfScript = true;
+                Add(level, "classname", "crate");
+            });
+
+            Assert.That(written.Entities, Is.EqualTo(new[] { 0, 1, 3 }));
+        }
+
+        [Test]
         public void WhoHasANumberWithoutRoomIsLeftOut()
         {
             var crate = new Dictionary<string, string> { ["classname"] = "crate" };

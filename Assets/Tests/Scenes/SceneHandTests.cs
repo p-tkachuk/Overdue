@@ -134,6 +134,32 @@ namespace Overdue.Tests
             Assert.That(stage.Clerk.Look.SeenWith, Is.Null);
         }
 
+        /// <summary>
+        /// A dialog has sent it somewhere just before it came into the hand, which then goes out of sight.
+        /// </summary>
+        [TestCase(0, 0f, 0f)]
+        [TestCase(1, 0f, 40f)]
+        [TestCase(2, 40f, 40f)]
+        public void WhatADialogHasSentGlidesOnWhenItIsOutOfTheHand(int ticks, float from, float to)
+        {
+            var stage = new EffectStage();
+            GiveModels(stage);
+            stage.Stage.Enter();
+            stage.Tick();
+            stage.Clerk.GlideTo(EffectStage.HERE + Vector3.UnitX * 40f, Vector3.UnitY * 40f);
+            ((IHands)stage.Stage.Scenes).Hold(stage.Clerk, GRIP, stage.Guard, HAND);
+            stage.Stage.Frame(0f);
+            Lies(stage, stage.Clerk, GRIP, stage.Guard, HAND);
+
+            stage.Guard.Look.IsHidden = true;
+            stage.Tick(ticks).Stage.Frame(0f);
+
+            Assert.That(stage.Clerk.Place, Is.EqualTo(EffectStage.HERE + Vector3.UnitX * 40f));
+            Assert.That((stage.Clerk.PlaceBefore, stage.Clerk.PlaceNext), Is.EqualTo(
+                (EffectStage.HERE + Vector3.UnitX * from, EffectStage.HERE + Vector3.UnitX * to)));
+            Assert.That((stage.Clerk.AnglesBefore.Y, stage.Clerk.AnglesNext.Y), Is.EqualTo((from, to)));
+        }
+
         /// <summary>Its script has it go ten units in each tick, also while it is held.</summary>
         [Test]
         public void ItIsOnItsScriptsWayAsSoonAsItIsLetGo()

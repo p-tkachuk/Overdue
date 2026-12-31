@@ -80,6 +80,29 @@ namespace Overdue.Walks
             }
         }
 
+        /// <summary>
+        /// The player walks him meanwhile, and his errand waits. When it goes on he sets out from where he is then,
+        /// also when he had come there already and only turned.
+        /// </summary>
+        public void Rest(Entity who)
+        {
+            Notes notes = notebook.Of(who);
+            Errand errand = who.Walk.Errand;
+            if (errand != null && !notes.IsSettingOut)
+            {
+                ways.Leave(who);
+                errand.IsThere = false;
+                notes.IsSettingOut = true;
+            }
+        }
+
+        /// <summary>His errand is over, wherever he is, and counts as done.</summary>
+        public void Finish(Entity who)
+        {
+            End(who);
+            who.Walk.Finished++;
+        }
+
         private void SetOut(Entity who, Errand errand)
         {
             Notes notes = notebook.Of(who);
@@ -184,12 +207,6 @@ namespace Overdue.Walks
             {
                 Finish(who);
             }
-        }
-
-        private void Finish(Entity who)
-        {
-            End(who);
-            who.Walk.Finished++;
         }
 
         // What he did before goes on from here.

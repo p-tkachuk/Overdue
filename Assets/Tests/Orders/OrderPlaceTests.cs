@@ -30,7 +30,24 @@ namespace Overdue.Tests
 
             Assert.That(guard.Place, Is.EqualTo(new Vector3(x, y, z)));
             Assert.That(guard.PlaceBefore, Is.EqualTo(HERE));
+            Assert.That(guard.PlaceNext, Is.EqualTo(HERE), "He is drawn going there only from the next tick on.");
             Assert.That(guard.Angles, Is.EqualTo(new Vector3(5f, 6f, 7f)));
+
+            stage.Tick();
+            Assert.That((guard.PlaceBefore, guard.PlaceNext), Is.EqualTo((HERE, new Vector3(x, y, z))));
+        }
+
+        [TestCase("AI_SetPitch guard 90", 90f, 0f, 0f)]
+        [TestCase("AI_SetYaw guard 90", 0f, 90f, 0f)]
+        [TestCase("AI_SetRoll guard 90", 0f, 0f, 90f)]
+        public void HeIsDrawnTurningFromTheNextTickOn(string line, float pitch, float yaw, float roll)
+        {
+            var turned = new Vector3(pitch, yaw, roll);
+            stage.Say(line);
+            Assert.That((guard.Angles, guard.AnglesNext), Is.EqualTo((turned, Vector3.Zero)));
+
+            stage.Tick();
+            Assert.That((guard.AnglesBefore, guard.AnglesNext), Is.EqualTo((Vector3.Zero, turned)));
         }
 
         [TestCase("AI_SetPitch guard 210", 210f, 0f, 0f)]
@@ -60,6 +77,7 @@ namespace Overdue.Tests
         {
             stage.Say("ENT_InstantXYZ guard 10 20 30");
             Assert.That(guard.PlaceBefore, Is.EqualTo(new Vector3(10f, 20f, 30f)));
+            Assert.That(guard.PlaceNext, Is.EqualTo(new Vector3(10f, 20f, 30f)));
 
             stage.Tick();
             stage.Say("ENT_InstantYPR guard 40 50 60");
@@ -74,6 +92,7 @@ namespace Overdue.Tests
             Entity made = stage.Level.Find((int)stage.Numbers["made"]);
             Assert.That(made.PlaceBefore, Is.EqualTo(new Vector3(10f, 20f, 30f)));
             Assert.That(made.AnglesBefore.Y, Is.EqualTo(40f));
+            Assert.That((made.PlaceNext, made.AnglesNext), Is.EqualTo((made.Place, made.Angles)));
 
             stage.Tick();
             stage.Say("AI_SetXYZ made 0 0 0");
@@ -85,6 +104,7 @@ namespace Overdue.Tests
         {
             stage.Say("AI_SetXYZ hero 10 20 90");
             Assert.That(stage.Hero.PlaceBefore, Is.EqualTo(new Vector3(10f, 20f, 90f)));
+            Assert.That(stage.Hero.PlaceNext, Is.EqualTo(new Vector3(10f, 20f, 90f)));
             Assert.That(stage.Said, Is.Empty);
 
             stage.Say("AI_SetYaw hero 45");

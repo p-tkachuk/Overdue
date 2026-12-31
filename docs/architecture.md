@@ -253,12 +253,19 @@ namespace Overdue.Levels
         public Vector3 Angles { get; private set; }
 
         /// <summary>
-        /// Where it was at the tick before; between two ticks it is drawn on its way from there. It is worked out from
-        /// the level's ticks: what was not moved in this one stood where it stands.
+        /// Where it was drawn as the last tick came; until the next one it is drawn on its way from there to PlaceNext.
+        /// Both are worked out from the level's ticks: what was not moved lately is drawn where it stands.
         /// </summary>
-        public Vector3 PlaceBefore { get; private set; }
+        public Vector3 PlaceBefore { get; }
 
-        public Vector3 AnglesBefore { get; private set; }
+        public Vector3 AnglesBefore { get; }
+
+        /// <summary>
+        /// Where it is drawn as the next tick comes: where it stands, but for one whom a dialog has moved in this tick.
+        /// </summary>
+        public Vector3 PlaceNext { get; }
+
+        public Vector3 AnglesNext { get; }
 
         /// <summary>The corners of its box around its place.</summary>
         public Vector3 Lowest { get; set; }
@@ -291,6 +298,9 @@ namespace Overdue.Levels
 
         /// <summary>Moves it. It is drawn going there until the next tick.</summary>
         public void MoveTo(Vector3 place, Vector3 angles);
+
+        /// <summary>Moves it in a frame, as dialogs do. It is drawn going there from the next tick on.</summary>
+        public void GlideTo(Vector3 place, Vector3 angles);
 
         /// <summary>Puts it somewhere at once.</summary>
         public void PutAt(Vector3 place, Vector3 angles);
@@ -700,6 +710,9 @@ private void Tick()
 - **A change made in a tick is seen by who comes after it in the same tick.** Nothing is put off to the next one.
 - **Everything that moves by ticks is drawn between the last two,** by the clock's share: things, and the view of a
   scene.
+- **What a dialog moves stands there at once, and is drawn a tick later** (`GlideTo`). A dialog can move something in
+  every frame, and what is drawn may change its goal only on a tick, or it would creep and lunge. So who draws, sounds or
+  looks at something goes from `PlaceBefore` to `PlaceNext`, and only who asks where it stands reads `Place`.
 - **The leader walks by frames,** so that the keys are answered at once. He steps to where he is (`StepTo`) and is drawn
   there. What carries him, such as a lift, moves by ticks, and he is drawn going with it.
 - The order above is where we start. The spec of `Play` fixes it, with tests for the cases a player can see.

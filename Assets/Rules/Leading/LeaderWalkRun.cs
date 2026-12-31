@@ -56,6 +56,13 @@ namespace Overdue.Leading
 
         public IReadOnlyList<Entity> Met => met;
 
+        /// <summary>
+        /// Whether somebody moves him who stands above the keys. What a dialog has sent him to do does not count once
+        /// nobody has him any more.
+        /// </summary>
+        public static bool IsDriven(Entity him, Holds holds) =>
+            him.Driver > Driver.Walk || (him.Driver == Driver.Walk && holds.Of(Things.Leader) != Holder.Walking);
+
         public void Frame(float yaw)
         {
             IsLed = false;
@@ -99,8 +106,7 @@ namespace Overdue.Leading
             }
         }
 
-        // Somebody who has him stands above the keys.
-        private static bool IsDriven(Entity him) => him.Driver > Driver.Keys;
+        private bool IsDriven(Entity him) => IsDriven(him, holds);
 
         private void TakeLeader()
         {
@@ -139,11 +145,19 @@ namespace Overdue.Leading
             IsLed = wish.IsHeld;
             Push push = default;
             Vector3 angles = him.Angles;
+            bool isTurned = holds.Of(Things.View) == Holder.Walking;
+            if (!isTurned)
+            {
+                // The player looks then where he faces. If the keys turned him, that would turn where they send him, and
+                // he would go round on the spot.
+                facing.Reset();
+            }
+
             if (wish.HasWay)
             {
                 float way = (yaw + wish.Turn) * MathF.PI / HALF_CIRCLE;
                 push = new Push(new Vector3(MathF.Cos(way), MathF.Sin(way), 0f), wish.Speed);
-                angles = new Vector3(0f, yaw + facing.TurnTo(wish.Turn, clock.Seconds), 0f);
+                angles = isTurned ? new Vector3(0f, yaw + facing.TurnTo(wish.Turn, clock.Seconds), 0f) : angles;
                 if (him.Animation.IsAsked)
                 {
                     // A dialog that had him play something may let go of him without ending that, and he would slide.

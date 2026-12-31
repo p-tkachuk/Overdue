@@ -102,9 +102,11 @@ namespace Overdue.Tests
         [TestCase("target_speaker", "1.5", 0.5f)]
         [TestCase("target_speaker", "loud", 0.5f)]
         [TestCase("Target_Speaker", null, 0.5f)]
-        [TestCase("func_door", null, 1f)]
+        [TestCase("func_door", null, 0.5f)]
+        [TestCase("func_door", "0", 0.5f)]
         [TestCase("func_door", "0.25", 0.25f)]
         [TestCase("func_door", "2", 1f)]
+        [TestCase("func_door", "-1", 0f)]
         public void TheWordsSayHowLoudItIs(string name, string volume, float loudness)
         {
             string[] words = volume == null ? new string[0] : new[] { "volume", volume };
@@ -113,20 +115,112 @@ namespace Overdue.Tests
             Assert.That(stage.Only.Loudness, Is.EqualTo(loudness).Within(SoundStage.NEARLY));
         }
 
-        [TestCase(null, 0.5f)]
-        [TestCase("0", 0.5f)]
-        [TestCase("1", 0.5f)]
-        [TestCase("2.000000", 0f)]
-        [TestCase("-1", 1f)]
-        public void TheWordsSayHowFarItIsHeard(string attenuation, float loudness)
+        [TestCase("func_door", null, 1f, true)]
+        [TestCase("func_door", "0", 1f, true)]
+        [TestCase("func_door", "-1", 1f, true)]
+        [TestCase("func_door", "1", 0.5f, false)]
+        [TestCase("func_door", "2.000000", 0f, false)]
+        [TestCase("target_speaker", null, 0.5f, false)]
+        [TestCase("target_speaker", "0", 0.5f, false)]
+        [TestCase("target_speaker", "-1", 1f, true)]
+        public void TheWordsSayHowFarItIsHeard(string name, string attenuation, float loudness, bool isEverywhere)
         {
             // In the middle between the near and the far distance of an attenuation of 1.
             var place = new Vector3(0f, 687.5f, 0f);
-            string[] words = attenuation == null ? new string[0] : new[] { "attenuation", attenuation };
-            stage.Add("func_door", place, words).Hum = "drip";
+            string[] words = attenuation == null
+                ? new[] { "volume", "1" }
+                : new[] { "volume", "1", "attenuation", attenuation };
+            stage.Add(name, place, words).Hum = "drip";
+            stage.Pass(0.3f);
+            if (loudness == 0f)
+            {
+                Assert.That(stage.Names, Is.Empty, "what does not come so far is not played");
+                return;
+            }
+
+            Assert.That(stage.Only.Loudness, Is.EqualTo(loudness).Within(SoundStage.NEARLY));
+            Assert.That(stage.Only.Place == null, Is.EqualTo(isEverywhere));
+        }
+
+        [Test]
+        public void AnAttenuationBeyondTheRangeIsItsEnd()
+        {
+            stage.Add("target_speaker", new Vector3(60f, 0f, 0f), "volume", "1", "attenuation", "5").Hum = "drip";
+            stage.Pass(0.3f);
+            Assert.That(stage.Only.Loudness, Is.EqualTo(1f).Within(SoundStage.NEARLY));
+        }
+
+        [TestCase("1000", "1500", 1000f, 1f)]
+        [TestCase("1000", "1500", 1250f, 0.5f)]
+        [TestCase("1000", "1500", 1500f, 0f)]
+        [TestCase("200", "400.9", 300f, 0.5f)]
+        [TestCase("1", "1000", 505f, 0.5f)]
+        [TestCase("900", "300", 297f, 1f)]
+        [TestCase("900", "300", 300f, 0f)]
+        [TestCase("0", "400", 687.5f, 0.5f)]
+        [TestCase("400", null, 687.5f, 0.5f)]
+        public void TwoDistancesCountBeforeAnAttenuation(string near, string far, float distance, float loudness)
+        {
+            string[] words = far == null
+                ? new[] { "volume", "1", "attenuation", "1", "min", near }
+                : new[] { "volume", "1", "attenuation", "1", "min", near, "max", far };
+            stage.Add("func_door", new Vector3(0f, distance, 0f), words).Hum = "drip";
+            stage.Pass(0.3f);
+            if (loudness == 0f)
+            {
+                Assert.That(stage.Names, Is.Empty, "what does not come so far is not played");
+                return;
+            }
+
+            Assert.That(stage.Only.Loudness, Is.EqualTo(loudness).Within(SoundStage.NEARLY));
+            Assert.That(stage.Only.Place, Is.Not.Null);
+        }
+
+        [TestCase("1500", "1", 0.5f, true)]
+        [TestCase("1500", "0", 0.05f, false)]
+        [TestCase("4000", null, 0.917f, true)]
+        public void ASoundThatIsFlatOrGoesVeryFarHasNoSideAndNoWalls(
+            string far, string flat, float loudness, bool isFlat)
+        {
+            stage.Space.Add(new Vector3(20f, -500f, -500f), new Vector3(1100f, 500f, 500f));
+            string[] words = flat == null
+                ? new[] { "volume", "1", "min", "1000", "max", far }
+                : new[] { "volume", "1", "min", "1000", "max", far, "force_2d", flat };
+            stage.Add("target_speaker", new Vector3(1250f, 0f, 0f), words).Hum = "drip";
             stage.Pass(0.3f);
             Assert.That(stage.Only.Loudness, Is.EqualTo(loudness).Within(SoundStage.NEARLY));
-            Assert.That(stage.Only.Place == null, Is.EqualTo(attenuation == "-1"));
+            Assert.That(stage.Only.Place == null, Is.EqualTo(isFlat));
+        }
+
+        [Test]
+        public void WhatMovesHumsOnlyWhenItsSettingOutIsOver()
+        {
+            stage.Store.Lasts("begin", 0.5f);
+            Entity lift = stage.Add("func_train", Vector3.Zero, "noise", "begin;hiss;end");
+            stage.Sounds.Play(new SoundCue("begin", lift));
+            lift.Hum = "hiss";
+            stage.Frame();
+            stage.Pass(0.4f, () => Assert.That(stage.Names, Is.EqualTo("begin")));
+            stage.Pass(0.2f);
+            Assert.That(stage.Only.Sound.Name, Is.EqualTo("hiss"));
+
+            stage.Sounds.Play(new SoundCue("begin", lift));
+            stage.Frame(0.02f);
+            Assert.That(stage.Names, Is.EqualTo("begin"), "it turns round on its way");
+            stage.Pass(0.6f);
+            Assert.That(stage.Names, Is.EqualTo("hiss"));
+        }
+
+        [Test]
+        public void WhatIsAskedForAtItDoesNotKeepItFromHumming()
+        {
+            Entity lift = stage.Add("func_train", Vector3.Zero);
+            stage.Sounds.Play(new SoundCue("begin", lift, 1f));
+            lift.Hum = "hiss";
+            Entity speaker = stage.AddHum("drip", Vector3.Zero);
+            stage.Sounds.Play(new SoundCue("bell", speaker));
+            stage.Frame();
+            Assert.That(stage.Names, Is.EqualTo("begin bell drip hiss"));
         }
 
         [Test]
@@ -147,18 +241,22 @@ namespace Overdue.Tests
             Assert.That(Wait(), Is.EqualTo(0.1f).Within(0.05f), "after it was switched on");
         }
 
+        // A speaker has one sound at a time: the next one cuts short what still sounds.
         [Test]
-        public void ItIsHeardToItsEnd()
+        public void TheLastIsHeardToItsEnd()
         {
             stage.Store.Lasts("bell", 3f);
             Entity bell = AddBell("wait", "2");
             Wait();
-            stage.Pass(2.1f);
-            Assert.That(stage.CountOf("bell"), Is.EqualTo(2), "one still sounds as the next one begins");
+            stage.Pass(1.9f);
+            HeardSound first = stage.Only;
+            stage.Pass(0.2f);
+            Assert.That(stage.CountOf("bell"), Is.EqualTo(1), "the next one cuts it short");
+            Assert.That(stage.Only, Is.Not.SameAs(first));
             bell.Mover.IsOn = false;
-            stage.Pass(1.5f);
+            stage.Pass(2.5f);
             Assert.That(stage.CountOf("bell"), Is.EqualTo(1), "the second is heard to its end");
-            stage.Pass(1.5f);
+            stage.Pass(0.5f);
             Assert.That(stage.Names, Is.Empty);
         }
 

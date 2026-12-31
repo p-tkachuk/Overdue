@@ -102,13 +102,14 @@ namespace Overdue.Play
         }
 
         /// <summary>What is heard. Asked last, as it is heard from where the picture is seen from.</summary>
-        public void Frame(in Eye ear)
+        /// <param name="isEarThere">False in the frame in which a level comes in, as nobody has looked at it.</param>
+        public void Frame(in Eye ear, bool isEarThere)
         {
             Halt halt = Halt;
             Music.Frame(halt);
             BattleMusic.Frame(halt);
             commands.Frame();
-            Sounds.Frame(ear, halt);
+            Sounds.Frame(ear, halt, isEarThere);
             output?.Play(heard);
         }
     }

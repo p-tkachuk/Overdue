@@ -42,6 +42,31 @@ namespace Overdue.Tests
             Assert.That(train.Hum, Is.Null);
         }
 
+        // The game takes the flag for it only from what comes there by itself.
+        [Test]
+        public void OneThatWasCalledToTheEndOfItsWayCountsAsOnThere()
+        {
+            level.Pass(1);
+            Assert.That(train.Mover.StaysOn, Is.False, "before its first way");
+            level.Level.CalledCorner = "above";
+            level.Run.UseNamed("call");
+            level.PassUntil(() => IsAt(above), 25);
+            level.Pass(3);
+            Assert.That((train.Mover.IsOn, train.Mover.StaysOn), Is.EqualTo((false, true)));
+        }
+
+        [Test]
+        public void OneThatGoesOnByItselfFromWhereItWasCalledToDoesNot()
+        {
+            Entity last = level.AddCorner("last", new Vector3(0f, 0f, 400f));
+            level.AddCorner("between", new Vector3(0f, 0f, 200f), "target", "last");
+            level.Level.CalledCorner = "between";
+            level.Run.UseNamed("call");
+            level.PassUntil(() => IsAt(last), 60);
+            level.Pass(3);
+            Assert.That((train.Mover.IsOn, train.Mover.StaysOn), Is.EqualTo((false, false)));
+        }
+
         [Test]
         public void ItCanBeCalledAgainAndAgain()
         {
@@ -68,6 +93,21 @@ namespace Overdue.Tests
 
             level.Run.UseNamed("call");
             level.PassUntil(() => IsAt(above), 25);
+        }
+
+        // Scenes that ride a lift go by that: a tick earlier its floor is not where they look for it.
+        [Test]
+        public void ItIsHeardATickAfterTheCallAndGoesFromTheNextOneOn()
+        {
+            level.Level.CalledCorner = "above";
+            level.Run.UseNamed("call");
+
+            level.Pass(1);
+            AssertNear(train.Place, TO_PLACE);
+            Assert.That(level.Machine.Heard.Select(one => one.Name), Is.EqualTo(new[] { "begin.wav" }));
+
+            level.Pass(1);
+            AssertNear(train.Place, TO_PLACE + new Vector3(0f, 0f, 10f));
         }
 
         [Test]

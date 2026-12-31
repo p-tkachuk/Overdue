@@ -97,9 +97,8 @@ namespace Overdue.Scenes
             if (name != null)
             {
                 name += name.StartsWith(OF_PARTY, StringComparison.OrdinalIgnoreCase) ? IN_BATTLE : "";
-                turns.Begin(
-                    new SoundCue(
-                        $"battle/{name}/{name}_{what}.wav", whose, USUAL_VOLUME, OTHER_REACH, FIRST_CHANNEL), run);
+                turns.Cry(
+                    new SoundCue($"battle/{name}/{name}_{what}.wav", whose, USUAL_VOLUME, OTHER_REACH), run);
             }
         }
 

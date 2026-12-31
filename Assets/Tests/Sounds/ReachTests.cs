@@ -45,6 +45,147 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void OneThatBeginsTooFarIsNotHeardEvenWhenTheEarComesNear()
+        {
+            stage.Store.Lasts("bell", 3f);
+            int bell = stage.Sounds.Play(new SoundCue("bell", new Vector3(0f, 2000f, 0f), 1f));
+            stage.Frame();
+            Assert.That(stage.Names, Is.Empty);
+            Assert.That(stage.Sounds.IsHeard(bell), Is.False);
+            stage.Ear = new Vector3(0f, 1900f, 0f);
+            stage.Pass(0.2f, () => Assert.That(stage.Names, Is.Empty));
+        }
+
+        [Test]
+        public void OneIsOverWhenTheEarGoesTooFar()
+        {
+            stage.Store.Lasts("bell", 3f);
+            Entity cook = stage.Add("character", new Vector3(0f, 1000f, 0f));
+            int bell = stage.Sounds.Play(new SoundCue("bell", cook, 1f));
+            stage.Pass(0.2f);
+            Assert.That(stage.Names, Is.EqualTo("bell"));
+            stage.Ear = new Vector3(0f, -200f, 0f);
+            stage.Frame(0.02f);
+            Assert.That(stage.Sounds.IsHeard(bell), Is.False);
+            stage.Ear = Vector3.Zero;
+            stage.Pass(0.2f, () => Assert.That(stage.Names, Is.Empty));
+        }
+
+        [Test]
+        public void ALoopBeginsAnewWhenTheEarComesNearAgain()
+        {
+            int drip = stage.Sounds.Play(new SoundCue("drip", new Vector3(0f, 1000f, 0f), 1f, 1f, true));
+            stage.Pass(0.3f);
+            HeardSound first = stage.Only;
+            stage.Ear = new Vector3(0f, -125f, 0f);
+            stage.Pass(0.2f, () => Assert.That(stage.Names, Is.Empty, "just as far as it comes"));
+            Assert.That(stage.Sounds.IsHeard(drip), Is.True);
+            stage.Ear = Vector3.Zero;
+            stage.Frame(0.02f);
+            Assert.That(stage.Only, Is.Not.SameAs(first));
+            Assert.That(stage.Only.At, Is.Zero);
+        }
+
+        [Test]
+        public void ALoopThatIsTooFarOutlivesWhatItsSourceIsHeardWithNext()
+        {
+            Entity cook = stage.Add("character", new Vector3(0f, 1000f, 0f));
+            int drip = stage.Sounds.Play(new SoundCue("drip", cook, 1f, 1f, 2, true));
+            stage.Pass(0.3f);
+            GoAway();
+            Assert.That(stage.Sounds.IsUnheard(drip), Is.False, "it only stands by");
+
+            stage.Sounds.Play(new SoundCue("clang", cook, 1f, 1f, 1));
+            stage.Sounds.Play(new SoundCue(string.Empty, cook, 1f, 1f, 3));
+            stage.Pass(0.1f);
+            stage.Ear = Vector3.Zero;
+            stage.Frame(0.02f);
+            Assert.That(stage.Names, Is.EqualTo("drip"));
+        }
+
+        [Test]
+        public void ALoopThatIsLetEndWhileItIsTooFarHasOneMoreTurn()
+        {
+            stage.Store.Lasts("drip", 1f);
+            int drip = stage.Sounds.Play(new SoundCue("drip", new Vector3(0f, 1000f, 0f), 1f, 1f, true));
+            stage.Pass(0.3f);
+            GoAway();
+            stage.Sounds.LetEnd(drip);
+            stage.Pass(3f);
+            Assert.That(stage.Sounds.IsHeard(drip), Is.True, "it stands by");
+
+            stage.Ear = Vector3.Zero;
+            stage.Pass(0.5f, () => Assert.That(stage.Names, Is.EqualTo("drip")));
+            stage.Pass(0.7f);
+            Assert.That(stage.Sounds.IsHeard(drip), Is.False);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AVolumeGoesOnChangingWhileALoopIsTooFar(bool isAskedBefore)
+        {
+            int drip = stage.Sounds.Play(new SoundCue("drip", new Vector3(0f, 1000f, 0f), 1f, 1f, true));
+            stage.Frame(0.02f);
+            if (isAskedBefore)
+            {
+                stage.Sounds.Fade(drip, 1f, 0.5f, 1f);
+            }
+
+            GoAway();
+            if (!isAskedBefore)
+            {
+                stage.Sounds.Fade(drip, 1f, 0.5f, 1f);
+            }
+
+            stage.Pass(1.2f);
+            stage.Ear = new Vector3(0f, 900f, 0f);
+            stage.Frame(0.02f);
+            Assert.That(stage.Only.Loudness, Is.EqualTo(0.5f).Within(SoundStage.NEARLY));
+        }
+
+        // The game says how fast it runs only while that changes, and has nobody to say it to while it is too far.
+        [TestCase(0.5f, 1f)]
+        [TestCase(10f, 1.05f)]
+        public void HowFastALoopRunsIsForgottenWhileItIsTooFarUnlessItStillChanges(float seconds, float expected)
+        {
+            int drip = stage.Sounds.Play(new SoundCue("drip", new Vector3(0f, 1000f, 0f), 1f, 1f, true));
+            stage.Frame(0.02f);
+            stage.Sounds.Bend(drip, 1f, 1.5f, seconds);
+            GoAway();
+            stage.Pass(0.9f);
+            stage.Ear = Vector3.Zero;
+            stage.Frame(0.02f);
+            Assert.That(stage.Only.Rate, Is.EqualTo(expected).Within(0.01f));
+
+            GoAway();
+            stage.Sounds.Bend(drip, 2f, 2f, 0f);
+            stage.Ear = Vector3.Zero;
+            stage.Frame(0.02f);
+            Assert.That(stage.Only.Rate, Is.LessThan(1.1f), "nor is it told while it is too far");
+        }
+
+        // The game hands them on in steps, and the others as they are.
+        [Test]
+        public void WhatSomebodyIsHeardWithOnAChannelOrByItselfHasItsVolumeAndAttenuationInSteps()
+        {
+            const float STEP = 0.0001f;
+            Entity cook = stage.Add("character", new Vector3(0f, 752f, 0f), "volume", "0.5", "attenuation", "1.5");
+            Entity far = stage.Add("character", new Vector3(0f, 4060f, 0f));
+            Assert.That(stage.LoudnessOf(new SoundCue("clang", far, 0.5f, 0.015f)), Is.Zero.Within(STEP));
+            Assert.That(
+                stage.LoudnessOf(new SoundCue("clang", far, 0.5f, 0.015f, channel: 2)),
+                Is.EqualTo(127f / 255f).Within(STEP), "so small an attenuation is none");
+
+            Assert.That(stage.LoudnessOf(new SoundCue("clang", cook, 0.5f, 1.5f, isLooped: true)), Is.Zero);
+            Assert.That(stage.LoudnessOf(new SoundCue("clang", cook, 0.5f, 1.5f, 2, true)), Is.GreaterThan(0f));
+            Assert.That(stage.LoudnessOf(new SoundCue("clang", cook, isLooped: true)), Is.GreaterThan(0f));
+
+            Entity near = stage.Add("character", Vector3.Zero, "volume", "0.5", "attenuation", "1.5");
+            Assert.That(stage.LoudnessOf(new SoundCue("clang", near, 0.5f, 1.5f)), Is.EqualTo(0.5f).Within(STEP));
+            Assert.That(stage.LoudnessOf(new SoundCue("clang", near)), Is.EqualTo(127f / 255f).Within(STEP));
+        }
+
+        [Test]
         public void TheEarCanMove()
         {
             stage.Sounds.Play(new SoundCue("drip", new Vector3(0f, 1000f, 0f), 1f, 1f, true));
@@ -192,6 +333,14 @@ namespace Overdue.Tests
             }
 
             Assert.That(settings.Text("cl_footsteps"), Is.EqualTo("0"));
+        }
+
+        // Too far from what is at 0 1000 0 with an attenuation of 1.
+        private void GoAway()
+        {
+            stage.Ear = new Vector3(0f, -500f, 0f);
+            stage.Pass(0.1f);
+            Assert.That(stage.Names, Is.Empty);
         }
 
         private void AssertLoud(SoundCue cue, float loudness) => Assert.That(

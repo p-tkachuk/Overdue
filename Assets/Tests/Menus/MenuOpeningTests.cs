@@ -56,6 +56,17 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void EveryPageGoesOnWhetherAMenuIsOpenOrNot()
+        {
+            var stage = new MenuStage();
+            stage.Frames(2);
+            stage.Line("mainmenu");
+            stage.Frames(3);
+
+            Assert.That(stage.Main.Concat(stage.Party).Select(page => page.AllFrames), Is.All.EqualTo(5));
+        }
+
+        [Test]
         public void OnlyTheFirstPageGetsTheItem()
         {
             var stage = new MenuStage();

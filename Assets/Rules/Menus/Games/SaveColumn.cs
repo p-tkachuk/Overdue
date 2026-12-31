@@ -78,8 +78,11 @@ namespace Overdue.Menus
             }
         }
 
-        /// <summary>One frame of the page. The player is told of each save when it is written, and not before.</summary>
-        public void Frame()
+        /// <summary>
+        /// One frame, whether the page is shown or not. The player is told of each save when it is written, and not
+        /// before.
+        /// </summary>
+        public void GoOn()
         {
             while (onTheirWay.Count > 0 && onTheirWay.Peek().Save.IsOver)
             {
@@ -178,8 +181,10 @@ namespace Overdue.Menus
             {
                 Visit.Desk.HasSaved = true;
                 Visit.Desk.Say(Tools.Text("GameSaved"), SAID_SECONDS);
-                Tools.Play(GamesTools.WORK);
             }
+
+            // Who has left the menu by then hears it all the same.
+            Tools.Play(GamesTools.WORK);
         }
     }
 }

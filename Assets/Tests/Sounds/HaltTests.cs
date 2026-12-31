@@ -140,11 +140,12 @@ namespace Overdue.Tests
         {
             stage.Store.Lasts("long", 100f);
             int one = stage.Sounds.Play(SoundCue.Everywhere("long"));
-            stage.Sounds.Fade(one, 0f, 1f, 1f);
             stage.Frame();
+            stage.Frame(0.02f);
+            stage.Sounds.Fade(one, 0f, 1f, 1f);
             stage.Frame(5f);
             Assert.That(stage.Only.Loudness, Is.EqualTo(0.1f).Within(0.01f));
-            Assert.That(stage.Only.At, Is.EqualTo(5f).Within(0.01f), "the sound itself has gone on");
+            Assert.That(stage.Only.At, Is.EqualTo(5.02f).Within(0.01f), "the sound itself has gone on");
             stage.Sounds.Bend(one, 1f, 2f, 1f);
             stage.Sounds.Dim(0f, 1f);
             stage.Frame(5f);
@@ -153,6 +154,33 @@ namespace Overdue.Tests
             stage.Sounds.End(one, 1f);
             stage.Frame(5f);
             Assert.That(stage.Names, Is.EqualTo("long"));
+        }
+
+        // The time of a long frame is told in the next one, and most of it lay before the sound.
+        [Test]
+        public void ASoundThatBeginsInALongFrameIsHeard()
+        {
+            stage.Store.Lasts("short", 0.5f);
+            stage.Frame(0.02f);
+            int one = stage.Sounds.Play(SoundCue.Everywhere("short"));
+            stage.Frame(0.02f);
+            stage.Frame(0.8f);
+            Assert.That(stage.Sounds.IsHeard(one));
+            Assert.That(stage.Only.At, Is.EqualTo(0.1f).Within(0.001f));
+            stage.Frame(0.8f);
+            Assert.That(stage.Sounds.IsHeard(one), Is.False, "the next one counts in full");
+        }
+
+        [Test]
+        public void OneThatIsOverStandsAtItsEnd()
+        {
+            stage.Store.Lasts("short", 0.05f);
+            stage.Sounds.Play(SoundCue.Everywhere("short"));
+            stage.Frame();
+            HeardSound heard = stage.Only;
+            stage.Frame(0.08f);
+            Assert.That(stage.Names, Is.Empty);
+            Assert.That(heard.At, Is.EqualTo(0.05f));
         }
     }
 }

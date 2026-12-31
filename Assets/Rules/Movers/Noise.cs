@@ -26,8 +26,9 @@ namespace Overdue.Movers
         {
             this.source = source;
             this.machine = machine;
-            string[] names = Wording.TextOf(source, FORTH).Split(BETWEEN);
-            begin = names[0];
+            // A name that is left out is no gap: the next one takes its place.
+            string[] names = Wording.TextOf(source, FORTH).Split(BETWEEN, StringSplitOptions.RemoveEmptyEntries);
+            begin = names.Length > 0 ? names[0] : string.Empty;
             hum = names.Length > 1 ? names[1] : string.Empty;
             end = names.Length > 2 ? names[2] : string.Empty;
             back = Wording.TextOf(source, BACK);
@@ -56,25 +57,39 @@ namespace Overdue.Movers
         public void Arrive()
         {
             source.Hum = null;
-            Play(end);
+            End(end);
+        }
+
+        /// <summary>
+        /// A train is to stay at a corner on its way. The game has it set out for the next corner before it halts it,
+        /// and has it heard arriving only then. So what it sets out with is not heard, and it hums where it stands.
+        /// </summary>
+        public void ArriveAndHum()
+        {
+            source.Hum = hum.Length > 0 ? hum : null;
+            End(end);
         }
 
         /// <summary>A door comes home.</summary>
         public void ArriveBack()
         {
             source.Hum = null;
-            if (back.Length == 0)
-            {
-                Play(end);
-            }
+            End(back.Length == 0 ? end : string.Empty);
         }
-
-        /// <summary>It halts on its way.</summary>
-        public void Halt() => source.Hum = null;
 
         private void Play(string name)
         {
             if (name.Length > 0)
+            {
+                machine.Play(new SoundCue(name, source));
+            }
+        }
+
+        // Without a sound for arriving, what it set out with is cut short, as in the game. Nothing is asked of what
+        // is silent all the way.
+        private void End(string name)
+        {
+            if (name.Length > 0 || begin.Length > 0 || back.Length > 0)
             {
                 machine.Play(new SoundCue(name, source));
             }

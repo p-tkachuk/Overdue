@@ -45,6 +45,14 @@ namespace Overdue.Menus
         /// </param>
         /// <returns>Whether he can go at once. Then <paramref name="go"/> is not called.</returns>
         bool MayLeave(bool closes, Action go);
+
+        /// <summary>
+        /// One frame, whether it is shown or not and also while no menu is open, for what goes on behind it. Before
+        /// <see cref="IMenuPanel.Frame"/>.
+        /// </summary>
+        void GoOn()
+        {
+        }
     }
 
     /// <summary>
@@ -74,7 +82,8 @@ namespace Overdue.Menus
 
         /// <summary>
         /// The menu has closed. For each page of the menu, whether it was shown or not, and behind <see cref="Hide"/>
-        /// of the one that was. It is asked nothing more until the next <see cref="Open"/>.
+        /// of the one that was. Until the next <see cref="Open"/> it is asked for nothing but
+        /// <see cref="IMenuPage.GoOn"/>.
         /// </summary>
         void Close()
         {

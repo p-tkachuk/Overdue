@@ -44,11 +44,20 @@ namespace Overdue.Tests
         /// <summary>The names of those that are on, in the order in which they began.</summary>
         public string On => string.Join(" ", on.Select(one => one.Cue.Name));
 
+        /// <summary>Whether a shut passage keeps all that are on from being heard.</summary>
+        public bool AreShutOff { get; set; }
+
         /// <summary>A sound comes to its end by itself.</summary>
         public void RunOut(string name) => on.RemoveAll(one => one.Cue.Name == name);
 
         public int Play(in SoundCue cue)
         {
+            if (cue.Name.Length == 0)
+            {
+                Silence(cue.Source, cue.Channel);
+                return 0;
+            }
+
             string how = cue.IsLooped ? "loop" : "once";
             string where = cue.Source != null ? $"by {EffectNotes.NameOf(cue.Source)} on {cue.Channel}"
                 : cue.Place is Vector3 place ? $"at {place.X:0} {place.Y:0} {place.Z:0}" : "everywhere";
@@ -63,6 +72,10 @@ namespace Overdue.Tests
         }
 
         public bool IsHeard(int number) => on.Exists(one => one.Number == number);
+
+        public bool IsUnheard(int number) => AreShutOff && IsHeard(number);
+
+        public void LetEnd(int number) => notes.Add($"let end {on.Find(one => one.Number == number).Cue.Name}");
 
         public int Find(Entity source, int channel) =>
             on.Find(one => one.Cue.Source == source && one.Cue.Channel == channel).Number;
@@ -101,13 +114,25 @@ namespace Overdue.Tests
 
         public void Leave() => throw new NotSupportedException();
 
-        public void Frame(in Eye ear, Halt halt) => throw new NotSupportedException();
+        public void Frame(in Eye ear, Halt halt, bool isEarThere = true) => throw new NotSupportedException();
 
         public void End(Entity source) => throw new NotSupportedException();
 
         public void EndAll() => throw new NotSupportedException();
 
         public void Move(int number, Vector3 place) => throw new NotSupportedException();
+
+        // What an empty name does: it ends what is on the channel, and on the others what nobody has heard.
+        private void Silence(Entity source, int channel)
+        {
+            foreach ((int number, SoundCue cue) in on.ToArray())
+            {
+                if (cue.Source == source && (cue.Channel == channel || cue.Channel != 0 && AreShutOff))
+                {
+                    End(number);
+                }
+            }
+        }
 
         private void Slide(string what, int number, float from, float to, float seconds)
         {

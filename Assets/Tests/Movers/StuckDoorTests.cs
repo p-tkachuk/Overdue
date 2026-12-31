@@ -18,7 +18,7 @@ namespace Overdue.Tests
         [TestCase("66")]
         public void ItGoesUpWhenThePlayerWantsIt(string lip)
         {
-            level.Choices.MendsStuckDoor = true;
+            level.Choices.MendsBlockedWays = true;
             Entity door = level.AddDoor("lip", lip, "sequence", "9999:9999", "wait", "-1");
 
             level.Use(door);
@@ -43,7 +43,7 @@ namespace Overdue.Tests
         [TestCase("lip", "80", -16f)]
         public void OthersDoWhatTheMapSays(string key, string value, float way)
         {
-            level.Choices.MendsStuckDoor = true;
+            level.Choices.MendsBlockedWays = true;
             Entity door = way > 0f
                 ? level.AddDoor(key, value, "sequence", "9999:9999", "wait", "-1")
                 : level.AddDoor(key, value, "targetname", "bridge", "wait", "-1");

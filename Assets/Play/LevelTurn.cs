@@ -344,9 +344,10 @@ namespace Overdue.Play
         /// What is heard. Asked last in each frame, as it is heard from where the picture is seen from. Music goes on
         /// without a level too. Behind it the level has something read that it needs later.
         /// </summary>
-        public void Hear()
+        /// <param name="isSeen">Whether the picture is of this level, and not still of what was before it.</param>
+        public void Hear(bool isSeen)
         {
-            sounds.Frame(game.Shown.Eye);
+            sounds.Frame(game.Shown.Eye, isSeen);
             reading.Frame();
         }
 

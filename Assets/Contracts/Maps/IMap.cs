@@ -44,6 +44,12 @@ namespace Overdue.Maps
         /// <summary>What can be seen from where, for one who draws the map. It is new each time.</summary>
         ISight Sight();
 
+        /// <summary>
+        /// Which of its areas are joined, for one who has to know what can be heard. It is new each time; null for a map
+        /// that is not divided.
+        /// </summary>
+        IAreas Areas() => null;
+
         /// <summary>The light on what stands somewhere, as red, green and blue from 0 to 1.</summary>
         Vector3 LightAt(Vector3 place, Lights lights);
     }

@@ -8,45 +8,27 @@ namespace Overdue.Maps
     /// </summary>
     internal sealed class BoxesInSight
     {
-        // From all clusters so near to the eye one sees too, along each axis.
-        private static readonly Vector3 AROUND = new Vector3(8);
-
         private readonly MapSpace space;
         private readonly LeavesInSight leaves;
         private readonly LeavesInBox touched;
-
-        private readonly ClusterSet near;
-        private readonly ClusterSet seen;
-        private Vector3 eye;
-        private bool isSeenKnown;
+        private readonly SightAround seen;
 
         public BoxesInSight(MapSpace space, LeavesInSight leaves)
         {
             this.space = space;
             this.leaves = leaves;
             touched = new LeavesInBox(space.Tree);
-            near = new ClusterSet(space.Rows.Count);
-            seen = new ClusterSet(space.Rows.Count);
+            seen = new SightAround(space, isAsInFile: false);
         }
 
         /// <summary>Goes to where the leaves in sight are looked at from.</summary>
-        public void GoTo(Vector3 place)
-        {
-            isSeenKnown &= place == eye;
-            eye = place;
-        }
+        public void GoTo(Vector3 place) => seen.GoTo(place);
 
         public bool Has(Vector3 lowest, Vector3 highest)
         {
             if (leaves.AreAll)
             {
                 return true;
-            }
-
-            if (!isSeenKnown)
-            {
-                LookAround();
-                isSeenKnown = true;
             }
 
             bool isSeen = false;
@@ -64,22 +46,6 @@ namespace Overdue.Maps
             }
 
             return false;
-        }
-
-        private void LookAround()
-        {
-            near.Clear();
-            seen.Clear();
-            touched.Begin(eye - AROUND, eye + AROUND);
-            while (touched.TryNext(out int number))
-            {
-                int cluster = space.File.Leaves[number].Cluster;
-                if (cluster >= 0 && !near.Has(cluster))
-                {
-                    near.Add(cluster);
-                    space.Rows.AddSeenFrom(cluster, seen);
-                }
-            }
         }
     }
 }

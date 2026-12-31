@@ -11,7 +11,7 @@ namespace Overdue.Tests
     internal sealed class SavedTrainTests : SaveTestBase
     {
         private const int FIRST = 3, SECOND = 4, THIRD = 5;
-        private const int LEFT_FOR = 1644, NOT_FIRED = 1680;
+        private const int LEFT_FOR = 1644, NOT_FIRED = 1680, WAIT = 1984;
 
         [Test]
         public void OneThatMovesGoesToTheCornerThatItLeftFor()
@@ -76,6 +76,20 @@ namespace Overdue.Tests
         {
             Motion motion = Train(At(200f).Whole(200, 1).Whole(LEFT_FOR, THIRD), out _);
             Is(motion, false, null, 0, false);
+        }
+
+        // The game leaves its flag to one that was called to the end of its way, and takes it from every other.
+        [TestCase(0, 0f, 200f, 0f, false)]
+        [TestCase(1, 0f, 200f, 0f, true)]
+        [TestCase(1, 100f, 150f, 0f, true)]
+        [TestCase(1, 100f, 150f, -1f, false)]
+        public void OneThatWasCalledToTheEndOfItsWayCountsAsOn(
+            int flags, float speed, float x, float wait, bool staysOn)
+        {
+            Motion motion = Train(
+                At(x).Whole(200, flags).Three(1860, new Vector3(speed, 0f, 0f)).Whole(LEFT_FOR, THIRD)
+                    .Float(WAIT, wait).Next(speed > 0f ? 50.5f : 0f), out _);
+            Assert.That((motion.IsOn, motion.StaysOn), NUnit.Framework.Is.EqualTo((speed > 0f, staysOn)));
         }
 
         [Test]

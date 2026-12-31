@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using UnityEngine.Assemblies;
 
 namespace Overdue.App
 {
@@ -51,7 +52,7 @@ namespace Overdue.App
         public int Failed { get; private set; }
 
         /// <summary>The assemblies of the program that are there, without those of its tests.</summary>
-        public static IEnumerable<Assembly> OfTheProgram() => AppDomain.CurrentDomain.GetAssemblies()
+        public static IEnumerable<Assembly> OfTheProgram() => CurrentAssemblies.GetLoadedAssemblies()
             .Where(one => one.GetName().Name.StartsWith(OURS, StringComparison.Ordinal)
                 && !one.GetName().Name.Contains(TESTS));
 

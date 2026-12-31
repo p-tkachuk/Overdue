@@ -49,8 +49,14 @@ namespace Overdue.Movers
 
             if (Motion.Due != 0)
             {
+                // In the tick in which it is due it only takes up its speed, and it goes from the next one on.
+                bool takesUpSpeed = Motion.Due == around.Now;
                 Motion.Due = 0;
                 noise.SetOut();
+                if (takesUpSpeed)
+                {
+                    return;
+                }
             }
 
             Pose next = Pose.Of(Entity).Toward(PoseAt(Motion.Corner), speed, out bool isThere);
@@ -81,9 +87,10 @@ namespace Overdue.Movers
             }
             else if (Wording.HasFlag(Entity, HALTS_WITH_A_USE))
             {
+                // It hums on while it stands, as in the game, where only arriving ends that.
                 Motion.IsOn = false;
+                Motion.StaysOn = false;
                 Motion.Due = 0;
-                noise.Halt();
             }
         }
 
@@ -100,6 +107,7 @@ namespace Overdue.Movers
             Motion.Corner = corner;
             Motion.IsOn = true;
             Motion.Due = around.Now + 1;
+            Motion.StaysOn = true;
 
             // What the corner has for trains is not for one that was called.
             Motion.HasFired = true;
@@ -136,8 +144,18 @@ namespace Overdue.Movers
             Motion.Corner = corners.After(corner);
             Motion.HasFired = false;
             Motion.IsOn = wait >= 0 && Motion.Corner != null;
-            Motion.Due = Motion.IsOn ? around.Now + Pace.Ticks(wait) : 0;
-            noise.Arrive();
+            Motion.StaysOn &= Motion.Corner == null;
+
+            // Without a wait it takes up its speed for the next corner at once.
+            Motion.Due = Motion.IsOn ? around.Now + (wait > 0 ? Pace.Ticks(wait) : 0) : 0;
+            if (wait < 0 && Motion.Corner != null)
+            {
+                noise.ArriveAndHum();
+            }
+            else
+            {
+                noise.Arrive();
+            }
         }
 
         private bool IsTouched(Entity corner)

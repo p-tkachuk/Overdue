@@ -135,9 +135,9 @@ everything else in a part is `internal`. In a part with one flat folder, start f
 |---|---|---|---|---|
 | Files | Finds the installed copy; reads files from disk, patches and archives; the texts and tables that lie in the game's programs; keeps what is decoded | `GameFiles`, `GameTexts`, `GameInstall`, `Kept<T>` | `App/Program.cs`, `App/GameFolder.cs`, `Parts.cs` | flat, 21 files |
 | Pictures | The game's picture files, and pictures that move | `PictureFiles` | `Parts.cs` | `Still/`, `Jpg/`, `Moving/` |
-| Maps | A map's faces, light, fog, sky, weather, solids, and what is in sight from where | `MapFiles`, `Weathers` | `Parts.cs` | `File/`, `Shapes/`, `Bodies/`, `Space/`, `Looks/`, `Light/`, `Fog/`, `Sky/`, `Sight/`, `Weathers/` |
+| Maps | A map's faces, light, fog, sky, weather, solids, what is in sight from where, and what a shut passage divides from it | `MapFiles`, `Weathers` | `Parts.cs` | `File/`, `Shapes/`, `Bodies/`, `Space/`, `Looks/`, `Light/`, `Fog/`, `Sky/`, `Sight/`, `Weathers/` |
 | Models | Model files: shapes frame by frame, bones, faces, looks, light | `ModelFiles`, `ModelLights` | `Parts.cs` | `Shapes/`, `Bones/`, `Faces/`, `Looks/`, `Light/` |
-| Sounds | Which sound, from where and how loud; steps, speakers, music, voices and lips | `SoundSystem`, `SoundFiles`, `VoiceSystem`, `FaceSystem`, `SoundCommands` | `SoundTurn.cs`, `Parts.cs` | flat, 33 files |
+| Sounds | Which sound, from where and how loud; steps, speakers, music, voices and lips | `SoundSystem`, `SoundFiles`, `VoiceSystem`, `FaceSystem`, `SoundCommands` | `SoundTurn.cs`, `Parts.cs` | flat, 34 files |
 | Cutscenes | Reads scripts of scenes and says, tick by tick, where everybody is and where the camera looks. Its contract is finished | `CutsceneSystem` | `LevelTurn.cs` | `Reading/`, `Script/`, `Playing/`, `Commands/`, `Views/`, `Beams/` |
 | Saves | The game's save files, both halves, byte for byte | `SaveFiles` | `Game.cs` | flat, 125 files |
 
@@ -271,6 +271,9 @@ them with warnings as errors, C# 9, .NET Standard 2.1. `Runner.cs` runs the test
 | What the player can turn on | `Contracts/Settings/Choices.cs`, `App/ChoicesFile.cs`, `Tools/StartMenu/StartSwitches.cs` |
 | A mistake in the game's own dialogs | `Rules/Dialogs/Mends`. `AllMends.cs` says which mend goes with which choice; each knows its files and entries, and changes nothing that is not just as it is known |
 | Who counts as seen in a photograph | `Rules/Skills/Photos/PhotographedOnes.cs`: the game's nine points, and with "Quests" on the rows of points that find somebody in a gap |
+| A floor or a wall that is missing from some places, as the map's own table of sight leaves it out from there | `Rules/Maps/Sight/OneSidedSight.cs`, for "Missing floors and walls" |
+| What is heard, or not, of somebody behind a shut door or out of sight | `Rules/Sounds/ShutOff.cs`, which asks `Rules/Maps/Sight/MapAreas.cs`. Who is heard only in sight says `SightNeedOf` in `Rules/Sounds/SoundWords.cs` |
+| Which sound of somebody takes the place of another, which is lost or kept while nobody can hear it, and what is too far to be played | `Begin` in `Rules/Sounds/ActiveSounds.cs` and `Ask` in `ActiveSound.cs`; for what something hums on its way `Rules/Sounds/Hums.cs`; for what waits on a channel in a scene `Rules/Scenes/SoundTurns.cs`. All of it is as the game has it, its faults too |
 | A name or a command that the game's data misspells | `Rules/Sounds/SoundNameMend.cs`, `Rules/Cutscenes/Commands/CommandMend.cs`; for the name of a map `NameOf` in `Play/Entering.cs` |
 | What a window that is wider than 4 by 3 shows | `Cutout.Sides` and `Eye.IsInSpace` say what goes to its sides, for "Improved graphics"; `Unity/Interface/GameScreen.cs` and `Unity/Levels/LevelCamera.cs` do it. Which scenes are in space says `Rules/Scenes/SpaceScenes.cs`. What is beside the photo camera is painted by `Rules/Skills/Photos/CameraSides.cs` |
 | Who may refer to whom | The `.asmdef`, and the lists in `Tests/Rules/AssemblyTests.cs` |

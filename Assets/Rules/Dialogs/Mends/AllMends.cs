@@ -19,6 +19,11 @@ namespace Overdue.Dialogs
                 TowerDoorMend.Apply(name, read);
             }
 
+            if (choices.MendsBlockedWays)
+            {
+                LiftPlaceMend.Apply(file);
+            }
+
             if (choices.MendsMisspeltAnswers)
             {
                 AnswerMend.Apply(read);
@@ -55,6 +60,7 @@ namespace Overdue.Dialogs
             if (choices.MendsMissingSounds)
             {
                 ArrivalSoundMend.Apply(file);
+                LiftWindowMend.Apply(file);
             }
 
             if (choices.TellsOfGifts)

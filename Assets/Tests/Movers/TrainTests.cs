@@ -56,6 +56,32 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void ItTakesUpItsSpeedInTheTickInWhichItsWaitIsOver()
+        {
+            Entity train = AddWay("0", "2", "0");
+            Entity[] corners = Corners();
+            level.PassUntil(() => IsAt(train, corners[1]));
+
+            level.Pass(20);
+            Assert.That(IsAt(train, corners[1]), Is.True);
+
+            level.Pass(1);
+            AssertNear(train.Place, TO_PLACE + corners[1].Place + new Vector3(0f, 10f, 0f));
+        }
+
+        [Test]
+        public void ACornerWithoutAWaitTakesItNoTick()
+        {
+            Entity train = AddWay("0", "0", "0");
+            Entity[] corners = Corners();
+            level.PassUntil(() => IsAt(train, corners[1]));
+
+            level.Pass(1);
+
+            AssertNear(train.Place, TO_PLACE + corners[1].Place + new Vector3(0f, 10f, 0f));
+        }
+
+        [Test]
         public void TheWaitOfTheCornerWhereItBeginsDoesNotCount()
         {
             Entity train = AddWay("20", "-1", "0");

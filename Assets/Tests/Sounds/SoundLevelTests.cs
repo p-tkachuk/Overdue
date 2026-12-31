@@ -58,6 +58,7 @@ namespace Overdue.Tests
             stage.Frame(hasLevel: false);
             Assert.That(stage.Names, Is.EqualTo("click drip"));
             Assert.That(stage.Of("drip").Loudness, Is.EqualTo(0.5f).Within(SoundStage.NEARLY));
+            stage.Frame(0.02f, hasLevel: false);
             stage.Frame(0.5f, hasLevel: false);
             stage.Frame(0.6f, hasLevel: false);
             Assert.That(stage.Names, Is.EqualTo("drip"));

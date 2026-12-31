@@ -92,6 +92,10 @@ namespace Overdue.Tests
             return false;
         }
 
+        public bool IsUnheard(int number) => false;
+
+        public void LetEnd(int number) => throw new NotSupportedException("Nothing here is looped.");
+
         public int Find(Entity source, int channel) => throw new NotSupportedException("Nothing here has a channel.");
 
         public int Find(string name) => Numbers(one => one.Cue.Source == null && IsNamed(one, name)).FirstOrDefault();
@@ -154,7 +158,7 @@ namespace Overdue.Tests
 
         public void Dim(float share, float seconds) => throw new NotSupportedException("Nobody here asks for it.");
 
-        public void Frame(in Eye ear, Halt halt)
+        public void Frame(in Eye ear, Halt halt, bool isEarThere = true)
         {
             bool isFirst = halt == Halt.Game && !isHalted;
             for (int index = Sounds.Count - 1; index >= 0; index--)

@@ -93,10 +93,12 @@ namespace Overdue.App
                 (each, isOn) => each.HasSmoothPictures = isOn);
             yield return ("moving_billboards", each => each.HasMovingBillboards,
                 (each, isOn) => each.HasMovingBillboards = isOn);
+            yield return ("mend_sight", each => each.MendsSight, (each, isOn) => each.MendsSight = isOn);
             yield return ("mend_tower_door", each => each.MendsTowerDoor, (each, isOn) => each.MendsTowerDoor = isOn);
             yield return ("mend_misspelt_answers", each => each.MendsMisspeltAnswers,
                 (each, isOn) => each.MendsMisspeltAnswers = isOn);
-            yield return ("mend_stuck_door", each => each.MendsStuckDoor, (each, isOn) => each.MendsStuckDoor = isOn);
+            yield return ("mend_stuck_door", each => each.MendsBlockedWays,
+                (each, isOn) => each.MendsBlockedWays = isOn);
             yield return ("mend_quests", each => each.MendsQuests, (each, isOn) => each.MendsQuests = isOn);
             yield return ("mend_goals", each => each.MendsGoals, (each, isOn) => each.MendsGoals = isOn);
             yield return ("mend_bracelet", each => each.MendsBracelet, (each, isOn) => each.MendsBracelet = isOn);

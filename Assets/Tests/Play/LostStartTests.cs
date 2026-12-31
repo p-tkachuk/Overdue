@@ -35,7 +35,7 @@ namespace Overdue.Tests
             files.All["maps/attic.bsp"] = map.ToFile();
             files.All["models/entity.dat"] = GameText.ENCODING.GetBytes(
                 MadeUpTable.Line(LEADER, "char", box: "-12|-12|0|12|12|64", gait: "60|180", speed: "6"));
-            choices = new Choices { MendsStuckDoor = true };
+            choices = new Choices { MendsBlockedWays = true };
             parts = MadeUpParts.Of(files, _ => { }, choices: choices);
             game = new Game(parts, null);
         }
@@ -49,7 +49,7 @@ namespace Overdue.Tests
         [Test]
         public void ItEndsWhereItDidWhenThePlayerWantsNoMend()
         {
-            choices.MendsStuckDoor = false;
+            choices.MendsBlockedWays = false;
 
             Assert.That(PlaceIn(TUNNEL, "fromsunstrip"), Is.EqualTo(FIRST));
         }

@@ -142,11 +142,15 @@ namespace Overdue.App
             }
         }
 
-        private void OnDestroy()
+        // Not only as the program ends: when scripts change while it is played in the Editor, Unity asks this too, and
+        // then forgets all that is here. What outlives that, like the ear and the quality, can only be let go before.
+        private void OnDisable()
         {
             Close();
-            compiled.Dispose();
-            quality.Restore();
+            compiled?.Dispose();
+            compiled = null;
+            quality?.Restore();
+            quality = null;
         }
 
         private void Quit()

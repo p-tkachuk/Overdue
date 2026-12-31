@@ -20,10 +20,10 @@ namespace Overdue.Showing
             Kind = kind;
         }
 
-        /// <summary>One that somebody or something is heard with once, as loud and as far as its words say.</summary>
+        /// <summary>One that somebody or something is heard with, as loud and as far as its words say.</summary>
         /// <param name="name">As the game's data writes it.</param>
-        public SoundCue(string name, Entity source)
-            : this(name, source, null, null, null, 0, false, null)
+        public SoundCue(string name, Entity source, bool isLooped = false)
+            : this(name, source, null, null, null, 0, isLooped, null)
         {
         }
 

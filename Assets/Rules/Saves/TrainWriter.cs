@@ -34,7 +34,7 @@ namespace Overdue.Saves
             bool goes = false;
             if (now.Corner == null)
             {
-                WriteCorners(change, false, null, string.Empty, null);
+                WriteCorners(change, now.StaysOn, null, string.Empty, null);
                 change.PlanNothing();
             }
             else if (stands != null)
@@ -47,8 +47,7 @@ namespace Overdue.Saves
                 goes = now.IsOn;
                 WriteCorners(
                     change, goes, now.Corner, now.Corner.Words.Find(WordKeys.TARGET), now.HasFired ? null : now.Corner);
-                change.Numbers.Number(
-                    EntityPlaces.WAIT_AT_CORNER, (float)LeadingNumber.Of(now.Corner.Words.Find(WordKeys.WAIT)));
+                change.Numbers.Number(EntityPlaces.WAIT_AT_CORNER, WaitAt(now.Corner, now.StaysOn));
                 WriteWay(change, tick);
             }
 
@@ -60,7 +59,7 @@ namespace Overdue.Saves
             Motion now = change.Now.Mover;
             Motion was = change.Was.Mover;
             return now.IsOn != was.IsOn || now.Corner != was.Corner || now.Due != was.Due
-                || now.HasFired != was.HasFired || change.Now.Place != change.Was.Place;
+                || now.HasFired != was.HasFired || now.StaysOn != was.StaysOn || change.Now.Place != change.Was.Place;
         }
 
         // The corner at which a train waits to go on; null for one that does not.
@@ -69,6 +68,18 @@ namespace Overdue.Saves
             Motion now = change.Now.Mover;
             return now.Corner != null && now.IsOn && now.Due != 0 && !now.HasFired
                 ? corners.At(LowestOf(change.Now)) : null;
+        }
+
+        // The game has whatever comes by itself to the last corner of its way stay there, and what was called there not
+        // wait.
+        private static float WaitAt(Entity corner, bool isCalled)
+        {
+            if (corner.Words.Find(WordKeys.TARGET).Length == 0)
+            {
+                return isCalled ? 0f : TrainMaker.STAYS;
+            }
+
+            return (float)LeadingNumber.Of(corner.Words.Find(WordKeys.WAIT));
         }
 
         private static void WriteWay(EntityChange change, long tick)

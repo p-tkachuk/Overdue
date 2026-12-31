@@ -4,7 +4,10 @@ using Overdue.Basics;
 
 namespace Overdue.Maps
 {
-    /// <summary>Which clusters can be seen from each cluster, as the map's file has it. It never changes.</summary>
+    /// <summary>
+    /// Which clusters can be seen from each cluster, as the map's file has it, and if so asked, mended where the file sees
+    /// one way only. It never changes.
+    /// </summary>
     internal sealed class ClusterRows
     {
         private const int NUMBER_SIZE = 4;
@@ -18,8 +21,12 @@ namespace Overdue.Maps
         private readonly byte[] table;
         private readonly int rowLength;
 
+        // Null when they stay as the file has them.
+        private readonly OneSidedSight oneSided;
+
+        /// <param name="isMended">Whether each cluster also sees those that see it.</param>
         /// <exception cref="InvalidDataException">The rows are damaged, or a leaf's cluster has none.</exception>
-        public ClusterRows(MapFile map)
+        public ClusterRows(MapFile map, bool isMended)
         {
             table = map.Sight;
             Count = table.Length == 0 ? 0 : ReadCount();
@@ -34,6 +41,9 @@ namespace Overdue.Maps
                 FormatGuard.Require(
                     Count == 0 || leaf.Cluster < Count, "A leaf of the map has a cluster that sees nothing.");
             }
+
+            // It asks these rows themselves, which are still as the file has them.
+            oneSided = isMended ? new OneSidedSight(this) : null;
         }
 
         /// <summary>How many clusters there are; 0 when the map does not say what can be seen.</summary>
@@ -41,6 +51,13 @@ namespace Overdue.Maps
 
         /// <summary>Adds the clusters that can be seen from a cluster.</summary>
         public void AddSeenFrom(int cluster, ClusterSet seen)
+        {
+            AddAsInFile(cluster, seen);
+            oneSided?.AddTo(cluster, seen);
+        }
+
+        /// <summary>The same as the file has it, also where the rows are mended. What is heard goes by this.</summary>
+        public void AddAsInFile(int cluster, ClusterSet seen)
         {
             byte[] bits = seen.Bits;
             int at = OffsetOf(cluster);

@@ -33,6 +33,16 @@ namespace Overdue.Menus
         /// <summary>The name of the text on the bar that leads out.</summary>
         public string ExitText { get; set; }
 
+        /// <summary>One frame of what goes on behind its pages.</summary>
+        public void GoOn()
+        {
+            // By their places, as going through them otherwise leaves something behind in every frame.
+            for (int index = 0; index < Pages.Count; index++)
+            {
+                Pages[index].GoOn();
+            }
+        }
+
         /// <summary>The number of the page that a word of the console means, from 0; less for none.</summary>
         public int PageOf(string word) =>
             Array.FindIndex(words, one => string.Equals(one, word, StringComparison.OrdinalIgnoreCase));

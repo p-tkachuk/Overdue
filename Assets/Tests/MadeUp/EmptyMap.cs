@@ -27,6 +27,9 @@ namespace Overdue.Tests
         public IReadOnlyList<IReadOnlyDictionary<string, string>> Things { get; } =
             new[] { new Dictionary<string, string>() };
 
+        /// <summary>What it is divided into; null for nothing.</summary>
+        public IAreas DividedInto { get; set; }
+
         public string ThingsText => string.Empty;
 
         public IReadOnlyList<Body> Bodies { get; }
@@ -38,6 +41,8 @@ namespace Overdue.Tests
         public ILightmaps Light() => throw new NotSupportedException("Nobody draws this map.");
 
         public ISight Sight() => throw new NotSupportedException("Nobody looks at this map.");
+
+        public IAreas Areas() => DividedInto;
 
         public Vector3 LightAt(Vector3 place, Lights lights) => Vector3.Zero;
     }

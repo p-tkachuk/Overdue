@@ -49,7 +49,7 @@ namespace Overdue.Movers
 
         // One that has gone up already comes down the same way, whatever the player has chosen meanwhile.
         private bool IsMended =>
-            choices.MendsStuckDoor || Vector3.Distance(Door.Place, origin) > way.Length() + NOWHERE;
+            choices.MendsBlockedWays || Vector3.Distance(Door.Place, origin) > way.Length() + NOWHERE;
 
         public override (Vector3 Lowest, Vector3 Highest) FindSpace() =>
             (origin + Door.Lowest, origin + Door.Highest);

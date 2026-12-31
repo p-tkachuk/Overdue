@@ -91,6 +91,7 @@ namespace Overdue.Tests
         public void AChannelHasOneSound()
         {
             int first = stage.Sounds.Play(new SoundCue("clang", cook, 1f, channel: 2));
+            stage.Frame();
             int other = stage.Sounds.Play(new SoundCue("clang", cook, 1f, channel: 3));
             stage.Frame();
             Assert.That(stage.Sounds.Find(cook, 2), Is.EqualTo(first));
@@ -105,6 +106,36 @@ namespace Overdue.Tests
             Assert.That(stage.CountOf("clang"), Is.EqualTo(2));
             stage.Sounds.Play(new SoundCue("nothing", cook, 1f, channel: 2));
             Assert.That(stage.Sounds.Find(cook, 2), Is.Zero, "a missing sound ends the one before too");
+        }
+
+        // The game keeps one sound of each to tell of, and tells of it once in a tick.
+        [Test]
+        public void OfThoseOnChannelsOnlyTheLastBeforeAFrameIsHeard()
+        {
+            stage.Sounds.Play(new SoundCue("squash", cook, 1f, channel: 1));
+            stage.Sounds.Play(new SoundCue("clang", cook, 1f));
+            int last = stage.Sounds.Play(new SoundCue("scream", cook, 1f, channel: 4));
+            stage.Frame();
+            Assert.That(stage.Names, Is.EqualTo("clang scream"), "one that was asked for without a channel stays");
+            Assert.That(stage.Sounds.Find(cook, 1), Is.Zero);
+            Assert.That(stage.Sounds.Find(cook, 4), Is.EqualTo(last));
+
+            stage.Sounds.Play(new SoundCue("squash", cook, 1f, channel: 1));
+            stage.Frame(0.02f);
+            Assert.That(stage.Names, Is.EqualTo("clang scream squash"), "one that a frame has had is not lost");
+        }
+
+        [Test]
+        public void ALoopThatIsLetEndGoesThroughToItsEnd()
+        {
+            stage.Store.Lasts("hum", 1f);
+            int hum = stage.Sounds.Play(new SoundCue("hum", cook, 1f, 1f, 2, true));
+            stage.Pass(1.5f);
+            stage.Sounds.LetEnd(hum);
+            stage.Pass(0.4f, () => Assert.That(stage.Names, Is.EqualTo("hum")));
+            stage.Pass(0.2f);
+            Assert.That(stage.Names, Is.Empty);
+            Assert.That(stage.Sounds.IsHeard(hum), Is.False);
         }
 
         [Test]
@@ -139,8 +170,9 @@ namespace Overdue.Tests
             Entity door = stage.Add("func_door", Vector3.Zero, "volume", "0.4", "attenuation", "-1");
             stage.Sounds.Play(new SoundCue("set_out", door));
             stage.Sounds.Play(new SoundCue("clang", door, 1f));
-            stage.Sounds.Play(new SoundCue("clang", door, 1f, channel: 1));
             stage.Frame();
+            stage.Sounds.Play(new SoundCue("clang", door, 1f, channel: 1));
+            stage.Frame(0.02f);
             Assert.That(stage.Of("set_out").Loudness, Is.EqualTo(0.4f).Within(SoundStage.NEARLY));
             Assert.That(stage.Of("set_out").Place, Is.Null);
             Assert.That(stage.CountOf("clang"), Is.EqualTo(2));
@@ -164,14 +196,16 @@ namespace Overdue.Tests
         }
 
         [Test]
-        public void ASpeakerCanSoundOverItself()
+        public void ASpeakerCutsItselfShort()
         {
             Entity speaker = stage.Add("target_speaker", Vector3.Zero);
             stage.Sounds.Play(new SoundCue("clang", speaker));
             stage.Pass(0.2f);
+            HeardSound first = stage.Only;
             stage.Sounds.Play(new SoundCue("clang", speaker));
             stage.Frame();
-            Assert.That(stage.CountOf("clang"), Is.EqualTo(2));
+            Assert.That(stage.Only, Is.Not.SameAs(first));
+            Assert.That(stage.Only.At, Is.Zero);
         }
 
         [Test]

@@ -4,6 +4,7 @@ using System.Linq;
 using Overdue.Files;
 using Overdue.Maps;
 using Overdue.Pictures;
+using Overdue.Settings;
 
 namespace Overdue.Tests
 {
@@ -21,7 +22,9 @@ namespace Overdue.Tests
 
         public KeptPictures Pictures { get; } = new KeptPictures();
 
-        public IMaps Maps => MapsUnderTest.Create(Files, Texts, Pictures);
+        public Choices Choices { get; } = new Choices();
+
+        public IMaps Maps => MapsUnderTest.Create(Files, Texts, Pictures, Choices);
 
         public IMap Read(MadeUpMap map)
         {

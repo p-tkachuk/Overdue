@@ -79,7 +79,7 @@ namespace Overdue.Tests
                 .Say("soundonce=e.wav,3,1").SayOfTheScene("soundcenter=f.wav;soundcenterloop=g.wav,1");
             string heard = HeardOfSkipped(stage);
             Assert.That(heard.Split("; "), Is.EquivalentTo(
-                new[] { "end battle/clerk/clerk_pain.wav", "end voice 1", "end e.wav", "end f.wav" }));
+                new[] { "end a.wav", "end battle/clerk/clerk_pain.wav", "end voice 1", "end e.wav", "end f.wav" }));
             Assert.That(stage.Tick(5).Kit.Sounds.On, Is.EqualTo("d.wav g.wav"));
         }
 
@@ -137,7 +137,7 @@ namespace Overdue.Tests
         {
             var stage = new EffectStage().Say("soundloop=hum.wav,2,1;soundloop=low.wav,1,1")
                 .Say("soundonce=a.wav,2,1;soundonce=a.wav,1,0", 1f);
-            Assert.That(HeardOfSkipped(stage), Is.EqualTo("end hum.wav; end low.wav"));
+            Assert.That(HeardOfSkipped(stage), Is.EqualTo("end hum.wav; let end low.wav"));
         }
 
         [Test]

@@ -13,11 +13,13 @@ namespace Overdue.Maps
 
         /// <param name="faces">The faces that are drawn.</param>
         /// <param name="lights">The samples of each face of the file.</param>
+        /// <param name="isSightMended">Whether one sees also what the file lets see only the other way.</param>
         /// <exception cref="System.IO.InvalidDataException">
         /// The map's tree is none, or what it says about sight is damaged.
         /// </exception>
         public Map(
-            string name, MapFile file, IReadOnlyList<Face> faces, IReadOnlyList<FaceLight> lights, LampPatterns lamps)
+            string name, MapFile file, IReadOnlyList<Face> faces, IReadOnlyList<FaceLight> lights, LampPatterns lamps,
+            bool isSightMended)
         {
             this.lamps = lamps;
             Name = name;
@@ -28,7 +30,7 @@ namespace Overdue.Maps
             litFaces = new LitFaces(file, faces, lights);
             var tree = new SpaceTree(file);
             floorLight = new FloorLight(file, tree, lights, lamps);
-            space = new MapSpace(file, tree);
+            space = new MapSpace(file, tree, isSightMended);
             Fogs = FogReader.Read(file);
         }
 
@@ -47,6 +49,8 @@ namespace Overdue.Maps
         public ILightmaps Light() => new Lightmaps(litFaces, lamps);
 
         public ISight Sight() => new MapSight(space);
+
+        public IAreas Areas() => space.Tree.IsEmpty ? null : new MapAreas(space);
 
         public Vector3 LightAt(Vector3 place, Lights lights) => floorLight.At(place, lights);
     }

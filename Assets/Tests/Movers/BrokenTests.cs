@@ -52,7 +52,8 @@ namespace Overdue.Tests
             level.Pass(20);
 
             Assert.That(left.Place, Is.Not.EqualTo(Vector3.Zero));
-            Assert.That(level.Machine.Heard, Has.All.EqualTo((left, "left.wav")));
+            Assert.That(level.Machine.Heard, Has.Some.EqualTo((left, "left.wav")));
+            Assert.That(level.Machine.Heard, Has.All.Matches<(Entity Source, string Name)>(one => one.Source == left));
         }
 
         [Test]

@@ -36,14 +36,33 @@ namespace Overdue.Sounds
         /// One frame, also when there is no level. Asked by Play after all have moved and the view is chosen.
         /// </summary>
         /// <param name="ear">Where it is heard from: the eye of the picture.</param>
-        void Frame(in Eye ear, Halt halt);
+        /// <param name="isEarThere">
+        /// False in the frame in which a level comes in, as nobody has looked at it yet. What is heard at somebody or at
+        /// a place then waits for the next frame.
+        /// </param>
+        void Frame(in Eye ear, Halt halt, bool isEarThere = true);
 
-        /// <summary>Begins a sound, which is heard from the next frame on.</summary>
+        /// <summary>
+        /// Begins a sound, which is heard from the next frame on. While a shut passage lies between the ear and
+        /// somebody, what he is to be heard with on a channel, or with only its name, waits until it is open, and the
+        /// last of it is heard then. So it is too while somebody whom the game has heard only in sight is out of it.
+        /// Of these sounds of one source only the last is heard that was asked for before a frame, on whatever
+        /// channel, and only the last goes on when he is heard again. One at a place of which nothing comes as far as
+        /// the ear is not heard at all, or begins anew when it is near enough if it is looped. With an empty name
+        /// nothing begins, but it takes the place of others as a sound does: so somebody is made silent on a channel.
+        /// </summary>
         /// <returns>A number for it that no other sound gets; 0 when there is no such sound.</returns>
         int Play(in SoundCue cue);
 
         /// <summary>Whether a sound has begun and not ended. It is so too while nobody can hear it.</summary>
         bool IsHeard(int number);
+
+        /// <summary>
+        /// Whether a sound has not ended and waits to be heard: it was asked for since the last frame, or its source is
+        /// shut off. Of what somebody is heard with on his channels the next one that is asked for is heard then, and
+        /// not this one. It is not so for a loop that is only too far away, which begins again by itself.
+        /// </summary>
+        bool IsUnheard(int number);
 
         /// <summary>
         /// The sound that was asked for on somebody's channel and has not ended; 0 for none.
@@ -55,6 +74,13 @@ namespace Overdue.Sounds
 
         /// <summary>Ends a sound: at once, or evenly within some seconds. A number of none does nothing.</summary>
         void End(int number, float seconds = 0f);
+
+        /// <summary>
+        /// Has a looped sound end when it next comes to its end, in place of beginning again. One that is too far away
+        /// is heard once more when it is near enough, and one whose source is shut off ends at once. A number of none,
+        /// or of one that is not looped, does nothing.
+        /// </summary>
+        void LetEnd(int number);
 
         /// <summary>The same for all that were asked for by this name, wherever they are heard from.</summary>
         void End(string name, float seconds = 0f);
@@ -68,11 +94,15 @@ namespace Overdue.Sounds
         void EndAll();
 
         /// <summary>
-        /// Gives a sound another volume in place of its own: one at once, from there evenly another, which it keeps.
+        /// Gives a sound another volume in place of its own: one at once, from there evenly another, which it keeps, also
+        /// while it is too far away. Once its source is shut off it has its own again, and cannot be given another.
         /// </summary>
         void Fade(int number, float from, float to, float seconds);
 
-        /// <summary>The same for how fast it runs, and so how high it is; 1 is as it was recorded.</summary>
+        /// <summary>
+        /// The same for how fast it runs, and so how high it is; 1 is as it was recorded. That it loses when it is too
+        /// far away as well, unless it is still on its way from one to the other when it is near again.
+        /// </summary>
         void Bend(int number, float from, float to, float seconds);
 
         /// <summary>Takes a sound to another place that was asked for at a place.</summary>

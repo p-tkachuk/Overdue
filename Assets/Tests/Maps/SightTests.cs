@@ -39,6 +39,43 @@ namespace Overdue.Tests
             Assert.That(SeenFaces(sight, map), Is.EqualTo(new[] { 0, 3, 77 }));
         }
 
+        // Room 2 sees room 0, and room 0 does not see it: such a map has a hole there.
+        [TestCase(false, new[] { 0, 1 })]
+        [TestCase(true, new[] { 0, 1, 2 })]
+        public void OnlyWithSightMendedOneSeesWhatSeesOneself(bool isMended, int[] seen)
+        {
+            var space = new MadeUpSpace(Rooms(4, _ => 1))
+            {
+                Sees = { [0] = new[] { 0, 1 }, [1] = new[] { 0, 1 }, [2] = new[] { 0, 2 } },
+            };
+            IMap map = Read(space, 4, isMended);
+            ISight sight = map.Sight();
+
+            sight.LookFrom(InRoom(0), SHUT);
+            Assert.That(SeenFaces(sight, map), Is.EqualTo(seen));
+            Assert.That(sight.CanSee(new Vector3(210, 0, 0), new Vector3(290, 50, 50)), Is.EqualTo(isMended), "a box");
+            Assert.That(sight.CanSee(new Vector3(310, 0, 0), new Vector3(390, 50, 50)), Is.False, "nobody sees room 3");
+
+            sight.LookFrom(InRoom(2), SHUT);
+            Assert.That(SeenFaces(sight, map), Is.EqualTo(new[] { 0, 2 }), "the other way it is as it was");
+        }
+
+        [Test]
+        public void MendedSightDoesNotGoThroughAShutPassage()
+        {
+            var space = new MadeUpSpace(Rooms(2, room => room + 1))
+            {
+                Sees = { [1] = new[] { 0, 1 } }, Passages = { (1, 2, 7) },
+            };
+            IMap map = Read(space, 2, isMended: true);
+            ISight sight = map.Sight();
+
+            sight.LookFrom(InRoom(0), SHUT);
+            Assert.That(SeenFaces(sight, map), Is.EqualTo(new[] { 0 }));
+            sight.LookFrom(InRoom(0), new HashSet<int> { 7 });
+            Assert.That(SeenFaces(sight, map), Is.EqualTo(new[] { 0, 1 }));
+        }
+
         [Test]
         public void ThroughPassagesThatAreOpenOneSeesOtherAreas()
         {
@@ -307,7 +344,7 @@ namespace Overdue.Tests
             return map.Sight();
         }
 
-        private static IMap Read(MadeUpSpace space, int faces)
+        private static IMap Read(MadeUpSpace space, int faces, bool isMended = false)
         {
             var made = new MadeUpMap { Space = space };
             int plain = made.AddFinish("plain");
@@ -316,7 +353,7 @@ namespace Overdue.Tests
                 made.AddFace(plain, MadeUpMap.Floor(face * 100, 0, face * 100 + 64, 64));
             }
 
-            return new MadeUpLevel().Read(made);
+            return new MadeUpLevel { Choices = { MendsSight = isMended } }.Read(made);
         }
 
         private static int[] SeenFaces(ISight sight, IMap map) =>

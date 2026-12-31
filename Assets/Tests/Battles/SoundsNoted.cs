@@ -33,9 +33,13 @@ namespace Overdue.Tests
 
         public void Leave() => throw new NotSupportedException();
 
-        public void Frame(in Eye ear, Halt halt) => throw new NotSupportedException();
+        public void Frame(in Eye ear, Halt halt, bool isEarThere = true) => throw new NotSupportedException();
 
         public bool IsHeard(int number) => throw new NotSupportedException();
+
+        public bool IsUnheard(int number) => throw new NotSupportedException();
+
+        public void LetEnd(int number) => throw new NotSupportedException();
 
         public int Find(Entity source, int channel) => throw new NotSupportedException();
 

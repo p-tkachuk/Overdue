@@ -15,8 +15,8 @@ namespace Overdue.Tests
         [TestCase("soundonce=bang.wav,7,1,1.5,5", "once bang.wav by clerk on 1 loud 0.5 reach 1")]
         [TestCase("soundonce=bang.wav,0,1,-1,-1", "once bang.wav by clerk on 1 loud 0.5 reach 1")]
         [TestCase("soundloop=hum.wav,2,1,0,0", "loop hum.wav by clerk on 2 loud 0.5 reach 0")]
-        [TestCase("soundpain", "once battle/clerk/clerk_pain.wav by clerk on 1 loud 0.5 reach 1")]
-        [TestCase("sounddeath", "once battle/clerk/clerk_death.wav by clerk on 1 loud 0.5 reach 1")]
+        [TestCase("soundpain", "once battle/clerk/clerk_pain.wav by clerk on 0 loud 0.5 reach 1")]
+        [TestCase("sounddeath", "once battle/clerk/clerk_death.wav by clerk on 0 loud 0.5 reach 1")]
         public void HeIsHeard(string order, string expected)
         {
             Assert.That(Ask(order), Is.EqualTo(expected));
@@ -28,7 +28,20 @@ namespace Overdue.Tests
             var stage = new EffectStage().Say("linkent=PlayerChar0;soundpain");
             Assert.That(
                 stage.Play().Heard(), Is.EqualTo("once battle/character_first_com/character_first_com_pain.wav "
-                    + "by character_first on 1 loud 0.5 reach 1"));
+                    + "by character_first on 0 loud 0.5 reach 1"));
+        }
+
+        [Test]
+        public void ACryIsHeardBesideHisChannelsAndEndsOnlyTheCryBeforeIt()
+        {
+            var stage = new EffectStage().Say("soundonce=a.wav,1,1;soundonce=b.wav,1,0;soundpain")
+                .Say("sounddeath", 0.1f).Play();
+            Assert.That(stage.Kit.Sounds.On, Is.EqualTo("a.wav battle/clerk/clerk_pain.wav"));
+            stage.Tick(2);
+            Assert.That(stage.Kit.Sounds.On, Is.EqualTo("a.wav battle/clerk/clerk_death.wav"));
+            stage.Kit.Sounds.RunOut("a.wav");
+            stage.Tick(2);
+            Assert.That(stage.Kit.Sounds.On, Is.EqualTo("battle/clerk/clerk_death.wav b.wav"), "it still waited");
         }
 
         [Test]
@@ -113,8 +126,9 @@ namespace Overdue.Tests
             Assert.That(stage.Kit.Sounds.On, Is.EqualTo("run.wav"));
         }
 
+        // The game leaves out one that comes while another waits already.
         [Test]
-        public void SeveralWaitOneBehindTheOther()
+        public void OnlyOneWaitsBehindAnother()
         {
             var stage = new EffectStage().Say("soundonce=a.wav,1,1;soundonce=b.wav,1,0;soundonce=c.wav,1,0").Play();
             stage.Tick();
@@ -124,13 +138,44 @@ namespace Overdue.Tests
             Assert.That(stage.Kit.Sounds.On, Is.EqualTo("b.wav"));
             stage.Kit.Sounds.RunOut("b.wav");
             stage.Tick(2);
+            Assert.That(stage.Kit.Sounds.On, Is.Empty);
+        }
+
+        // Nothing is kept for him: each takes the place of the one before, as nobody hears that.
+        [Test]
+        public void BehindAShutPassageOnlyTheLastIsLeft()
+        {
+            var stage = new EffectStage().Say("soundonce=a.wav,1,1;soundonce=b.wav,1,0;soundonce=c.wav,1,0");
+            stage.Kit.Sounds.AreShutOff = true;
+            stage.Play().Tick(3);
             Assert.That(stage.Kit.Sounds.On, Is.EqualTo("c.wav"));
         }
 
         [Test]
-        public void ALoopMakesWayForOneThatWaits()
+        public void ClearingOneChannelEndsWhatNobodyHasHeardOnTheOthers()
+        {
+            var stage = new EffectStage().Say("soundonce=a.wav,2,1").Say("soundclear=1", 0.2f);
+            stage.Kit.Sounds.AreShutOff = true;
+            stage.Play().Tick(4);
+            Assert.That(stage.Kit.Sounds.On, Is.Empty);
+        }
+
+        [Test]
+        public void ClearingOneChannelLeavesWhatIsHeardOnTheOthers()
+        {
+            var stage = new EffectStage().Say("soundonce=a.wav,2,1").Say("soundclear=1", 0.2f).Play().Tick(4);
+            Assert.That(stage.Kit.Sounds.On, Is.EqualTo("a.wav"));
+        }
+
+        // It goes through to its end once more, and the other begins then.
+        [Test]
+        public void ALoopMakesWayAtItsEndForOneThatWaits()
         {
             var stage = new EffectStage().Say("soundloop=hum.wav,1,1;soundonce=stop.wav,1,0").Play().Tick();
+            Assert.That(stage.Heard(), Does.Contain("let end hum.wav"));
+            Assert.That(stage.Kit.Sounds.On, Is.EqualTo("hum.wav"));
+            stage.Kit.Sounds.RunOut("hum.wav");
+            stage.Tick(2);
             Assert.That(stage.Kit.Sounds.On, Is.EqualTo("stop.wav"));
         }
 

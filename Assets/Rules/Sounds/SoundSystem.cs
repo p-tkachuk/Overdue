@@ -18,6 +18,7 @@ namespace Overdue.Sounds
         private readonly Clock clock;
         private readonly Heard heard;
         private readonly Volumes volumes;
+        private readonly ShutOff shutOff = new ShutOff();
         private readonly ActiveSounds sounds;
         private readonly IKept<Sound> store;
         private readonly SoundsAhead ahead;
@@ -36,7 +37,7 @@ namespace Overdue.Sounds
             this.heard = heard;
             store = sounds;
             volumes = new Volumes(settings);
-            this.sounds = new ActiveSounds(sounds, volumes);
+            this.sounds = new ActiveSounds(sounds, volumes, shutOff);
             ahead = new SoundsAhead(sounds);
             hums = new Hums(this.sounds);
             speakers = new Speakers(this.sounds, clock, dice);
@@ -58,6 +59,7 @@ namespace Overdue.Sounds
             Leave();
             this.level = level;
             this.animations = animations;
+            shutOff.Enter(level);
             speakers.Enter(level);
         }
 
@@ -66,6 +68,7 @@ namespace Overdue.Sounds
         {
             level = null;
             animations = null;
+            shutOff.Leave();
             hums.Leave();
             speakers.Leave();
             steps.Leave();
@@ -73,7 +76,7 @@ namespace Overdue.Sounds
         }
 
         /// <inheritdoc/>
-        public void Frame(in Eye ear, Halt halt)
+        public void Frame(in Eye ear, Halt halt, bool isEarThere = true)
         {
             heard.Ear = ear;
             ahead.Tell(heard.Soon);
@@ -81,6 +84,11 @@ namespace Overdue.Sounds
             sounds.Take(halt);
             if (level != null)
             {
+                if (isEarThere)
+                {
+                    shutOff.Frame(ear.Place, level, clock.IsTick);
+                }
+
                 hums.Frame(level, halt == Halt.Nothing);
                 if (halt == Halt.Nothing)
                 {
@@ -89,7 +97,8 @@ namespace Overdue.Sounds
                 }
             }
 
-            sounds.Frame(ear.Place, level, clock.Share, clock.RealSeconds, halt, heard.Sounds);
+            Vector3? place = isEarThere ? ear.Place : (Vector3?)null;
+            sounds.Frame(place, level, clock.Share, clock.RealSeconds, halt, heard.Sounds);
         }
 
         /// <inheritdoc/>
@@ -97,6 +106,9 @@ namespace Overdue.Sounds
 
         /// <inheritdoc/>
         public bool IsHeard(int number) => Find(number) != null;
+
+        /// <inheritdoc/>
+        public bool IsUnheard(int number) => Find(number)?.IsUnheard ?? false;
 
         /// <inheritdoc/>
         public int Find(Entity source, int channel) =>
@@ -109,6 +121,9 @@ namespace Overdue.Sounds
 
         /// <inheritdoc/>
         public void End(int number, float seconds = 0f) => Find(number)?.End(seconds);
+
+        /// <inheritdoc/>
+        public void LetEnd(int number) => Find(number)?.LetEnd();
 
         /// <inheritdoc/>
         public void End(string name, float seconds = 0f) => sounds.End(sound => sound.IsCalled(name), seconds);

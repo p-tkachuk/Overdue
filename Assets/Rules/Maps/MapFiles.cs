@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Overdue.Files;
 using Overdue.Pictures;
+using Overdue.Settings;
 
 namespace Overdue.Maps
 {
@@ -15,11 +16,14 @@ namespace Overdue.Maps
         private readonly IGameFiles files;
         private readonly IKept<Picture> pictures;
         private readonly LampPatterns lamps;
+        private readonly Choices choices;
 
-        public MapFiles(IGameFiles files, IGameTexts texts, IKept<Picture> pictures)
+        /// <param name="choices">The player's; null for those at the start.</param>
+        public MapFiles(IGameFiles files, IGameTexts texts, IKept<Picture> pictures, Choices choices = null)
         {
             this.files = files;
             this.pictures = pictures;
+            this.choices = choices ?? new Choices();
             lamps = new LampPatterns(texts);
         }
 
@@ -38,7 +42,8 @@ namespace Overdue.Maps
             MapFile tables = MapFileReader.Read(file);
             var looks = new FaceLooks(tables, new MapPictures(pictures, CutOutPictures.Read(files)));
             FaceLight[] lights = tables.Faces.Select(face => new FaceLight(tables, face)).ToArray();
-            return new Map(name, tables, FaceReader.Read(tables, looks, lights), lights, lamps);
+            return new Map(
+                name, tables, FaceReader.Read(tables, looks, lights), lights, lamps, choices.MendsSight);
         }
 
         private static string WithoutFolderAndEnding(string path)

@@ -127,7 +127,34 @@ namespace Overdue.Tests
 
         [Test]
         public void OnTheWayToACornerWithoutAWaitItHasNone() => Assert.That(
-            Written((train, level) => Send(train, level, 5), one => one.Float(WAIT, 7f)).Float(WAIT), Is.Zero);
+            Written((train, level) => Send(train, level, 3), one => one.Float(WAIT, 7f)).Float(WAIT), Is.Zero);
+
+        // By that the game knows whether it is still to count as on when it is there.
+        [TestCase(true, 0f)]
+        [TestCase(false, -1f)]
+        public void OnTheWayToItsLastCornerItStaysThereUnlessItWasCalled(bool wasCalled, float wait)
+        {
+            UnpackedSave.SavedNumbers train = Written((one, level) =>
+            {
+                Send(one, level, 5);
+                one.Mover.StaysOn = wasCalled;
+                PutLowestAt(one, 250f);
+            });
+
+            Assert.That((train.Whole(200), train.Float(WAIT)), Is.EqualTo((9, wait)));
+        }
+
+        [Test]
+        public void OneThatWasCalledToItsEndStillCountsAsOn()
+        {
+            UnpackedSave.SavedNumbers train = Written((one, level) =>
+            {
+                one.Mover = new Motion { StaysOn = true };
+                PutLowestAt(one, 300f);
+            });
+
+            Assert.That((train.Whole(200), train.Whole(LEFT_FOR), train.Float(TIME)), Is.EqualTo((9, NOBODY, 0f)));
+        }
 
         [Test]
         public void OneThatHasNotMovedStaysAsItIs() =>

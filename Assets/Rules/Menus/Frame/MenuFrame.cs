@@ -85,6 +85,8 @@ namespace Overdue.Menus
 
         public void Frame()
         {
+            mainMenu.GoOn();
+            partyMenu.GoOn();
             if (IsOpen)
             {
                 open.Frame();

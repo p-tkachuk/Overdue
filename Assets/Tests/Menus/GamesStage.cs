@@ -80,6 +80,7 @@ namespace Overdue.Tests
 
         public void Frame()
         {
+            Page.GoOn();
             Board.Frame(true);
             Page.Frame();
         }

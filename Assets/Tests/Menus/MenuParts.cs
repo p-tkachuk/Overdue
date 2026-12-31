@@ -56,6 +56,9 @@ namespace Overdue.Tests
 
         public int Frames { get; private set; }
 
+        /// <summary>The frames that it had whether it was shown or not.</summary>
+        public int AllFrames { get; private set; }
+
         /// <summary>The key that it takes.</summary>
         public string Key { get; set; }
 
@@ -81,6 +84,8 @@ namespace Overdue.Tests
         }
 
         public void Close() => asked.Add($"close {Name}");
+
+        public void GoOn() => AllFrames++;
 
         public void Frame()
         {

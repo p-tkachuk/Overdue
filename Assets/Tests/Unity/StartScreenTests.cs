@@ -156,7 +156,7 @@ namespace Overdue.Tests
             Assert.That(IsSeen("Tower door"), Is.True);
             Assert.That(IsSeen("V-sync"), Is.False);
 
-            Switch("Lab building exit").isOn = true;
+            Switch("Blocked ways").isOn = true;
             Find("Back").onClick.Invoke();
             Assert.That(IsSeen("Tower door"), Is.False);
             Assert.That(IsSeen("V-sync"), Is.True);
@@ -179,9 +179,10 @@ namespace Overdue.Tests
 
             Assert.That(Switch("Improved graphics").navigation.selectOnRight, Is.SameAs(Find("Fixes")));
             Assert.That(Find("Fixes").navigation.selectOnLeft, Is.SameAs(Switch("Improved graphics")));
-            Assert.That(Switch("Tower door").navigation.selectOnRight, Is.SameAs(Switch("Missing sounds")));
-            Assert.That(Switch("Missing sounds").navigation.selectOnLeft, Is.SameAs(Switch("Tower door")));
-            Assert.That(Switch(ALL).navigation.selectOnDown, Is.SameAs(Switch("Lab building exit")));
+            Assert.That(
+                Switch("Tower door").navigation.selectOnRight, Is.SameAs(Switch("Missing floors and walls")));
+            Assert.That(Switch("Missing floors and walls").navigation.selectOnLeft, Is.SameAs(Switch("Tower door")));
+            Assert.That(Switch(ALL).navigation.selectOnDown, Is.SameAs(Switch("Blocked ways")));
         }
 
         private static string[] On(Choices choices) => typeof(Choices).GetProperties()

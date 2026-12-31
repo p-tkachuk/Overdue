@@ -11,10 +11,11 @@ namespace Overdue.Settings
         public bool CanSkipScenes { get; set; }
 
         /// <summary>
-        /// Whether a door that the game's data lets go nowhere opens after all, so that one gets past it, and the way
-        /// back from behind it ends where it should.
+        /// Whether ways are free that the game's data blocks: a door that it lets go nowhere opens after all, the way
+        /// back from behind that door ends where it should, and a lift is at the lower end for a party that comes in
+        /// there.
         /// </summary>
-        public bool MendsStuckDoor { get; set; }
+        public bool MendsBlockedWays { get; set; }
 
         /// <summary>
         /// Whether the door of a tower that the dialogs keep shut until nobody can walk through it any more opens once
@@ -30,6 +31,12 @@ namespace Overdue.Settings
 
         /// <summary>Whether the screens that show advertisements play them, and do not stand still.</summary>
         public bool HasMovingBillboards { get; set; }
+
+        /// <summary>
+        /// Whether the parts of a level are drawn that can be seen from where the view is, but that the map's own table of
+        /// sight leaves out from there: they see the view, and it does not see them. A map takes it up as it is read.
+        /// </summary>
+        public bool MendsSight { get; set; }
 
         /// <summary>
         /// Whether the dialogs that give a thing twice or not at all, teach again what is known, or hold somebody to what
@@ -55,9 +62,9 @@ namespace Overdue.Settings
         public bool TellsOfGifts { get; set; }
 
         /// <summary>
-        /// Whether sounds are heard that the game's data leaves silent: one whose name is misspelt is found, and
-        /// somebody who comes and goes with sounds everywhere does so also in the one place where the dialogs leave
-        /// them out.
+        /// Whether sounds are heard that the game's data leaves silent: one whose name is misspelt is found, somebody
+        /// who comes and goes with sounds everywhere does so also in the one place where the dialogs leave them out, and
+        /// the buttons in the window of a lift are heard as the player points at them.
         /// </summary>
         public bool MendsMissingSounds { get; set; }
 

@@ -127,7 +127,27 @@ namespace Overdue.Tests
         }
 
         [Test]
-        public void OneThatIsWrittenInTheNextMenuIsOnlyListedThere()
+        public void WhoHasLeftThePageHearsItAndIsToldInTheSameMenu()
+        {
+            stage.Flow.WritesAtOnce = false;
+            stage.Open();
+            stage.Slots()[0].Clicked();
+            stage.Page.Hide();
+            stage.Taken();
+            int reads = stage.Flow.Reads;
+
+            stage.Flow.Write();
+            stage.Page.GoOn();
+
+            Assert.That(stage.Taken(), Is.EqualTo("say GameSaved for 3; sound processing.wav"));
+            Assert.That(stage.Desk.HasSaved, Is.True);
+            Assert.That(stage.Flow.Reads, Is.EqualTo(reads), "nobody sees the list");
+            stage.Page.GoOn();
+            Assert.That(stage.Taken(), Is.Empty, "once");
+        }
+
+        [Test]
+        public void OneThatIsWrittenInTheNextMenuIsHeardAndListedThere()
         {
             stage.Flow.WritesAtOnce = false;
             stage.Open();
@@ -139,7 +159,7 @@ namespace Overdue.Tests
             stage.Flow.Write();
             stage.Frame();
 
-            Assert.That(stage.Taken(), Is.Empty);
+            Assert.That(stage.Taken(), Is.EqualTo("sound processing.wav"));
             Assert.That((stage.Slots()[0].Text, stage.Desk.HasSaved), Is.EqualTo(("Now (00:01)", false)));
         }
 

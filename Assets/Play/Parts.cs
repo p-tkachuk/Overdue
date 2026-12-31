@@ -68,7 +68,7 @@ namespace Overdue.Play
             tracedLetters = new Kept<Picture>(
                 path => LetterTracer.Trace(pictures.ForReaders.Get(path)), picture => picture.Size, LETTERS_KEPT, log,
                 goesByEnding: false);
-            Maps = new MapFiles(files, texts, pictures.ForReaders);
+            Maps = new MapFiles(files, texts, pictures.ForReaders, Choices);
             Weathers = new Weathers();
             ModelFiles = new ModelFiles(files, texts, pictures.ForReaders);
             models = new Kept<IModel>(ModelFiles.Read, model => model.Size, MODELS_KEPT, log);

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Overdue.Levels;
 using Overdue.Showing;
@@ -7,14 +8,20 @@ namespace Overdue.Scenes
 {
     /// <summary>
     /// The sounds that scripts have people make on their channels, where one can wait for the end of the one before it.
+    /// Only one waits on a channel: the game leaves out another that comes while one waits already.
     /// </summary>
     internal sealed class SoundTurns
     {
         // Those that wait, in the order in which they came, and the scene that will have begun them.
         private readonly List<(SoundCue Cue, OnceHeard Scene)> waiting = new List<(SoundCue, OnceHeard)>();
 
-        // The loops that scripts have begun, by their numbers. Nothing waits for their end.
-        private readonly HashSet<int> loops = new HashSet<int>();
+        // The loops that scripts have begun, by their numbers, and their names. One that something waits behind ends
+        // when it next comes to its end.
+        private readonly Dictionary<int, string> loops = new Dictionary<int, string>();
+        private readonly List<int> ended = new List<int>();
+
+        // The number of the last cry of each one.
+        private readonly Dictionary<Entity, int> cries = new Dictionary<Entity, int>();
 
         private readonly Level level;
         private readonly ISounds sounds;
@@ -32,24 +39,67 @@ namespace Overdue.Scenes
             Start(cue, run.Once, run.IsSkipped);
         }
 
-        /// <summary>Begins a sound when its channel is free, after all that wait for it already.</summary>
+        /// <summary>
+        /// Begins a sound when its channel is free. A loop there goes through to its end once more and makes way then,
+        /// but goes on if it is the same that is asked for. While another waits for the channel already, this one is
+        /// left out.
+        /// </summary>
         public void Await(in SoundCue cue, ScriptRun run)
         {
-            if (!IsAwaited(cue.Source, cue.Channel) && IsFree(cue.Source, cue.Channel))
+            if (IsAwaited(cue.Source, cue.Channel))
+            {
+                return;
+            }
+
+            int number = sounds.Find(cue.Source, cue.Channel);
+            bool goesOn = cue.IsLooped && loops.TryGetValue(number, out string name)
+                && string.Equals(name, cue.Name, StringComparison.OrdinalIgnoreCase);
+            if (goesOn || IsFree(cue.Source, cue.Channel))
             {
                 Start(cue, run.Once, run.IsSkipped);
             }
-            else if (cue.IsLooped || !run.IsSkipped)
+            else
             {
-                waiting.Add((cue, run.Once));
+                // One that is skipped is not heard, but the loop that it would have ended ends.
+                if (loops.Remove(number))
+                {
+                    sounds.LetEnd(number);
+                }
+
+                if (cue.IsLooped || !run.IsSkipped)
+                {
+                    waiting.Add((cue, run.Once));
+                }
             }
         }
 
-        /// <summary>Ends the sound on a channel, and forgets what waits for it.</summary>
+        /// <summary>
+        /// Has somebody cry out. A cry is beside his channels: it is heard at once, also of somebody who is shut off,
+        /// and ends nothing there. Only one cry of his is heard at a time.
+        /// </summary>
+        public void Cry(in SoundCue cue, ScriptRun run)
+        {
+            if (cries.Remove(cue.Source, out int before))
+            {
+                sounds.End(before);
+            }
+
+            if (!run.IsSkipped)
+            {
+                int number = sounds.Play(cue);
+                cries[cue.Source] = number;
+                run.Once?.AddSound(number);
+            }
+        }
+
+        /// <summary>
+        /// Ends the sound on a channel, and forgets what waits for it. With it goes what nobody has heard yet on the
+        /// other channels: the game keeps one sound of each to tell of, and this empties it.
+        /// </summary>
         public void Clear(Entity source, int channel)
         {
             Forget(source, channel);
-            End(source, channel);
+            sounds.Play(new SoundCue(string.Empty, source, 1f, channel: channel));
         }
 
         /// <summary>Forgets what waits of a scene but its loops.</summary>
@@ -89,10 +139,12 @@ namespace Overdue.Scenes
             return false;
         }
 
+        // One that nobody has heard yet holds no channel: the next takes its place, so that of all that nobody could
+        // hear only the last is heard when the passage opens.
         private bool IsFree(Entity source, int channel)
         {
             int number = sounds.Find(source, channel);
-            return number == 0 || loops.Contains(number);
+            return number == 0 || sounds.IsUnheard(number);
         }
 
         // One that is skipped is not heard, but what it would have ended on its channel ends.
@@ -100,8 +152,21 @@ namespace Overdue.Scenes
         {
             if (cue.IsLooped)
             {
-                loops.RemoveWhere(loop => !sounds.IsHeard(loop));
-                loops.Add(sounds.Play(cue));
+                foreach (int loop in loops.Keys)
+                {
+                    if (!sounds.IsHeard(loop))
+                    {
+                        ended.Add(loop);
+                    }
+                }
+
+                foreach (int loop in ended)
+                {
+                    loops.Remove(loop);
+                }
+
+                ended.Clear();
+                loops[sounds.Play(cue)] = cue.Name;
             }
             else if (isSkipped)
             {

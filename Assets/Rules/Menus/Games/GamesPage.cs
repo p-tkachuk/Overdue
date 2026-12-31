@@ -34,6 +34,7 @@ namespace Overdue.Menus
         private readonly GamesColumn[] painted;
         private GamesVisit visit;
         private int wanted;
+        private bool isShown;
 
         public GamesPage(
             IPainter painter, IPanels panels, IGameTexts texts, IMachine machine, ISettings settings, IFlow flow,
@@ -47,7 +48,7 @@ namespace Overdue.Menus
             games = new KeptGames(savedGames, settings);
             newGame = new NewGameColumn(tools, sheet, flow);
             load = new LoadColumn(tools, sheet, games, flow);
-            save = new SaveColumn(tools, sheet, games, settings, flow, pictures, ReadGames);
+            save = new SaveColumn(tools, sheet, games, settings, flow, pictures, ReadGamesIfShown);
             columns = new GamesColumns(newGame, load, save);
             painted = new GamesColumn[] { newGame, save, load };
         }
@@ -76,13 +77,20 @@ namespace Overdue.Menus
 
         public void Show(int item)
         {
+            isShown = true;
             wanted = item;
             ReadGames();
             SetBacks();
             columns.Show(visit.Desk.Board);
         }
 
-        public void Hide() => columns.Hide();
+        public void Hide()
+        {
+            isShown = false;
+            columns.Hide();
+        }
+
+        public void GoOn() => save.GoOn();
 
         public void Frame()
         {
@@ -91,7 +99,6 @@ namespace Overdue.Menus
                 ReadGames();
             }
 
-            save.Frame();
             int item = wanted;
             wanted = 0;
             GoToWanted(item);
@@ -152,6 +159,15 @@ namespace Overdue.Menus
                 {
                     column.Shut();
                 }
+            }
+        }
+
+        // It reads them as it is shown in any case, and the game does not wait for a list that nobody sees.
+        private void ReadGamesIfShown()
+        {
+            if (isShown)
+            {
+                ReadGames();
             }
         }
 

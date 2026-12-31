@@ -19,6 +19,8 @@ namespace Overdue.Dialogs
 
         public static SwitchCommand Goto(string entry) => Of(CommandKind.Goto, entry);
 
+        public static SwitchCommand Gosub(string entry) => Of(CommandKind.Gosub, entry);
+
         public static SwitchCommand Set(string name, float value) => Set(name, new NumberOperand(value));
 
         public static SwitchCommand Set(string name, Operand value) => Of(CommandKind.Set, name, value);
@@ -50,7 +52,7 @@ namespace Overdue.Dialogs
         /// <summary>The game's own message that somebody got something.</summary>
         public static SwitchCommand[] Message(string thing) => new[]
         {
-            Set(WHICH, IT_WAS_GOT), SetText(GOT, thing), Of(CommandKind.Gosub, MESSAGE),
+            Set(WHICH, IT_WAS_GOT), SetText(GOT, thing), Gosub(MESSAGE),
         };
 
         /// <summary>Whether a command jumps to an entry, whatever stands behind its number.</summary>

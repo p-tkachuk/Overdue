@@ -41,6 +41,12 @@ namespace Overdue.Levels
         /// </summary>
         public bool HasFired { get; set; }
 
+        /// <summary>
+        /// For a train: whether it was called to the corner that it goes to, or stands since then at the end of its
+        /// way. The game counts such a one as on though it stands, so that it is still heard only in sight.
+        /// </summary>
+        public bool StaysOn { get; set; }
+
         /// <summary>For a lift, which sets out and arrives softly: how many units it went in the last tick.</summary>
         public float Step { get; set; }
     }

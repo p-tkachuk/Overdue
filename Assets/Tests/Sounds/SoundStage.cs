@@ -57,6 +57,9 @@ namespace Overdue.Tests
 
         public SoundSpace Space => (SoundSpace)Level.Space;
 
+        /// <summary>What the level is divided into. The passage is open at first.</summary>
+        public TwoAreas Areas { get; private set; }
+
         /// <summary>Where one listens.</summary>
         public Vector3 Ear { get; set; }
 
@@ -151,6 +154,11 @@ namespace Overdue.Tests
             part.Frame(new Eye(Ear, Vector3.Zero, 90f), halt);
         }
 
+        /// <summary>
+        /// One frame in which the level goes on by a tick. Only in such a one it is found out anew who is shut off.
+        /// </summary>
+        public void Tick() => Frame(Clock.TICK);
+
         /// <summary>Lets time pass.</summary>
         /// <param name="look">Asked after each frame.</param>
         public void Pass(float seconds, Action look = null, Halt halt = Halt.Nothing)
@@ -162,12 +170,14 @@ namespace Overdue.Tests
             }
         }
 
-        /// <summary>How loud something is that stays where it is, once walls and all have settled.</summary>
+        /// <summary>
+        /// How loud something is that stays where it is, once walls and all have settled; 0 for what is not played.
+        /// </summary>
         public float LoudnessOf(SoundCue cue)
         {
             int number = Sounds.Play(cue);
             Pass(0.3f);
-            float loudness = Only.Loudness;
+            float loudness = Heard.Sounds.Count == 0 ? 0f : Only.Loudness;
             Sounds.End(number);
             Frame();
             return loudness;
@@ -183,9 +193,10 @@ namespace Overdue.Tests
         public void WriteFloors(params string[] words) =>
             Disk.Files["textures/textureinfo.dat"] = Encoding.ASCII.GetBytes(string.Join("\r\n", words));
 
-        private static Level NewLevel()
+        private Level NewLevel()
         {
-            var level = new Level(null);
+            var level = new Level(new EmptyMap("two") { DividedInto = Areas = new TwoAreas() });
+            level.OpenPassages.Add(TwoAreas.PASSAGE);
             level.Space = new SoundSpace(level);
             level.Add(new Dictionary<string, string> { ["classname"] = "worldspawn" });
             return level;

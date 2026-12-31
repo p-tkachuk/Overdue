@@ -13,6 +13,7 @@ using Overdue.Holding;
 using Overdue.Levels;
 using Overdue.Play;
 using Overdue.Showing;
+using Overdue.Stories;
 
 namespace Overdue.Tests
 {
@@ -35,6 +36,9 @@ namespace Overdue.Tests
             var files = new MadeUpFiles();
             files.All[HUM] = Wave(1000, 4000);
             files.All[SONG] = Wave(1000, 60000);
+            files.All["gameflow/den.ape"] = new DialogFile()
+                .Switch("1:1", Command.Line("playsound drip 1 1 1"))
+                .Bytes();
             logged.Clear();
             parts = MadeUpParts.Of(files, logged.Add);
             output = new CountingOutput();
@@ -136,16 +140,41 @@ namespace Overdue.Tests
             Assert.That(game.Heard.Sounds.Count(one => one.Sound.Name == HUM), Is.EqualTo(2));
         }
 
-        private void Enter(string music = null)
+        // While it comes in, the eye is still where it was in the level before.
+        [Test]
+        public void WhatTheFirstEntryOfALevelHasSomebodySayIsHeardHoweverFarTheLastLevelWasSeenFrom()
         {
-            game.Enter(() =>
+            game.Begin(new Story());
+            Enter();
+            Run(0.1f);
+            var far = new Vector3(9000f, 0f, 0f);
+            Enter(() =>
             {
-                var level = new Level(new EmptyMap("cellar")) { Music = music };
-                level.Leader = level.Add(new Dictionary<string, string>());
-                level.Add(new Dictionary<string, string>()).Hum = "drip";
+                var level = new Level(new EmptyMap("den"));
+                level.Add(0, new Dictionary<string, string> { ["classname"] = "worldspawn", ["sequence"] = "1:1" });
+                level.Leader = level.Add(1, new Dictionary<string, string>());
+                level.Leader.PutAt(far, Vector3.Zero);
                 level.Space = new Spaces().Enter(level);
                 return level;
             });
+            Run(0.1f);
+
+            Assert.That(Vector3.Distance(game.Heard.Ear.Place, far), Is.LessThan(1000f));
+            Assert.That(game.Heard.Sounds.Count(one => one.Sound.Name == HUM), Is.EqualTo(1));
+        }
+
+        private void Enter(string music = null) => Enter(() =>
+        {
+            var level = new Level(new EmptyMap("cellar")) { Music = music };
+            level.Leader = level.Add(new Dictionary<string, string>());
+            level.Add(new Dictionary<string, string>()).Hum = "drip";
+            level.Space = new Spaces().Enter(level);
+            return level;
+        });
+
+        private void Enter(Func<Level> make)
+        {
+            game.Enter(make);
             Stopwatch waited = Stopwatch.StartNew();
             while (game.IsLoading)
             {

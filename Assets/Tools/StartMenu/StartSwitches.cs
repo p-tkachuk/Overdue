@@ -31,16 +31,17 @@ namespace Overdue.Tools.StartMenu
         /// <summary>What we mend in the game.</summary>
         public static IReadOnlyList<SwitchGroup> Fixes(Choices choices) => new[]
         {
-            Story(choices), PictureAndSound(choices), MenusAndMessages(choices),
+            Story(choices), PictureAndSound(choices), MenusAndGameplay(choices),
         };
 
         private static SwitchGroup Story(Choices choices) => new SwitchGroup(
             "STORY",
             new StartSwitch(
-                "Lab building exit",
-                "The last door before the lab building's exit to the Sunder strip goes up when it is used, where in " +
-                "the game it never opens, and the strip's way back into the service tunnel ends by the lab.",
-                () => choices.MendsStuckDoor, isOn => choices.MendsStuckDoor = isOn),
+                "Blocked ways",
+                "The last door before the lab building's exit to the Sunder strip opens, and the strip's way back into " +
+                "the service tunnel ends by the lab. The lift in Ghalla's area comes down when you come in from the " +
+                "junkyard. In the game that door never opens, and the lift stays at the top.",
+                () => choices.MendsBlockedWays, isOn => choices.MendsBlockedWays = isOn),
             new StartSwitch(
                 "Tower door",
                 "The outer door of the tower on Hephaestus opens once the Abbot's two tasks are done. In the game it " +
@@ -78,10 +79,16 @@ namespace Overdue.Tools.StartMenu
                 "stands still on one.",
                 () => choices.HasMovingBillboards, isOn => choices.HasMovingBillboards = isOn),
             new StartSwitch(
+                "Missing floors and walls",
+                "Some places have a hole in the picture where a floor or a wall should be, such as on the left as you " +
+                "step off a lift at the top in the Bricks. The game's maps leave these out by mistake. With this on " +
+                "they are drawn.",
+                () => choices.MendsSight, isOn => choices.MendsSight = isOn),
+            new StartSwitch(
                 "Missing sounds",
                 "Some doors, winds, machines and enemies are silent, as the game asks for their sounds under a wrong " +
-                "name. With this on the sound that is meant is played, and Fatima comes and goes with her sounds " +
-                "in the lounge of Sender Station too.",
+                "name. With this on the sound that is meant is played, Fatima comes and goes with her sounds in " +
+                "the lounge of Sender Station too, and the buttons of a lift click when you point at them.",
                 () => choices.MendsMissingSounds, isOn => choices.MendsMissingSounds = isOn),
             new StartSwitch(
                 "Cinematic music",
@@ -98,16 +105,10 @@ namespace Overdue.Tools.StartMenu
                 "Four states show the picture that the game has for them, a goon strikes with his own blow, and " +
                 "Hecatomb shows who casts it. Monsters that join are lit like the place, and a health bar stays " +
                 "inside its frame.",
-                () => choices.MendsBattles, isOn => choices.MendsBattles = isOn),
-            new StartSwitch(
-                "Leftover aim in battles",
-                "What you aim with as a battle ends is forgotten. In the game it is still there in the next one: an " +
-                "attack can keep you from moving, and a skill for all enemies lets anybody strike enemies that are " +
-                "out of reach.",
-                () => choices.MendsLeftoverAim, isOn => choices.MendsLeftoverAim = isOn));
+                () => choices.MendsBattles, isOn => choices.MendsBattles = isOn));
 
-        private static SwitchGroup MenusAndMessages(Choices choices) => new SwitchGroup(
-            "MENUS AND MESSAGES",
+        private static SwitchGroup MenusAndGameplay(Choices choices) => new SwitchGroup(
+            "MENUS AND GAMEPLAY",
             new StartSwitch(
                 "Item messages",
                 "A message tells you of things that you get and of which the game says nothing, such as the berries " +
@@ -134,6 +135,12 @@ namespace Overdue.Tools.StartMenu
                 "Mouse wheel in lists",
                 "The mouse's wheel scrolls the lists of the menus. In the game it chooses the row above or below, as " +
                 "the arrows do. In shops it still chooses.",
-                () => choices.ScrollsListsByWheel, isOn => choices.ScrollsListsByWheel = isOn));
+                () => choices.ScrollsListsByWheel, isOn => choices.ScrollsListsByWheel = isOn),
+            new StartSwitch(
+                "Leftover aim in battles",
+                "What you aim with as a battle ends is forgotten. In the game it is still there in the next one: an " +
+                "attack can keep you from moving, and a skill for all enemies lets anybody strike enemies that are " +
+                "out of reach.",
+                () => choices.MendsLeftoverAim, isOn => choices.MendsLeftoverAim = isOn));
     }
 }

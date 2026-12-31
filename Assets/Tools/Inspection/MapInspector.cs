@@ -100,7 +100,12 @@ namespace Overdue.Tools.Inspection
             }
         }
 
-        private void OnDestroy() => inspection?.End();
+        // Also before Unity takes in changed scripts, which leaves the drawing in the scene and forgets whose it is.
+        private void OnDisable()
+        {
+            inspection?.End();
+            inspection = null;
+        }
 
         private void Follow(Level level)
         {

@@ -188,7 +188,8 @@ namespace Overdue.Play
             var arrival = new Arrival
             {
                 Gone = Story?.Gone, Leader = leaderClass,
-                Entrance = parts.Choices.MendsStuckDoor ? LostStart.Mended(mapName, start) : start, Variable = turn.Number,
+                Entrance = parts.Choices.MendsBlockedWays ? LostStart.Mended(mapName, start) : start,
+                Variable = turn.Number,
             };
             Enter(() => Entering.Make(parts, mapName, arrival), isBetweenScenes: isBetweenScenes);
         }
@@ -267,14 +268,15 @@ namespace Overdue.Play
             }
 
             // In the frame in which a level comes in nobody has looked at it yet, so what was seen before stays.
-            if (!wasLoading || IsLoading)
+            bool isSeen = !wasLoading || IsLoading;
+            if (isSeen)
             {
                 Shown.Soon = parts.TakeSoon();
                 picture.Show(Clock.Share);
                 picture.Develop(turn.Machine);
             }
 
-            turn.Hear();
+            turn.Hear(isSeen);
         }
 
         // One frame while nothing is being loaded.

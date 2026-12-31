@@ -1,0 +1,197 @@
+# Tests and builds the program when a tag such as v1.0.121 is pushed, and puts the zip for players into the draft of a
+# release, which somebody then has to look at and publish. Started by hand under "Actions", it makes the zip alone.
+#
+# It needs two secrets, UNITY_EMAIL and UNITY_PASSWORD, of a Unity account with the free Personal license. They go to
+# Unity's own licensing program and nowhere else.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The account's license is taken by one run at a time.
+concurrency:
+  group: release
+
+defaults:
+  run:
+    shell: pwsh
+
+env:
+  UNITY: C:\Unity\Editor
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # The version counts all commits.
+          persist-credentials: false
+      - id: version
+        name: Find the version, which the tag has to name
+        run: |
+          $numbers = (Select-String ProjectSettings/ProjectSettings.asset -Pattern '^  bundleVersion: (\d+\.\d+)\s*$').Matches[0].Groups[1].Value
+          $version = "$numbers.$(git rev-list --count HEAD)"
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+              "::error::The tag is $env:GITHUB_REF_NAME, but this commit is version $version. Delete the tag and push v$version."
+              exit 1
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "Version $version"
+
+  check:
+    needs: version
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Run all tests that need no Unity
+        run: dotnet run --project check
+
+  build:
+    needs: version
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Look for the secrets
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if (-not $env:UNITY_EMAIL -or -not $env:UNITY_PASSWORD) {
+              '::error::Add the secrets UNITY_EMAIL and UNITY_PASSWORD under Settings > Secrets and variables > Actions.'
+              exit 1
+          }
+
+      - name: Install the project's Unity, from Unity
+        run: |
+          $found = (Select-String ProjectSettings/ProjectVersion.txt -Pattern 'WithRevision: (\S+) \((\w+)\)').Matches[0]
+          $version, $revision = $found.Groups[1].Value, $found.Groups[2].Value
+          $setup = "$env:RUNNER_TEMP\UnitySetup.exe"
+          curl.exe --fail --silent --show-error --location --retry 3 --output $setup "https://download.unity3d.com/download_unity/$revision/Windows64EditorInstaller/UnitySetup64-$version.exe"
+          if ($LASTEXITCODE -ne 0) { throw "Unity $version could not be downloaded." }
+          $signature = Get-AuthenticodeSignature $setup
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O="?Unity Technologies') {
+              throw "The installer is not signed by Unity: $($signature.Status)"
+          }
+          Start-Process $setup -ArgumentList '/S', '/D=C:\Unity' -Wait
+          Remove-Item $setup
+          if (-not (Test-Path "$env:UNITY\Unity.exe")) { throw 'Unity was not installed.' }
+          "Unity $version is installed."
+
+      # What the licensing program says is shown only if it fails, and without addresses: anybody can read this log.
+      - id: license
+        name: Take the Unity license
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          $client = "$env:UNITY\Data\Resources\Licensing\Client\Unity.Licensing.Client.exe"
+          foreach ($attempt in 1..3) {
+              $said = & $client --activate-all --include-personal --username $env:UNITY_EMAIL --password $env:UNITY_PASSWORD 2>&1 | Out-String
+              $rights = & $client --showEntitlements 2>&1 | Out-String
+              if ($rights -match 'com\.unity\.editor\.headless') {
+                  'The license is there.'
+                  exit 0
+              }
+              Start-Sleep -Seconds (20 * $attempt)
+          }
+          $said -replace '\S+@\S+', '(address)'
+          '::error::Unity gave no license. See what it said above: a wrong password, a second factor at sign-in, or no free seat.'
+          exit 1
+
+      - name: Build
+        run: |
+          $words = '-batchmode', '-nographics', '-quit', '-projectPath', "`"$PWD`"",
+              '-activeBuildProfile', '"Assets/Settings/Build Profiles/Windows.asset"',
+              '-build', "`"$PWD\builds\Overdue\Overdue.exe`"", '-logFile', "`"$PWD\build.log`""
+          # Not with -Wait, which would wait for the compiler too: Unity leaves it running.
+          $unity = Start-Process "$env:UNITY\Unity.exe" -ArgumentList $words -PassThru
+          $null = $unity.Handle
+          $unity.WaitForExit()
+          Select-String build.log -Pattern 'error CS\d+|^This build is |^Build Finished' | ForEach-Object Line | Select-Object -Unique
+          if ($unity.ExitCode -ne 0 -or -not (Test-Path builds\Overdue\Overdue.exe)) {
+              Get-Content build.log -Tail 80
+              "::error::Unity ended with $($unity.ExitCode) and made no build."
+              exit 1
+          }
+
+      # A license that is not given back is missing in the next runs, so this happens whatever went wrong before.
+      - name: Give the Unity license back
+        if: always() && steps.license.outcome != 'skipped'
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          $client = "$env:UNITY\Data\Resources\Licensing\Client\Unity.Licensing.Client.exe"
+          if (-not (Test-Path $client)) { exit 0 }
+          $said = & $client --return-ulf 2>&1 | Out-String
+          if ($said -notmatch 'Successfully returned') {
+              $said += & $client --deactivate-all --username $env:UNITY_EMAIL --password $env:UNITY_PASSWORD 2>&1 | Out-String
+          }
+          $rights = & $client --showEntitlements 2>&1 | Out-String
+          if ($rights -match 'com\.unity\.editor\.headless') {
+              $said -replace '\S+@\S+', '(address)'
+              '::warning::The Unity license may still be taken. If the next run gets none, this is why.'
+          } else {
+              'The license is back.'
+          }
+          exit 0
+
+      - name: Pack
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: ./release/pack.ps1 -Build builds/Overdue -Version $env:VERSION
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Overdue-${{ needs.version.outputs.version }}
+          path: builds/*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [version, check, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Overdue-${{ needs.version.outputs.version }}
+      - name: Make the draft of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          $zip = "Overdue-$env:VERSION-windows.zip"
+          @"
+          Play Anachronox from your own installed copy, made for the Steam version. Nothing of the game is in the zip.
+
+          **Back up your saves first.** Overdue writes into the game's own ``anoxdata\SAVE`` folder, and saving into a slot replaces what was in it.
+
+          Unzip it into a folder of its own and run ``Overdue.exe``. ``README.txt`` has the rest.
+
+          SHA-256 of the zip: ``$((Get-FileHash $zip).Hash.ToLower())``
+          "@ > notes.md
+          gh release create "v$env:VERSION" $zip --repo $env:GITHUB_REPOSITORY --draft --verify-tag --title "Overdue $env:VERSION" --notes-file notes.md

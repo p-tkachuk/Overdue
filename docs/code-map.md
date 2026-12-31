@@ -43,6 +43,8 @@ The code is named in plain words, and some of them mean one exact thing.
 | `Assets/` | All of the program | yes |
 | `check/` | Builds and tests everything that needs no Unity | yes, without `bin/` and `obj/` |
 | `docs/` | The architecture and this page | yes |
+| `release/` | What players read, and the script that packs a build for them | yes |
+| `.github/` | What GitHub does when a tag is pushed: test, build, and draft a release | yes |
 | `Packages/`, `ProjectSettings/` | Unity's. Unity 6000.6.10f1, URP 17.6, Input System 1.20, Test Framework 1.8 | yes |
 | `*.csproj`, `Overdue.slnx` at the top | Written by Unity for the editor | no |
 | `Library/`, `Temp/`, `Logs/`, `UserSettings/` | Unity's own | no |

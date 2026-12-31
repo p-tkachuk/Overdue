@@ -56,6 +56,26 @@ Unity.exe -batchmode -quit -projectPath . -activeBuildProfile "Assets/Settings/B
 Each build gets its version by itself: the project's 1.0, and then the number of commits, such as 1.0.120. The start
 menu shows it, and it stands in the log. Commit before you build, as what is not committed does not count.
 
+## Release it
+
+Push a tag that names the version of the commit:
+
+```
+git tag v1.0.121
+git push origin v1.0.121
+```
+
+The last number is what `git rev-list --count HEAD` says, and a tag with another one is refused. GitHub then runs the
+tests that need no Unity, builds the program and puts the zip for players into the draft of a release. Try the zip, then
+publish the draft under Releases.
+
+`.github/workflows/release.yml` does this. It needs the secrets `UNITY_EMAIL` and `UNITY_PASSWORD` of a Unity account.
+`release/` has what players read and the script that packs the zip, which works for a build of your own too:
+
+```
+./release/pack.ps1 -Build builds/Overdue -Version 1.0.121
+```
+
 ## Where things go
 
 [docs/architecture.md](docs/architecture.md) says how the program is built and why. Read it before you change anything.

@@ -11,7 +11,10 @@ namespace Overdue.Maps
     {
         public Sky Sky { get; set; }
 
-        /// <summary>How long this sky has been there, in seconds. By this it turns.</summary>
+        /// <summary>
+        /// How long this sky has been there, in seconds. By this it turns. It goes on in every frame and not by ticks, so
+        /// who draws the sky adds nothing to it.
+        /// </summary>
         public double SkySeconds { get; set; }
 
         public Fog Fog { get; set; }

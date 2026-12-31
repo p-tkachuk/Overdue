@@ -300,6 +300,20 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void InASceneTheLeaderIsSeenAsAllOthersAre()
+        {
+            Entity leader = level.AddThing(MadeUpModel.With(red), new Vector3(AHEAD, 50, 0));
+            Entity hat = level.AddThing(MadeUpModel.With(red), new Vector3(AHEAD, -50, 0));
+            hat.Look.SeenWith = leader;
+            level.Level.Leader = leader;
+            level.Map.SeesBox = (lowest, highest) => false;
+            leader.Take(Driver.Scene);
+            Assert.That(level.Draw().Count(IsRed), Is.Zero);
+            leader.LetGo(Driver.Scene);
+            Assert.That(level.Draw().Count(IsRed), Is.GreaterThan(0));
+        }
+
+        [Test]
         public void WhatIsHeldIsSeenWithWhoHoldsIt()
         {
             Entity holder = level.AddThing(MadeUpModel.With(red), new Vector3(AHEAD, 50, 0));

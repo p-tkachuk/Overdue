@@ -18,7 +18,7 @@ namespace Overdue.Tools.StartMenu
                 "Improved graphics",
                 "Draws the picture finer: letters with slants in place of stairs, smooth edges, sharp textures seen at " +
                 "a slant, and the 3D world at twice the screen's size, which is slower. A wide window is used to its " +
-                "sides by signs, the menu's background, the photo camera and the opening scene.",
+                "sides by signs, the menu's background, the photo camera, the opening scene and a shuttle ride.",
                 () => choices.HasSmoothPictures, isOn => choices.HasSmoothPictures = isOn));
 
         /// <summary>What is about the display alone.</summary>

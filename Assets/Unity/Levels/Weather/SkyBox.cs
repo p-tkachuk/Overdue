@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using Overdue.Maps;
-using Overdue.Timing;
 using Overdue.Unity.Space;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -95,8 +94,7 @@ namespace Overdue.Unity.Levels
         }
 
         /// <param name="eye">Where the sight has looked from.</param>
-        /// <param name="share">How far the time is from the last tick to the next.</param>
-        public void Show(Weather weather, ISight sight, LevelCamera camera, MapPlace eye, float share)
+        public void Show(Weather weather, ISight sight, LevelCamera camera, MapPlace eye)
         {
             Sky sky = weather.Sky;
             if (!HasPicturesOf(sky))
@@ -109,7 +107,7 @@ namespace Overdue.Unity.Levels
 
             IReadOnlyList<SkyPiece> pieces = sight.SkyWithin(camera.Sides, sky);
             MakeRoom(pieces.Count);
-            MapTurn turn = TurnAt(sky, weather.SkySeconds + share * (double)Clock.TICK);
+            MapTurn turn = TurnAt(sky, weather.SkySeconds);
             int made = 0;
             for (int side = 0; side < materials.Length; side++)
             {

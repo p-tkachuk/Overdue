@@ -29,7 +29,9 @@ namespace Overdue.Unity.Levels
             // Two that are seen with each other would go on for ever.
             for (int others = level.Entities.Count; others >= 0; others--)
             {
-                if (thing == level.Leader)
+                // The view goes with the leader, but that of a scene can be far from him. He would be seen from there
+                // through the walls around him, which are not drawn from outside.
+                if (thing == level.Leader && thing.Driver != Driver.Scene)
                 {
                     return true;
                 }

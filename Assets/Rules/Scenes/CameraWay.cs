@@ -21,7 +21,7 @@ namespace Overdue.Scenes
         // What the camera saw then.
         private Eye last;
 
-        /// <param name="isInSpace">Whether all that it sees is in open space.</param>
+        /// <param name="isInSpace">Whether what it sees counts as open space, see <see cref="SpaceScenes"/>.</param>
         public CameraWay(IPlayback playback, bool isInSpace)
         {
             this.playback = playback;

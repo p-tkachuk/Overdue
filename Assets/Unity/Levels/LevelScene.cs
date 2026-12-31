@@ -100,7 +100,7 @@ namespace Overdue.Unity.Levels
             patches.Show(shown.Patches);
             SeenThroughOrder.Arrange(things.Sorted, patches, shown.Eye.Place);
             shelf.Advance(passed);
-            sky.Show(Level.Weather, sight, camera, shown.Eye.Place, share);
+            sky.Show(Level.Weather, sight, camera, shown.Eye.Place);
             EverywhereFog.Show(Level.Weather.Fog);
             foreach (FogCloud cloud in clouds)
             {

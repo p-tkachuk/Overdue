@@ -73,13 +73,12 @@ namespace Overdue.Tests
             Assert.That(stage.Lens.Angle, Is.EqualTo(SceneStage.FIELD));
         }
 
-        // The third and the fourth are partly inside of something.
         [TestCase("sphere_intro", true)]
         [TestCase("Sphere_Intro", true)]
+        [TestCase("sphere3_2_ss", true)]
         [TestCase("cinehive_scene1", false)]
-        [TestCase("sphere3_2_ss", false)]
         [TestCase("first", false)]
-        public void OnlyTheOpeningIsSeenAsInSpace(string name, bool isInSpace)
+        public void OnlyTheOpeningAndTheShuttlesRideAreSeenAsInSpace(string name, bool isInSpace)
         {
             SceneStage stage = new SceneStage().Write(name.ToLowerInvariant(), Script(50f)).Enter();
             stage.Play(name);

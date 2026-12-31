@@ -134,9 +134,10 @@ namespace Overdue.Tests
         [Test]
         public void ItTurnsAboutItsAxis()
         {
-            // 400 degrees a second, for 0.025 seconds and half a tick: what was ahead is 30 degrees to the left.
+            // 400 degrees a second, for 0.075 seconds: what was ahead is 30 degrees to the left. These seconds go on in
+            // every frame, so how far the time is from tick to tick does not count.
             level.SetSky(400f, new Vector3(0, 0, 2), "other", "ahead", "other", "other", "other", "other");
-            level.Level.Weather.SkySeconds = 0.025;
+            level.Level.Weather.SkySeconds = 0.075;
             level.Map.SkyPieces.Add(Ahead(1, 1, -1, 1, -1));
             level.Draw(0.5f);
 

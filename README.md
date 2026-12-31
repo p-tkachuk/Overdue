@@ -7,11 +7,17 @@ its logos and its main menu, from which a new game is begun or a saved one is lo
 
 ## Open it
 
-Unity 6000.6.10f1. Open the folder as a project, open `Assets/Scenes/Main.unity` and press Play.
+Unity 6000.6.10f1, on Windows. Open the folder as a project, open `Assets/Scenes/Main.unity` and press Play.
 
 The program looks for the Steam version of the game, which it was made for. If that is not found, or you want to use
 another copy, choose its folder in the start menu, or start the program with `-anoxdata "D:\Games\Anachronox"`. The
 start menu tells you when a copy is of another version.
+
+The start menu also has switches for what we add to the game, such as skipping its cinematics, and for repairs of the
+game's own faults. All of these are off until you turn them on.
+
+Your settings and saves are written into the game's own `SAVE` folder, as the game does it: a save into a slot takes the
+place of what the game had there. Nothing else of the installed copy is changed.
 
 While you play, the key left of 1 opens our debug menu: who is in the party, what they can do and carry, and their
 MysTech. All stands still under it. With Shift the same key shows the frame rate in a corner, or hides it. A build of
@@ -65,8 +71,9 @@ The parts are written outside this repository, each from a spec of its own; the 
 5. Make the part in `Parts.cs`, and give it its place in the frame in `Game.cs`.
 
 The tests in `Assets/Tests/Rules` hold the code to the design: who may refer to whom, no static that can change, no
-`partial`, and no file above 400 lines.
+`partial`, and no file above 400 lines, but for the contracts.
 
 ## License
 
-[MIT](LICENSE). It covers this program and nothing of the game.
+[MIT](LICENSE). It covers this program and nothing of the game. `check/lib` holds [NUnit](https://nunit.org),
+with its own license beside it.

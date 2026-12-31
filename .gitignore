@@ -28,6 +28,8 @@
 *.unitypackage
 sysinfo.txt
 test-results*.xml
+/results.xml
+*.log
 
 # Safety net: the content of the game is copyrighted and must never be committed.
 *.dat

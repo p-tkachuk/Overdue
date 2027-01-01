@@ -15,6 +15,10 @@ namespace Overdue.Unity.Sounds
         private const float EVERYWHERE = 0f;
         private const float IN_SPACE = 1f;
 
+        // When more is played at once than Unity can, what has the higher number is silent first.
+        private const int FIRST = 0;
+        private const int USUAL = 128;
+
         private readonly GameObject holder = Hidden.Make("Sound");
         private readonly AudioSource source;
         private float loudness;
@@ -52,6 +56,7 @@ namespace Overdue.Unity.Sounds
             Change(heard);
             source.clip = clip;
             source.loop = heard.IsLooped;
+            source.priority = heard.IsLooped ? FIRST : USUAL;
             source.timeSamples = sample;
             source.Play();
         }

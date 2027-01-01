@@ -98,8 +98,9 @@ namespace Overdue.Tests
             Assert.That(level.Requests.Asked, Is.EqualTo(new[] { "go town gate" }));
         }
 
+        // As the game does it: no start is called that, so he comes in at the first one.
         [Test]
-        public void AnExitWithoutAStartLeadsToAnEmptyName()
+        public void AnExitWithoutAStartAsksForOneThatIsNotThere()
         {
             Entity leader = level.AddLeader(AWAY);
             level.AddZone("trigger_changelevel", HERE, "map", "town");
@@ -108,7 +109,7 @@ namespace Overdue.Tests
             leader.PutAt(HERE, Vector3.Zero);
             level.Stay(1);
 
-            Assert.That(level.Requests.Asked, Is.EqualTo(new[] { "go town " }));
+            Assert.That(level.Requests.Asked, Is.EqualTo(new[] { "go town (null)" }));
         }
 
         [Test]

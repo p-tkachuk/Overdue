@@ -41,6 +41,12 @@ namespace Overdue.Unity.Sounds
             else if (source != null)
             {
                 source.Change(Heard);
+                if (Heard.IsLooped && Heard.Rate > 0f && !source.IsPlaying)
+                {
+                    // More was played at once than Unity can, and it has ended this one, which has no end.
+                    Forget();
+                    Begin();
+                }
             }
             else if (Heard.Rate > 0f)
             {

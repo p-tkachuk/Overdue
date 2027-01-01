@@ -102,9 +102,10 @@ namespace Overdue.Tools.StartMenu
                 () => choices.MendsSceneCommands, isOn => choices.MendsSceneCommands = isOn),
             new StartSwitch(
                 "Battles",
-                "Four states show the picture that the game has for them, a goon strikes with his own blow, and " +
-                "Hecatomb shows who casts it. Monsters that join are lit like the place, and a health bar stays " +
-                "inside its frame.",
+                "A battle no longer freezes for good when an enemy joins as the last one falls. Four states show the " +
+                "picture that the game has for them, a goon strikes with his own blow, and Hecatomb shows who casts " +
+                "it. Monsters that join are lit like the place, a health bar stays inside its frame, and nobody " +
+                "begins a battle with more than full health.",
                 () => choices.MendsBattles, isOn => choices.MendsBattles = isOn));
 
         private static SwitchGroup MenusAndGameplay(Choices choices) => new SwitchGroup(

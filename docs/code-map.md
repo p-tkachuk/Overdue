@@ -42,7 +42,7 @@ The code is named in plain words, and some of them mean one exact thing.
 |---|---|---|
 | `Assets/` | All of the program | yes |
 | `check/` | Builds and tests everything that needs no Unity | yes, without `bin/` and `obj/` |
-| `docs/` | The architecture and this page | yes |
+| `docs/` | The architecture, this page, the list of fixes for players, and the picture in the README | yes |
 | `release/` | What players read, and the script that packs a build for them | yes |
 | `.github/` | What GitHub does when a tag is pushed: test, build, and draft a release | yes |
 | `Packages/`, `ProjectSettings/` | Unity's. Unity 6000.6.10f1, URP 17.6, Input System 1.20, Test Framework 1.8 | yes |
@@ -278,7 +278,7 @@ them with warnings as errors, C# 9, .NET Standard 2.1. `Runner.cs` runs the test
 | What is heard, or not, of somebody behind a shut door or out of sight | `Rules/Sounds/ShutOff.cs`, which asks `Rules/Maps/Sight/MapAreas.cs`. Who is heard only in sight says `SightNeedOf` in `Rules/Sounds/SoundWords.cs` |
 | Which sound of somebody takes the place of another, which is lost or kept while nobody can hear it, and what is too far to be played | `Begin` in `Rules/Sounds/ActiveSounds.cs` and `Ask` in `ActiveSound.cs`; for what something hums on its way `Rules/Sounds/Hums.cs`; for what waits on a channel in a scene `Rules/Scenes/SoundTurns.cs`. All of it is as the game has it, its faults too |
 | A name or a command that the game's data misspells | `Rules/Sounds/SoundNameMend.cs`, `Rules/Cutscenes/Commands/CommandMend.cs`; for the name of a map `NameOf` in `Play/Entering.cs` |
-| What a window that is wider than 4 by 3 shows | `Cutout.Sides` and `Eye.IsInSpace` say what goes to its sides, for "Improved graphics"; `Unity/Interface/GameScreen.cs` and `Unity/Levels/LevelCamera.cs` do it. Which scenes are in space says `Rules/Scenes/SpaceScenes.cs`. What is beside the photo camera is painted by `Rules/Skills/Photos/CameraSides.cs` |
+| What a window that is wider than 4 by 3 shows | `Cutout.Sides` and `Eye.IsInSpace` say what goes to its sides, for "Improved graphics"; `Unity/Interface/GameScreen.cs` and `Unity/Levels/LevelCamera.cs` do it. Which scenes are in space says `Rules/Scenes/SpaceScenes.cs`. Which pictures of dialogs are seen beyond the rim says `Rules/Dialogs/PlayedPictures.cs`. What is beside the photo camera is painted by `Rules/Skills/Photos/CameraSides.cs` |
 | Who may refer to whom | The `.asmdef`, and the lists in `Tests/Rules/AssemblyTests.cs` |
 
 To find who keeps an interface and who asks it, read the first comment of its file in `Contracts`: each one says

@@ -56,7 +56,7 @@ namespace Overdue.Play
             var stage = new BattleStage(parts.Levels, parts.Kinds, records, things, scenes, parts.Log);
             var view = new BattleView(game.Views, game.Holds, lens);
             var effects = new FighterEffects(records, things, members, parts.Dice);
-            var fighters = new Fighters(records, members, things, parts.Drops, effects);
+            var fighters = new Fighters(records, members, things, parts.Drops, effects, choices);
             var blows = new Blows(records, members, things, effects, parts.Dice);
             var tactician = new Tactician(field, name => dialogs.Number(name), parts.Dice, ShareOfTheSecond);
             var deeds = new BattleDeeds(

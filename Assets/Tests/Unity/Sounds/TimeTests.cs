@@ -54,6 +54,25 @@ namespace Overdue.Tests
         }
 
         [UnityTest]
+        public IEnumerator WhatIsLoopedOutlastsMoreSoundsThanUnityCanPlay([Values(300, 600)] int many)
+        {
+            // Of the more ones there are too many even for those that Unity only counts on, and it says so of each.
+            LogAssert.ignoreFailingMessages = true;
+            room.Begin(MadeUpSounds.Tone(500));
+            yield return room.Listen(5);
+            float before = room.Mixed.OnTheLeft(500);
+            Sound other = MadeUpSounds.Tone(1500, loudness: 0.001f);
+            for (int number = 0; number < many; number++)
+            {
+                room.Begin(other, isLooped: false);
+            }
+
+            yield return room.Pass(60);
+            yield return room.Listen(5);
+            Assert.That(room.Mixed.OnTheLeft(500), Is.EqualTo(before).Within(10).Percent);
+        }
+
+        [UnityTest]
         public IEnumerator ItRunsFasterAndSlower([Values(0.5f, 2f, 3f)] float rate)
         {
             HeardSound sound = room.Begin(MadeUpSounds.Tone(500));

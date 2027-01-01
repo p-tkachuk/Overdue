@@ -1,4 +1,6 @@
+using System;
 using Overdue.Parties;
+using Overdue.Settings;
 using Overdue.Stories;
 
 namespace Overdue.Battles
@@ -18,16 +20,19 @@ namespace Overdue.Battles
         private readonly IThings things;
         private readonly IDrops drops;
         private readonly IFighterEffects effects;
+        private readonly Choices choices;
         private readonly MonsterMembers monsters;
 
         public Fighters(
-            IGameRecords records, IMembers members, IThings things, IDrops drops, IFighterEffects effects)
+            IGameRecords records, IMembers members, IThings things, IDrops drops, IFighterEffects effects,
+            Choices choices)
         {
             this.records = records;
             this.members = members;
             this.things = things;
             this.drops = drops;
             this.effects = effects;
+            this.choices = choices;
             monsters = new MonsterMembers(members);
         }
 
@@ -41,6 +46,13 @@ namespace Overdue.Battles
 
             var fighter = new Fighter(member, record, Side.Party, number, null);
             effects.Put(fighter, things.EffectsOf(member), lasts: true);
+            if (choices.MendsBattles)
+            {
+                // A dialog that heals sets far more than the most. When it begins the battle too, nobody has cut that down
+                // yet, and the game does it here only for one with shields.
+                member.Health = Math.Min(member.Health, member.MostHealth);
+            }
+
             ShieldHealth.PutUp(member);
             fighter.ToldHealth = member.Health;
             fighter.ToldNrg = member.Nrg;

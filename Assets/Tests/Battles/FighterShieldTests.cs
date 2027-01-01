@@ -41,6 +41,18 @@ namespace Overdue.Tests
             Assert.That(Figures(Begin(1300f, 30f, 0)), Is.EqualTo("1300/1000, 30/50, 0"));
         }
 
+        [TestCase(1300f, 0, "1000/1000, 30/50, 0")]
+        [TestCase(1300f, 12, "1120/1120, 18/38, 12")]
+        [TestCase(700f, 0, "700/1000, 30/50, 0")]
+        [TestCase(700f, 12, "820/1120, 18/38, 12")]
+        public void WhenBattlesAreMendedItIsLostWithoutShieldsToo(float health, int shields, string figures)
+        {
+            stage.Choices.MendsBattles = true;
+            Fighter fighter = Begin(health, 30f, shields);
+            Assert.That(Figures(fighter), Is.EqualTo(figures));
+            Assert.That(fighter.ToldHealth, Is.EqualTo(fighter.Member.Health));
+        }
+
         [Test]
         public void ABattleWithoutHarmLeavesEverythingAsItWas()
         {

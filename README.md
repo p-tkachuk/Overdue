@@ -1,5 +1,7 @@
 # Overdue
 
+<img src="docs/overdue.jpg" width="400" alt="A man and a woman in dark clothes before a city at night, and the words Anachronox Overdue">
+
 Overdue plays the game Anachronox from your own installed copy, in Unity. It brings none of the game's files with it.
 
 The program finds the game's folder and shows a start menu of its own. From there the game begins as it always did: with
@@ -108,3 +110,6 @@ The tests in `Assets/Tests/Rules` hold the code to the design: who may refer to 
 
 [MIT](LICENSE). It covers this program and nothing of the game. `check/lib` holds [NUnit](https://nunit.org),
 with its own license beside it.
+
+The picture at the top was made with AI. It shows characters and the name of the game, which belong to their owners, and
+is not under this license.

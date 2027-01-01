@@ -42,7 +42,12 @@ namespace Overdue.Dialogs
             string path = call.Text(0);
             if (call.Count >= WORDS_OF_PICTURE && path.Length > 0 && Under(dialogs) is List<Cutout> under)
             {
+                int first = under.Count;
                 painter.Picture(under, path, new Vector2(call.Whole(1), call.Whole(2)), null, Vector4.One);
+                if (PlayedPictures.Has(path))
+                {
+                    Cutout.Free(under, first);
+                }
             }
         }
 

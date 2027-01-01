@@ -79,8 +79,8 @@ namespace Overdue.Settings
 
         /// <summary>
         /// Whether what battles show wrongly is shown rightly: a state without its picture, a blow without its movement,
-        /// a light that stays, somebody else in a spell, a bar that is too long; and whether a battle goes on for one
-        /// who joins it as the last enemy falls.
+        /// a light that stays, somebody else in a spell, a bar that is too long; whether a battle goes on for one who
+        /// joins it as the last enemy falls; and whether nobody of the party begins one with more health than his most.
         /// </summary>
         public bool MendsBattles { get; set; }
 

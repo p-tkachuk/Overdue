@@ -51,13 +51,20 @@ namespace Overdue.Scenes
         /// <summary>Whether its view is there to be seen, if no scene began after it.</summary>
         public bool IsShown => !Order.IsAmbient && !(IsGliding && IsSkipped);
 
-        public bool CanBeSkipped => IsPlaying && !Order.IsAmbient && !Order.Loops && !IsGliding;
+        public bool CanBeSkipped =>
+            IsPlaying && !Order.IsAmbient && !Order.Loops && !IsGliding && !PlayedScripts.Has(Name);
 
         public bool IsBetweenTwo => Order.Source != null && Order.Target != null;
 
-        /// <summary>One that takes over. When this one is skipped it is too, from its first command.</summary>
-        public ScriptRun Next(SceneOrder order, IPlayback playback) =>
-            new ScriptRun(scenes, order, playback) { Once = Once, IsSkipped = IsSkipped };
+        /// <summary>
+        /// One that takes over. When this one is skipped it is too, from its first command, if it can be.
+        /// </summary>
+        public ScriptRun Next(SceneOrder order, IPlayback playback)
+        {
+            var next = new ScriptRun(scenes, order, playback) { Once = Once };
+            next.IsSkipped = IsSkipped && next.CanBeSkipped;
+            return next;
+        }
 
         public bool IsNamed(string name) => Finder.IsSame(Name, name);
 

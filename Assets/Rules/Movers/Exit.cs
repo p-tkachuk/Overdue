@@ -10,6 +10,10 @@ namespace Overdue.Movers
         private const string MAP = "map";
         private const string START = "target";
 
+        // What the game asks for when the map names no start. No start is called that, so he comes in at the first one
+        // of the next map, and not at the one without a name, as with a line of the console that names none.
+        private const string NO_START = "(null)";
+
         private readonly string map;
         private readonly string start;
 
@@ -17,7 +21,8 @@ namespace Overdue.Movers
             : base(entity, around, pause: 1)
         {
             map = Wording.TextOf(entity, MAP);
-            start = Wording.TextOf(entity, START);
+            string named = Wording.TextOf(entity, START);
+            start = named.Length > 0 ? named : NO_START;
         }
 
         protected override bool HasSense => map.Length > 0;

@@ -64,7 +64,7 @@ namespace Overdue.Tests
         }
 
         [TestCase("trigger_console", "line battle one")]
-        [TestCase("trigger_changelevel", "go town ")]
+        [TestCase("trigger_changelevel", "go town (null)")]
         public void ItIsKnownThatHeIsStillIn(string name, string asked)
         {
             Entity leader = level.AddLeader(AWAY);

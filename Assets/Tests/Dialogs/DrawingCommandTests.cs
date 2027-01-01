@@ -24,6 +24,19 @@ namespace Overdue.Tests
             Assert.That(stage.Frame().Things, Is.EqualTo(new[] { "b.tga -3 21 21 33", "a.tga 11 20 35 32" }));
         }
 
+        [TestCase("game/a.tga", false)]
+        [TestCase("gameflow/hivegame/made_up.tga", true)]
+        [TestCase("/GameFlow/HiveGame/shot/made_up.tga", true)]
+        public void OnlyWhatThePlayerAimsWithIsSeenBeyondTheRim(string path, bool isFree)
+        {
+            stage.Shelf.Add(path.TrimStart('/'), 24, 12);
+            Draw("UI_FillRect 0 0 10 10 255 0 0 0", $"RegisterPic one$ {path}", "DrawPic one$ 650 20");
+            Painted painted = stage.Frame();
+            Assert.That(painted.Cutouts.Single(one => one.Picture != null && one.First.Place.X == 650f).IsFree,
+                Is.EqualTo(isFree));
+            Assert.That(painted.Cutouts[0].IsFree, Is.False);
+        }
+
         [Test]
         public void WhatIsRegisteredCanBeCopiedAndIsGoodInASave()
         {

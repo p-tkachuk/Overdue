@@ -91,6 +91,27 @@ namespace Overdue.Tests
             Assert.That(stage.Held, Is.EqualTo(Things.None));
         }
 
+        [TestCase("hivebay/made_up_realintro", "hivebay/made_up_room")]
+        [TestCase("HiveBay/Made_Up_Victory", "HiveBay/Made_Up_Room")]
+        public void ASkipEndsWhereThePlayerPlays(string watched, string played)
+        {
+            SceneStage stage = new SceneStage().Write(watched, LONG)
+                .Write(played, new ScriptText().Orders((0f, "sequence=2:1"), (30f, "sequence=2:2"))).Enter();
+            stage.Dialogs.Say($"chainscripts {watched} {played}");
+            stage.Dialogs.Say($"chainscripts {played} {played}");
+            stage.Play(watched);
+            stage.Tick(3);
+            stage.Scenes.Skip();
+            Assert.That(stage.Hear(), Is.EqualTo("entry 1:1; entry 1:2; line map docks; entry 2:1"));
+            Assert.That((stage.Scenes.CanSkip, stage.Held & Things.View), Is.EqualTo((false, Things.View)));
+
+            stage.Scenes.Skip();
+            stage.Tick(290);
+            Assert.That(stage.Hear(), Is.Empty, "It takes its time.");
+            stage.Tick(20);
+            Assert.That(stage.Hear(), Is.EqualTo("entry 2:2; entry 2:1"));
+        }
+
         [Test]
         public void AllScenesAreSkippedButALoop()
         {

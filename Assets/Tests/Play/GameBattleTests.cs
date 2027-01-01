@@ -133,6 +133,19 @@ namespace Overdue.Tests
             Assert.That(game.Story.Party.Leader.Health, Is.EqualTo(50f));
         }
 
+        // No frame lies between the two, in which health would be cut down to the most.
+        [TestCase(false, 500f)]
+        [TestCase(true, 50f)]
+        public void ADialogThatHealsAndBeginsItGivesNoMoreThanTheMostWhenBattlesAreMended(bool isMended, float health)
+        {
+            parts.Choices.MendsBattles = isMended;
+            parts.Console.Add("invoke 1:4");
+            parts.Console.Add("battlestart 1");
+            Pass(4f);
+            Assert.That(game.Holds.Of(Things.Leader), Is.EqualTo(Holder.Battle));
+            Assert.That(game.Story.Party.Leader.Health, Is.EqualTo(health));
+        }
+
         [Test]
         public void WhatADialogGivesInItAboveTheMostStaysUntilItIsOver()
         {

@@ -5,6 +5,7 @@ using System.Numerics;
 using Overdue.Battles;
 using Overdue.Chance;
 using Overdue.Parties;
+using Overdue.Settings;
 using Overdue.Stories;
 
 namespace Overdue.Tests
@@ -33,12 +34,14 @@ namespace Overdue.Tests
             Members = new StageMembers();
             Drops = new StageDrops();
             Things = new StageThings(this);
-            Fighters = FightersUnderTest.MakeFighters(this, Members, Things, Drops, Effects);
+            Fighters = FightersUnderTest.MakeFighters(this, Members, Things, Drops, Effects, Choices);
             Blows = FightersUnderTest.MakeBlows(this, Members, Things, Effects, new Dice(seed));
             Story.Worth.Master = 20f;
         }
 
         public IFighters Fighters { get; }
+
+        public Choices Choices { get; } = new Choices();
 
         public IBlows Blows { get; }
 

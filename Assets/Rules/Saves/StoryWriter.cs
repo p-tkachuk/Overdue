@@ -30,7 +30,7 @@ namespace Overdue.Saves
         public byte[] Write(
             Story story, Level level, string comment, string line, DateTime written, bool keepsGone)
         {
-            byte[][] blocks = BlocksOf(story, level).ToArray();
+            byte[][] blocks = BlocksOf(story, level, true).ToArray();
             IEnumerable<byte[]> gone = blocks.Where(block => keepsGone && new Block(block).Is(BlockKinds.GONE));
             return Packing.Pack(
                 BlockOrder.Of(blocks.Where(block => BlockKinds.GoesAlone(new Block(block))), Array.Empty<byte[]>())
@@ -39,12 +39,14 @@ namespace Overdue.Saves
 
         /// <summary>All blocks of a story as it is now, each with its head, in no order that counts.</summary>
         /// <param name="level">The one that the party stands in.</param>
-        public IEnumerable<byte[]> BlocksOf(Story story, Level level)
+        /// <param name="isAlone">Whether the save is to have the story without that level.</param>
+        public IEnumerable<byte[]> BlocksOf(Story story, Level level, bool isAlone)
         {
             devices.AddInsides(story);
 
             // What has a record goes by that alone.
-            return story.Unread.Where(block => !HasRecord(new Block(block))).Concat(parts.Write(story, level));
+            return story.Unread.Where(block => !HasRecord(new Block(block)))
+                .Concat(parts.Write(story, level, isAlone));
         }
 
         private bool HasRecord(in Block block) => parts.Has(block) || block.Is(BlockKinds.AMBIENT_SCENES);

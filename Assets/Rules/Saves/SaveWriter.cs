@@ -29,7 +29,7 @@ namespace Overdue.Saves
         /// <returns>The whole file.</returns>
         public byte[] Write(Story story, Level level, string comment)
         {
-            IEnumerable<byte[]> ofStory = stories.BlocksOf(story, level);
+            IEnumerable<byte[]> ofStory = stories.BlocksOf(story, level, false);
             EnteredCamera camera = level.Unread.Count == 0 ? new EnteredCamera(level) : null;
             var blocks = new LevelBlocks(camera == null ? level.Unread : entered.Make(level, camera));
             var texts = new SavedTexts(blocks.Find(BlockKinds.TEXTS).Value);

@@ -21,11 +21,22 @@ namespace Overdue.Saves
         {
         }
 
-        public override IEnumerable<byte[]> Write(Story story, Level level)
+        public override IEnumerable<byte[]> Write(Story story, Level level) =>
+            Write(story, level, story.Party.Members);
+
+        /// <summary>
+        /// The same for a save without a level, in which the leader stands first. The original takes the player from
+        /// everybody who stands before the leader, gives him to nobody, and crashes when there is none.
+        /// </summary>
+        public IEnumerable<byte[]> WriteAlone(Story story, Level level) =>
+            Write(story, level, story.Party.Members.OrderBy(one => one != story.Party.Leader).ToList());
+
+        /// <param name="members">Those in the party, in the order of the file.</param>
+        private static IEnumerable<byte[]> Write(Story story, Level level, IList<Member> members)
         {
             Party party = story.Party;
             var block = new BlockBuilder().Whole(party.Money);
-            WriteMembers(block, party.Members, party, level);
+            WriteMembers(block, members, party, level);
             WriteMembers(block, party.Others, party, level);
             SavedThing.WriteAll(block, party.Things);
             block.Text(party.Leader?.Name);

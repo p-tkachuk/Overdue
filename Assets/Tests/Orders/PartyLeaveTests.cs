@@ -127,5 +127,43 @@ namespace Overdue.Tests
             Assert.That(stage.Party.Find("Rho").Place, Is.EqualTo(PartyStage.HOME - BEHIND));
             Assert.That(stage.Party.Find("PAL").Place, Is.EqualTo(PartyStage.HOME - BEHIND * 2f));
         }
+
+        // As when a dialog has somebody join only for the story, right before a scene with the others.
+        [Test]
+        public void OneWhoWasMadeOnlyNowIsNotLeftInTheLevel()
+        {
+            stage.Say("remove_npc_from_party rho", "add_npc_to_party paco");
+            Entity paco = stage.Who("paco");
+
+            stage.Say("remove_npc_from_party paco");
+            stage.Tick();
+
+            Assert.That(stage.InTheLevel, Is.EqualTo("boots pal -"));
+            Assert.That(stage.Level.Entities, Has.No.Member(paco));
+            Assert.That(stage.Party.Others, Has.Member(stage.Party.Find("Paco")), "The story has him.");
+            Assert.That(stage.Level.Entities, Has.Member(rho), "He was there before.");
+
+            stage.Say("add_npc_to_party paco");
+            Assert.That(stage.InTheLevel, Is.EqualTo("boots pal paco"));
+        }
+
+        [Test]
+        public void OneWhoHasHadHisPlaceBehindTheLeaderStaysThere()
+        {
+            stage.Say("remove_npc_from_party rho", "add_npc_to_party paco");
+            stage.Tick();
+
+            stage.Say("remove_npc_from_party paco");
+
+            Assert.That(stage.Who("paco").Place, Is.EqualTo(PartyStage.HOME - BEHIND * 2f));
+        }
+
+        [Test]
+        public void OneWhoIsTakenBackAtOnceStaysWhereHeStood()
+        {
+            stage.Say("remove_npc_from_party rho", "add_npc_to_party rho", "remove_npc_from_party rho");
+
+            Assert.That(rho.Place, Is.EqualTo(PartyStage.HOME - BEHIND));
+        }
     }
 }

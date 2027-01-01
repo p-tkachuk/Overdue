@@ -64,7 +64,8 @@ namespace Overdue.Settings
         /// <summary>
         /// Whether sounds are heard that the game's data leaves silent: one whose name is misspelt is found, somebody
         /// who comes and goes with sounds everywhere does so also in the one place where the dialogs leave them out, and
-        /// the buttons in the window of a lift are heard as the player points at them.
+        /// the buttons in the window of a lift are heard as the player points at them. And whether a door, a lift or a
+        /// train that came to rest while nobody could hear it stays silent, and does not begin to hum where it stands.
         /// </summary>
         public bool MendsMissingSounds { get; set; }
 

@@ -59,6 +59,8 @@ Compared to the Steam version, 1.02 build 46.
 - Some doors, winds, machines and enemies are silent because the game asks for their sounds under a wrong name.
 - Fatima comes and goes with her sounds in the lounge of Sender Station too, as everywhere else.
 - The buttons of a lift click when you point at them.
+- A door that shut where you could not hear it, such as in the lounge of Sender Station after the Hive, no longer sounds
+  on and on once you can.
 
 **Cinematic music**
 - The music of a level no longer plays over cinematics that have their own.

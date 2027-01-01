@@ -25,6 +25,7 @@ namespace Overdue.Orders
 
         // Who has got a record since the change began.
         private readonly HashSet<string> metNow = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Newcomers newcomers;
         private bool wasPartyEmpty;
 
         public Characters(ILevels levels, IMembers members, Level level, Party party, Finder finder)
@@ -34,6 +35,7 @@ namespace Overdue.Orders
             this.level = level;
             this.party = party;
             this.finder = finder;
+            newcomers = new Newcomers(level);
             BeginChange();
         }
 
@@ -89,11 +91,17 @@ namespace Overdue.Orders
             Entity his = isLeader ? level.Leader : Of(name);
             if (his == null)
             {
-                his = metNow.Contains(name) ? MakeInsteadOfFirst(name) : FirstOf(name) ?? Make(name);
+                his = metNow.Contains(name) ? MakeInsteadOfFirst(name) : FirstOf(name) ?? MakeNow(name);
             }
 
             return Remember(name, his);
         }
+
+        /// <summary>
+        /// Whether somebody was made as he joined or took the lead, and no tick has passed since. So he has not had his
+        /// place behind the leader yet.
+        /// </summary>
+        public bool IsMadeNow(Entity who) => newcomers.Has(who);
 
         public Entity Remember(string name, Entity his)
         {
@@ -136,10 +144,21 @@ namespace Overdue.Orders
         private Entity MakeInsteadOfFirst(string name)
         {
             Entity first = FirstOf(name);
-            Entity made = Make(name);
+            Entity made = MakeNow(name);
             if (first != null && made != null)
             {
                 level.Remove(first);
+            }
+
+            return made;
+        }
+
+        private Entity MakeNow(string name)
+        {
+            Entity made = Make(name);
+            if (made != null)
+            {
+                newcomers.Add(made);
             }
 
             return made;

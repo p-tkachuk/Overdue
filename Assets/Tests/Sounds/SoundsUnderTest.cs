@@ -14,7 +14,8 @@ namespace Overdue.Tests
             new SoundFiles(files, choices);
 
         public static ISounds Create(
-            IKept<Sound> sounds, IGameFiles files, ISettings settings, Clock clock, Dice dice, Heard heard) =>
-            new SoundSystem(sounds, files, settings, clock, dice, heard);
+            IKept<Sound> sounds, IGameFiles files, ISettings settings, Clock clock, Dice dice, Heard heard,
+            Choices choices = null) =>
+            new SoundSystem(sounds, files, settings, clock, dice, heard, choices);
     }
 }

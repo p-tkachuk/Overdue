@@ -30,8 +30,10 @@ namespace Overdue.Sounds
         private Level level;
         private IAnimationsRun animations;
 
+        /// <param name="choices">The player's; null for those at the start.</param>
         public SoundSystem(
-            IKept<Sound> sounds, IGameFiles files, ISettings settings, Clock clock, Dice dice, Heard heard)
+            IKept<Sound> sounds, IGameFiles files, ISettings settings, Clock clock, Dice dice, Heard heard,
+            Choices choices = null)
         {
             this.clock = clock;
             this.heard = heard;
@@ -39,7 +41,7 @@ namespace Overdue.Sounds
             volumes = new Volumes(settings);
             this.sounds = new ActiveSounds(sounds, volumes, shutOff);
             ahead = new SoundsAhead(sounds);
-            hums = new Hums(this.sounds);
+            hums = new Hums(this.sounds, choices ?? new Choices());
             speakers = new Speakers(this.sounds, clock, dice);
             steps = new Steps(this.sounds, volumes, new Floors(files), dice);
         }

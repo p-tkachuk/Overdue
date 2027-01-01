@@ -132,6 +132,31 @@ namespace Overdue.Tests
             Assert.That(kinds.Select(one => one.Item1).Distinct(), Is.EquivalentTo(new[] { PARTY, DIALOGS }));
         }
 
+        [TestCase("Tam", "Tam Oda Bo")]
+        [TestCase("Oda", "Oda Tam Bo")]
+        [TestCase("Bo", "Bo Tam Oda")]
+        public void TheLeaderStandsFirstAndTheOthersKeepTheirOrder(string leader, string order)
+        {
+            Story story = LedBy(leader);
+
+            Party again = Saves().Read(Written(story)).Story().Party;
+
+            Assert.That(NamesOf(again), Is.EqualTo(order.Split(' ')));
+            Assert.That(again.Leader.Name, Is.EqualTo(leader));
+            Assert.That(NamesOf(story.Party), Is.EqualTo(new[] { "Tam", "Oda", "Bo" }), "The party itself stays.");
+        }
+
+        [Test]
+        public void WithALevelAllKeepTheirOrder()
+        {
+            byte[] file = Saves().Write(LedBy("Bo"), Read(SaveOf()).Level(MAP), COMMENT);
+
+            Party again = Saves().Read(file).Story().Party;
+
+            Assert.That(NamesOf(again), Is.EqualTo(new[] { "Tam", "Oda", "Bo" }));
+            Assert.That(again.Leader.Name, Is.EqualTo("Bo"));
+        }
+
         [Test]
         public void DevicesGetTheirInsidesBeforeItIsWritten()
         {
@@ -234,6 +259,18 @@ namespace Overdue.Tests
             story.Party.Leader = tam;
             return story;
         }
+
+        // Tam, Oda and Bo joined in this order.
+        private static Story LedBy(string leader)
+        {
+            Story story = Lived();
+            story.Party.Members.Add(new Member("Oda"));
+            story.Party.Members.Add(new Member("Bo"));
+            story.Party.Leader = story.Party.Find(leader);
+            return story;
+        }
+
+        private static string[] NamesOf(Party party) => party.Members.Select(one => one.Name).ToArray();
 
         private byte[] Written(Story story)
         {

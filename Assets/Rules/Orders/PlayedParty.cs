@@ -52,6 +52,9 @@ namespace Overdue.Orders
 
         /// <summary>
         /// Somebody leaves and stands where he is, and the others move up. They do so also when he is not in the party.
+        /// One who was made only now, and did not lead, goes out of the level again: a dialog has somebody join and leave
+        /// at once only to have him in the story. In the game he is left at the map's zero point, as a new one is there
+        /// until he takes his place behind the leader with the next tick, and not beside the leader, where ours is made.
         /// </summary>
         /// <param name="goesOut">Whether his entity goes out of the level, if he was in the party.</param>
         public void Leave(string name, bool goesOut)
@@ -77,7 +80,7 @@ namespace Overdue.Orders
 
             if (wasIn)
             {
-                End(who, goesOut);
+                End(who, goesOut || (!hasLed && characters.IsMadeNow(who)));
                 numbers.Write();
             }
         }

@@ -87,8 +87,9 @@ namespace Overdue.Tools.StartMenu
             new StartSwitch(
                 "Missing sounds",
                 "Some doors, winds, machines and enemies are silent, as the game asks for their sounds under a wrong " +
-                "name. With this on the sound that is meant is played, Fatima comes and goes with her sounds in " +
-                "the lounge of Sender Station too, and the buttons of a lift click when you point at them.",
+                "name. With this on the sound that is meant is played, Fatima has her sounds in the lounge of " +
+                "Sender Station too, the buttons of a lift click when you point at them, and a door that shut out of " +
+                "your hearing no longer sounds on and on.",
                 () => choices.MendsMissingSounds, isOn => choices.MendsMissingSounds = isOn),
             new StartSwitch(
                 "Cinematic music",

@@ -29,7 +29,8 @@ namespace Overdue.Saves
 
         /// <summary>
         /// The save of a story alone, made while the player leaves a level for the next map. He goes on with it there.
-        /// The story is changed no more than by the other one, and it is asked from the same thread.
+        /// The story is changed no more than by the other one, and it is asked from the same thread. The leader stands
+        /// first among the members in it, whatever his place in the party, as the original can crash on one without that.
         /// </summary>
         /// <param name="level">The one that is left. Only where the party stands in it is asked.</param>
         /// <param name="comment">See <see cref="ISave.Comment"/>. It is kept whole.</param>

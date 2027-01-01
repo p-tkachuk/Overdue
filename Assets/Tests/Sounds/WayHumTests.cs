@@ -97,6 +97,40 @@ namespace Overdue.Tests
         }
 
         [Test]
+        public void WithTheMendOneThatNobodyCouldHearIsOverWithTheWay()
+        {
+            stage.Choices.MendsMissingSounds = true;
+            Shut();
+            stage.Sounds.Play(new SoundCue("begin", lift));
+            lift.Hum = "hiss";
+            stage.Pass(1f);
+            lift.Hum = null;
+            stage.Sounds.Play(new SoundCue("end", lift));
+            stage.Pass(1f);
+
+            Open();
+            Assert.That(stage.Names, Is.EqualTo("end"));
+            stage.Pass(0.6f);
+            stage.Pass(1f, () => Assert.That(stage.Names, Is.Empty, "it stands"));
+        }
+
+        [Test]
+        public void WithTheMendOneIsStillHeardFromTheMiddleOfTheWayOn()
+        {
+            stage.Choices.MendsMissingSounds = true;
+            Shut();
+            lift.Hum = "hiss";
+            stage.Pass(1f);
+
+            Open();
+            stage.Pass(0.5f, () => Assert.That(stage.Names, Is.EqualTo("hiss")));
+
+            lift.Hum = null;
+            stage.Frame(0.02f);
+            Assert.That(stage.Names, Is.Empty);
+        }
+
+        [Test]
         public void SettingOutAgainEndsOneThatIsLate()
         {
             Shut();

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Overdue.Levels;
+using Overdue.Settings;
 
 namespace Overdue.Sounds
 {
@@ -8,7 +9,8 @@ namespace Overdue.Sounds
     /// What everybody in the level hums, as the record says it anew in every frame. What moves by itself does not hum
     /// while it is heard with its setting out or its arriving: the hum waits behind that. Of such a hum the game tells
     /// only once. So one that nobody could hear on all of its way is still to come when the way is over, and is heard
-    /// when its source is shut off no longer, until that sets out again or is shut off.
+    /// when its source is shut off no longer, until that sets out again or is shut off. For the player who has chosen
+    /// that it is over with the way (<see cref="Choices.MendsMissingSounds"/>).
     /// </summary>
     internal sealed class Hums
     {
@@ -18,10 +20,12 @@ namespace Overdue.Sounds
         private readonly Dictionary<Entity, ActiveSound> late = new Dictionary<Entity, ActiveSound>();
         private readonly List<Entity> ended = new List<Entity>();
         private readonly ActiveSounds sounds;
+        private readonly Choices choices;
 
-        public Hums(ActiveSounds sounds)
+        public Hums(ActiveSounds sounds, Choices choices)
         {
             this.sounds = sounds;
+            this.choices = choices;
         }
 
         public void Leave()
@@ -58,7 +62,8 @@ namespace Overdue.Sounds
                 }
 
                 ended.Add(entity);
-                if (isThere && hum.IsOfWay && hum.Sound?.IsOver == false && !hum.Sound.HasComeThrough)
+                if (isThere && hum.IsOfWay && hum.Sound?.IsOver == false && !hum.Sound.HasComeThrough
+                    && !choices.MendsMissingSounds)
                 {
                     late[entity] = hum.Sound;
                 }

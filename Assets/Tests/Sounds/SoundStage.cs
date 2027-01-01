@@ -6,6 +6,7 @@ using System.Text;
 using NUnit.Framework;
 using Overdue.Chance;
 using Overdue.Levels;
+using Overdue.Settings;
 using Overdue.Showing;
 using Overdue.Sounds;
 using Overdue.Timing;
@@ -51,6 +52,9 @@ namespace Overdue.Tests
 
         public SoundSettings Settings { get; } = new SoundSettings();
 
+        /// <summary>The player's.</summary>
+        public Choices Choices { get; } = new Choices();
+
         public SoundWalk Walk { get; } = new SoundWalk();
 
         public Level Level { get; private set; }
@@ -64,7 +68,8 @@ namespace Overdue.Tests
         public Vector3 Ear { get; set; }
 
         /// <summary>The part, whether it has a level or not.</summary>
-        public ISounds Part => sounds ??= SoundsUnderTest.Create(Store, Disk, Settings, Clock, Dice, Heard);
+        public ISounds Part =>
+            sounds ??= SoundsUnderTest.Create(Store, Disk, Settings, Clock, Dice, Heard, Choices);
 
         /// <summary>The part, which has the level.</summary>
         public ISounds Sounds

@@ -43,7 +43,8 @@ namespace Overdue.Play
             this.isStill = isStill;
             this.heard = heard;
             this.output = output;
-            Sounds = new SoundSystem(parts.Sounds, parts.Files, parts.Settings, clock, parts.Dice, heard);
+            Sounds = new SoundSystem(
+                parts.Sounds, parts.Files, parts.Settings, clock, parts.Dice, heard, choices);
             Music = new MusicPlace(Sounds, clock);
             BattleMusic = new MusicPlace(Sounds, clock, SECONDS_TO_COME_IN_BATTLE, SECONDS_TO_GO_IN_BATTLE);
             Faces = new FaceSystem(clock);

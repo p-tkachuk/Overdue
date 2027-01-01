@@ -10,6 +10,7 @@ namespace Overdue.Saves
     internal sealed class StoryParts
     {
         private readonly IStoryPart[] parts;
+        private readonly PartyPart party = new PartyPart();
 
         /// <param name="bugs">Reads and writes the box of bugs.</param>
         public StoryParts(IBugs bugs)
@@ -21,7 +22,7 @@ namespace Overdue.Saves
                 new PairCountPart(),
                 new PairNamesPart(),
                 new BugsPart(bugs),
-                new PartyPart(),
+                party,
                 new ShopsPart(),
                 new WaitingPart(),
                 new WorthPart(),
@@ -53,8 +54,10 @@ namespace Overdue.Saves
         }
 
         /// <summary>All these blocks as a story has them now, each with its head.</summary>
-        /// <param name="level">The one that is saved with it.</param>
-        public IEnumerable<byte[]> Write(Story story, Level level) => parts.SelectMany(
-            part => part.Write(story, level).Select(content => new BlockBuilder().Bytes(content).ToBlock(part.Kind)));
+        /// <param name="level">The one that the party stands in.</param>
+        /// <param name="isAlone">Whether the save is to have the story without that level.</param>
+        public IEnumerable<byte[]> Write(Story story, Level level, bool isAlone) => parts.SelectMany(
+            part => (isAlone && part == party ? party.WriteAlone(story, level) : part.Write(story, level))
+                .Select(content => new BlockBuilder().Bytes(content).ToBlock(part.Kind)));
     }
 }
